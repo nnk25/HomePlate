@@ -1,0 +1,277 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+body {
+    margin: 0;
+    font-family: Poppins, sans-serif;
+    background-color: #fff;
+    color: #000;
+  }
+  
+  .navbar {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: #000;
+    color: #fff;
+    height: 115px;
+    padding: 0;
+  }
+  
+  .logo img {
+    width: 213px;
+    height: 85px;
+  }
+  
+  .search-bar input {
+    width: 777px;
+    height: 45px;
+    border-radius: 24px;
+    padding: 0 20px;
+    border: none;
+    outline: none;
+  }
+  
+  .auth-buttons button {
+    width: 133px;
+    height: 45px;
+    border-radius: 24px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  
+  .btn-outline {
+    background: transparent;
+    border: 2px solid #fff;
+    color: #fff;
+  }
+  
+  .btn-filled {
+    background: #fff;
+    color: #000;
+    border: 2px solid #fff;
+  }
+  
+  .hero {
+    display: flex;
+    background: #3BB44A;
+    height: 750px;
+    color: #fff;
+    width: 100%;
+  }
+  
+  .hero-image img {
+    width: 600px;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .hero-content {
+    padding-left: 70px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 50px;
+  }
+  
+  .hero-content h1 {
+    font-size: 64px;
+    line-height: 1.2;
+  }
+  
+  .hero-content p {
+    font-size: 20px;
+  }
+  
+  .hero-buttons {
+    display: flex;
+    gap: 20px;
+  }
+  
+  .btn-dark {
+    background: #000;
+    color: #fff;
+    width: 200px;
+    height: 60px;
+    border-radius: 24px;
+    border: none;
+    cursor: pointer;
+  }
+  
+  .btn-light {
+    background: #fff;
+    color: #000;
+    width: 200px;
+    height: 60px;
+    border-radius: 24px;
+    border: 2px solid #fff;
+    cursor: pointer;
+  }
+  
+  .how-it-works {
+    position: relative;
+    height: 850px;
+    width: 100%;
+  }
+  
+  .how-it-works img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: rgba(0,0,0,0.6);
+    width: 100%;
+    height: 100%;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 60px;
+  }
+  
+  .overlay h2 {
+    font-size: 64px;
+  }
+  
+  .overlay h3 {
+    font-size: 24px;
+  }
+  
+  .overlay p {
+    font-size: 24px;
+  }
+  
+  .feedback {
+    padding: 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  
+  .feedback h2 {
+    font-size: 40px;
+    font-weight: bold;
+  }
+  
+  .cards {
+    display: flex;
+    justify-content: space-around;
+    gap: 20px;
+  }
+  
+  .card {
+    background: #FFF8E5;
+    width: 350px;
+    height: 400px;
+    border-radius: 10px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+    font-size: 12px;
+    text-align: center;
+  }
+  
+  .chef-profile img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  
+  .chef-info {
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 20px;
+  }
+  
+  .chef-info span {
+    font-weight: normal;
+    font-size: 12px;
+  }
+  
+  .feedback-text {
+    font-size: 12px;
+  }
+  
+  .customer-name {
+    font-size: 12px;
+  }
+  
+  .cta {
+    background: #FFF8E5;
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    margin-top: 100px;
+    height: 410px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 60px;
+    text-align: center;
+    padding: 15px 20px;
+  }
+  
+  .cta h2 {
+    font-size: 40px;
+    font-weight: bold;
+  }
+  
+  .cta p {
+    font-size: 20px;
+  }
+  
+  .cta-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 100px;
+  }
+  
+  .btn-green {
+    background: #3BB44A;
+    color: #fff;
+    width: 200px;
+    height: 60px;
+    border-radius: 24px;
+    border: 2px solid #fff;
+    cursor: pointer;
+  }
+  
+  .footer {
+    padding: 30px;
+  }
+  
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: center;
+    height: 400px;
+  }
+  
+  .footer-logo img {
+    width: 200px;
+  }
+  
+  .footer-links ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .footer-note {
+    text-align: center;
+    margin-bottom: 5px;
+  }
+  

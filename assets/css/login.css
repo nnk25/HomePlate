@@ -1,0 +1,53 @@
+/* Use Poppins font already imported in styles.css */
+
+.login-box {
+    width: 500px;
+    margin: 40px auto;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    padding: 32px 16px;
+  }
+  
+  .role-switch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    text-align: center;
+  }
+  
+  .role {
+    background-color: #FFF8E5;
+    padding: 12px 0;
+  }
+  
+  .role.active {
+    background-color: #ffe9ac;
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+  }
+  
+  .role-switch .role:last-child {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+  
+  .login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+  }
+  
+  .input-field {
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 16px;
+  }
+  
+  .signup-link {
+    text-align: center;
+    color: #1D4ED8;
+    text-decoration: none;
+    display: block;
+  }
+  
