@@ -25,7 +25,7 @@ class Auth {
             return false;
         }
         
-        // Check if token is expired
+
         if ($decoded['exp'] < time()) {
             return false;
         }
@@ -53,7 +53,7 @@ class Auth {
             }
             
             if (password_verify($password, $user['password_hash'])) {
-                // Get user roles
+
                 $roleQuery = "SELECT role FROM user_roles WHERE user_id = :user_id AND is_active = 1";
                 $roleStmt = $this->conn->prepare($roleQuery);
                 $roleStmt->bindParam(':user_id', $user['id']);
@@ -85,7 +85,7 @@ class Auth {
     }
     
     public function register($email, $password, $role = 'customer') {
-        // Check if user exists
+
         $checkQuery = "SELECT id FROM users WHERE email = :email";
         $checkStmt = $this->conn->prepare($checkQuery);
         $checkStmt->bindParam(':email', $email);
@@ -100,7 +100,7 @@ class Auth {
         try {
             $this->conn->beginTransaction();
             
-            // Insert user
+
             $userQuery = "INSERT INTO users (email, password_hash) VALUES (:email, :password_hash)";
             $userStmt = $this->conn->prepare($userQuery);
             $userStmt->bindParam(':email', $email);
@@ -109,7 +109,7 @@ class Auth {
             
             $userId = $this->conn->lastInsertId();
             
-            // Insert user role
+
             $roleQuery = "INSERT INTO user_roles (user_id, role) VALUES (:user_id, :role)";
             $roleStmt = $this->conn->prepare($roleQuery);
             $roleStmt->bindParam(':user_id', $userId);

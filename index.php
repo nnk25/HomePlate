@@ -33,8 +33,8 @@
         to your door.
       </p>
       <div class="hero-buttons">
-        <button class="btn-dark" onclick="window.location.href='customer/meals.php'">Browse meals</button>
-        <button class="btn-light" onclick="window.location.href='cook/register.php'">Become a cook</button>
+        <button class="btn-dark" onclick="window.location.href='feed/index.php'">Browse meals</button>
+        <button class="btn-light" onclick="window.location.href='feed/index.php'">Become a cook</button>
       </div>
     </div>
   </section>
