@@ -4,18 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HomePlate - Home-made food delivery system</title>
-    <link rel="stylesheet" href="/assets/css/styles.css">
+    <link rel="stylesheet" href="./assets/css/styles.css">
 </head>
 <body>
     <div class="main">
         
-        <div class="navbar">
-            <div class="navbar-logo-section"><img class="navbar-logo" src="/assets/img/logo.png" alt=""></div>
-            <div class="navbar-button-section">
-                <button class="navbar-btn btn-white">Signup</button>
-                <button class="navbar-btn btn-black">Login</button>
-            </div>
-        </div>
+        <?php
+        include './includes/components/navbar.php';
+        ?>
 
         <div class="hero">
             
@@ -24,7 +20,7 @@
             <div class="hero-desc">Discover homemade meals from talented cooks in your neighborhood. 
                 Order authentic home-cooked food delivered to your door </div>
             <div class="hero-search">
-                <input type="text" class="hero-input" placeholder="Search the meal you like">
+                <input type="text" class="hero-input" placeholder="Enter your delivery location">
                 <button class="hero-btn">Browse Meals</button>
             </div>
         </div>
@@ -84,30 +80,10 @@
             </div>
         </div>
 
-
-        <div class="footer">
-            <div class="footer-logo">
-                <img src="/assets/img/logo_black.png" alt="">
-            </div>
-            <div class="footer-content">
-                <div class="footer-links">
-                    <div class="footer-column">
-                        <a href="">Get help</a>
-                        <a href="">Become a cook</a>
-                        <a href="">Sign up to deliver</a>
-                    </div>
-                    <div class="footer-column">
-                        <a href="">Cooks near me</a>
-                        <a href="">Cities near me</a>
-                        <a href="">About HomePlate</a>
-                        <a href="">Pickup near me</a>
-                    </div>
-                </div>
-                <div class="footer-copyright">
-                    <p>© 2025 HomePlate. All rights reserved</p>
-                </div>
-            </div>
-        </div>
+    <?php
+    include './includes/components/footer.php';
+    ?>
+       
 
     </div>
     <script>

@@ -32,6 +32,19 @@ class Auth {
         
         return $decoded;
     }
+
+    public function checkUserExists($email) {
+        $query = "SELECT u.id  FROM users u WHERE u.email=:email";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":email", $email);
+        $stmt->execute();
+
+        if($stmt->rowCount() > 0) {
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+            return Response::success($user['id']);
+        }
+            return Response::error("User not found");
+    }
     
     public function login($email, $password) {
         $query = "SELECT u.id, u.email, u.password_hash, u.is_active, u.is_banned 

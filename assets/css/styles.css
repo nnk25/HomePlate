@@ -23,7 +23,6 @@ body {
     align-items: center;
     padding: 1rem 2rem;
     background-color: black;
-    position: absolute;
     top: 0;
     left: 0;
     right: 0;
@@ -57,6 +56,35 @@ body {
     transition: all 0.3s ease;
 }
 
+.nav-search {
+    display: flex;
+    align-items: center;
+  }
+  
+  .nav-select {
+    border: none;
+    border-radius: 10px 0 0 10px; 
+    padding:10px 20px;
+    height: 48px;
+    font-size: medium;
+  
+  }
+  
+  .search-input {
+    padding: 5px 20px;
+    font-size: medium;
+    outline: none;
+    height: 48px;
+    width: 600px;
+    border: none;
+    background-color: var(--grey);
+    border-radius: 0 10px 10px 0;
+  }
+  
+  .nav-cart {
+    margin: 0 30px 0 0;
+  }
+
 .btn-white {
     background-color: white;
     color: #333;
@@ -85,7 +113,7 @@ body {
 }
 
 .hero {
-    background: url("/assets/img/newHero.jpg");
+    background: url("../../assets/img/newHero.jpg");
     background-size: cover;
     background-position: center;
     height: 100vh;
@@ -212,13 +240,13 @@ body {
 }
 
 .card:nth-child(1) {
-    background-image: url('/assets/img/eat.jpg');
+    background-image: url('../../assets/img/eat.jpg');
 }
 .card:nth-child(2) {
-    background-image: url('/assets/img/cook.jpg');
+    background-image: url('../../assets/img/cook.jpg');
 }
 .card:nth-child(3) {
-    background-image: url('/assets/img/ride.jpg');
+    background-image: url('../../assets/img/ride.jpg');
 }
 
 
@@ -297,13 +325,13 @@ body {
 }
 
 .slide:nth-child(1) {
-    background-image: url('/assets/img/slide2.png');
+    background-image: url('../../assets/img/slide2.png');
 }
 .slide:nth-child(2) {
-    background-image: url('/assets/img/slide1.png');
+    background-image: url('../../assets/img/slide1.png');
 }
 .slide:nth-child(3) {
-    background-image: url('/assets/img/slide3.png');
+    background-image: url('../../assets/img/slide3.png');
 }
 
 .slider-dots {
@@ -426,19 +454,9 @@ body {
     font-size: 18px;
 }
 
-@media (max-width: 768px) {
-    .footer-links {
-        flex-direction: column;
-        gap: 24px;
-        text-align: center;
-    }
-    
-    .footer-links {
-        gap: 32px;
-    }
-}
 
 @media (max-width: 768px) {
+
     .navbar {
         padding: 1rem;
     }
@@ -446,9 +464,15 @@ body {
     .navbar-button-section {
         gap: 0.5rem;
     }
-    
+
+    .hero {
+        padding-left:  50px;
+        
+    }
+
     .hero-title h2 {
         font-size: 2.5rem;
+        text-align: center;
     }
     
     .hero-search {
@@ -484,15 +508,23 @@ body {
     .footer {
         flex-direction: column;
         text-align: center;
+        gap: 24px;
+
     }
     
     .footer-links {
-        justify-content: center;
-        gap: 2rem;
+        gap: 32px;
     }
+
+    .footer-links {
+        flex-direction: column;
+        text-align: center;
+    }
+  
 }
 
 @media (max-width: 480px) {
+    
     .hero-title h2 {
         font-size: 2rem;
     }

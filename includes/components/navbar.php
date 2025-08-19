@@ -1,14 +1,9 @@
-  <link rel="stylesheet" href="assets/css/styles.css"/>
+  <link rel="stylesheet" href="../../assets/css/styles.css"/>
 
-  <header class="navbar">
-    <div class="logo">
-      <a href="/homeplate/index.php"><img src="/homeplate/assets/img/logo.png" alt="Logo"/></a>
-    </div>
-    <div class="search-bar">
-      <input type="text" placeholder="Search..."/>
-    </div>
-    <div class="auth-buttons">
-      <a href="login.php"><button class="btn-outline">Login</button></a>
-      <a href="register.php"><button class="btn-filled">Signup</button></a>
-    </div>
-  </header>
+  <div class="navbar">
+            <div class="navbar-logo-section"><a href="/homeplate"><img class="navbar-logo" src=<?php echo "/homeplate/assets/img/logo.png" ?> alt="logo"></a></div>
+            <div class="navbar-button-section">
+                <a href="login"><button class="navbar-btn btn-white">Signup</button></a>
+                <a href="login"><button class="navbar-btn btn-black">Login</button></a>
+            </div>
+        </div>
