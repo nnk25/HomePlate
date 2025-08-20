@@ -1,0 +1,107 @@
+* {
+  padding: 0;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+section, footer {
+  margin: 100px;
+}
+
+header {
+  background-color: black;
+  height: 50px;
+  width: 100%;
+}
+header .nav-bar {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+header .nav-bar .search-bar {
+  height: 20px;
+  border-radius: 5px;
+  padding: 5px;
+  width: 300px;
+  align-items: center;
+}
+header .nav-bar .search-bar input {
+  width: 100%;
+  border-radius: 10px;
+  height: 30px;
+  border: none;
+  padding-left: 20px;
+  align-items: center;
+}
+header .nav-bar .Login-button {
+  margin-left: 50px;
+}
+
+.meals-categories {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.meals-categories .food-categories {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+  align-items: center;
+}
+.meals-categories .food-categories .category {
+  text-align: center;
+}
+
+.notice-board {
+  display: flex;
+  flex-direction: row;
+}
+.notice-board .hero-text {
+  width: 250px;
+}
+.notice-board .hero-text .heading {
+  font-size: 32px;
+  font-weight: bold;
+}
+.notice-board .hero-text .sub-heading {
+  font-size: 14px;
+  margin: 5px;
+}
+.notice-board .offers {
+  width: 600px;
+  display: flex;
+  flex-direction: row;
+  margin-left: 100px;
+}
+.notice-board .offers .offer-one {
+  background-color: #fba857;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.notice-board .offers .offer-two {
+  background-color: #3bb44a;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.menues-section {
+  display: flex;
+  flex-direction: column;
+}
+.menues-section .menu-items {
+  display: flex;
+  flex-direction: row;
+}
+.menues-section .menu-items .menu-card {
+  margin: 2.5px;
+  padding: 5px;
+  border-radius: 10px;
+  box-shadow: 2px 2px 8px whitesmoke;
+  width: 250px;
+  height: 300px;
+  margin-top: 50px;
+  margin-bottom: 50px;
+}/*# sourceMappingURL=browse_meals.css.map */
