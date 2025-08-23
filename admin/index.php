@@ -3,232 +3,514 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HomePlate Admin Dashboard</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>HomePlate Admin - Users</title>
     <link rel="stylesheet" href="../assets/css/styles.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: white;
+            color: black;
+            line-height: 1.6;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 250px;
+            background-color: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+           
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+        }
+
+        
+
+        .sidebar nav a {
+            display: block;
+            padding: 12px 20px;
+            text-decoration: none;
+            color: #333;
+            transition: background-color 0.2s;
+        }
+
+        .sidebar nav a:hover,
+        .sidebar nav a.active {
+            background-color: #3BB44A;
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 0 60px;
+        }
+
+        .page-header {
+            padding: 30px 0;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e9ecef;
+            margin-bottom: 30px;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: #3BB44A;
+            border-bottom-color: #3BB44A;
+        }
+
+        .tab:hover {
+            color: #3BB44A;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Search and Add User Section */
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 300px;
+        }
+
+        .btn-primary {
+            background-color: #3BB44A;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #2a8f37;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .data-table th {
+            background-color: #f8f9fa;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .data-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .data-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #e9ecef;
+        }
+
+        /* Profile Images */
+        .profile-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-banned {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            background-color: #3BB44A;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background-color: #2a8f37;
+        }
+
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: #c82333;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            gap: 10px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            color: #333;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .pagination button:hover,
+        .pagination button.active {
+            background-color: #3BB44A;
+            color: white;
+            border-color: #3BB44A;
+        }
+
+        /* Rating Stars */
+        .rating {
+            color: #ffc107;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 0 20px;
+            }
+            
+            .table-controls {
+                flex-direction: column;
+                gap: 15px;
+                align-items: stretch;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 <body>
-    
-    <header>
-        <div class="logo-section">
-            <div class="brand">
-                <svg class="logo" viewBox="0 0 24 24" width="24" height="24">
-                    <path a="M12 2L2 12h3v8h6v-6h2v6h6v-8h3L12 2z" fill="white"/>
-                </svg>
-                <span class="brand-name">HomePlate</span>
-            </div>
-            <div class="search-bar">
-                <button class="dropdown-toggle">Browse Chefs, Meals & Locations</button>
-                <input type="text" placeholder="Browse Chefs, Meals & Locations...">
-            </div>
-        </div>
-        <div class="user-section">
-            <div class="notifications">
-                
+    <?php
+        include "../includes/components/navbar.php";
+        ?>
+    <div class="admin-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <nav>
+                <ul>
+                    <li><a href="#" class="active">Users</a></li>
+                    <li><a href="category.php">Categories</a></li>
+                    <li><a href="complaints.php">Complaints</a></li>
+                    <li><a href="orders.php">Orders</a></li>
+                    <li><a href="settings.php">Settings</a></li>
+                </ul>
+            </nav>
+        </aside>
 
-            </div>
-            <div class="user-info">
-                <span class="welcome">Welcome,</span>
-                <span class="username">Migara</span>
-                <img src="user-avatar.png" alt="User" class="user-avatar">
-            </div>
-        </div>
-    </header>
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="page-header">
+                <h1 class="page-title">Users Management</h1>
+            </header>
 
-    <nav class="main-nav">
-        <div class="nav-container">
-            <a href="#" class="nav-item active">Orders</a>
-            <a href="#" class="nav-item">Users</a>
-            <a href="#" class="nav-item">Users</a>
-            <a href="#" class="nav-item">Content</a>
-            <a href="#" class="nav-item">Reports</a>
-        </div>
-    </nav>
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active">Customers</button>
+                <button class="tab">Cooks</button>
+                <button class="tab">Delivery Agents</button>
+            </div>
 
-    <main>
-        <section class="stats-grid">
-            <div class="stat-card">
-                <h3>Orders Today</h3>
-                <div class="stat-value">127</div>
-                <div class="stat-subtext">$3,247 Value</div>
-            </div>
-            <div class="stat-card">
-                <h3>Daily Revenue</h3>
-                <div class="stat-value">$47,892</div>
-                <div class="stat-subtext">+15% from last month</div>
-            </div>
-            <div class="stat-card">
-                <h3>Active Users</h3>
-                <div class="stat-value">1,247</div>
-                <div class="stat-subtext">+42 new VIP Customers</div>
-            </div>
-            <div class="stat-card">
-                <h3>Server Health</h3>
-                <div class="stat-value">Online</div>
-                <div class="stat-subtext">99.9% uptime</div>
-            </div>
-        </section>
-
-        <section class="quick-actions">
-            <h2>Quick Actions</h2>
-            <div class="action-buttons">
-                <button class="action-btn">Ban User</button>
-                <button class="action-btn">Set Delivery Fee</button>
-                <button class="action-btn">Export CSV Report</button>
-                <button class="action-btn">Content</button>
-            </div>
-        </section>
-
-        <div class="grid-container">
-            <section class="inspection-summary">
-                <h2>Hygiene Inspection Summary</h2>
-                <div class="inspection-list">
-                    <div class="inspection-item">
-                        <div class="restaurant">Maria's Kitchen</div>
-                        <div class="date">Scheduled Dec 15, 2024</div>
-                        <span class="status pending">Pending</span>
-                    </div>
-                    <div class="inspection-item">
-                        <div class="restaurant">Tony's Pizzeria</div>
-                        <div class="date">Completed Dec 10, 2024</div>
-                        <span class="status pass">Pass</span>
-                    </div>
-                    <div class="inspection-item">
-                        <div class="restaurant">Spice House</div>
-                        <div class="date">Completed Dec 8, 2024</div>
-                        <span class="status failed">Failed</span>
-                    </div>
+            <!-- Customers Tab -->
+            <div class="tab-content active">
+                <div class="table-controls">
+                    <input type="text" class="search-box" placeholder="Search customers...">
+                    <button class="btn-primary">Add Customer</button>
                 </div>
-            </section>
 
-            <section class="moderation-queue">
-                <h2>Moderation Queue</h2>
-                <div class="queue-items">
-                    <div class="queue-item">
-                        <div class="content">
-                            <h4>Beef Tacos - Featured Request</h4>
-                            <p class="submitter">By Chef Rodriguez</p>
-                        </div>
-                        <div class="actions">
-                            <button class="approve">Approve</button>
-                            <button class="reject">Reject</button>
-                        </div>
-                    </div>
-                    <div class="queue-item">
-                        <div class="content">
-                            <h4>Customer Review - "Amazing food!"</h4>
-                            <p class="submitter">5-star rating pending</p>
-                        </div>
-                        <div class="actions">
-                            <button class="approve">Approve</button>
-                            <button class="reject">Reject</button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Profile</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Address</th>
+                            <th>Status</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>001</td>
+                            <td><img src="/placeholder.svg?height=40&width=40" alt="Profile" class="profile-img"></td>
+                            <td>John</td>
+                            <td>Doe</td>
+                            <td>john.doe@email.com</td>
+                            <td>(555) 123-4567</td>
+                            <td>New York, NY, USA</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>2024-01-15</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-action btn-edit">Edit</button>
+                                    <button class="btn-action btn-delete">Delete</button>
+                                    <button class="btn-action btn-secondary">Ban</button>
+                                    <button class="btn-action btn-secondary">Change Password</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>002</td>
+                            <td><img src="/placeholder.svg?height=40&width=40" alt="Profile" class="profile-img"></td>
+                            <td>Jane</td>
+                            <td>Smith</td>
+                            <td>jane.smith@email.com</td>
+                            <td>(555) 987-6543</td>
+                            <td>Los Angeles, CA, USA</td>
+                            <td><span class="status-badge status-banned">Banned</span></td>
+                            <td>2024-01-10</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-action btn-edit">Edit</button>
+                                    <button class="btn-action btn-delete">Delete</button>
+                                    <button class="btn-action btn-secondary">Unban</button>
+                                    <button class="btn-action btn-secondary">Change Password</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
 
-        <section class="pending-reports">
-            <h2>Pending User Reports</h2>
-            <div class="reports-list">
-                <div class="report-item">
-                    <img src="user-avatar.png" alt="User Avatar" class="user-avatar">
-                    <div class="report-content">
-                        <h4>Chirath Kavidu (Cook)</h4>
-                        <p>Reported for hygiene issues</p>
-                    </div>
-                    <div class="actions">
-                        <button class="review">Review</button>
-                        <button class="warn">Warn</button>
-                        <button class="ban">Ban</button>
-                    </div>
-                </div>
-                <div class="report-item">
-                    <img src="user-avatar.png" alt="User Avatar" class="user-avatar">
-                    <div class="report-content">
-                        <h4>Radeesh (Customer)</h4>
-                        <p>Reported for inappropriate behavior</p>
-                    </div>
-                    <div class="actions">
-                        <button class="review">Review</button>
-                        <button class="warn">Warn</button>
-                        <button class="ban">Ban</button>
-                    </div>
+                <div class="pagination">
+                    <button>Previous</button>
+                    <button class="active">1</button>
+                    <button>2</button>
+                    <button>3</button>
+                    <button>Next</button>
                 </div>
             </div>
-        </section>
 
-        <div class="bottom-grid">
-            <section class="calendar">
-                <h2>System Maintenance Calendar</h2>
-                <div class="calendar-grid">
-                    <div class="calendar-header">
-                        <div>Sun</div>
-                        <div>Mon</div>
-                        <div>Tue</div>
-                        <div>Wed</div>
-                        <div>Thu</div>
-                        <div>Fri</div>
-                        <div>Sat</div>
-                    </div>
-                    <div class="calendar-days">
-                        <div>1</div>
-                        <div>2</div>
-                        <div>3</div>
-                        <div>4</div>
-                        <div>5</div>
-                        <div>6</div>
-                        <div>7</div>
-                        <div>8</div>
-                        <div>9</div>
-                        <div>10</div>
-                        <div>11</div>
-                        <div>12</div>
-                        <div>13</div>
-                        <div>14</div>
-                        <div class="maintenance">15</div>
-                        <div>16</div>
-                        <div>17</div>
-                        <div>18</div>
-                        <div>19</div>
-                        <div class="maintenance">20</div>
-                        <div>21</div>
-                        <div>22</div>
-                        <div>23</div>
-                        <div>24</div>
-                        <div>25</div>
-                        <div>26</div>
-                        <div>27</div>
-                        <div>28</div>
-                        <div>29</div>
-                        <div>30</div>
-                        <div>31</div>
-                    </div>
+            <!-- Cooks Tab -->
+            <div class="tab-content">
+                <div class="table-controls">
+                    <input type="text" class="search-box" placeholder="Search cooks...">
+                    <button class="btn-primary">Add Cook</button>
                 </div>
-            </section>
 
-            <section class="complaints">
-                <h2>Recent Complaints</h2>
-                <div class="complaints-list">
-                    <div class="complaint-item resolved">
-                        <h4>Order #1247 - Cold Food</h4>
-                        <p>Customer: Mike Johnson</p>
-                    </div>
-                    <div class="complaint-item pending">
-                        <h4>Late Delivery - Order #1251</h4>
-                        <p>Customer: Emma Davis</p>
-                    </div>
-                    <div class="complaint-item pending">
-                        <h4>Wrong Order - Order #1249</h4>
-                        <p>Customer: Alex Chan</p>
-                    </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Profile</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Business Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Hygiene Status</th>
+                            <th>Rating</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>C001</td>
+                            <td><img src="/placeholder.svg?height=40&width=40" alt="Profile" class="profile-img"></td>
+                            <td>Mario</td>
+                            <td>Rossi</td>
+                            <td>Mario's Kitchen</td>
+                            <td>mario@kitchen.com</td>
+                            <td>(555) 111-2222</td>
+                            <td><span class="status-badge status-active">Approved</span></td>
+                            <td><span class="rating">★★★★☆ 4.2</span></td>
+                            <td>$1,250.00</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-action btn-edit">Edit</button>
+                                    <button class="btn-action btn-delete">Delete</button>
+                                    <button class="btn-action btn-secondary">Ban</button>
+                                    <button class="btn-action btn-secondary">Change Password</button>
+                                    <button class="btn-action btn-edit">View Meals</button>
+                                    <button class="btn-action btn-secondary">PHI Report</button>
+                                    <button class="btn-action btn-secondary">View Ratings</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="pagination">
+                    <button>Previous</button>
+                    <button class="active">1</button>
+                    <button>2</button>
+                    <button>3</button>
+                    <button>Next</button>
                 </div>
-            </section>
-        </div>
-    </main>
+            </div>
 
-    <footer>
-        <p>2025 HomePlate, All rights reserved</p>
-    </footer>
+            <!-- Delivery Agents Tab -->
+            <div class="tab-content">
+                <div class="table-controls">
+                    <input type="text" class="search-box" placeholder="Search delivery agents...">
+                    <button class="btn-primary">Add Delivery Agent</button>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Profile</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Balance</th>
+                            <th>Rating</th>
+                            <th>Vehicle Info</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>D001</td>
+                            <td><img src="/placeholder.svg?height=40&width=40" alt="Profile" class="profile-img"></td>
+                            <td>Alex</td>
+                            <td>Johnson</td>
+                            <td>alex.j@delivery.com</td>
+                            <td>(555) 333-4444</td>
+                            <td>$850.00</td>
+                            <td><span class="rating">★★★★★ 4.8</span></td>
+                            <td>Motorcycle - ABC123</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-action btn-edit">Edit</button>
+                                    <button class="btn-action btn-delete">Delete</button>
+                                    <button class="btn-action btn-secondary">Ban</button>
+                                    <button class="btn-action btn-secondary">Change Password</button>
+                                    <button class="btn-action btn-edit">View Vehicles</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="pagination">
+                    <button>Previous</button>
+                    <button class="active">1</button>
+                    <button>2</button>
+                    <button>3</button>
+                    <button>Next</button>
+                </div>
+            </div>
+        </main>
+    </div>
 </body>
 </html>
