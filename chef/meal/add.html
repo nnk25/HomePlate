@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Meal - Chef Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px; /* increased max-width for two-column layout */
+            margin: 0 auto;
+            padding: 20px 60px;
+            min-height: 100vh;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: grid; /* added grid layout for two columns */
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        /* added column styling */
+        .form-column {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-column:first-child {
+            border-right: 1px solid #e9ecef;
+        }
+
+        .form-section {
+            padding: 30px;
+            border-bottom: 1px solid #e9ecef;
+            flex: 1;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        /* updated form actions to span both columns */
+        .form-actions {
+            padding: 30px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 16px;
+            justify-content: flex-end;
+            grid-column: 1 / -1;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 12px;
+            color: #3BB44A;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3BB44A;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 12px center;
+            background-repeat: no-repeat;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        .photo-upload {
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: border-color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .photo-upload:hover {
+            border-color: #3BB44A;
+        }
+
+        .photo-upload.dragover {
+            border-color: #3BB44A;
+            background-color: #f0f9f0;
+        }
+
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 16px;
+            color: #9ca3af;
+        }
+
+        .upload-text {
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .upload-subtext {
+            color: #9ca3af;
+            font-size: 0.875rem;
+        }
+
+        .photo-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .preview-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #e9ecef;
+        }
+
+        .preview-item.cover {
+            border-color: #3BB44A;
+        }
+
+        .preview-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-actions {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: flex;
+            gap: 4px;
+        }
+
+        .preview-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            border-radius: 4px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cover-badge {
+            position: absolute;
+            bottom: 4px;
+            left: 4px;
+            background: #3BB44A;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .price-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .currency-input {
+            position: relative;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .currency-input .form-input {
+            padding-left: 40px;
+        }
+
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0;
+        }
+
+        .toggle-label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: #d1d5db;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: #3BB44A;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(24px);
+        }
+
+        .addon-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .addon-item:last-child {
+            border-bottom: none;
+        }
+
+        .addon-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: #3BB44A;
+        }
+
+        .addon-name {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .addon-price {
+            width: 100px;
+            padding: 8px 12px;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .add-addon-btn {
+            background: none;
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 12px;
+            width: 100%;
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .add-addon-btn:hover {
+            border-color: #3BB44A;
+            color: #3BB44A;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: #3BB44A;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2a8f37;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #6b7280;
+            border: 2px solid #e9ecef;
+        }
+
+        .btn-secondary:hover {
+            border-color: #d1d5db;
+            color: #374151;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 8px;
+            cursor: help;
+        }
+
+        .tooltip-icon {
+            width: 16px;
+            height: 16px;
+            color: #9ca3af;
+        }
+
+        .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: #374151;
+            color: white;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            font-size: 0.875rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.875rem;
+            margin-top: 4px;
+        }
+
+        .form-input.error {
+            border-color: #dc2626;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 20px;
+            }
+
+            /* stack columns on mobile */
+            .form-card {
+                grid-template-columns: 1fr;
+            }
+
+            .form-column:first-child {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .form-section {
+                padding: 20px;
+            }
+
+            .price-group {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                padding: 20px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .addon-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+
+            .addon-price {
+                width: 100%;
+            }
+
+            .days-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px 15px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .photo-preview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .days-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Added styles for days of the week checkboxes */
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .day-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .day-checkbox:hover {
+            border-color: #3BB44A;
+            background: #f0f9f0;
+        }
+
+        .day-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #3BB44A;
+            margin: 0;
+        }
+
+        .day-checkbox input[type="checkbox"]:checked + .day-label {
+            color: #3BB44A;
+            font-weight: 500;
+        }
+
+        .day-checkbox:has(input:checked) {
+            border-color: #3BB44A;
+            background: #f0f9f0;
+        }
+
+        .day-label {
+            font-size: 0.95rem;
+            color: #333;
+            transition: color 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Add New Meal</h1>
+            <p>Create and publish a new dish to your menu</p>
+        </div>
+
+        <form class="form-card" id="addMealForm">
+            <!-- Left Column -->
+            <div class="form-column">
+                <!-- Meal Details Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <h2 class="section-title">Meal Details</h2>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="dishName">
+                            Dish Name *
+                            <span class="tooltip">
+                                <svg class="tooltip-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span class="tooltip-text">Choose a catchy name that describes your dish</span>
+                            </span>
+                        </label>
+                        <input type="text" id="dishName" class="form-input" placeholder="e.g., Grandma's Chicken Tikka Masala" required>
+                        <div class="error-message" id="dishNameError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="description">
+                            Description *
+                            <span class="tooltip">
+                                <svg class="tooltip-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span class="tooltip-text">Great description makes your dish more appealing to customers</span>
+                            </span>
+                        </label>
+                        <textarea id="description" class="form-input form-textarea" placeholder="Describe your dish, ingredients, cooking style, and what makes it special..." required></textarea>
+                        <div class="error-message" id="descriptionError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="category">Category *</label>
+                        <select id="category" class="form-input form-select" required>
+                            <option value="">Select a category</option>
+                            <option value="appetizers">Appetizers</option>
+                            <option value="main-course">Main Course</option>
+                            <option value="dessert">Dessert</option>
+                            <option value="vegan">Vegan</option>
+                            <option value="drinks">Drinks</option>
+                            <option value="snacks">Snacks</option>
+                            <option value="breakfast">Breakfast</option>
+                        </select>
+                        <div class="error-message" id="categoryError"></div>
+                    </div>
+                </div>
+
+                <!-- Photos Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <h2 class="section-title">Photos</h2>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Upload Dish Photos *</label>
+                        <div class="photo-upload" id="photoUpload">
+                            <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                            <div class="upload-text">Drag and drop photos here, or click to browse</div>
+                            <div class="upload-subtext">PNG, JPG up to 5MB each</div>
+                            <input type="file" id="photoInput" multiple accept="image/*" style="display: none;">
+                        </div>
+                        <div class="photo-preview" id="photoPreview"></div>
+                        <div class="error-message" id="photoError"></div>
+                    </div>
+                </div>
+
+                <!-- Pricing Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                        </svg>
+                        <h2 class="section-title">Pricing</h2>
+                    </div>
+
+                    <div class="price-group">
+                        <div class="form-group">
+                            <label class="form-label" for="basePrice">Base Price *</label>
+                            <div class="currency-input">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="basePrice" class="form-input" placeholder="0.00" step="0.01" min="0" required>
+                            </div>
+                            <div class="error-message" id="basePriceError"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="discountPrice">Discounted Price (Optional)</label>
+                            <div class="currency-input">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="discountPrice" class="form-input" placeholder="0.00" step="0.01" min="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="servingSize">Serving Size / Portion Info</label>
+                        <input type="text" id="servingSize" class="form-input" placeholder="e.g., Serves 2-3 people, 500g portion">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="form-column">
+                <!-- Availability Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <h2 class="section-title">Availability</h2>
+                    </div>
+
+                    <div class="toggle-group">
+                        <span class="toggle-label">Available for Orders</span>
+                        <div class="toggle-switch active" id="availabilityToggle">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Available Days *</label>
+                        <div class="days-grid">
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="availableDays" value="monday" checked>
+                                <span class="day-label">Monday</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="availableDays" value="tuesday" checked>
+                                <span class="day-label">Tuesday</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="availableDays" value="wednesday" checked>
+                                <span class="day-label">Wednesday</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="availableDays" value="thursday" checked>
+                                <span class="day-label">Thursday</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="availableDays" value="friday" checked>
+                                <span class="day-label">Friday</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="availableDays" value="saturday">
+                                <span class="day-label">Saturday</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="availableDays" value="sunday">
+                                <span class="day-label">Sunday</span>
+                            </label>
+                        </div>
+                        <div class="error-message" id="availableDaysError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="schedule">Special Schedule (Optional)</label>
+                        <input type="text" id="schedule" class="form-input" placeholder="e.g., Weekends only, Available after 5 PM">
+                    </div>
+                </div>
+
+                <!-- Add-ons Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        <h2 class="section-title">Add-ons / Extras (Optional)</h2>
+                    </div>
+
+                    <div id="addonsList">
+                        <div class="addon-item">
+                            <input type="checkbox" class="addon-checkbox" checked>
+                            <input type="text" class="addon-name" placeholder="Add-on name (e.g., Extra Cheese)" value="Extra Cheese">
+                            <input type="number" class="addon-price" placeholder="Price" step="0.01" min="0" value="2.50">
+                        </div>
+                        <div class="addon-item">
+                            <input type="checkbox" class="addon-checkbox" checked>
+                            <input type="text" class="addon-name" placeholder="Add-on name (e.g., Spicy Sauce)" value="Spicy Sauce">
+                            <input type="number" class="addon-price" placeholder="Price" step="0.01" min="0" value="1.00">
+                        </div>
+                    </div>
+
+                    <button type="button" class="add-addon-btn" id="addAddonBtn">
+                        + Add Another Add-on
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary">Save as Draft</button>
+                <button type="submit" class="btn btn-primary">Save & Publish</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Photo upload functionality
+        const photoUpload = document.getElementById('photoUpload');
+        const photoInput = document.getElementById('photoInput');
+        const photoPreview = document.getElementById('photoPreview');
+        let uploadedPhotos = [];
+        let coverImageIndex = 0;
+
+        photoUpload.addEventListener('click', () => photoInput.click());
+        photoUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            photoUpload.classList.add('dragover');
+        });
+        photoUpload.addEventListener('dragleave', () => {
+            photoUpload.classList.remove('dragover');
+        });
+        photoUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            photoUpload.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        photoInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        uploadedPhotos.push({
+                            file: file,
+                            url: e.target.result,
+                            name: file.name
+                        });
+                        renderPhotoPreview();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        function renderPhotoPreview() {
+            photoPreview.innerHTML = '';
+            uploadedPhotos.forEach((photo, index) => {
+                const previewItem = document.createElement('div');
+                previewItem.className = `preview-item ${index === coverImageIndex ? 'cover' : ''}`;
+                previewItem.innerHTML = `
+                    <img src="${photo.url}" alt="${photo.name}" class="preview-image">
+                    <div class="preview-actions">
+                        <button type="button" class="preview-btn" onclick="setCoverImage(${index})" title="Set as cover">
+                            <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="preview-btn" onclick="removePhoto(${index})" title="Remove">
+                            <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                    ${index === coverImageIndex ? '<div class="cover-badge">Cover</div>' : ''}
+                `;
+                photoPreview.appendChild(previewItem);
+            });
+        }
+
+        function setCoverImage(index) {
+            coverImageIndex = index;
+            renderPhotoPreview();
+        }
+
+        function removePhoto(index) {
+            uploadedPhotos.splice(index, 1);
+            if (coverImageIndex >= uploadedPhotos.length) {
+                coverImageIndex = Math.max(0, uploadedPhotos.length - 1);
+            }
+            renderPhotoPreview();
+        }
+
+        // Toggle switch functionality
+        const availabilityToggle = document.getElementById('availabilityToggle');
+        availabilityToggle.addEventListener('click', () => {
+            availabilityToggle.classList.toggle('active');
+        });
+
+        // Add-ons functionality
+        const addAddonBtn = document.getElementById('addAddonBtn');
+        const addonsList = document.getElementById('addonsList');
+
+        addAddonBtn.addEventListener('click', () => {
+            const addonItem = document.createElement('div');
+            addonItem.className = 'addon-item';
+            addonItem.innerHTML = `
+                <input type="checkbox" class="addon-checkbox" checked>
+                <input type="text" class="addon-name" placeholder="Add-on name">
+                <input type="number" class="addon-price" placeholder="Price" step="0.01" min="0">
+            `;
+            addonsList.appendChild(addonItem);
+        });
+
+        // Form validation
+        const form = document.getElementById('addMealForm');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            let isValid = true;
+            const requiredFields = [
+                { id: 'dishName', message: 'Dish name is required' },
+                { id: 'description', message: 'Description is required' },
+                { id: 'category', message: 'Please select a category' },
+                { id: 'basePrice', message: 'Base price is required' }
+            ];
+
+            // Clear previous errors
+            document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+            document.querySelectorAll('.form-input').forEach(el => el.classList.remove('error'));
+
+            // Validate required fields
+            requiredFields.forEach(field => {
+                const input = document.getElementById(field.id);
+                const errorEl = document.getElementById(field.id + 'Error');
+                
+                if (!input.value.trim()) {
+                    input.classList.add('error');
+                    errorEl.textContent = field.message;
+                    isValid = false;
+                }
+            });
+
+            // Validate photos
+            if (uploadedPhotos.length === 0) {
+                document.getElementById('photoError').textContent = 'At least one photo is required';
+                isValid = false;
+            }
+
+            // Validate available days
+            const checkedDays = document.querySelectorAll('input[name="availableDays"]:checked');
+            if (checkedDays.length === 0) {
+                document.getElementById('availableDaysError').textContent = 'Please select at least one day';
+                isValid = false;
+            }
+
+            if (isValid) {
+                // Form is valid, show success message
+                alert('Meal saved and published successfully!');
+                // Here you would typically submit the form data to your server
+            }
+        });
+
+        // Real-time validation
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('blur', () => {
+                const errorEl = document.getElementById(input.id + 'Error');
+                if (input.hasAttribute('required') && !input.value.trim()) {
+                    input.classList.add('error');
+                    if (errorEl) errorEl.textContent = `${input.previousElementSibling.textContent.replace('*', '').trim()} is required`;
+                } else {
+                    input.classList.remove('error');
+                    if (errorEl) errorEl.textContent = '';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

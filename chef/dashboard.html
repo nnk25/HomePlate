@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chef Orders Management - HomeMade Delivery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 60px;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 24px 0;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 32px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .notification-bell {
+            position: relative;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .notification-bell:hover {
+            background: #e9ecef;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .sort-dropdown {
+            padding: 12px 16px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .filter-tab {
+            padding: 12px 20px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .filter-tab.active {
+            background: #3BB44A;
+            color: white;
+            border-color: #3BB44A;
+        }
+
+        .filter-tab:hover:not(.active) {
+            background: #f8f9fa;
+        }
+
+        /* Search Bar */
+        .search-container {
+            margin-bottom: 32px;
+        }
+
+        .search-bar {
+            width: 100%;
+            max-width: 400px;
+            padding: 16px 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            font-size: 16px;
+            background: white;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: #3BB44A;
+            box-shadow: 0 0 0 3px rgba(59, 180, 74, 0.1);
+        }
+
+        /* New Order Alert */
+        .new-order-alert {
+            background: linear-gradient(135deg, #3BB44A, #2d8f3a);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .new-order-alert.hidden {
+            display: none;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Orders Grid */
+        .orders-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .orders-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .column-header {
+            background: #f8f9fa;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border-left: 4px solid #3BB44A;
+            margin-bottom: 20px;
+        }
+
+        .column-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+
+        .column-subtitle {
+            font-size: 14px;
+            color: #666;
+            margin: 4px 0 0 0;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #e9ecef;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .order-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .order-card.new-order {
+            border-color: #3BB44A;
+            box-shadow: 0 0 0 2px rgba(59, 180, 74, 0.1);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .order-id {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .order-time {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-in-progress {
+            background: #cce5ff;
+            color: #0066cc;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-ready {
+            background: #add8e6;
+            color: #004085;
+        }
+
+        .customer-info {
+            margin-bottom: 16px;
+        }
+
+        .customer-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .delivery-address {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .order-summary {
+            margin-bottom: 20px;
+        }
+
+        .meal-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .meal-item:last-child {
+            border-bottom: none;
+        }
+
+        .meal-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .meal-quantity {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-top: 16px;
+            border-top: 2px solid #f8f9fa;
+        }
+
+        .total-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .total-amount {
+            font-size: 20px;
+            font-weight: 700;
+            color: #3BB44A;
+        }
+
+        .order-actions {
+            display: none;
+        }
+
+        .action-btn {
+            display: none;
+        }
+
+        .btn-accept,
+        .btn-prepared,
+        .btn-cancel,
+        .btn-secondary {
+            display: none;
+        }
+
+        /* Order Details Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6c757d;
+            padding: 4px;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .detail-section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 24px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #dee2e6;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #3BB44A;
+        }
+
+        .timeline-item.pending::before {
+            background: #ffc107;
+        }
+
+        .timeline-item.completed::before {
+            background: #3BB44A;
+        }
+
+        .timeline-item.ready::before {
+            background: #add8e6;
+        }
+
+        .timeline-item.cancelled::before {
+            background: #dc3545;
+        }
+
+        .timeline-time {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 4px;
+        }
+
+        .timeline-text {
+            font-weight: 500;
+            color: #333;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-illustration {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 24px;
+            background: #f8f9fa;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            color: #dee2e6;
+        }
+
+        .empty-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .empty-text {
+            font-size: 16px;
+            color: #6c757d;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 20px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .header-actions {
+                justify-content: space-between;
+            }
+
+            .filter-tabs {
+                gap: 4px;
+            }
+
+            .filter-tab {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+            .order-card {
+                padding: 20px;
+            }
+
+            .orders-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .column-header {
+                padding: 12px 16px;
+            }
+            
+            .column-title {
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .order-header {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .order-total {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <h1 class="page-title">Orders</h1>
+                <div class="header-actions">
+                    <div class="notification-bell" onclick="toggleNotifications()">
+                        🔔
+                        <div class="notification-badge">3</div>
+                    </div>
+                    <select class="sort-dropdown" onchange="sortOrders(this.value)">
+                        <option value="newest">Sort by Newest</option>
+                        <option value="oldest">Sort by Oldest</option>
+                        <option value="highest">Sort by Highest Value</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <div class="filter-tab active" onclick="filterOrders('all')">All Orders</div>
+            <div class="filter-tab" onclick="filterOrders('pending')">Pending</div>
+            <div class="filter-tab" onclick="filterOrders('in-progress')">In Progress</div>
+            <div class="filter-tab" onclick="filterOrders('completed')">Completed</div>
+            <div class="filter-tab" onclick="filterOrders('cancelled')">Cancelled</div>
+            <div class="filter-tab" onclick="filterOrders('ready')">Ready</div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <input type="text" class="search-bar" placeholder="Search by customer name or order ID..." oninput="searchOrders(this.value)">
+        </div>
+
+        <!-- New Order Alert -->
+        <div class="new-order-alert" id="newOrderAlert">
+            <div class="alert-icon">🎉</div>
+            <div>
+                <strong>New Order Received!</strong> Order #ORD-2024-001 from Sarah Johnson
+            </div>
+        </div>
+
+        <!-- Orders Grid -->
+        <div class="orders-grid" id="ordersGrid">
+            <!-- Current Orders Column -->
+            <div class="orders-column">
+                <div class="column-header">
+                    <h3 class="column-title">Current Orders</h3>
+                    <p class="column-subtitle">Active orders in progress</p>
+                </div>
+
+                <!-- Order Card 1 - Pending -->
+                <div class="order-card new-order" data-status="pending" onclick="openOrderDetails('ORD-2024-001')">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">#ORD-2024-001</div>
+                            <div class="order-time">2 minutes ago</div>
+                        </div>
+                        <div class="status-badge status-pending">Pending</div>
+                    </div>
+                    
+                    <div class="customer-info">
+                        <div class="customer-name">Sarah Johnson</div>
+                        <div class="delivery-address">123 Oak Street, Downtown...</div>
+                    </div>
+                    
+                    <div class="order-summary">
+                        <div class="meal-item">
+                            <span class="meal-name">Chicken Tikka Masala</span>
+                            <span class="meal-quantity">x2</span>
+                        </div>
+                        <div class="meal-item">
+                            <span class="meal-name">Garlic Naan</span>
+                            <span class="meal-quantity">x3</span>
+                        </div>
+                        <div class="meal-item">
+                            <span class="meal-name">Basmati Rice</span>
+                            <span class="meal-quantity">x1</span>
+                        </div>
+                    </div>
+                    
+                    <div class="order-total">
+                        <span class="total-label">Total</span>
+                        <span class="total-amount">$42.50</span>
+                    </div>
+                </div>
+
+                <!-- Order Card 2 - In Progress -->
+                <div class="order-card" data-status="in-progress" onclick="openOrderDetails('ORD-2024-002')">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">#ORD-2024-002</div>
+                            <div class="order-time">15 minutes ago</div>
+                        </div>
+                        <div class="status-badge status-in-progress">In Progress</div>
+                    </div>
+                    
+                    <div class="customer-info">
+                        <div class="customer-name">Mike Chen</div>
+                        <div class="delivery-address">456 Pine Avenue, Midtown...</div>
+                    </div>
+                    
+                    <div class="order-summary">
+                        <div class="meal-item">
+                            <span class="meal-name">Margherita Pizza</span>
+                            <span class="meal-quantity">x1</span>
+                        </div>
+                        <div class="meal-item">
+                            <span class="meal-name">Caesar Salad</span>
+                            <span class="meal-quantity">x1</span>
+                        </div>
+                    </div>
+                    
+                    <div class="order-total">
+                        <span class="total-label">Total</span>
+                        <span class="total-amount">$28.75</span>
+                    </div>
+                </div>
+
+                <!-- Order Card 3 - Ready -->
+                <div class="order-card" data-status="ready" onclick="openOrderDetails('ORD-2024-004')">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">#ORD-2024-004</div>
+                            <div class="order-time">5 minutes ago</div>
+                        </div>
+                        <div class="status-badge status-ready">Ready</div>
+                    </div>
+                    
+                    <div class="customer-info">
+                        <div class="customer-name">Alex Rodriguez</div>
+                        <div class="delivery-address">321 Cedar Lane, Westside...</div>
+                    </div>
+                    
+                    <div class="order-summary">
+                        <div class="meal-item">
+                            <span class="meal-name">Butter Chicken</span>
+                            <span class="meal-quantity">x1</span>
+                        </div>
+                        <div class="meal-item">
+                            <span class="meal-name">Jasmine Rice</span>
+                            <span class="meal-quantity">x1</span>
+                        </div>
+                    </div>
+                    
+                    <div class="order-total">
+                        <span class="total-label">Total</span>
+                        <span class="total-amount">$24.90</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Past Orders Column -->
+            <div class="orders-column">
+                <div class="column-header">
+                    <h3 class="column-title">Past Orders</h3>
+                    <p class="column-subtitle">Completed and cancelled orders</p>
+                </div>
+
+                <!-- Order Card 4 - Completed -->
+                <div class="order-card" data-status="completed" onclick="openOrderDetails('ORD-2024-003')">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">#ORD-2024-003</div>
+                            <div class="order-time">1 hour ago</div>
+                        </div>
+                        <div class="status-badge status-completed">Completed</div>
+                    </div>
+                    
+                    <div class="customer-info">
+                        <div class="customer-name">Emma Davis</div>
+                        <div class="delivery-address">789 Maple Drive, Uptown...</div>
+                    </div>
+                    
+                    <div class="order-summary">
+                        <div class="meal-item">
+                            <span class="meal-name">Quinoa Buddha Bowl</span>
+                            <span class="meal-quantity">x2</span>
+                        </div>
+                        <div class="meal-item">
+                            <span class="meal-name">Green Smoothie</span>
+                            <span class="meal-quantity">x1</span>
+                        </div>
+                    </div>
+                    
+                    <div class="order-total">
+                        <span class="total-label">Total</span>
+                        <span class="total-amount">$35.20</span>
+                    </div>
+                </div>
+
+                <!-- Order Card 5 - Completed -->
+                <div class="order-card" data-status="completed" onclick="openOrderDetails('ORD-2024-005')">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">#ORD-2024-005</div>
+                            <div class="order-time">2 hours ago</div>
+                        </div>
+                        <div class="status-badge status-completed">Completed</div>
+                    </div>
+                    
+                    <div class="customer-info">
+                        <div class="customer-name">David Kim</div>
+                        <div class="delivery-address">654 Birch Street, Eastside...</div>
+                    </div>
+                    
+                    <div class="order-summary">
+                        <div class="meal-item">
+                            <span class="meal-name">Thai Green Curry</span>
+                            <span class="meal-quantity">x1</span>
+                        </div>
+                        <div class="meal-item">
+                            <span class="meal-name">Coconut Rice</span>
+                            <span class="meal-quantity">x1</span>
+                        </div>
+                    </div>
+                    
+                    <div class="order-total">
+                        <span class="total-label">Total</span>
+                        <span class="total-amount">$31.45</span>
+                    </div>
+                </div>
+
+                <!-- Order Card 6 - Cancelled -->
+                <div class="order-card" data-status="cancelled" onclick="openOrderDetails('ORD-2024-006')">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">#ORD-2024-006</div>
+                            <div class="order-time">3 hours ago</div>
+                        </div>
+                        <div class="status-badge status-cancelled">Cancelled</div>
+                    </div>
+                    
+                    <div class="customer-info">
+                        <div class="customer-name">Lisa Thompson</div>
+                        <div class="delivery-address">987 Elm Avenue, Southside...</div>
+                    </div>
+                    
+                    <div class="order-summary">
+                        <div class="meal-item">
+                            <span class="meal-name">Mediterranean Wrap</span>
+                            <span class="meal-quantity">x2</span>
+                        </div>
+                    </div>
+                    
+                    <div class="order-total">
+                        <span class="total-label">Total</span>
+                        <span class="total-amount">$18.60</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State (hidden by default) -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-illustration">📋</div>
+            <h3 class="empty-title">No new orders right now</h3>
+            <p class="empty-text">You'll see them here as soon as they come in. Take a break and check back soon!</p>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Order Details</h2>
+                <button class="close-btn" onclick="closeOrderDetails()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h3 class="section-title">Order Information</h3>
+                    <p><strong>Order ID:</strong> #ORD-2024-001</p>
+                    <p><strong>Customer:</strong> Sarah Johnson</p>
+                    <p><strong>Phone:</strong> (555) 123-4567</p>
+                    <p><strong>Delivery Address:</strong> 123 Oak Street, Downtown, City 12345</p>
+                    <p><strong>Special Instructions:</strong> Please ring the doorbell twice. Leave at door if no answer.</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="section-title">Order Items</h3>
+                    <div class="meal-item">
+                        <span class="meal-name">Chicken Tikka Masala</span>
+                        <span class="meal-quantity">x2 - $24.00</span>
+                    </div>
+                    <div class="meal-item">
+                        <span class="meal-name">Garlic Naan</span>
+                        <span class="meal-quantity">x3 - $12.00</span>
+                    </div>
+                    <div class="meal-item">
+                        <span class="meal-name">Basmati Rice</span>
+                        <span class="meal-quantity">x1 - $4.50</span>
+                    </div>
+                    <div class="order-total">
+                        <span class="total-label">Subtotal: $40.50</span>
+                    </div>
+                    <div class="order-total">
+                        <span class="total-label">Delivery Fee: $2.00</span>
+                    </div>
+                    <div class="order-total">
+                        <span class="total-label"><strong>Total: $42.50</strong></span>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="section-title">Driver Information</h3>
+                    <p><strong>Driver:</strong> Alex Rodriguez</p>
+                    <p><strong>Phone:</strong> (555) 987-6543</p>
+                    <p><strong>ETA:</strong> 25 minutes</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="section-title">Order Timeline</h3>
+                    <div class="timeline">
+                        <div class="timeline-item completed">
+                            <div class="timeline-time">2:30 PM</div>
+                            <div class="timeline-text">Order placed</div>
+                        </div>
+                        <div class="timeline-item completed">
+                            <div class="timeline-time">2:32 PM</div>
+                            <div class="timeline-text">Order accepted by chef</div>
+                        </div>
+                        <div class="timeline-item pending">
+                            <div class="timeline-time">Pending</div>
+                            <div class="timeline-text">Food preparation</div>
+                        </div>
+                        <div class="timeline-item pending">
+                            <div class="timeline-time">Pending</div>
+                            <div class="timeline-text">Ready for pickup</div>
+                        </div>
+                        <div class="timeline-item pending">
+                            <div class="timeline-time">Pending</div>
+                            <div class="timeline-text">Out for delivery</div>
+                        </div>
+                        <div class="timeline-item pending">
+                            <div class="timeline-time">Pending</div>
+                            <div class="timeline-text">Delivered</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Filter functionality
+        function filterOrders(status) {
+            const tabs = document.querySelectorAll('.filter-tab');
+            const orders = document.querySelectorAll('.order-card');
+            const emptyState = document.getElementById('emptyState');
+            const ordersGrid = document.getElementById('ordersGrid');
+            
+            // Update active tab
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            let visibleCount = 0;
+            
+            orders.forEach(order => {
+                const orderStatus = order.dataset.status;
+                if (status === 'all' || orderStatus === status) {
+                    order.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    order.style.display = 'none';
+                }
+            });
+            
+            // Show/hide empty state
+            if (visibleCount === 0) {
+                ordersGrid.style.display = 'none';
+                emptyState.style.display = 'block';
+            } else {
+                ordersGrid.style.display = 'grid';
+                emptyState.style.display = 'none';
+            }
+        }
+
+        // Search functionality
+        function searchOrders(query) {
+            const orders = document.querySelectorAll('.order-card');
+            const emptyState = document.getElementById('emptyState');
+            const ordersGrid = document.getElementById('ordersGrid');
+            let visibleCount = 0;
+            
+            orders.forEach(order => {
+                const orderId = order.querySelector('.order-id').textContent.toLowerCase();
+                const customerName = order.querySelector('.customer-name').textContent.toLowerCase();
+                
+                if (orderId.includes(query.toLowerCase()) || customerName.includes(query.toLowerCase())) {
+                    order.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    order.style.display = 'none';
+                }
+            });
+            
+            // Show/hide empty state
+            if (visibleCount === 0 && query.length > 0) {
+                ordersGrid.style.display = 'none';
+                emptyState.style.display = 'block';
+                emptyState.querySelector('.empty-title').textContent = 'No orders found';
+                emptyState.querySelector('.empty-text').textContent = `No orders match "${query}". Try searching with a different term.`;
+            } else {
+                ordersGrid.style.display = 'grid';
+                emptyState.style.display = 'none';
+                emptyState.querySelector('.empty-title').textContent = 'No new orders right now';
+                emptyState.querySelector('.empty-text').textContent = "You'll see them here as soon as they come in. Take a break and check back soon!";
+            }
+        }
+
+        // Sort functionality
+        function sortOrders(sortBy) {
+            const ordersGrid = document.getElementById('ordersGrid');
+            const orders = Array.from(ordersGrid.querySelectorAll('.order-card'));
+            
+            orders.sort((a, b) => {
+                if (sortBy === 'newest') {
+                    // Sort by time (newest first)
+                    return 0; // Already in correct order
+                } else if (sortBy === 'oldest') {
+                    // Sort by time (oldest first)
+                    return 0; // Reverse order
+                } else if (sortBy === 'highest') {
+                    // Sort by total amount
+                    const amountA = parseFloat(a.querySelector('.total-amount').textContent.replace('$', ''));
+                    const amountB = parseFloat(b.querySelector('.total-amount').textContent.replace('$', ''));
+                    return amountB - amountA;
+                }
+            });
+            
+            // Re-append sorted orders
+            orders.forEach(order => ordersGrid.appendChild(order));
+        }
+
+        // Modal functionality
+        function openOrderDetails(orderId) {
+            const modal = document.getElementById('orderModal');
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeOrderDetails() {
+            const modal = document.getElementById('orderModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Notification functionality
+        function toggleNotifications() {
+            alert('Notification settings opened!');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('orderModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeOrderDetails();
+            }
+        });
+
+        // Hide new order alert after 5 seconds
+        setTimeout(() => {
+            const alert = document.getElementById('newOrderAlert');
+            alert.style.opacity = '0';
+            setTimeout(() => {
+                alert.classList.add('hidden');
+            }, 300);
+        }, 5000);
+
+        // Simulate real-time updates
+        setInterval(() => {
+            // In a real application, this would check for new orders via WebSocket or polling
+            console.log('Checking for new orders...');
+        }, 30000);
+    </script>
+</body>
+</html>

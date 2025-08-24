@@ -21,6 +21,27 @@
                     document.querySelectorAll(".form-container")[1].style.display="";
                     document.getElementById("password").style.display = "none";
                     document.getElementById("error").innerText = "User not found! Create an account now.";
+                    const cpassword = document.getElementById("cpassword").value
+                    if(cpassword) {
+
+                        const confirmPassword = document.getElementById("cpassword2").value;
+                        if(cpassword == confirmPassword) {
+                            fetch('../api/auth/register/', 
+                                {method: "POST", 
+                                body: JSON.stringify({email: username, password: password})
+                                }
+                            )
+                                .then((res) => {
+                                    if(!res.ok) throw new Error("Registration failed.")
+                                        return res.json()
+                                })
+                                .then(data => {
+                                    window.location.href= "../feed"
+                                })
+                        } else {
+                    document.getElementById("error").innerText = "Passwords don't match";
+                        }
+                    }
                 } else {
                     document.getElementById("error").innerText = "";
                     document.getElementById("password").style.display = "";
@@ -33,7 +54,10 @@
                             body: JSON.stringify({ email: username, password: password })
                         })
                         .then(res => {
-                            if (!res.ok) throw new Error("Login failed");
+                            document.getElementById("error").innerText = "Incorrect password";
+                            if (!res.ok) {throw new Error("Login failed");
+                            }
+
                             return res.json();
                         })
                         .then(data => {
@@ -66,8 +90,8 @@
                 <input type="text" placeholder="Username/Email" id="username" value=""/><br>
                 <input type="text" style="display:none" placeholder="Password" id="password" value=""/><br>
                 <div class="form-container" style="display: none;">
-                    <input type="password" id="" placeholder="Password">
-                    <input type="password" id="" placeholder="Confirm Password">
+                    <input type="password" id="cpassword" placeholder="Password">
+                    <input type="password" id="cpassword2" placeholder="Confirm Password">
                 </div>
                 <div id="error"></div>
                 <button class="login-btn" onClick={login()}>Login</button><br>
