@@ -41,16 +41,12 @@
         .sidebar-nav a {
             display: block;
             padding: 12px 20px;
-            color: #6c757d;
             text-decoration: none;
-            transition: all 0.3s ease;
+            color: #333;
+            transition: background-color 0.2s;
         }
 
-        .sidebar-nav a:hover {
-            background-color: #e9ecef;
-            color: #3BB44A;
-        }
-
+        .sidebar-nav a:hover,
         .sidebar-nav a.active {
             background-color: #3BB44A;
             color: white;
@@ -70,8 +66,8 @@
 
         .page-title {
             font-size: 32px;
-            font-weight: 600;
-            color: black;
+            font-weight: bold;
+            color: #333;
         }
 
         /* Controls Section */
@@ -470,9 +466,9 @@
             <ul class="sidebar-nav">
                 <li><a href="index.php">Users</a></li>
                 <li><a href="category.php" class="active">Categories</a></li>
-                <li><a href="#complaints">Complaints</a></li>
-                <li><a href="#orders">Orders</a></li>
-                <li><a href="#settings">Settings</a></li>
+                <li><a href="complaints.php">Complaints</a></li>
+                <li><a href="orders.php">Orders</a></li>
+                <li><a href="settings.php">Settings</a></li>
             </ul>
         </nav>
 
