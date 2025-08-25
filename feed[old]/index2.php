@@ -5,16 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HomePlate-browse</title>
     <link rel="stylesheet" href="../assets/css/vars.css">
+    <!--<link rel="stylesheet" href="../assets/css/styles3.css">-->
+    <link rel="stylesheet" href="../assets/css/browse-meals.css">
 </head>
 <body>
     <div class="meal-browse-body">
         <?php include '../includes/components/searchnav.php' ?>
         <div class="meal-categories">
-            <div class="nav-left"></div>
+            <div class="navigate"><img src="../assets/img/Customer/index page/arrow-back.png" alt="navigate-left" class="navigate-icon"></div>
             <div class="category">
                 <div class="meal-category">
                     <div class="meal-icon">
-                        <img src="../assets/img/Customer/index page/main-meal.png" alt="Main meals">
+                        <img src="../assets/img/Customer/index page/main-meal.png" alt="Main meals" class="meal-icon-icon">
                     </div>
                     <div class="category-name">
                         <p class="category-name--">Main meals</p>
@@ -22,7 +24,7 @@
                 </div>
                 <div class="meal-category">
                     <div class="meal-icon">
-                        <img src="../assets/img/Customer/index page/bread-items.png" alt="Main meals">
+                        <img src="../assets/img/Customer/index page/bread-items.png" alt="Main meals" class="meal-icon-icon">
                     </div>
                     <div class="category-name">
                         <p class="category-name--">Breads</p>
@@ -30,7 +32,7 @@
                 </div>
                 <div class="meal-category">
                     <div class="meal-icon">
-                        <img src="../assets/img/Customer/index page/tea-time.png" alt="Main meals">
+                        <img src="../assets/img/Customer/index page/tea-time.png" alt="Main meals" class="meal-icon-icon">
                     </div>
                     <div class="category-name">
                         <p class="category-name--">Tea time</p>
@@ -38,7 +40,7 @@
                 </div>
                 <div class="meal-category">
                     <div class="meal-icon">
-                        <img src="../assets/img/Customer/index page/dessert.png" alt="Main meals">
+                        <img src="../assets/img/Customer/index page/dessert.png" alt="Main meals" class="meal-icon-icon">
                     </div>
                     <div class="category-name">
                         <p class="category-name--">Desserts</p>
@@ -46,14 +48,14 @@
                 </div>
                 <div class="meal-category">
                     <div class="meal-icon">
-                        <img src="../assets/img/Customer/index page/sweets.png" alt="Main meals">
+                        <img src="../assets/img/Customer/index page/sweets.png" alt="Main meals" class="meal-icon-icon">
                     </div>
                     <div class="category-name">
                         <p class="category-name--">Sweets</p>
                     </div>
                 </div>
             </div>
-            <div class="nav-right"></div>
+            <div class="navigate"><img src="../assets/img/Customer/index page/forward-arrow.png" alt="navigate-right" class="navigate-icon"></div>
         </div>
         <div class="filters">
             <div class="delivery-filter">
@@ -63,7 +65,7 @@
         </div>
         <div class="notice-board">
             <div class="note">
-                <div class="note-title"><h2 class="note-title-title">Taste Home Today</h2></div>
+                <div class="note-title"><p class="note-title-title">Taste Home <br>Today</p></div>
                 <div class="note-subnote"><p class="note-subnote-subnote">Bringing the flavors of your best neighborhood's best home cooks, fresh and full of love.</p></div>
             </div>
             <div class="offers">
@@ -284,6 +286,12 @@
                 <div class="profiles-feed">
                     <div class="nav-profiles"></div>
                     <div class="chefs-profiles-profiles">
+                        <div class="chef-profile">
+                            <div class="chef-profile-image"><img src="../assets/img/Customer/index page/chef.jpg" alt="Chef profile image"></div>
+                            <div class="chef-profile-name"><h5 class="chef-profile-name-name">Chef. Niggar John</h5></div>
+                            <div class="chef-profile-rating"><img src="../assets/img/Customer/index page/rating-star.png" alt="Star"><h6 class="chef-profile-rating-rating">4.7(100+)</h6></div>
+                            <div class="check-chef-profile"><button type="button" class="check-chef-profile-check"><p>See Profile</p></button></div>
+                        </div>
                         <div class="chef-profile">
                             <div class="chef-profile-image"><img src="../assets/img/Customer/index page/chef.jpg" alt="Chef profile image"></div>
                             <div class="chef-profile-name"><h5 class="chef-profile-name-name">Chef. Niggar John</h5></div>
