@@ -1,3 +1,4 @@
+<?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -540,22 +541,7 @@
     
 </head>
 <body>
-    <!-- Header
-    <header class="header">
-        <div class="container">
-            <div class="header-content">
-                <div class="logo">HomeMade</div>
-                <nav>
-                    <ul class="nav-links">
-                        <li><a href="#home">Home</a></li>
-                        <li><a href="#explore">Explore</a></li>
-                        <li><a href="#orders">Orders</a></li>
-                        <li><a href="#profile">Profile</a></li>
-                    </ul>
-                </nav>
-            </div>
-        </div>
-    </header> -->
+
     <?php
         include '../../includes/components/searchnav.php';
     ?>

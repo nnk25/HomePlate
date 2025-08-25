@@ -21,7 +21,6 @@
             </div>
             <div class="navbar-button-section">
                 <img class="nav-cart" src="../assets/img/icons/cart.svg" alt="">
-                <a href="/homeplate/register">
                 <?php
                     require_once __DIR__.'/../Auth.php';
                     $auth = new Auth();
