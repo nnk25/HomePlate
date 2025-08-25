@@ -537,9 +537,10 @@
             }
         }
     </style>
+    
 </head>
 <body>
-    <!-- Header -->
+    <!-- Header
     <header class="header">
         <div class="container">
             <div class="header-content">
@@ -554,7 +555,10 @@
                 </nav>
             </div>
         </div>
-    </header>
+    </header> -->
+    <?php
+        include '../../includes/components/searchnav.php';
+    ?>
 
     <!-- Main Content -->
     <div class="container">

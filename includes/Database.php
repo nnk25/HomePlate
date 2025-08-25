@@ -16,22 +16,26 @@ class Database {
         } catch(PDOException $exception) {
             error_log("Connection error: " . $exception->getMessage());
         }
-        return $this->conn;
     }
 
+    public function getConnection() {
+        return $this->conn;
+    }
+    
     public function runQuery($query, $params=[]) {
-        if($this->conn != null) {
-            $stmt = $this->conn->prepare($query);
-            $stmt->execute($params);
-            $result = null;
-            if($stmt) {
-                $rowCount = $stmt->rowCount();
-                $result = $stmt->fetch(PDO::FETCH_ASSOC);
-                return ["result" => $result, "rowCount"=>$rowCount, "success"=>true];
-            }
-            return ["success"=>false];
+        if($this->conn === null) {
+            return ["success" => false, "error" => "Error_DB_CONNECT"];
         }
-        return ["success"=>false];
+        $stmt = $this->conn->prepare($query);
+        if(!$stmt) {
+            return ["success" => false, "error" => $this->conn->errorInfo()]; 
+        }
+        if(!$stmt->execute($params)) {
+            return ["success" => false, "error" => $stmt->errorInfo()]; 
+        }
+        $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rowCount = $stmt->rowCount();
         
+        return ["success" => true, "data"=>$result, "rowCount"=>$rowCount];
     }
 }
