@@ -11,7 +11,13 @@
                     <option value="">Deliver now</option>
                     <option value="">Schedule later</option>
                 </select>
-                <input type="text" class="search-input" placeholder="Enter your delivery location">
+
+                <input type="text" class="search-input" placeholder="Enter your delivery location"
+                value="<?php 
+                    if(isset($_GET["location"])) {
+                        echo $_GET["location"];
+                    }
+                ?>">
             </div>
             <div class="navbar-button-section">
                 <img class="nav-cart" src="../assets/img/icons/cart.svg" alt="">

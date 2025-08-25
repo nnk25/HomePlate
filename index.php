@@ -19,10 +19,10 @@
             <div class="hero-title"><h2>Real Home, Real Food, Real Close.</h2></div>
             <div class="hero-desc">Discover homemade meals from talented cooks in your neighborhood. 
                 Order authentic home-cooked food delivered to your door </div>
-            <div class="hero-search">
-                <input type="text" class="hero-input" placeholder="Enter your delivery location">
-                <button class="hero-btn">Browse Meals</button>
-            </div>
+            <form class="hero-search" method="get" action="meals/explore">
+                <input type="text" class="hero-input" placeholder="Enter your delivery location" name="location">
+                <input type="submit" class="hero-btn" value="Browse Meals"/>
+            </form>
         </div>
 
         <div class="landing-cards">
