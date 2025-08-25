@@ -14,9 +14,11 @@ class Auth {
         $this->conn = $this->db->getConnection();
     }
 
-    public function isLoggedIn() {
+    public function isLoggedIn($role=null) {
         if(isset($_SESSION['user_id'])) {
-            return $_SESSION;
+            if(!$role || $_SESSION["role"] === $role) {
+                return $_SESSION;
+            } 
         }
         return false;
     }
@@ -26,7 +28,7 @@ class Auth {
         if($checkIsAdmin["rowCount"]>0) {
             $adminData = $checkIsAdmin["data"][0];
             if(password_verify($password, $adminData["password_hash"])) {
-                $_SESSION["user_role"] = "admin";
+                $_SESSION["role"] = "admin";
                 $_SESSION["user_id"] = $adminData["admin_id"];
                 $_SESSION["username"] = $adminData["username"];
                 return ["success" => true];
@@ -40,7 +42,7 @@ class Auth {
     }
 
     public function login($username, $password, $role="customer") {
-        
+
         $query = "SELECT u.id, u.email, u.password_hash, u.is_active, u.is_banned 
                   FROM users u WHERE u.email = :email";
         
@@ -57,7 +59,11 @@ class Auth {
             }
             
             if (password_verify($password,$user['password_hash'])) {
-
+                
+                if($this->isLoggedIn()) {
+                    $this->logout();
+                }
+            
                 $roleQuery = "SELECT role FROM user_roles WHERE user_id = :user_id AND is_active = 1";
                 $roleStmt = $this->db->runQuery($roleQuery, ["user_id"=>$user["id"]]);
                 $roles = $roleStmt["data"][0];

@@ -10,8 +10,12 @@
     <?php
         require_once '../includes/Database.php';
         require_once '../includes/Auth.php';
+        $auth = new Auth();
+        if($auth->isLoggedIn("admin")) {
+            header("Location: users.php");
+            exit;
+        }
         if($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["password"]) && isset($_POST["username"])) {
-            $auth = new Auth();
             $result = $auth->adminLogin($_POST["username"], $_POST["password"]);
             if(isset($result["success"])) {
                 header("Location: users.php");

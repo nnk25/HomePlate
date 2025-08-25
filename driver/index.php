@@ -8,6 +8,14 @@
     <link rel="stylesheet" href="../assets/css/driver-dash.css"/>
 </head>
 <body>
+    <?php
+        require_once '../includes/Auth.php';
+        $auth = new Auth();
+        if(!$auth->isLoggedIn("driver")) {
+            header("Location: login.php");
+            exit;
+        }
+    ?>
     <!-- Header -->
     <header class="header">
         <div class="container">
