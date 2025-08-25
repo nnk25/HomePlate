@@ -1,3 +1,4 @@
+<?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -306,7 +307,7 @@
                 </ul>
             </nav>
         </aside>
-
+       
         <!-- Main Content -->
         <main class="main-content">
             <header class="page-header">

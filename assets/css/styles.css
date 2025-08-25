@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
+@import './vars.css';
+
 * {
     margin: 0;
     padding: 0;
@@ -79,11 +81,55 @@ body {
     border: none;
     background-color: var(--grey);
     border-radius: 0 10px 10px 0;
-  }
+}
+
+.nav-user {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap:14px;
+    color: white;
+    cursor: pointer;
+}
+
+.nav-user img {
+    width: 40px;
+}
   
   .nav-cart {
     margin: 0 30px 0 0;
   }
+
+.nav-popup {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap:20px;
+    color: white;
+    position: absolute;
+    top:250;
+    right: 0;
+    background: black;
+    margin-right: 10px;
+    z-index: 40;
+    width: 200px;
+    border-radius: 0px 0 10px 10px;
+}
+
+.nav-popup a {
+    color:white;
+    padding: 15px 0;
+    width: 100%;
+}
+
+.nav-popup a:hover {
+    background: var(--grey);
+    color:black;
+    padding: 15px 0;
+    width: 100%;
+
+}
 
 .btn-white {
     background-color: white;
@@ -188,6 +234,7 @@ body {
     cursor: pointer;
     transition: background-color 0.3s ease;
     z-index: 10;
+    text-decoration: none;
 }
 
 .hero-btn:hover {

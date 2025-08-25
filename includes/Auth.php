@@ -7,7 +7,9 @@ class Auth {
     private $db = null;
 
     public function __construct() {
-        session_start();
+        if(!isset($_SESSION)) {
+            session_start();
+        }
         $this->db = new Database();
         $this->conn = $this->db->getConnection();
     }
@@ -19,7 +21,26 @@ class Auth {
         return false;
     }
 
-    public function login($username, $password) {
+    public function adminLogin($username, $password) {
+        $checkIsAdmin = $this->db->runQuery("SELECT * FROM admins WHERE username=:username LIMIT 1", ["username"=>$username]);
+        if($checkIsAdmin["rowCount"]>0) {
+            $adminData = $checkIsAdmin["data"][0];
+            if(password_verify($password, $adminData["password_hash"])) {
+                $_SESSION["user_role"] = "admin";
+                $_SESSION["user_id"] = $adminData["admin_id"];
+                $_SESSION["username"] = $adminData["username"];
+                return ["success" => true];
+            } else {
+                return ["error" => "Password is incorrect"];
+            }
+        } else {
+            return ["error" => "Admin account doesn't exist"];
+        }
+
+    }
+
+    public function login($username, $password, $role="customer") {
+        
         $query = "SELECT u.id, u.email, u.password_hash, u.is_active, u.is_banned 
                   FROM users u WHERE u.email = :email";
         
