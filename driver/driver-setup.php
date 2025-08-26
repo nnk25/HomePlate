@@ -9,6 +9,7 @@
 </head>
 <body>
     <?php include("../includes/components/navbar.php"); ?>
+     <link rel="stylesheet" href="../assets/css/styles.css">
     <div class="container">
         <div class="header">
             <!-- Updated header text for delivery driver -->

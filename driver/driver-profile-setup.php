@@ -1,18 +1,18 @@
-
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <!-- Updated title for delivery driver -->
-        <title>Driver Profile Setup - HomePlate</title>
-        <style>
-        </style>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Updated title for delivery driver -->
+    <title>Driver Profile Setup - HomePlate</title>
+        <link rel="stylesheet" href="../assets/css/driver-profile.css">
+     <?php
+        include "../includes/components/navbar.php";
+        ?>
+            
+    
 </head>
 <body>
-    <php
-        include_once '/includes/components/navbar.php';
-    ?>
     <div class="container">
         <div class="header">
             <!-- Updated header text for delivery driver -->
