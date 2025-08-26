@@ -39,3 +39,9 @@
                 ?>
             </div>
         </div>
+
+        <div class="nav-popup"> 
+            <span style="color: grey;"><?php echo ucfirst($result["role"]); ?></span>
+            <a href="/homeplate/profile/settings.html">Profile</a>
+            <a href="/homeplate/logout.php">Logout</a>
+    </div>
