@@ -1,3 +1,4 @@
+<?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,48 +24,11 @@
             min-height: 100vh;
         }
 
-        /* Sidebar Styles */
-        .sidebar {
-            width: 250px;
-            background-color: #fff;
-            border-right: 1px solid #e9ecef;
-            position: fixed;
-            height: 100vh;
-            overflow-y: auto;
-        }
-
       
-
-        .sidebar-header h2 {
-            color: #3BB44A;
-            font-size: 24px;
-            font-weight: 600;
-        }
-
-        .sidebar-nav {
-            list-style: none;
-        }
-
-        
-
-        .sidebar-nav a {
-            display: block;
-            padding: 12px 20px;
-            text-decoration: none;
-            color: #333;
-            transition: background-color 0.2s;
-        }
-
-        .sidebar-nav a:hover,
-        .sidebar-nav a.active {
-            background-color: #3BB44A;
-            color: white;
-        }
-
         /* Main Content */
         .main-content {
             flex: 1;
-            margin-left: 250px;
+
             padding: 0 60px;
         }
 
@@ -322,40 +286,29 @@
 
         /* Pagination */
         .pagination {
-            padding: 20px;
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
-            border-top: 1px solid #e9ecef;
-        }
-
-        .pagination-info {
-            color: #666;
-            font-size: 14px;
-        }
-
-        .pagination-controls {
-            display: flex;
+            margin-top: 30px;
             gap: 10px;
         }
 
-        .pagination-controls button {
+        .pagination button {
             padding: 8px 12px;
             border: 1px solid #ddd;
             background: white;
+            color: #333;
             border-radius: 4px;
             cursor: pointer;
-            font-size: 14px;
         }
 
-        .pagination-controls button:hover {
-            background-color: #f8f9fa;
+        .pagination button:hover,
+        .pagination button.active {
+            background-color: #3BB44A;
+            color: white;
+            border-color: #3BB44A;
         }
 
-        .pagination-controls button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
 
         /* Modal Styles */
         .modal {
@@ -508,17 +461,9 @@
         include "../includes/components/navbar.php";
         ?>
     <div class="admin-container">
-        <!-- Sidebar -->
-        <nav class="sidebar">
-
-            <ul class="sidebar-nav">
-                <li><a href="index.php">Users</a></li>
-                <li><a href="category.php">Categories</a></li>
-                <li><a href="complaints.php" class="active">Complaints</a></li>
-                <li><a href="orders.php">Orders</a></li>
-                <li><a href="settings.php">Settings</a></li>
-            </ul>
-        </nav>
+       <?php
+        include "sidebar.php";
+        ?> 
 
         <!-- Main Content -->
         <main class="main-content">

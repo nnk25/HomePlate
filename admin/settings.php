@@ -1,3 +1,4 @@
+<?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,33 +23,7 @@
             display: flex;
             min-height: 100vh;
         }
-/* Sidebar Navigation */
-        .sidebar {
-            width: 250px;
-            background-color: #f8f9fa;
-            border-right: 1px solid #e9ecef;
-           
-        }
 
-        .sidebar nav ul {
-            list-style: none;
-        }
-
-        
-
-        .sidebar nav a {
-            display: block;
-            padding: 12px 20px;
-            text-decoration: none;
-            color: #333;
-            transition: background-color 0.2s;
-        }
-
-        .sidebar nav a:hover,
-        .sidebar nav a.active {
-            background-color: #3BB44A;
-            color: white;
-        }
 
         /* Main Content */
         .main-content {
@@ -446,18 +421,9 @@
         include "../includes/components/navbar.php";
         ?>
     <div class="container">
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-            <nav>
-                <ul>
-                    <li><a href="#" class="active">Users</a></li>
-                    <li><a href="category.php">Categories</a></li>
-                    <li><a href="complaints.php">Complaints</a></li>
-                    <li><a href="orders.php">Orders</a></li>
-                    <li><a href="settings.php">Settings</a></li>
-                </ul>
-            </nav>
-        </aside>
+        <?php
+        include "sidebar.php";
+        ?> 
 
         <!-- Main Content -->
         <main class="main-content">
