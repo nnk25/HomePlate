@@ -20,35 +20,19 @@
           <?php
             require_once '../includes/Auth.php';
             if($_SERVER["REQUEST_METHOD"] == "POST") {
-                if(!empty($_POST["username"]) && !empty($_POST["password"]) && !empty($_POST["cpassword"]) && isset($_POST["role"])) {
+                if(!empty($_POST["username"]) && !empty($_POST["password"]) && !empty($_POST["cpassword"])) {
                     if($_POST["password"] !== $_POST["cpassword"]) {
                         $result["error"] = "Passwords don't match";
                     } else {
                         $auth = new Auth();
-                        $result = $auth->register($_POST["username"], $_POST["password"], $_POST["role"]);
+                        $result = $auth->register($_POST["username"], $_POST["password"], "customer");
                         if(isset($result["success"])) {
-                            switch($_POST["role"]) {
-                                case 'customer':
-                                    header("Location: ../meals/explore/");
-                                    break;
-
-                                case 'chef':
-                                    header("Location: ../chef/setup.html");
-                                    break;
-
-                                case 'driver':
-                                    header("Location: ../driver/driver-setup.php");
-                                    break;
-
-                                default:
-                                    $result["error"] = "Invalid role";
-                                    break;
+                            header("Location: ../");
                             exit;
                         }  
                     }
                 }
             }
-        }
         ?>
 
         <div class="login-container">
@@ -57,16 +41,7 @@
                 <input type="text" name="username" placeholder="Username/Email" id="username" value=""/><br>
                 <input type="text" name="password"  placeholder="Password" id="password" value=""/><br>
                 <input type="text" name="cpassword"  placeholder="Confirm Password" id="password" value=""/><br>
-                <div id="error"><?php echo (isset($result["error"])) ? $result["error"]:"" ?></div><br>
-                <select class="role-select" name="role" id="">
-                    <?php
-                        $options = ["customer", "chef", "driver"];
-                        foreach($options as $val) {
-                            $getVal = isset($_GET["role"]) ? ($_GET["role"]) : "";
-                            echo '<option value="$val" '. (($getVal === $val) ? "selected" : "")."/>".ucfirst($val)."</option>"; 
-                        } 
-                    ?>
-                </select><br/>
+                <div id="error"><?php echo (isset($result["error"])) ? $result["error"]:"" ?></div>
                 <input type="submit" value="Register" class="login-btn"/><br/>
                 <a href="/forgot-password">Forgot password?</a>
             </form>
@@ -75,9 +50,9 @@
        
 
         <div class="bottom">
-            <a href="?role=chef">Become a Chef</a>
+            <a href="/chef">Become a Chef</a>
             |
-            <a href="?role=driver">Join as a Delivery Driver</a>
+            <a href="/deliver">Join as a Delivery Driver</a>
         </div>
 
         <?php
