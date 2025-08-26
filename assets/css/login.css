@@ -22,6 +22,12 @@
   width: 100%;
 }
 
+.role-select {
+  width: 400px;
+  height: 40px;
+
+}
+
 .form-container input {
   width: 400px;
   height: 40px;

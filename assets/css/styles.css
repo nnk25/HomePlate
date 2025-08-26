@@ -122,6 +122,11 @@ body {
     padding: 15px 0;
     width: 100%;
 }
+.nav-popup span {
+    padding: 15px 0;
+    width: 100%;
+    text-transform: uppercase;
+}
 
 .nav-popup a:hover {
     background: var(--grey);
