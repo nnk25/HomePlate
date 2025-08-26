@@ -19,9 +19,13 @@
 
         <?php
             require_once '../includes/Auth.php';
+            $auth = new Auth();
+            if($auth->isLoggedIn()) {
+                header("Location: ../index.php");
+                exit;
+            }
             if($_SERVER["REQUEST_METHOD"] == "POST") {
                 if(!empty($_POST["username"]) && !empty($_POST["password"])) {
-                    $auth = new Auth();
                     $result = $auth->login($_POST["username"], $_POST["password"]);
                     if(isset($result["success"])) {
                         header("Location: ../");
@@ -45,9 +49,9 @@
        
 
         <div class="bottom">
-            <a href="/chef">Become a Chef</a>
+            <a href="../register?role=chef">Become a Chef</a>
             |
-            <a href="/deliver">Join as a Delivery Driver</a>
+            <a href="../register?role=driver">Join as a Delivery Driver</a>
         </div>
 
         <?php
