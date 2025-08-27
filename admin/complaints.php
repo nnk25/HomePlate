@@ -462,7 +462,7 @@
         ?>
     <div class="admin-container">
        <?php
-        include "sidebar.php";
+        include "../includes/components/sidebar.php";
         ?> 
 
         <!-- Main Content -->
