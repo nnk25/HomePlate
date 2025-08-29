@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Complaints - HomePlate Admin</title>
     <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="/homeplate/assets/css/admin/styles.css">
     <style>
         * {
             margin: 0;
@@ -284,30 +285,6 @@
             text-decoration: underline;
         }
 
-        /* Pagination */
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-top: 30px;
-            gap: 10px;
-        }
-
-        .pagination button {
-            padding: 8px 12px;
-            border: 1px solid #ddd;
-            background: white;
-            color: #333;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .pagination button:hover,
-        .pagination button.active {
-            background-color: #3BB44A;
-            color: white;
-            border-color: #3BB44A;
-        }
 
 
         /* Modal Styles */
@@ -689,19 +666,9 @@
                     </table>
                 </div>
 
-                <!-- Pagination -->
-                <div class="pagination">
-                    <div class="pagination-info">
-                        Showing 1-5 of 25 complaints
-                    </div>
-                    <div class="pagination-controls">
-                        <button disabled>Previous</button>
-                        <button>1</button>
-                        <button>2</button>
-                        <button>3</button>
-                        <button>Next</button>
-                    </div>
-                </div>
+                <?php
+                include "../includes/components/pagination.php";
+                ?>
             </div>
         </main>
     </div>

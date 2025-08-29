@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Orders - HomePlate Admin</title>
     <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="/homeplate/assets/css/admin/styles.css">
     <style>
         * {
             margin: 0;
@@ -361,33 +362,7 @@
             color: #666;
         }
 
-        /* Pagination */
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            gap: 10px;
-        }
-
-        .pagination button {
-            padding: 8px 12px;
-            border: 1px solid #ddd;
-            background-color: white;
-            cursor: pointer;
-            border-radius: 4px;
-        }
-
-        .pagination button:hover {
-            background-color: #f8f9fa;
-        }
-
-        .pagination button.active {
-            background-color: #3BB44A;
-            color: white;
-            border-color: #3BB44A;
-        }
-
+        
         /* Responsive */
         @media (max-width: 768px) {
             .main-content {
@@ -627,14 +602,9 @@
                     </tbody>
                 </table>
 
-                <!-- Pagination -->
-                <div class="pagination">
-                    <button>&laquo; Previous</button>
-                    <button class="active">1</button>
-                    <button>2</button>
-                    <button>3</button>
-                    <button>Next &raquo;</button>
-                </div>
+               <?php
+                include "../includes/components/pagination.php";
+                ?>
             </div>
         </main>
     </div>

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HomePlate Admin - Users</title>
     <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="/homeplate/assets/css/admin/styles.css">
     <style>
         * {
             margin: 0;
@@ -114,13 +115,18 @@
         }
 
         /* Tables */
+        .tab-content  {
+            width: 100%;
+            border-radius: 8px;
+            background: white;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
         .data-table {
             width: 100%;
             border-collapse: collapse;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-spacing: 0;
         }
 
         .data-table th {
@@ -129,12 +135,10 @@
             text-align: left;
             font-weight: 600;
             color: #333;
-            border-bottom: 1px solid #e9ecef;
         }
 
         .data-table td {
             padding: 15px 12px;
-            border-bottom: 1px solid #e9ecef;
         }
 
         .data-table tbody tr:nth-child(even) {
@@ -215,31 +219,6 @@
             background-color: #5a6268;
         }
 
-        /* Pagination */
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-top: 30px;
-            gap: 10px;
-        }
-
-        .pagination button {
-            padding: 8px 12px;
-            border: 1px solid #ddd;
-            background: white;
-            color: #333;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .pagination button:hover,
-        .pagination button.active {
-            background-color: #3BB44A;
-            color: white;
-            border-color: #3BB44A;
-        }
-
         /* Rating Stars */
         .rating {
             color: #ffc107;
@@ -267,12 +246,11 @@
     <?php
         include "../includes/components/navbar.php";
         ?>
+    
     <div class="admin-container">
        <?php
         include "../includes/components/sidebar.php";
-        ?> 
-        
-       
+        ?>
         <!-- Main Content -->
         <main class="main-content">
             <header class="page-header">
@@ -350,13 +328,9 @@
                     </tbody>
                 </table>
 
-                <div class="pagination">
-                    <button>Previous</button>
-                    <button class="active">1</button>
-                    <button>2</button>
-                    <button>3</button>
-                    <button>Next</button>
-                </div>
+                <?php
+                include "../includes/components/pagination.php";
+                ?>
             </div>
 
             <!-- Cooks Tab -->
@@ -411,13 +385,9 @@
                     </tbody>
                 </table>
 
-                <div class="pagination">
-                    <button>Previous</button>
-                    <button class="active">1</button>
-                    <button>2</button>
-                    <button>3</button>
-                    <button>Next</button>
-                </div>
+               <?php
+                include "../includes/components/pagination.php";
+                ?>
             </div>
 
             <!-- Delivery Agents Tab -->
@@ -468,15 +438,12 @@
                     </tbody>
                 </table>
 
-                <div class="pagination">
-                    <button>Previous</button>
-                    <button class="active">1</button>
-                    <button>2</button>
-                    <button>3</button>
-                    <button>Next</button>
-                </div>
+                <?php
+                include "../includes/components/pagination.php";
+                ?>
             </div>
         </main>
     </div>
 </body>
+
 </html>

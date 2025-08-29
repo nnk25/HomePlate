@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Settings - HomePlate Admin</title>
     <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="/homeplate/assets/css/admin/styles.css">
     <style>
         * {
             margin: 0;
@@ -544,6 +545,9 @@
                                 </tr>
                             </tbody>
                         </table>
+                        <?php
+                            include "../includes/components/pagination.php";
+                        ?>
                     </div>
                 </div>
             </div>
@@ -650,6 +654,9 @@
                                 </tr>
                             </tbody>
                         </table>
+                        <?php
+                            include "../includes/components/pagination.php";
+                        ?>
                     </div>
                 </div>
             </div>
