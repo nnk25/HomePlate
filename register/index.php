@@ -55,8 +55,8 @@
             <h1>Welcome to <img src="../assets/img/green-logo.svg" alt=""></h1>
             <form class="form-container" action="" method="post">
                 <input type="text" name="username" placeholder="Username/Email" id="username" value=""/><br>
-                <input type="text" name="password"  placeholder="Password" id="password" value=""/><br>
-                <input type="text" name="cpassword"  placeholder="Confirm Password" id="password" value=""/><br>
+                <input type="password" name="password"  placeholder="Password" id="password" value=""/><br>
+                <input type="password" name="cpassword"  placeholder="Confirm Password" id="password" value=""/><br>
                 <div id="error"><?php echo (isset($result["error"])) ? $result["error"]:"" ?></div><br>
                 <select class="role-select" name="role" id="">
                     <?php
