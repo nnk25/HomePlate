@@ -135,10 +135,14 @@
             text-align: left;
             font-weight: 600;
             color: #333;
+            border-bottom: 2px solid #e9ecef;
+            font-size: 14px;
         }
 
         .data-table td {
             padding: 15px 12px;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 14px;
         }
 
         .data-table tbody tr:nth-child(even) {

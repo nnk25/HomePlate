@@ -30,29 +30,20 @@
         .main-content {
             flex: 1;
             padding: 0 60px;
-            background-color: #f8f9fa;
         }
 
-        .header {
+        .page-header {
             padding: 30px 0;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #e9ecef;
             margin-bottom: 30px;
-            background-color: #fff;
-            margin: 0 -60px 30px -60px;
-            padding-left: 60px;
-            padding-right: 60px;
         }
 
-        .header h1 {
-            font-size: 28px;
+        .page-title {
+            font-size: 32px;
+            font-weight: bold;
             color: #333;
-            margin-bottom: 5px;
         }
 
-        .breadcrumb {
-            color: #666;
-            font-size: 14px;
-        }
 
         /* Settings Sections */
         .settings-section {
@@ -428,9 +419,8 @@
 
         <!-- Main Content -->
         <main class="main-content">
-            <div class="header">
-                <h1>Settings</h1>
-                <div class="breadcrumb">Admin / Settings</div>
+            <div class="page-header">
+                <h1 class="page-title">Settings</h1>
             </div>
 
             <!-- System Settings Section -->

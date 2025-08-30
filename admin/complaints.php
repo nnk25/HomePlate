@@ -136,7 +136,7 @@
         }
 
         tbody tr:hover {
-            background-color: #e8f5e8;
+            background-color: #e9ecef;
         }
 
         td {
@@ -276,7 +276,7 @@
 
         /* Order Link */
         .order-link {
-            color: #3BB44A;
+            color: #000;
             text-decoration: none;
             font-weight: 500;
         }

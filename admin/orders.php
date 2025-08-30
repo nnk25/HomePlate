@@ -25,14 +25,10 @@
             min-height: 100vh;
         }
 
-    
-
-
-        /* Main Content */
+      /* Main Content */
         .main-content {
             flex: 1;
             padding: 0 60px;
-            background-color: white;
         }
 
         .page-header {
@@ -42,26 +38,22 @@
         }
 
         .page-title {
-            font-size: 28px;
-            font-weight: 600;
+            font-size: 32px;
+            font-weight: bold;
             color: #333;
-            margin-bottom: 8px;
         }
 
-        .page-subtitle {
-            color: #666;
-            font-size: 16px;
-        }
 
         /* Filters Section */
-        .filters-section {
-            background-color: #f8f9fa;
+        .search-filters {
+            background: #fff;
             padding: 20px;
             border-radius: 8px;
-            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
         }
 
-        .filters-row {
+        .search-row {
             display: flex;
             gap: 15px;
             align-items: center;
@@ -73,7 +65,7 @@
             min-width: 300px;
         }
 
-        .search-input {
+        .search-box input {
             width: 100%;
             padding: 10px 15px;
             border: 1px solid #ddd;
@@ -87,25 +79,26 @@
             align-items: center;
         }
 
-        .filter-select {
+        .filter-group select,
+        .filter-group input {
             padding: 8px 12px;
             border: 1px solid #ddd;
             border-radius: 6px;
             font-size: 14px;
-            background-color: white;
+            background: white;
         }
 
-        .date-input {
-            padding: 8px 12px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
+        .filter-group label {
             font-size: 14px;
+            font-weight: 500;
+            color: #666;
         }
+        
 
         /* Table */
         .table-container {
             background-color: white;
-            border-radius: 8px;
+            border-radius: 10px;
             overflow: hidden;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
@@ -136,7 +129,7 @@
         }
 
         .data-table tbody tr:hover {
-            background-color: #e8f5e8;
+            background-color: #e9ecef;
         }
 
         /* Status Badges */
@@ -398,18 +391,17 @@
         <main class="main-content">
             <div class="page-header">
                 <h1 class="page-title">Orders Management</h1>
-                <p class="page-subtitle">Manage and track all customer orders</p>
             </div>
-
-            <!-- Filters Section -->
-            <div class="filters-section">
-                <div class="filters-row">
+            <!-- Search and Filters -->
+            <div class="search-filters">
+                <div class="search-row">
                     <div class="search-box">
-                        <input type="text" class="search-input" placeholder="Search by Order Number, Customer Name, or Cook Name...">
+                        <input type="text" placeholder="Search by subject, complainant name, or order ID...">
                     </div>
                     <div class="filter-group">
-                        <select class="filter-select">
-                            <option value="">All Status</option>
+                        <label>Status:</label>
+                        <select>
+                            <<option value="">All Status</option>
                             <option value="pending">Pending</option>
                             <option value="confirmed">Confirmed</option>
                             <option value="preparing">Preparing</option>
@@ -418,23 +410,26 @@
                             <option value="delivered">Delivered</option>
                             <option value="cancelled">Cancelled</option>
                         </select>
-                        <select class="filter-select">
-                            <option value="">Payment Status</option>
-                            <option value="paid">Paid</option>
-                            <option value="unpaid">Unpaid</option>
+                    </div>
+                    <div class="filter-group">
+                        <label>Payment Status:</label>
+                        <select>
+                            <option value="">All</option>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
                         </select>
-                        <select class="filter-select">
-                            <option value="">Order Type</option>
-                            <option value="one-time">One-time</option>
-                            <option value="scheduled">Scheduled</option>
-                            <option value="subscription">Subscription</option>
-                        </select>
-                        <input type="date" class="date-input" placeholder="From">
-                        <input type="date" class="date-input" placeholder="To">
+                    </div>
+                    <div class="filter-group">
+                        <label>From:</label>
+                        <input type="date">
+                        <label>To:</label>
+                        <input type="date">
                     </div>
                 </div>
             </div>
-
+            
             <!-- Orders Table -->
             <div class="table-container">
                 <table class="data-table">

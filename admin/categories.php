@@ -43,38 +43,56 @@
             font-weight: bold;
             color: #333;
         }
-
-        /* Controls Section */
-        .controls-section {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            gap: 20px;
+/* Filters Section */
+        .search-filters {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
         }
 
-        .search-filter-group {
+        .search-row {
             display: flex;
             gap: 15px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         .search-box {
-            padding: 10px 15px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 14px;
-            width: 300px;
+            flex: 1;
+            min-width: 300px;
         }
 
-        .filter-dropdown {
+        .search-box input {
+            width: 100%;
             padding: 10px 15px;
             border: 1px solid #ddd;
             border-radius: 6px;
             font-size: 14px;
-            background-color: white;
-            cursor: pointer;
         }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .filter-group label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+        }
+        
 
         .add-btn {
             background-color: #3BB44A;
@@ -116,8 +134,8 @@
             padding: 15px 12px;
             text-align: left;
             font-weight: 600;
-            color: #495057;
-            border-bottom: 2px solid #dee2e6;
+            color: #333;
+            border-bottom: 2px solid #e9ecef;
         }
 
         .data-table tbody tr:nth-child(even) {
@@ -417,18 +435,27 @@
                 <h1 class="page-title">Categories</h1>
             </div>
 
-            <!-- Controls Section -->
-            <div class="controls-section">
-                <div class="search-filter-group">
-                    <input type="text" class="search-box" placeholder="Search by name or description...">
-                    <select class="filter-dropdown">
-                        <option value="">All Categories</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
-                    </select>
+            
+            <!-- Search and Filters -->
+            <div class="search-filters">
+                <div class="search-row">
+                    <div class="search-box">
+                        <input type="text" placeholder="Search by subject, complainant name, or order ID...">
+                    </div>
+                    <div class="filter-group">
+                        <label>Status:</label>
+                        <select>
+                            <option value="">All Categories</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <button class="add-btn">Add New Category</button>
+                    
                 </div>
-                <button class="add-btn">Add New Category</button>
             </div>
+          
+            
 
             <!-- Categories Table -->
             <div class="table-container">
