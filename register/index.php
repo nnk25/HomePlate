@@ -63,7 +63,7 @@
                         $options = ["customer", "chef", "driver"];
                         foreach($options as $val) {
                             $getVal = isset($_GET["role"]) ? ($_GET["role"]) : "";
-                            echo '<option value="$val" '. (($getVal === $val) ? "selected" : "")."/>".ucfirst($val)."</option>"; 
+                            echo "<option value='$val'". (($getVal === $val) ? "selected" : "")."/>".ucfirst($val)."</option>"; 
                         } 
                     ?>
                 </select><br/>
