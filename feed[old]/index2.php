@@ -1,3 +1,12 @@
+<?php
+    include '../includes/Database.php';
+    $db = new Database();
+    $sql = "SELECT * FROM users WHERE email =: email and location =: city";
+    $param = ["email" => "gfg@email.com", "city" => "colombo"];
+    $result = $db->runQuery($sql, $param);
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
