@@ -54,44 +54,66 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>001</td>
-                            <td><img src="/placeholder.svg?height=40&width=40" alt="Profile" class="profile-img"></td>
-                            <td>John</td>
-                            <td>Doe</td>
-                            <td>john.doe@email.com</td>
-                            <td>(555) 123-4567</td>
-                            <td>New York, NY, USA</td>
-                            <td><span class="status-badge status-active">Active</span></td>
-                            <td>2024-01-15</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn-action btn-edit">Edit</button>
-                                    <button class="btn-action btn-delete">Delete</button>
-                                    <button class="btn-action btn-secondary">Ban</button>
-                                    <button class="btn-action btn-secondary">Change Password</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>002</td>
-                            <td><img src="/placeholder.svg?height=40&width=40" alt="Profile" class="profile-img"></td>
-                            <td>Jane</td>
-                            <td>Smith</td>
-                            <td>jane.smith@email.com</td>
-                            <td>(555) 987-6543</td>
-                            <td>Los Angeles, CA, USA</td>
-                            <td><span class="status-badge status-banned">Banned</span></td>
-                            <td>2024-01-10</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn-action btn-edit">Edit</button>
-                                    <button class="btn-action btn-delete">Delete</button>
-                                    <button class="btn-action btn-secondary">Unban</button>
-                                    <button class="btn-action btn-secondary">Change Password</button>
-                                </div>
-                            </td>
-                        </tr>
+                            <?php
+                                include_once("../includes/Database.php");
+                                $db = new Database();
+                                $sql = "SELECT users.*,customer_profiles.*,customer_addresses.* FROM users 
+                                INNER JOIN customer_profiles ON users.id = customer_profiles.user_id
+                                INNER JOIN customer_addresses ON customer_profiles.id = customer_addresses.customer_id";
+                                $result = $db->runQuery($sql);
+                                
+                                if ($result['success']) {
+                                    $i = 0;
+                                    while ($i < $result['rowCount']) {
+                                        $row = $result['data'][$i];
+                                        
+                                        // Determine status based on database values
+                                        $statusClass = 'status-active';
+                                        $statusText = 'Active';
+                                        
+                                        if ($row['is_banned']) {
+                                            $statusClass = 'status-banned';
+                                            $statusText = 'Banned';
+                                        } elseif (!$row['is_active']) {
+                                            $statusClass = 'status-inactive';
+                                            $statusText = 'Inactive';
+                                        } elseif (!$row['email_verified']) {
+                                            $statusClass = 'status-pending';
+                                            $statusText = 'Pending';
+                                        }
+                                        
+                                        // Profile image handling
+                                        $profileImage = $row['profile_image'] ? 
+                                            "<img src='../assets/img/{$row['profile_image']}' alt='Profile' class='profile-img'>" : 
+                                            "<img src='/placeholder.svg?height=40&width=40' alt='Profile' class='profile-img'>";
+                                        
+                                        echo "
+                                            <tr>
+                                                <td>{$row['id']}</td>
+                                                <td>$profileImage</td>
+                                                <td>{$row['first_name']}</td>
+                                                <td>{$row['last_name']}</td>
+                                                <td>{$row['email']}</td>
+                                                <td>{$row['phone']}</td>
+                                                <td>{$row['address_line1']}</td>
+                                                <td><span class='status-badge $statusClass'>$statusText</span></td>
+                                                <td>" . date('Y-m-d', strtotime($row['created_at'])) . "</td>
+                                                <td>
+                                                    <div class='action-buttons'>
+                                                        <button class='btn-action btn-edit'>Edit</button>
+                                                        <button class='btn-action btn-delete'>Delete</button>
+                                                        <button class='btn-action btn-secondary'>Ban</button>
+                                                        <button class='btn-action btn-secondary'>Change Password</button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ";
+                                        $i++;
+                                    }
+                                } else {
+                                    echo "<tr><td colspan='10'>Error: {$result['error']}</td></tr>";
+                                }
+                         ?> 
                     </tbody>
                 </table>
 
