@@ -12,13 +12,13 @@
         require_once '../includes/Auth.php';
         $auth = new Auth();
         if($auth->isLoggedIn("driver")) {
-            header("Location: index.php");
+            header("Location: dashboard.php");
             exit;
         }
         if($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["password"]) && isset($_POST["username"])) {
             $result = $auth->login($_POST["username"], $_POST["password"], "driver");
             if(isset($result["success"])) {
-                header("Location: index.php");
+                header("Location: dashboard.php");
                 exit;
             }
         }

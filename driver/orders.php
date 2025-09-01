@@ -31,6 +31,14 @@
     <main class="main-content">
         <div class="container">
             <!-- Active Orders -->
+             <?php 
+                         include_once("../includes/Database.php");
+                          $db = new Database();
+                          $sql = "SELECT orders.*,customer_profiles.*,customer_addresses.* FROM orders 
+                                INNER JOIN customer_profiles ON orders.id = customer_profiles.user_id
+                                INNER JOIN customer_addresses ON customer_profiles.id = customer_addresses.customer_id";
+                                $result = $db->runQuery($sql);
+                 ?>   
             <div id="active-orders">
                 <div class="order-card">
                     <div class="order-header">
@@ -40,6 +48,7 @@
                         </div>
                         <span class="order-status status-pickup">Ready for Pickup</span>
                     </div>
+                    
                     
                     <div class="order-details">
                         <div class="restaurant-info">
@@ -87,6 +96,8 @@
                         <button class="action-btn btn-primary">Start Pickup</button>
                     </div>
                 </div>
+
+
 
                 <div class="order-card">
                     <div class="order-header">
@@ -138,6 +149,8 @@
                 </div>
             </div>
 
+            
+
             <!-- Completed Orders (Hidden by default) -->
             <div id="completed-orders" style="display: none;">
                 <div class="order-card">
@@ -183,7 +196,7 @@
     <!-- Footer Navigation -->
     <nav class="footer-nav">
         <div class="nav-items">
-            <a href="index.php" class="nav-item">
+            <a href="dashboard.php" class="nav-item">
                 <svg class="nav-icon" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
                 </svg>
