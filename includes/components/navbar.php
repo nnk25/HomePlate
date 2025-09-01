@@ -1,4 +1,3 @@
-  <link rel="stylesheet" href="/homeplate/assets/css/styles.css"/>
   <link rel="stylesheet" href="/homeplate/assets/css/nav.css" />
 
   <script src="/homeplate/assets/js/utils.js"></script>
