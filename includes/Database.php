@@ -13,6 +13,7 @@ class Database {
             $this->conn = new PDO("mysql:host=" . $this->host . ";dbname=" . $this->db_name, 
                                 $this->username, $this->password);
             $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $this->conn->setAttribute(PDO::ATTR_PERSISTENT, true);
         } catch(PDOException $exception) {
             error_log("Connection error: " . $exception->getMessage());
         }
