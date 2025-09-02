@@ -42,8 +42,8 @@ class User {
                 $result = $this->db->runQuery("SELECT address_line1, address_line2, city, state, postal_code, country FROM customer_addresses WHERE customer_id=:id AND is_default=1", ["id"=>$id]);
                 if($result["rowCount"] > 0) {
                     $result = $result["data"][0];
-                    $addr1 = $result["address_line_1"];
-                    $addr2 = $result["address_line_2"];
+                    $addr1 = $result["address_line1"];
+                    $addr2 = $result["address_line2"];
                     $city = $result["city"];
                     $state = $result["state"];
                     $postCode = $result["postal_code"];
@@ -99,6 +99,30 @@ class User {
             "totalOrders"  => $totalOrders
         ];
         
+    }
+
+    public function editUser($id, $data=[]) {
+        if(!$id) return false;
+        if(!isset($data)) return false;
+        $email = $data["email"];
+        $phone = $data["phone"];
+        $fname = $data["fname"];
+        $lname = $data["lname"];
+        
+        $result = $this->db->runQuery("UPDATE users SET email=:email, phone=:phone WHERE id=:id", ["email"=>$email, "phone"=>$phone, "id"=>$id]);
+        
+        $profileExists = $this->db->runQuery("SELECT id FROM customer_profiles WHERE user_id=:id", ["id"=>$id]);
+        print_r($data);
+        if($profileExists["rowCount"]) {
+            $result = $this->db->runQuery("UPDATE customer_profiles SET first_name=:fname, last_name=:lname WHERE user_id=:id", ["fname"=>$fname, "lname"=>$lname, "id"=>$id]);
+            echo "here";
+            print_r($result);
+        } else {
+            $result = $this->db->runQuery("INSERT INTO customer_profiles (user_id, first_name,last_name) VALUES (:id, :fname, :lname)", ["id"=>$id, "fname"=>$fname, "lname"=>$lname]);
+            print_r($result);
+        }
+
+        $_SESSION["username"] = $email;
     }
 }
 
