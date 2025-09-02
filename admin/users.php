@@ -26,13 +26,13 @@
 
             <!-- Tabs -->
             <div class="tabs">
-                <button class="tab active">Customers</button>
-                <button class="tab">Cooks</button>
-                <button class="tab">Delivery Agents</button>
+                <button class="tab active" onclick="showTab('customer', this)">Customers</button>
+                <button class="tab" onclick="showTab('cook', this)">Cooks</button>
+                <button class="tab" onclick="showTab('delivery', this)">Delivery Agents</button>
             </div>
 
             <!-- Customers Tab -->
-            <div class="tab-content active">
+            <div id="customer" class="tab-content active">
                 <div class="table-controls">
                     <input type="text" class="search-box" placeholder="Search customers...">
                     <button class="btn-primary">Add Customer</button>
@@ -123,7 +123,7 @@
             </div>
 
             <!-- Cooks Tab -->
-            <div class="tab-content">
+            <div id="cook" class="tab-content">
                 <div class="table-controls">
                     <input type="text" class="search-box" placeholder="Search cooks...">
                     <button class="btn-primary">Add Cook</button>
@@ -180,7 +180,7 @@
             </div>
 
             <!-- Delivery Agents Tab -->
-            <div class="tab-content">
+            <div id="delivery" class="tab-content">
                 <div class="table-controls">
                     <input type="text" class="search-box" placeholder="Search delivery agents...">
                     <button class="btn-primary">Add Delivery Agent</button>
@@ -233,6 +233,29 @@
             </div>
         </main>
     </div>
+    <script>
+    function showTab(tabId, btn) {
+    // Hide all content
+    const tabs = document.querySelectorAll('.tab-content');
+    tabs.forEach(tab => tab.style.display = 'none');
+
+    // Remove active from all buttons
+    const buttons = document.querySelectorAll('.tabs button');
+    buttons.forEach(b => b.classList.remove('active'));
+
+    // Show selected tab
+    document.getElementById(tabId).style.display = 'block';
+
+    // Highlight active button
+    btn.classList.add('active');
+    }
+
+    // Show default tab on page load
+    window.onload = function() {
+    const firstButton = document.querySelector('.tabs button');
+    firstButton.click();
+    };
+</script>
 </body>
 
 </html>

@@ -42,7 +42,7 @@
             margin-bottom: 30px;
         }
 
-        .tab {
+        .tabs button {
             padding: 15px 30px;
             background: none;
             border: none;
@@ -54,12 +54,12 @@
             transition: all 0.2s;
         }
 
-        .tab.active {
+        .tabs button.active {
             color: #3BB44A;
             border-bottom-color: #3BB44A;
         }
 
-        .tab:hover {
+        .tabs button:hover {
             color: #3BB44A;
         }
 
@@ -105,7 +105,7 @@
         }
 
         /* Tables */
-        .tab-content  {
+        .tab-content {
             width: 100%;
             border-radius: 8px;
             background: white;
@@ -117,6 +117,7 @@
             width: 100%;
             border-collapse: collapse;
             border-spacing: 0;
+            background: white;
         }
 
         .data-table th {
@@ -167,6 +168,16 @@
         .status-banned {
             background-color: #f8d7da;
             color: #721c24;
+        }
+
+        .status-inactive {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
         }
 
         /* Action Buttons */
