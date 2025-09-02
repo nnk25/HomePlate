@@ -1,4 +1,4 @@
-  <link rel="stylesheet" href="/homeplate/assets/css/styles.css"/>
+  <link rel="stylesheet" href="/homeplate/assets/css/nav.css" />
 
   <script src="/homeplate/assets/js/utils.js"></script>
 
@@ -25,6 +25,6 @@
         </div>
     </div>
     <div class="nav-popup">
-        <a href="/homeplate/profile/settings.html">Profile</a>
+        <a href="/homeplate/profile/settings.php">Profile</a>
         <a href="/homeplate/logout.php">Logout</a>
     </div>
