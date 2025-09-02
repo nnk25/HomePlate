@@ -8,7 +8,6 @@
     require_once '../includes/User.php';
     $user = new User();
     $userInfo = $user->getCurrentUserInfo();
-    print_r($userInfo);
     
     if($_SERVER["REQUEST_METHOD"] == "POST") {
         $fname = $_POST["fname"];
@@ -395,7 +394,7 @@
 
                 <!-- Footer -->
                 <div class="footer">
-                    <button class="btn btn-danger" onclick="logout()">Log Out</button>
+                    <a href="../logout.php" class="btn btn-danger">Log Out</a>
                     <a href="#" class="delete-account" onclick="confirmDelete('account')">Delete Account</a>
                 </div>
             </div>

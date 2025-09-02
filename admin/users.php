@@ -47,7 +47,6 @@
                             <th>Last Name</th>
                             <th>Email</th>
                             <th>Phone</th>
-                            <th>Address</th>
                             <th>Status</th>
                             <th>Created At</th>
                             <th>Actions</th>
@@ -57,15 +56,14 @@
                             <?php
                                 include_once("../includes/Database.php");
                                 $db = new Database();
-                                $sql = "SELECT users.*,customer_profiles.*,customer_addresses.* FROM users 
-                                INNER JOIN customer_profiles ON users.id = customer_profiles.user_id
-                                INNER JOIN customer_addresses ON customer_profiles.id = customer_addresses.customer_id";
+                                $sql = "SELECT users.*,customer_profiles.* FROM users 
+                                INNER JOIN customer_profiles ON users.id = customer_profiles.user_id";
                                 $result = $db->runQuery($sql);
-                                
                                 if ($result['success']) {
                                     $i = 0;
-                                    while ($i < $result['rowCount']) {
-                                        $row = $result['data'][$i];
+                                    $result = $result["data"];
+                                    foreach($result as $row) {
+                                        
                                         
                                         // Determine status based on database values
                                         $statusClass = 'status-active';
@@ -95,7 +93,6 @@
                                                 <td>{$row['last_name']}</td>
                                                 <td>{$row['email']}</td>
                                                 <td>{$row['phone']}</td>
-                                                <td>{$row['address_line1']}</td>
                                                 <td><span class='status-badge $statusClass'>$statusText</span></td>
                                                 <td>" . date('Y-m-d', strtotime($row['created_at'])) . "</td>
                                                 <td>
