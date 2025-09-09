@@ -1,9 +1,9 @@
-  <link rel="stylesheet" href="/homeplate/assets/css/nav.css" />
+  <link rel="stylesheet" href="/homeplate/homeplate/assets/css/nav.css" />
 
-  <script src="/homeplate/assets/js/utils.js"></script>
+  <script src="/homeplate/homeplate/assets/js/utils.js"></script>
 
   <div class="navbar">
-            <div class="navbar-logo-section"><a href="/homeplate"><img class="navbar-logo" src="/homeplate/assets/img/logo.png" alt="logo"/></a></div>
+            <div class="navbar-logo-section"><a href="/homeplate"><img class="navbar-logo" src="/homeplate/homeplate/assets/img/logo.png" alt="logo"/></a></div>
             <div class="navbar-button-section">
                 <?php
                     require_once __DIR__.'/../Auth.php';
