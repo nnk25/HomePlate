@@ -1,5 +1,6 @@
 <?php
     require_once __DIR__."/Database.php";
+    require_once __DIR__."/../config.php";
 
     class Auth {
         private $conn = null;
@@ -8,10 +9,11 @@
             if(!isset($_SESSION)) {
                 session_start();
             }
-            $this->conn = new Database();
+            global $db;
+            $this->conn = $db;
         }
 
-        public function isLoggedIn($role=null) {
+        public static function isLoggedIn($role=null) {
             if(isset($_SESSION['user_id'])) {
                 if(!$role || $_SESSION["role"] === $role) {
                     return $_SESSION;
@@ -47,6 +49,7 @@
             $_SESSION["user_id"] = $userData["id"];
             $_SESSION["email"] = $userData["email"];
             $_SESSION["username"] = $userData["username"];
+            $_SESSION["phone"] = $userData["phone"];
 
             return true;
         }
