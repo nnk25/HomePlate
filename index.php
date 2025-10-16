@@ -10,7 +10,7 @@
     <div class="main">
         
         <?php
-        include './includes/components/navbar.php';
+        include 'includes/components/navbar.php';
         ?>
 
         <div class="hero">
