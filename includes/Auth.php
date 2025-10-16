@@ -23,7 +23,7 @@
         public function userExists($email) {
             $checkUser = $this->conn->runQuery("SELECT * FROM users WHERE email=:email LIMIT 1", ["email"=>$email]);
             if($checkUser["rowCount"]>0) {
-                return [$checkUser["data"]];
+                return $checkUser["data"];
             } return false;
         }
 
@@ -31,8 +31,7 @@
             if(!$checkUser = $this->userExists($email)) {
                 throw new Error("Account doesn't exist");
             }
-
-            $userData = $checkUser["data"][0];
+            $userData = $checkUser[0];
             if(!password_verify($password, $userData["password_hash"])) {
                 throw new Error("Password is incorrect");
             }
@@ -65,5 +64,11 @@
             } else {
                 throw new Error("Error creating account");
             }
+        }
+
+        public function logout() {
+            session_unset();
+            session_destroy();
+            return true;
         }
     }

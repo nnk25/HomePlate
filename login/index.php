@@ -26,11 +26,15 @@
             }
             if($_SERVER["REQUEST_METHOD"] == "POST") {
                 if(!empty($_POST["email"]) && !empty($_POST["password"])) {
-                    $result = $auth->validateLogin($_POST["email"], $_POST["password"]);
-                    if(isset($result)) {
-                        header("Location: ../");
-                        exit;
-                    }  
+                    try {
+                        $result = $auth->validateLogin($_POST["email"], $_POST["password"]);
+                        if(isset($result)) {
+                            header("Location: ../");
+                            exit;
+                        }  
+                    } catch(Error $e) {
+                        $result = ["error"=>$e->getMessage()];
+                    }
                 }
             }
         ?>

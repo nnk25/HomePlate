@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - HomePlate</title>
+    <title>Register - HomePlate</title>
     <link rel="stylesheet" href="../assets/css/styles.css" />
     <link rel="stylesheet" href="../assets/css/login.css" />
 
@@ -19,35 +19,47 @@
 
           <?php
             require_once '../includes/Auth.php';
+            $auth = new Auth();
+            if($auth->isLoggedIn()) {
+                header("Location: ../index.php");
+                exit;
+            } else {
             if($_SERVER["REQUEST_METHOD"] == "POST") {
                 if(!empty($_POST["username"]) && !empty($_POST["password"]) && !empty($_POST["cpassword"]) && isset($_POST["role"])) {
                     if($_POST["password"] !== $_POST["cpassword"]) {
                         $result["error"] = "Passwords don't match";
                     } else {
-                        $auth = new Auth();
-                        $result = $auth->register($_POST["username"], $_POST["password"], $_POST["role"]);
-                        if(isset($result["success"])) {
-                            switch($_POST["role"]) {
-                                case 'customer':
-                                    header("Location: ../meals/explore/");
-                                    break;
-
-                                case 'chef':
-                                    header("Location: ../chef/setup.html");
-                                    break;
-
-                                case 'driver':
-                                    header("Location: ../driver/driver-setup.php");
-                                    break;
-
-                                default:
-                                    $result["error"] = "Invalid role";
-                                    break;
-                            exit;
-                        }  
-                    }
+                        if($_POST["role"] != "customer" || $_POST["role"] != "chef" || $_POST["role"] != "driver") {
+                            $result["error"] = "Invalid role";
+                        }
+                        try {
+                            $result = $auth->createLogin($_POST["username"], $_POST["password"], $_POST["role"]);
+                            if(isset($result["success"])) {
+                                switch($_POST["role"]) {
+                                    case 'customer':
+                                        header("Location: ../meals/explore/");
+                                        break;
+    
+                                    case 'chef':
+                                        header("Location: ../chef/setup.html");
+                                        break;
+    
+                                    case 'driver':
+                                        header("Location: ../driver/driver-setup.php");
+                                        break;
+    
+                                    default:
+                                        $result["error"] = "Invalid role";
+                                        break;
+                                exit;
+                            }  
+                        }
+                        } catch (Error $e) {
+                            $result = ["error"=>$e->getMessage()];
+                        }
                 }
             }
+        }
         }
         ?>
 
