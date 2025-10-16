@@ -19,11 +19,11 @@
         }
 
         public function createCategory($categoryData) {
-            $this->conn->runQuery("INSERT INTO categories (name, description) VALUES (?, ?)", [$categoryData['name'], $categoryData['description']]);
+            $this->conn->runQuery("INSERT INTO categories (name, description, image) VALUES (?, ?, ?)", [$categoryData['name'], $categoryData['description'], $categoryData['image']]);
         }
 
         public function updateCategory($id, $categoryData) {
-            $this->conn->runQuery("UPDATE categories SET name = ?, description = ? WHERE id = ?", [$categoryData['name'], $categoryData['description'], $id]);
+            $this->conn->runQuery("UPDATE categories SET name = ?, description = ?, image=? WHERE id = ?", [$categoryData['name'], $categoryData['description'], $categoryData["image"], $id]);
         }
 
         public function deleteCategory($id) {
