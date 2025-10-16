@@ -32,7 +32,7 @@
             }
         }
 
-        public static function getConnection() {
+        public function getConnection() {
             $instance = new self();
             return $instance->conn;
         }
