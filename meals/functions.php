@@ -1,0 +1,94 @@
+<?php
+
+    require_once 'includes/Database.php';
+
+    class Meal{
+        private $conn;
+        public function __construct(){
+            $this->conn = new Database();
+        }
+
+        function create_meal(array $arr){
+            
+            $cook_id = $arr['cook_id'] ?? '';
+            $dish_name = trim($arr['dish_name'] ?? '');
+            $description = trim($arr['description'] ?? '');
+            $prepare_time = $arr['prepare_time'] ?? '';
+            $category = trim($arr['category'] ?? '');
+            $price = $arr['price'] ?? '';
+            $image_path = trim($arr['image_path'] ?? '');
+            $daily_limit = $arr['daily_limit'] ?? '';
+            $available_days = $arr['available_days'] ?? [];
+
+            //validation
+            if($dish_name === ''){
+                return ['success' => false, 'error' => 'dish_name_required'];
+            }
+            if($description ===''){
+                return ['success' => false, 'error' => 'description required'];
+            }
+            if($prepare_time !== null && $prepare_time !== '' && !is_numeric($prepare_time)){
+                return ['success' => false, 'error' => 'invalid prepare time'];
+            }
+            if($daily_limit !== null && $daily_limit !== '' && !is_numeric($daily_limit)){
+                return ['success' => false, 'error' => 'invalid daily limit'];
+            }
+            
+            if($category !== ''){
+                $sql = "SELECT id FROM category WHERE description == :category";
+                $result = $this->conn->runQuery($sql, [':category' => $category]);
+
+                if(empty($result['success']) || empty($result['rowCount'])){
+                    return ['success' => false, 'error' => 'invalid category'];
+                }
+                $category_id = $result['data'][0]['id'];
+            }
+
+            try{
+                $this->conn->beginTransaction();
+                
+                $sql = "INSERT INTO meals (cook_id, category_id, dish_name, description, price, daily_limit) VALUES (:cood_id, :category_id, :dish_name, :description, :price, :daily_limit)";
+                $param = [
+                    ':cook_id' => $cook_id,
+                    ':category_id' => $category_id,
+                    ':dish_name' => $dish_name,
+                    ':description' => $description,
+                    ':price' => $price,
+                    ':daily_limit' => $daily_limit,
+                ];
+
+                $this->conn->runQuery($sql, $param);
+                $meal_id = $this->conn->lastInsertId();
+
+                // Insert availability days
+                $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+                $available = [];
+                
+                for($i = 0; $i < count($days); $i++){
+                    $is_available = in_array($days[$i], $available_days) ? 1 : 0;
+                    $available[$i] = (int)$is_available;
+                }
+
+                $sql = "INSERT INTO meal_availability (meal_id, monday, tuesday, wednesday, thursday, friday, saturday, sunday) VALUES (:meal_id, :monday, :tuesday, :wednesday, :thursday, :friday, :saturday, :sunday)";
+                $param = [
+                    ':meal_id' => $meal_id,
+                    ':monday' => $available[0],
+                    ':tuesday' => $available[1],
+                    ':wednesday' => $available[2],
+                    ':thursday' => $available[3],
+                    ':friday' => $available[4],
+                    ':saturday' => $available[5],
+                    ':sunday' => $available[6],
+                ];
+
+                $this->conn->runQuery($sql, $param);
+                $this->conn->commit();
+            } catch (Throwable $e) {
+                try {$this->conn->rollBack(); } catch (Throwable $_) {}
+                return ['success' => false, 'error' => $e->getMessage()];
+            }
+
+        }
+    }
+
+?>
