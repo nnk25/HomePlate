@@ -16,7 +16,7 @@
             $prepare_time = $arr['prepare_time'] ?? '';
             $category = trim($arr['category'] ?? '');
             $price = $arr['price'] ?? '';
-            $image_path = trim($arr['image_path'] ?? '');
+            $image_paths = $arr['image_paths'] ?? [];
             $daily_limit = $arr['daily_limit'] ?? '';
             $available_days = $arr['available_days'] ?? [];
 
@@ -78,6 +78,19 @@
                 ];
 
                 $this->conn->runQuery($sql, $param);
+
+                foreach($image_paths as $image_path){
+                    $dbPath = $this->createImagePath($meal_id);
+                    if($dbPath !== null){
+                        $sql = "INSERT INTO meal_images (meal_id, image_url) VALUES (:meal_id, :image_url)";
+                        $param = [
+                            ':meal_id' => $meal_id,
+                            ':image_url' => $dbPath,
+                        ];
+                        $this->conn->runQuery($sql, $param);
+                    }
+                }
+
                 $this->conn->commit();
             } catch (Throwable $e) {
                 try {$this->conn->rollBack(); } catch (Throwable $_) {}
@@ -178,25 +191,53 @@
             return $this->conn->runQuery($sql, $param);
         }
 
-        function createImagePath(){
+        private function getNextImageFilename(int $meal_id, string $ext, string $uploadDir){
+            $files = glob($uploadDir . "meal_{$meal_id}_*.*") ?: [];
+            $maxSeq = 0;
+            foreach($files as $f){
+                if(preg_match('/meal_' . preg_quote((string)$meal_id, '/') . '_(\d+)\.', basename($f), $m)){
+                    $seq = (int)$m[1];
+                    if($seq > $maxSeq){
+                        $maxSeq = $seq;
+                    }
+                }
+            }
+            $nextSeq = $maxSeq + 1;
+            return $uploadDir . "meal_{$meal_id}_{$nextSeq}." . $ext;
+        }
+
+        function createImagePath(?int $meal_id = null){
             if(isset($_FILES['meal_image']) && $_FILES['meal_image']['error'] === UPLOAD_ERR_OK){
-                $uploadDir = 'uploads/meals/';
+                $uploadDir = __DIR__ . '/../uploads/meal_images/';
                 if(!is_dir($uploadDir)){
                     mkdir($uploadDir, 0777, true);
                 }
 
                 $fileTmpPath = $_FILES['meal_image']['tmp_name'];
                 $fileName = basename($_FILES['meal_image']['name']);
-                $fileExtension = pathinfo($fileName, PATHINFO_EXTENSION);
-                $newFileName = uniqid('meal_', true) . '.' . $fileExtension;
-                $destPath = $uploadDir . $newFileName;
+                $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+                $allowedExtensions = ['jpg', 'jpeg', 'png'];
+
+                if(!in_array($fileExtension, $allowedExtensions, true)){
+                    throw new Exception('Invalid image file type.');
+                }
+
+                if($meal_id !== null){
+                    $newFilePath = $this->getNextImageFilename($meal_id, $fileExtension, $uploadDir);
+                } else {
+                    $newFilePath = uniqid('meal_', true) . '.' . $fileExtension;
+                }
+
+                $destPath = $uploadDir . $newFilePath;
 
                 if(move_uploaded_file($fileTmpPath, $destPath)){
                     return $destPath;
-                } else {
-                    return null;
+                }else{
+                    throw new Exception('Error moving uploaded file.');
                 }
             }
+            return null;
         }
 
     }
