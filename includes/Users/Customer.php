@@ -10,7 +10,7 @@ class Customer {
 
     public function getById($id) {
         try {
-            $result = $this->conn->runQuery("SELECT * FROM customer_profiles WHERE id = ?", [$id]);
+            $result = $this->conn->runQuery("SELECT * FROM customer_profiles WHERE user_id = ?", [$id]);
             return $result;
         } catch (Exception $e) {
             throw new Exception("Error fetching customer by ID: " . $e->getMessage());
@@ -43,6 +43,9 @@ class Customer {
     public function deleteCustomer($id) {
         try {
             $this->conn->runQuery("DELETE FROM customer_profiles WHERE id = ?", [$id]);
+            include_once 'User.php';
+            $user = new User($this->conn);
+            $user->deleteUser($id);
         } catch (Exception $e) {
             throw new Exception("Error deleting customer: " . $e->getMessage());
         }
