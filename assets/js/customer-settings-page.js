@@ -48,7 +48,7 @@ function addNewPayment() {
 function changePassword() {
     const password = prompt("Enter your new password:");
     const confirmPassword = prompt("Confirm your new password:");
-    if((password == confirmPassword) && password != null && confirmPassword != null) {
+    if((password == confirmPassword) && password != "" && confirmPassword != "") {
         fetch(`handleSettingsForms.php`, {
             method: 'POST',
             headers: {
@@ -70,29 +70,43 @@ function confirmDelete(type, id) {
     switch (type) {
         case 'address':
             textContent = 'Are you sure you want to delete this address?';
+            let choice = confirm(textContent);
+            if(choice) {
+                fetch(`handleSettingsForms.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `delete_address=delete&address_id=${id}`
+                }).then(response => {if(response.ok) {
+                    location.reload();
+                }
+            })
+            }
             break;
         case 'payment':
             textContent = 'Are you sure you want to delete this payment method?';
             break;
         case 'account':
             textContent = 'Are you sure you want to delete your account? This cannot be undone.';
-            break;
-
-        }
-        let choice = confirm(textContent);
-        if(choice) {
-            fetch(`handleSettingsForms.php`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: `delete_address=delete&address_id=${id}`
-            }).then(response => {if(response.ok) {
-                location.reload();
+            choice = confirm(textContent);
+            if(choice) {
+                fetch(`handleSettingsForms.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `delete_account=delete`
+                }).then(response => {if(response.ok) {
+                    location.reload();
+                }
+            })
             }
-        })
-    }
+            break;
+        }
 }
+
+
 
 function edit(type, node) {
     switch(type) {
