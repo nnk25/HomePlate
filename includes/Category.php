@@ -1,11 +1,11 @@
 <?php
 
-    require_once 'includes/Database.php';
+    require_once __DIR__.'/../config.php';
 
     class Category {
         private $conn;
         public function __construct() {
-            $this->conn = new Database();
+            $this->conn = $db;
         }
 
         public function getAll() {
