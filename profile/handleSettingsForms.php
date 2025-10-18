@@ -90,6 +90,18 @@
             }
         }
 
+        if(isset($_POST['delete_account'])) {
+            try {
+                $customer->deleteCustomer($userId);
+                session_destroy();
+                header("Location: ../index.php");
+                exit;
+            } catch (Exception $e) {
+                echo $e->getMessage();
+            }
+        }
+
+
         header("Location: ../profile/settings.php");
         exit;
     } else {

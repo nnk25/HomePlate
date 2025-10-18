@@ -257,8 +257,8 @@
 
                 <!-- Footer -->
                 <div class="footer">
-                    <a href="#" class="btn btn-danger">Log Out</a>
-                    <a href="#" class="delete-account" onclick="confirmDelete('account')">Delete Account</a>
+                    <a href="../logout.php" class="btn btn-danger">Log Out</a>
+                    <a href="#" class="delete-account" onclick="confirmDelete('account',<?php echo $_SESSION['user_id'] ?>)">Delete Account</a>
                 </div>
             </div>
         </div>
