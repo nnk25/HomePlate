@@ -232,7 +232,7 @@
     </div>
     <script>
     function showTab(tabId, btn) {
-    // Hide all content
+    
     const tabs = document.querySelectorAll('.tab-content');
     tabs.forEach(tab => tab.style.display = 'none');
 
