@@ -1,3 +1,25 @@
+<?php
+    require_once '../../includes/mealFunctions.php';
+    require_once '../../includes/Database.php';
+
+    //session_start();
+
+    //if(!isset($_SESSION['chef_id'])) {
+      //  header("Location: ../../login.php");
+        //exit();
+    //}
+    try{
+        $conn = new Database("127.0.0.1", 'homeplate', 'root', '');
+        $sql = "SELECT id, name FROM categories ORDER BY name ASC";
+        $mealCategories = $conn->runQuery($sql, []);
+    } catch (Exception $e) {
+        throw new Error("Error fetching meal categories: " . $e->getMessage());
+    }
+
+
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,7 +38,7 @@
             <p>Create and publish a new dish to your menu</p>
         </div>
 
-        <form class="form-card" id="addMealForm">
+        <form class="form-card" id="addMealForm" action="" method = "POST" enctype="multipart/form-data">
             <!-- Left Column -->
             <div class="form-column">
                 <!-- Meal Details Section -->
@@ -38,7 +60,7 @@
                                 <span class="tooltip-text">Choose a catchy name that describes your dish</span>
                             </span>
                         </label>
-                        <input type="text" id="dishName" class="form-input" placeholder="e.g., Grandma's Chicken Tikka Masala" required>
+                        <input type="text" id="dishName" name="dish_name" class="form-input" placeholder="e.g., Grandma's Chicken Tikka Masala" required>
                         <div class="error-message" id="dishNameError"></div>
                     </div>
 
@@ -52,21 +74,17 @@
                                 <span class="tooltip-text">Great description makes your dish more appealing to customers</span>
                             </span>
                         </label>
-                        <textarea id="description" class="form-input form-textarea" placeholder="Describe your dish, ingredients, cooking style, and what makes it special..." required></textarea>
+                        <textarea id="description" name="description" class="form-input form-textarea" placeholder="Describe your dish, ingredients, cooking style, and what makes it special..." required></textarea>
                         <div class="error-message" id="descriptionError"></div>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="category">Category *</label>
-                        <select id="category" class="form-input form-select" required>
+                        <select id="category" name="category" class="form-input form-select" required>
                             <option value="">Select a category</option>
-                            <option value="appetizers">Appetizers</option>
-                            <option value="main-course">Main Course</option>
-                            <option value="dessert">Dessert</option>
-                            <option value="vegan">Vegan</option>
-                            <option value="drinks">Drinks</option>
-                            <option value="snacks">Snacks</option>
-                            <option value="breakfast">Breakfast</option>
+                            <?php foreach($mealCategories['data'] as $category): ?>
+                                <option value="<?php echo htmlspecialchars($category['id']); ?>"><?php echo htmlspecialchars($category['name']); ?></option>
+                            <?php endforeach; ?>
                         </select>
                         <div class="error-message" id="categoryError"></div>
                     </div>
@@ -82,14 +100,14 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Upload Dish Photos *</label>
+                        <label class="form-label" for="photoUpload">Upload Dish Photos *</label>
                         <div class="photo-upload" id="photoUpload">
                             <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
                             </svg>
                             <div class="upload-text">Drag and drop photos here, or click to browse</div>
                             <div class="upload-subtext">PNG, JPG up to 5MB each</div>
-                            <input type="file" id="photoInput" multiple accept="image/*" style="display: none;">
+                            <input type="file" id="photoUpload" name="photos[]" multiple accept="image/*" style="display: none;">                            
                         </div>
                         <div class="photo-preview" id="photoPreview"></div>
                         <div class="error-message" id="photoError"></div>
@@ -110,11 +128,12 @@
                             <label class="form-label" for="basePrice">Base Price *</label>
                             <div class="currency-input">
                                 <span class="currency-symbol">$</span>
-                                <input type="number" id="basePrice" class="form-input" placeholder="0.00" step="0.01" min="0" required>
+                                <input type="number" id="basePrice" name="basePrice" class="form-input" placeholder="0.00" step="0.01" min="0" required>
                             </div>
                             <div class="error-message" id="basePriceError"></div>
                         </div>
 
+                        <!-- 
                         <div class="form-group">
                             <label class="form-label" for="discountPrice">Discounted Price (Optional)</label>
                             <div class="currency-input">
@@ -122,12 +141,14 @@
                                 <input type="number" id="discountPrice" class="form-input" placeholder="0.00" step="0.01" min="0">
                             </div>
                         </div>
+                        -->
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label" for="servingSize">Serving Size / Portion Info</label>
-                        <input type="text" id="servingSize" class="form-input" placeholder="e.g., Serves 2-3 people, 500g portion">
+                        <label class="form-label" for="preparationTime">Preparation Time (minutes)*</label>
+                        <input type="number" min="0" id="preparationTime" name="preparationTime" class="form-input" placeholder="e.g., 30" required>
                     </div>
+
                 </div>
             </div>
 
@@ -141,56 +162,66 @@
                         </svg>
                         <h2 class="section-title">Availability</h2>
                     </div>
-
+                    
+                    <!--
                     <div class="toggle-group">
                         <span class="toggle-label">Available for Orders</span>
                         <div class="toggle-switch active" id="availabilityToggle">
                             <div class="toggle-slider"></div>
                         </div>
                     </div>
+                    -->
 
                     <div class="form-group">
-                        <label class="form-label">Available Days *</label>
+                        <label class="form-label" for="dailyLimit">Daily Limit*</label>
+                        <input type="number" min="0" id="dailyLimit" name="dailyLimit" class="form-input" placeholder="e.g., 100" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="availableDays">Available Days *</label>
                         <div class="days-grid">
-                            <label class="day-checkbox">
-                                <input type="checkbox" name="availableDays" value="monday" checked>
+                            <label class="day-checkbox" for="monday">
+                                <input type="checkbox" name="availableDays" value="monday">
                                 <span class="day-label">Monday</span>
                             </label>
-                            <label class="day-checkbox">
-                                <input type="checkbox" name="availableDays" value="tuesday" checked>
+                            <label class="day-checkbox" for="tuesday">
+                                <input type="checkbox" name="availableDays" value="tuesday">
                                 <span class="day-label">Tuesday</span>
                             </label>
-                            <label class="day-checkbox">
-                                <input type="checkbox" name="availableDays" value="wednesday" checked>
+                            <label class="day-checkbox" for="wednesday">
+                                <input type="checkbox" name="availableDays" value="wednesday">
                                 <span class="day-label">Wednesday</span>
                             </label>
-                            <label class="day-checkbox">
-                                <input type="checkbox" name="availableDays" value="thursday" checked>
+                            <label class="day-checkbox" for="thursday">
+                                <input type="checkbox" name="availableDays" value="thursday">
                                 <span class="day-label">Thursday</span>
                             </label>
-                            <label class="day-checkbox">
-                                <input type="checkbox" name="availableDays" value="friday" checked>
+                            <label class="day-checkbox" for="friday">
+                                <input type="checkbox" name="availableDays" value="friday">
                                 <span class="day-label">Friday</span>
                             </label>
-                            <label class="day-checkbox">
+                            <label class="day-checkbox" for="saturday">
                                 <input type="checkbox" name="availableDays" value="saturday">
                                 <span class="day-label">Saturday</span>
                             </label>
-                            <label class="day-checkbox">
+                            <label class="day-checkbox" for="sunday">
                                 <input type="checkbox" name="availableDays" value="sunday">
                                 <span class="day-label">Sunday</span>
                             </label>
                         </div>
                         <div class="error-message" id="availableDaysError"></div>
                     </div>
-
+                    
+                    <!--
                     <div class="form-group">
                         <label class="form-label" for="schedule">Special Schedule (Optional)</label>
                         <input type="text" id="schedule" class="form-input" placeholder="e.g., Weekends only, Available after 5 PM">
                     </div>
+                    -->
                 </div>
 
                 <!-- Add-ons Section -->
+                <!--
                 <div class="form-section">
                     <div class="section-header">
                         <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -216,6 +247,7 @@
                         + Add Another Add-on
                     </button>
                 </div>
+                            -->
             </div>
 
             <!-- Form Actions -->
@@ -338,7 +370,9 @@
                 { id: 'dishName', message: 'Dish name is required' },
                 { id: 'description', message: 'Description is required' },
                 { id: 'category', message: 'Please select a category' },
-                { id: 'basePrice', message: 'Base price is required' }
+                { id: 'basePrice', message: 'Base price is required' },
+                { id: 'preparationTime', message: 'Preparation time is required' },
+                { id: 'dailyLimit', message: 'Daily limit is required' }
             ];
 
             // Clear previous errors

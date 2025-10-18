@@ -1,6 +1,6 @@
 <?php
 
-    require_once 'includes/Database.php';
+    require_once 'Database.php';
 
     class Meal{
         private $conn;
@@ -238,6 +238,34 @@
                 }
             }
             return null;
+        }
+
+        function deleteMeal($meal_id){
+            try{
+                $this->conn->beginTransaction();
+
+                $sql = "DELETE FROM meals WHERE id = :meal_id";
+                $param = [
+                    ':meal_id' => $meal_id,
+                ];
+                $this->conn->runQuery($sql, $param);
+
+                $sql = "DELETE FROM meal_images WHERE meal_id = :meal_id";
+                $param = [
+                    ':meal_id' => $meal_id,
+                ];
+                $this->conn->runQuery($sql, $param);
+
+                $sql = "DELETE FROM meal_availability WHERE meal_id = :meal_id";
+                $param = [
+                    ':meal_id' => $meal_id,
+                ];
+                $this->conn->runQuery($sql, $param);
+                $this->conn->commit();
+            } catch (Exception $e) {
+                $this->conn->rollBack();
+                throw $e;
+            }
         }
 
     }
