@@ -709,7 +709,7 @@ CREATE TABLE `users` (
   `user_role` varchar(32) NOT NULL DEFAULT '''customer''',
   `is_active` tinyint(1) DEFAULT 1,
   `is_banned` tinyint(1) DEFAULT 0,
-  `email_verified` tinyint(1) DEFAULT 0,
+  `is_setup` tinyint(1) DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
