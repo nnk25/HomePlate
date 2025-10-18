@@ -252,22 +252,13 @@
                             </div>
                             <button class="btn btn-secondary btn-small" onclick="changePassword()">Change</button>
                         </div>
-                        <div class="preference-item">
-                            <div class="preference-info">
-                                <h4>Two-Factor Authentication</h4>
-                                <p>Add an extra layer of security to your account</p>
-                            </div>
-                            <div class="toggle-switch" onclick="toggleSwitch(this)">
-                                <div class="toggle-slider"></div>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
                 <!-- Footer -->
                 <div class="footer">
-                    <a href="#" class="btn btn-danger">Log Out</a>
-                    <a href="#" class="delete-account" onclick="confirmDelete('account')">Delete Account</a>
+                    <a href="../logout.php" class="btn btn-danger">Log Out</a>
+                    <a href="#" class="delete-account" onclick="confirmDelete('account',<?php echo $_SESSION['user_id'] ?>)">Delete Account</a>
                 </div>
             </div>
         </div>
