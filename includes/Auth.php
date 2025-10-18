@@ -44,13 +44,17 @@
             if(!$userData["is_active"]) {
                 throw new Error("Account is inactive");
             }
+            $this->createSession($userData);
 
-            $_SESSION["role"] = "customer";
+            return true;
+        }
+
+        public function createSession($userData) {
+            $_SESSION["role"] = $userData["user_role"];
             $_SESSION["user_id"] = $userData["id"];
             $_SESSION["email"] = $userData["email"];
             $_SESSION["username"] = $userData["username"];
             $_SESSION["phone"] = $userData["phone"];
-
             return true;
         }
 
@@ -59,14 +63,22 @@
                 throw new Error("Account already exists");
             }
 
-            $password_hash = password_hash($password, PASSWORD_BCRYPT);
-            $createUser = $this->conn->runQuery("INSERT INTO users (email, password_hash, user_role) VALUES (:email, :password_hash, :role)", 
-                ["email"=>$email, "password_hash"=>$password_hash, "role"=>$role]);
-            if($createUser["success"]) {
+            include_once 'Users/User.php';
+            $user = new User($this->conn);
+
+            try {
+                $user->createUser([
+                    "email" => $email,
+                    "phone" => null,
+                    "role" => $role
+                ]);
+                $userId = $this->conn->lastInsertId();
+                $user->setPassword($userId, $password);
                 return $this->validateLogin($email, $password);
-            } else {
-                throw new Error("Error creating account");
+            } catch(Exception $e) {
+                throw new Error("Error creating account: " . $e->getMessage());
             }
+
         }
 
         public function logout() {

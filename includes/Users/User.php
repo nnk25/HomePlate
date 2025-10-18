@@ -12,23 +12,46 @@
         }
 
         public function createUser($userData) {
-            $this->conn->runQuery("INSERT INTO users (email, phone, user_role) VALUES (?, ?, ?)", [$userData['email'], $userData['phone'], $userData['role']]);
+            try {
+                $this->conn->runQuery("INSERT INTO users (email, phone, user_role) VALUES (?, ?, ?)", [$userData['email'], $userData['phone'], $userData['role']]);
+            } catch(Exception $e) {
+                throw new Exception("Error creating user: " . $e->getMessage());
+            }
         }
 
         public function setPassword($id, $password) {
-            $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
-            $this->conn->runQuery("UPDATE users SET password = ? WHERE id = ?", [$hashedPassword, $id]);
+            try {
+                if(empty($password)) {
+                    throw new Exception("Password cannot be empty");
+                }
+                $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
+                $this->conn->runQuery("UPDATE users SET password = ? WHERE id = ?", [$hashedPassword, $id]);
+            } catch(Exception $e) {
+                throw new Exception("Error setting password: " . $e->getMessage());
+            }
         }
 
         public function changeRole($id, $role) {
-            $this->conn->runQuery("UPDATE users SET user_role = ? WHERE id = ?", [$role, $id]);
+            try {
+                $this->conn->runQuery("UPDATE users SET user_role = ? WHERE id = ?", [$role, $id]);
+            } catch(Exception $e) {
+                throw new Exception("Error changing role: " . $e->getMessage());
+            }
         }
 
         public function updateUser($id, $userData) {
-            $this->conn->runQuery("UPDATE users SET email = ?, phone = ? WHERE id = ?", [$userData['email'], $userData['phone]'], $id]);
+            try {
+                $this->conn->runQuery("UPDATE users SET email = ?, phone = ? WHERE id = ?", [$userData['email'], $userData['phone'], $id]);
+            } catch(Exception $e) {
+                throw new Exception("Error updating user: " . $e->getMessage());
+            }
         }
 
         public function deleteUser($id) {
-            $this->conn->runQuery("DELETE FROM users WHERE id = ?", [$id]);
+            try {
+                $this->conn->runQuery("DELETE FROM users WHERE id = ?", [$id]);
+            } catch(Exception $e) {
+                throw new Exception("Error deleting user: " . $e->getMessage());
+            }
         }
     }
