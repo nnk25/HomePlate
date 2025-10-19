@@ -18,9 +18,9 @@
 
         if(isset($_POST['update_profile'])) {
             $profileData = [
-                'first_name' => $_POST['first_name'] ?? '',
-                'last_name' => $_POST['last_name'] ?? '',
-                'profile_image' => $_POST['profile_image'] ?? ''
+                'first_name' => $_POST['first_name'] ?? null,
+                'last_name' => $_POST['last_name'] ?? null,
+                'profile_image' => $_POST['profile_image'] ?? null
             ];
             $userData = [
                 'email' => $_POST['email'],
@@ -54,9 +54,11 @@
                 'state' => $_POST['state'],
                 'postal_code' => $_POST['postal_code'],
                 'country' => $_POST['country'],
-                'is_default' => isset($_POST['is_default']) ? 1 : 0
+                'is_default' => $_POST['is_default  ']
             ];
             $customerAddress->addAddress($customerProfile['id'], $addressData);
+            header("Location: ../profile/settings.php#addresses");
+            exit;
         }
 
         if(isset($_POST['update_address'])) {
@@ -71,11 +73,15 @@
                 'is_default' => $_POST['is_default']
             ];
             $customerAddress->updateAddress($addressId, $addressData);
+            header("Location: ../profile/settings.php#addresses");
+            exit;
         }
 
         if(isset($_POST['delete_address'])) {
             $addressId = $_POST['address_id'];
             $customerAddress->deleteAddress($addressId);
+            header("Location: ../profile/settings.php#addresses");
+            exit;
         }
 
         if(isset($_POST['change_password'])) {
@@ -100,11 +106,6 @@
                 echo $e->getMessage();
             }
         }
-
-
-        header("Location: ../profile/settings.php");
-        exit;
-    } else {
-        header("Location: ../profile/settings.php");
-        exit;
-    }
+    } 
+    header("Location: ../profile/settings.php");
+    exit;

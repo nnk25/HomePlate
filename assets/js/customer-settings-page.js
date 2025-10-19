@@ -70,7 +70,7 @@ function confirmDelete(type, id) {
     switch (type) {
         case 'address':
             textContent = 'Are you sure you want to delete this address?';
-            let choice = confirm(textContent);
+            var choice = confirm(textContent);
             if(choice) {
                 fetch(`handleSettingsForms.php`, {
                     method: 'POST',
@@ -155,6 +155,11 @@ function renderForm(type, node) {
                 document.querySelector("div[name='default_switch']").classList.remove('active');
             }
             node.parentElement.style.display = "none";
+            window.scrollTo({
+                top: 0,
+                left: 0,
+                behavior: "smooth"
+              });
             break;
     }
 }
