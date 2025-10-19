@@ -11,7 +11,7 @@
                     if($result = $auth->isLoggedIn()) {
                         echo '
                             <div class="nav-user" onclick="showNavPopup()">
-                                <span>Welcome, '.$result["email"].'</span>
+                                <span>Welcome, '.$result["username"].'</span>
                                 <img src="/homeplate/assets/img/icons/user.png" alt="">
                             </div>
                         ';
