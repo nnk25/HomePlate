@@ -108,7 +108,7 @@
                         <select id="category" name="category" class="form-input form-select" required>
                             <option value="">Select a category</option>
                             <?php foreach($mealCategories['data'] as $category): ?>
-                                <option value="<?php echo htmlspecialchars($category['id']); ?>"><?php echo htmlspecialchars($category['name']); ?></option>
+                                <option name="category" value="<?php echo htmlspecialchars($category['name']); ?>"><?php echo htmlspecialchars($category['name']); ?></option>
                             <?php endforeach; ?>
                         </select>
                         <div class="error-message" id="categoryError"></div>
@@ -206,31 +206,31 @@
                         <label class="form-label" for="availableDays">Available Days *</label>
                         <div class="days-grid">
                             <label class="day-checkbox" for="monday">
-                                <input type="checkbox" name="availableDays[]" value="monday">
+                                <input type="checkbox" name="availableDays[]" value="Monday">
                                 <span class="day-label">Monday</span>
                             </label>
                             <label class="day-checkbox" for="tuesday">
-                                <input type="checkbox" name="availableDays[]" value="tuesday">
+                                <input type="checkbox" name="availableDays[]" value="Tuesday">
                                 <span class="day-label">Tuesday</span>
                             </label>
                             <label class="day-checkbox" for="wednesday">
-                                <input type="checkbox" name="availableDays[]" value="wednesday">
+                                <input type="checkbox" name="availableDays[]" value="Wednesday">
                                 <span class="day-label">Wednesday</span>
                             </label>
                             <label class="day-checkbox" for="thursday">
-                                <input type="checkbox" name="availableDays[]" value="thursday">
+                                <input type="checkbox" name="availableDays[]" value="Thursday">
                                 <span class="day-label">Thursday</span>
                             </label>
                             <label class="day-checkbox" for="friday">
-                                <input type="checkbox" name="availableDays[]" value="friday">
+                                <input type="checkbox" name="availableDays[]" value="Friday">
                                 <span class="day-label">Friday</span>
                             </label>
                             <label class="day-checkbox" for="saturday">
-                                <input type="checkbox" name="availableDays[]" value="saturday">
+                                <input type="checkbox" name="availableDays[]" value="Saturday">
                                 <span class="day-label">Saturday</span>
                             </label>
                             <label class="day-checkbox" for="sunday">
-                                <input type="checkbox" name="availableDays[]" value="sunday">
+                                <input type="checkbox" name="availableDays[]" value="Sunday">
                                 <span class="day-label">Sunday</span>
                             </label>
                         </div>

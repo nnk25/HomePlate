@@ -47,18 +47,21 @@
             try{
                 $this->conn->beginTransaction();
 
-                $sql = "INSERT INTO meals (cook_id, category_id, dish_name, description, price, daily_limit) VALUES (:cook_id, :category_id, :dish_name, :description, :price, :daily_limit)";
+                $sql = "INSERT INTO meals (cook_id, category_id, name, description, price, prep_time, daily_limit) VALUES (:cook_id, :category_id, :name, :description, :price, :prep_time, :daily_limit)";
                 $param = [
                     ':cook_id' => $cook_id,
-                    ':category_id' => $category_id,
-                    ':dish_name' => $dish_name,
+                    ':category_id' => $category_id, 
+                    ':name' => $dish_name,
                     ':description' => $description,
                     ':price' => $price,
+                    ':prep_time' => $prepare_time,
                     ':daily_limit' => $daily_limit,
                 ];
+                var_dump($param);
 
                 $this->conn->runQuery($sql, $param);
                 $meal_id = $this->conn->lastInsertId();
+                var_dump($meal_id);
 
                 // Insert availability days
                 $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -70,6 +73,7 @@
                 }
 
                 $available_string = implode(',', $available);
+                
 
                 $sql = "INSERT INTO meal_availability (meal_id, availableDays) VALUES (:meal_id, :availableDays)";
                 $param = [
@@ -80,7 +84,7 @@
                 $this->conn->runQuery($sql, $param);
 
                 foreach($images as $image){
-                    $dbPath = $this->createImagePath($meal_id);
+                    $dbPath = $this->createImagePath($meal_id, $image);
                     if($dbPath !== null){
                         $sql = "INSERT INTO meal_images (meal_id, image_url) VALUES (:meal_id, :image_url)";
                         $param = [
@@ -92,6 +96,7 @@
                 }
 
                 $this->conn->commit();
+                return ['success' => true, 'meal_id' => $meal_id];
             } catch (Throwable $e) {
                 try {$this->conn->rollBack(); } catch (Throwable $_) {}
                 return ['success' => false, 'error' => $e->getMessage()];
@@ -200,7 +205,7 @@
             $files = glob($uploadDir . "meal_{$meal_id}_*.*") ?: [];
             $maxSeq = 0;
             foreach($files as $f){
-                if(preg_match('/meal_' . preg_quote((string)$meal_id, '/') . '_(\d+)\.', basename($f), $m)){
+                if(preg_match('/meal_' . preg_quote((string)$meal_id, '/') . '_(\d+)\./', basename($f), $m)){
                     $seq = (int)$m[1];
                     if($seq > $maxSeq){
                         $maxSeq = $seq;
@@ -208,18 +213,19 @@
                 }
             }
             $nextSeq = $maxSeq + 1;
-            return $uploadDir . "meal_{$meal_id}_{$nextSeq}." . $ext;
+            return "meal_{$meal_id}_{$nextSeq}." . $ext;
         }
 
-        function createImagePath(?int $meal_id = null){
-            if(isset($_FILES['meal_image']) && $_FILES['meal_image']['error'] === UPLOAD_ERR_OK){
+        function createImagePath(?int $meal_id = null, array $file){
+            if(isset($file) && $file['error'] === UPLOAD_ERR_OK){
                 $uploadDir = __DIR__ . '/../uploads/meal_images/';
+                $webDir = 'uploads/meal_images/';
                 if(!is_dir($uploadDir)){
                     mkdir($uploadDir, 0777, true);
                 }
 
-                $fileTmpPath = $_FILES['meal_image']['tmp_name'];
-                $fileName = basename($_FILES['meal_image']['name']);
+                $fileTmpPath = $file['tmp_name'];
+                $fileName = basename($file['name']);
                 $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 
                 $allowedExtensions = ['jpg', 'jpeg', 'png'];
@@ -237,7 +243,7 @@
                 $destPath = $uploadDir . $newFilePath;
 
                 if(move_uploaded_file($fileTmpPath, $destPath)){
-                    return $destPath;
+                    return $webDir . $newFilePath;
                 }else{
                     throw new Exception('Error moving uploaded file.');
                 }
