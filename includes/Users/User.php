@@ -13,7 +13,7 @@
 
         public function createUser($userData) {
             try {
-                $this->conn->runQuery("INSERT INTO users (email, phone, user_role) VALUES (?, ?, ?)", [$userData['email'], $userData['phone'], $userData['role']]);
+                $this->conn->runQuery("INSERT INTO users (email, username, phone, user_role) VALUES (?, ?, ?, ?)", [$userData['email'], $userData["username"], $userData['phone'], $userData['role']]);
             } catch(Exception $e) {
                 throw new Exception("Error creating user: " . $e->getMessage());
             }
@@ -25,7 +25,7 @@
                     throw new Exception("Password cannot be empty");
                 }
                 $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
-                $this->conn->runQuery("UPDATE users SET password = ? WHERE id = ?", [$hashedPassword, $id]);
+                $this->conn->runQuery("UPDATE users SET password_hash = ? WHERE id = ?", [$hashedPassword, $id]);
             } catch(Exception $e) {
                 throw new Exception("Error setting password: " . $e->getMessage());
             }

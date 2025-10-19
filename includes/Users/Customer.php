@@ -40,11 +40,10 @@ class Customer {
 
     public function updateCustomer($id, $customerData) {
         try {
-            print_r ($this->conn->runQuery(
-                "UPDATE customer_profiles SET first_name = ?, last_name = ?, profile_image = ? WHERE id = ?",
+            $this->conn->runQuery(
+                "UPDATE customer_profiles SET first_name = ?, last_name = ?, profile_image = ? WHERE user_id = ?",
                 [$customerData['first_name'], $customerData['last_name'], $customerData['profile_image'], $id]
-            ));
-            print_r($customerData);
+            );
         } catch (Exception $e) {
             throw new Exception("Error updating customer: " . $e->getMessage());
         }
@@ -52,7 +51,7 @@ class Customer {
 
     public function deleteCustomer($id) {
         try {
-            $this->conn->runQuery("DELETE FROM customer_profiles WHERE id = ?", [$id]);
+            $this->conn->runQuery("DELETE FROM customer_profiles WHERE user_id = ?", [$id]);
             include_once 'User.php';
             $user = new User($this->conn);
             $user->deleteUser($id);
@@ -92,6 +91,13 @@ class CustomerAddress {
 
     public function updateAddress($addressId, $addressData) {
         try {
+            $this->conn->beginTransaction();
+            if($addressData['is_default']) {
+                $this->conn->runQuery(
+                    "UPDATE customer_addresses SET is_default = 0 WHERE customer_id = (SELECT customer_id FROM customer_addresses WHERE id = ?)",
+                    [$addressId]
+                );
+            }
             $this->conn->runQuery(
                 "UPDATE customer_addresses 
                  SET address_line1 = ?, address_line2 = ?, city = ?, state = ?, postal_code = ?, country = ?, is_default = ?
@@ -99,7 +105,9 @@ class CustomerAddress {
                 [$addressData['address_line1'], $addressData['address_line2'], $addressData['city'], $addressData['state'],
                  $addressData['postal_code'], $addressData['country'], $addressData['is_default'], $addressId]
             );
+            $this->conn->commit();
         } catch (Exception $e) {
+            $this->conn->rollback();
             throw new Exception("Error updating address: " . $e->getMessage());
         }
     }
