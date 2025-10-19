@@ -1,24 +1,24 @@
 <?php
 
-    require_once 'Database.php';
+    require_once __DIR__.'/../config.php';
 
     class Meal{
         private $conn;
-        public function __construct(){
-            $this->conn = new Database();
+        public function __construct($db){
+            $this->conn = $db;
         }
 
-        function create_meal(array $arr){
+        function createMeal(array $arr){
             
             $cook_id = $arr['cook_id'] ?? '';
-            $dish_name = trim($arr['dish_name'] ?? '');
+            $dish_name = trim($arr['dishName'] ?? '');
             $description = trim($arr['description'] ?? '');
-            $prepare_time = $arr['prepare_time'] ?? '';
+            $prepare_time = $arr['preparationTime'] ?? '';
             $category = trim($arr['category'] ?? '');
-            $price = $arr['price'] ?? '';
-            $image_paths = $arr['image_paths'] ?? [];
-            $daily_limit = $arr['daily_limit'] ?? '';
-            $available_days = $arr['available_days'] ?? [];
+            $price = $arr['basePrice'] ?? '';
+            $images = $arr['photos'] ?? [];
+            $daily_limit = $arr['dailyLimit'] ?? '';
+            $available_days = $arr['availableDays'] ?? [];
 
             //validation
             if($dish_name === ''){
@@ -35,7 +35,7 @@
             }
             
             if($category !== ''){
-                $sql = "SELECT id FROM category WHERE name == :category";
+                $sql = "SELECT id FROM categories WHERE name = :category";
                 $result = $this->conn->runQuery($sql, [':category' => $category]);
 
                 if(empty($result['success']) || empty($result['rowCount'])){
@@ -46,8 +46,8 @@
 
             try{
                 $this->conn->beginTransaction();
-                
-                $sql = "INSERT INTO meals (cook_id, category_id, dish_name, description, price, daily_limit) VALUES (:cood_id, :category_id, :dish_name, :description, :price, :daily_limit)";
+
+                $sql = "INSERT INTO meals (cook_id, category_id, dish_name, description, price, daily_limit) VALUES (:cook_id, :category_id, :dish_name, :description, :price, :daily_limit)";
                 $param = [
                     ':cook_id' => $cook_id,
                     ':category_id' => $category_id,
@@ -79,7 +79,7 @@
 
                 $this->conn->runQuery($sql, $param);
 
-                foreach($image_paths as $image_path){
+                foreach($images as $image){
                     $dbPath = $this->createImagePath($meal_id);
                     if($dbPath !== null){
                         $sql = "INSERT INTO meal_images (meal_id, image_url) VALUES (:meal_id, :image_url)";
@@ -135,6 +135,11 @@
             ];
 
             return $this->conn->runQuery($sql, $param);
+        }
+
+        function getMealCategories(){
+            $sql = "SELECT id, name FROM categories ORDER BY name ASC";
+            return $this->conn->runQuery($sql, []);
         }
         
         function editMeal($meal_id, array $arr){

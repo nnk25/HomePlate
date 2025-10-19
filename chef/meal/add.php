@@ -1,6 +1,40 @@
 <?php
+    
     require_once '../../includes/mealFunctions.php';
     require_once '../../includes/Database.php';
+    require_once '../../config.php';
+
+    try{
+        $meal = new Meal($db);
+        $mealCategories = $meal->getMealCategories();
+    } catch (Exception $e) {
+        throw new Error("Error fetching meal categories: " . $e->getMessage());
+    }
+    
+    if($_SERVER['REQUEST_METHOD'] === 'POST'){
+        $mealData = [
+            'cook_id' => 1, // Replace with actual cook ID from session
+            'dishName' => $_POST['dish_name'],
+            'description' => $_POST['description'],
+            'category' => $_POST['category'],
+            'basePrice' => $_POST['basePrice'],
+            'preparationTime' => $_POST['preparationTime'],
+            'dailyLimit' => $_POST['dailyLimit'],
+            'availableDays' => isset($_POST['availableDays']) ? $_POST['availableDays'] : [],
+            'photos' => $_FILES['photos']
+        ];
+
+        var_dump($mealData);
+
+        try{
+            $meal->createMeal($mealData);
+            echo "<script>alert('Meal created successfully!');</script>";
+        } catch (Exception $e) {
+            echo "<script>alert('Error creating meal: " . $e->getMessage() . "');</script>";
+        }
+    }
+        
+    
 
     //session_start();
 
@@ -8,15 +42,6 @@
       //  header("Location: ../../login.php");
         //exit();
     //}
-    try{
-        $conn = new Database("127.0.0.1", 'homeplate', 'root', '');
-        $sql = "SELECT id, name FROM categories ORDER BY name ASC";
-        $mealCategories = $conn->runQuery($sql, []);
-    } catch (Exception $e) {
-        throw new Error("Error fetching meal categories: " . $e->getMessage());
-    }
-
-
 
 ?>
 
@@ -101,7 +126,7 @@
 
                     <div class="form-group">
                         <label class="form-label" for="photoUpload">Upload Dish Photos *</label>
-                        <div class="photo-upload" id="photoUpload">
+                        <div class="photo-upload" id="photoUploadContainer">
                             <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
                             </svg>
@@ -181,31 +206,31 @@
                         <label class="form-label" for="availableDays">Available Days *</label>
                         <div class="days-grid">
                             <label class="day-checkbox" for="monday">
-                                <input type="checkbox" name="availableDays" value="monday">
+                                <input type="checkbox" name="availableDays[]" value="monday">
                                 <span class="day-label">Monday</span>
                             </label>
                             <label class="day-checkbox" for="tuesday">
-                                <input type="checkbox" name="availableDays" value="tuesday">
+                                <input type="checkbox" name="availableDays[]" value="tuesday">
                                 <span class="day-label">Tuesday</span>
                             </label>
                             <label class="day-checkbox" for="wednesday">
-                                <input type="checkbox" name="availableDays" value="wednesday">
+                                <input type="checkbox" name="availableDays[]" value="wednesday">
                                 <span class="day-label">Wednesday</span>
                             </label>
                             <label class="day-checkbox" for="thursday">
-                                <input type="checkbox" name="availableDays" value="thursday">
+                                <input type="checkbox" name="availableDays[]" value="thursday">
                                 <span class="day-label">Thursday</span>
                             </label>
                             <label class="day-checkbox" for="friday">
-                                <input type="checkbox" name="availableDays" value="friday">
+                                <input type="checkbox" name="availableDays[]" value="friday">
                                 <span class="day-label">Friday</span>
                             </label>
                             <label class="day-checkbox" for="saturday">
-                                <input type="checkbox" name="availableDays" value="saturday">
+                                <input type="checkbox" name="availableDays[]" value="saturday">
                                 <span class="day-label">Saturday</span>
                             </label>
                             <label class="day-checkbox" for="sunday">
-                                <input type="checkbox" name="availableDays" value="sunday">
+                                <input type="checkbox" name="availableDays[]" value="sunday">
                                 <span class="day-label">Sunday</span>
                             </label>
                         </div>
@@ -260,27 +285,27 @@
 
     <script>
         // Photo upload functionality
-        const photoUpload = document.getElementById('photoUpload');
-        const photoInput = document.getElementById('photoInput');
+        const photoUpload = document.getElementById('photoUploadContainer');
+        const photoInput = document.getElementById('photoUpload'); 
         const photoPreview = document.getElementById('photoPreview');
         let uploadedPhotos = [];
         let coverImageIndex = 0;
 
-        photoUpload.addEventListener('click', () => photoInput.click());
-        photoUpload.addEventListener('dragover', (e) => {
+        photoUploadContainer.addEventListener('click', () => photoInput.click());
+        photoUploadContainer.addEventListener('dragover', (e) => {
             e.preventDefault();
-            photoUpload.classList.add('dragover');
+            photoUploadContainer.classList.add('dragover');
         });
-        photoUpload.addEventListener('dragleave', () => {
-            photoUpload.classList.remove('dragover');
+        photoUploadContainer.addEventListener('dragleave', () => {
+            photoUploadContainer.classList.remove('dragover');
         });
-        photoUpload.addEventListener('drop', (e) => {
+        photoUploadContainer.addEventListener('drop', (e) => {
             e.preventDefault();
-            photoUpload.classList.remove('dragover');
+            photoUploadContainer.classList.remove('dragover');
             handleFiles(e.dataTransfer.files);
         });
 
-        photoInput.addEventListener('change', (e) => {
+        photoUpload.addEventListener('change', (e) => {
             handleFiles(e.target.files);
         });
 

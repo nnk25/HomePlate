@@ -7,3 +7,4 @@ $password="";
 require_once 'includes/Database.php';
 
 $db = new Database($host, $db, $username, $password);
+?>
