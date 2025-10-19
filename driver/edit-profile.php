@@ -1,3 +1,8 @@
+<?php
+    setcookie("userid", "1", time()+3600, "/");
+?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,8 +33,8 @@
  
     <main class="main-content">
         <div class="container">
-            <form class="edit-form" id="editProfileForm" method="post" action="/HomePlate/driver/editProfile.controller.php">
-                 Profile Photo Section 
+            <form class="edit-form" id="editProfileForm" method="post" action="/HomePlate/driver/addpersonal-info-function.php" enctype="multipart/form-data">
+                 
                 <div class="card photo-section">
                     <div class="photo-container">
                         <img src="/assets/img/icons/user.png" alt="Profile" class="profile-avatar" id="profileImage">
@@ -43,7 +48,7 @@
                     </div>
                 </div>
 
-                 Personal Information 
+               
                 <div class="card">
                     <h3 class="section-title">Personal Information</h3>
                     
@@ -59,21 +64,26 @@
 
                     <div class="form-group">
                         <label for="phone">Phone Number</label>
-                        <input type="tel" id="phone" placeholder="+94 77 123 4567" required>
+                        <input type="tel" name="phone" id="phone" placeholder="+94 77 123 4567" required>
                     </div>
 
                     <div class="form-group">
                         <label for="dob">Date of Birth</label>
-                        <input type="date" id="dob" placeholder="2025-03-15" required>
+                        <input type="date" id="dob" name="dob" placeholder="2025-03-15" required>
                     </div>
 
                     <div class="form-group">
                         <label for="address">Address</label>
-                        <textarea id="address" rows="3" required>789 Main Street, Kaluthara</textarea>
+                        <textarea id="address" name="address" rows="3" required>789 Main Street, Kaluthara</textarea>
                     </div>
+
+                    <div class="form-actions">
+                            <button type="button" class="btn-secondary" onclick="cancelAddVehicle()">Cancel</button>
+                            <button type="submit" class="btn-primary" >Save  Information</button>
+                        </div>
                 </div>
 
-                 Vehicle Information 
+                 
                 <div class="card">
                     <div class="section-header">
                         <h3 class="section-title">Vehicle Information</h3>
@@ -105,13 +115,14 @@
                             </div>
                         </div>
                     </div>
+</form>
 
-                    <div class="add-vehicle-form" id="addVehicleForm" style="display: none;">
+                    <form class="add-vehicle-form" action="addnew-vehicle-function.php" method="post" id="addVehicleForm" style="display: none;">
                         <h4 class="form-subtitle">Add New Vehicle</h4>
                     
                         <div class="form-group">
                             <label for="newVehicleType">Vehicle Type</label>
-                            <select id="newVehicleType">
+                            <select name="newVehicleType" id="newVehicleType">
                                 <option value="">Select vehicle type</option>
                                 <option value="car">Car</option>
                                 <option value="motorcycle">Motorcycle</option>
@@ -122,66 +133,67 @@
 
                         <div class="form-group">
                             <label for="newVehicleMake">Vehicle Make</label>
-                            <input type="text" id="newVehicleMake" placeholder="e.g., Honda">
+                            <input type="text" id="newVehicleMake" name="newVehicleMake" placeholder="e.g., Honda">
                         </div>
 
                         <div class="form-group">
                             <label for="newVehicleModel">Vehicle Model</label>
-                            <input type="text" id="newVehicleModel" placeholder="e.g., Civic">
+                            <input type="text" id="newVehicleModel" name="newVehicleModel" placeholder="e.g., Civic">
                         </div>        
 
                         <div class="form-group">
                             <label for="newLicensePlate">License Plate</label>
-                            <input type="text" id="newLicensePlate" placeholder="e.g., ABC-1234">
+                            <input type="text" id="newLicensePlate" name="newLicensePlate" placeholder="e.g., ABC-1234">
                         </div>
 
                         <div class="form-group">
                             <label for="insuranceNumber">Insurance Number</label>
-                            <input type="text" id="insuranceNumber" placeholder="e.g., INS-123456">
+                            <input type="text" id="insuranceNumber" name="insuranceNumber" placeholder="e.g., INS-123456">
                         </div>
 
                         <div class="form-group">
                             <label for="insuranceExpiry">Insurance Expiry Date</label>
-                            <input type="date" id="insuranceExpiry">
+                            <input type="date" id="insuranceExpiry" name="insuranceExpiry">
                         </div>
 
                         <div class="form-actions">
                             <button type="button" class="btn-secondary" onclick="cancelAddVehicle()">Cancel</button>
-                            <button type="button" class="btn-primary" onclick="saveNewVehicle()">Save Vehicle</button>
+                            <button type="submit" class="btn-primary" >Save Vehicle</button>
                         </div>
-                    </div>
+</form>>
                 </div>
+    <form action="">
 
-                 Emergency Contact 
-                <div class="card">
-                    <h3 class="section-title">Emergency Contact</h3>
-                    
-                    <div class="form-group">
-                        <label for="emergencyName">Contact Name</label>
-                        <input type="text" id="emergencyName" placeholder="Enter emergency contact name">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="emergencyPhone">Contact Phone</label>
-                        <input type="tel" id="emergencyPhone" placeholder="Enter emergency contact phone">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="relationship">Relationship</label>
-                        <input type="text" id="relationship" placeholder="e.g., Spouse, Parent, Friend">
-                    </div>
-                </div>
-
-                 Action Buttons 
-                <div class="action-buttons">
-                    <button type="button" class="btn btn-cancel" onclick="history.back()">Cancel</button>
-                    <button type="submit" class="btn btn-save">Save Changes</button>
-                </div>
-            </form>
+       
+        <div class="card">
+            <h3 class="section-title">Emergency Contact</h3>
+            
+            <div class="form-group">
+                <label for="emergencyName">Contact Name</label>
+                <input type="text" id="emergencyName" placeholder="Enter emergency contact name">
+            </div>
+            
+            <div class="form-group">
+                <label for="emergencyPhone">Contact Phone</label>
+                <input type="tel" id="emergencyPhone" placeholder="Enter emergency contact phone">
+            </div>
+            
+            <div class="form-group">
+                <label for="relationship">Relationship</label>
+                <input type="text" id="relationship" placeholder="e.g., Spouse, Parent, Friend">
+            </div>
+        </div>
+        
+        
+        <div class="action-buttons">
+            <button type="button" class="btn btn-cancel" onclick="history.back()">Cancel</button>
+            <button type="submit" class="btn btn-save">Save Changes</button>
+        </div>
+    </form>
         </div>
     </main>
 
-     Footer Navigation 
+     
     <nav class="footer-nav">
         <div class="nav-items">
             <a href="dashboard.php" class="nav-item">
@@ -226,10 +238,10 @@
 
         // Handle form submission
         document.getElementById('editProfileForm').addEventListener('submit', function(e) {
-            e.preventDefault();
+            // e.preventDefault();
             
             // Show success message
-            alert('Profile updated successfully!');
+            // alert('Profile updated successfully!');
             
             // Redirect back to profile page
             window.location.href = 'profile.php';

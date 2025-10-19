@@ -20,7 +20,9 @@
         <div class="container">
             <div class="header-content">
                 <h1 class="page-title">Profile</h1>
+                <a href="edit-profile.php">
                 <button class="edit-btn">Edit Profile</button>
+                </a>
             </div>
         </div>
     </header>

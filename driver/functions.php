@@ -2,7 +2,7 @@
 require_once '../includes/Database.php';
 
 
-//function addVehicle($userId, $type, $make, $model, $licensePlate, $insuranceNumber, $insuranceExpiry) {
+function addVehicle($userId, $type, $make, $model, $licensePlate, $insuranceNumber, $insuranceExpiry) {
 $conn = Database::getConnection();
 
 $sql ="INSERT INTO delivery_vehicles(delivery_agent_id, vehicle_type,vehicle_make, vehicle_model, license_plate, insurance_number, insurance_expiry) VALUES (:userId, :vehicleType, :vehicleMake, :vehicleModel, :licensePlate, :insuranceNumber, :insuranceExpiry)";
@@ -23,7 +23,8 @@ if ($result['success']){
 }else{
     echo "<script>alert('Failed to add vehicle. Please try again.');</script>";
 }
-//}
-
+}
+header("Location:edit-profile.php");
+exit;
 
 ?>

@@ -31,13 +31,13 @@
     <main class="main-content">
         <div class="container">
             <!-- Active Orders -->
-             <?php 
-                         include_once("../includes/Database.php");
-                          $db = new Database();
-                          $sql = "SELECT orders.*,customer_profiles.*,customer_addresses.* FROM orders 
-                                INNER JOIN customer_profiles ON orders.id = customer_profiles.user_id
-                                INNER JOIN customer_addresses ON customer_profiles.id = customer_addresses.customer_id";
-                                $result = $db->runQuery($sql);
+              <?php 
+                         //include_once("../includes/Database.php");
+                         // $db = new Database();
+                         // $sql = "SELECT orders.*,customer_profiles.*,customer_addresses.* FROM orders 
+                           //     INNER JOIN customer_profiles ON orders.id = customer_profiles.user_id
+                             //   INNER JOIN customer_addresses ON customer_profiles.id = customer_addresses.customer_id";
+                               // $result = $db->runQuery($sql);
                  ?>   
             <div id="active-orders">
                 <div class="order-card">
