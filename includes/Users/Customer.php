@@ -8,6 +8,16 @@ class Customer {
         $this->conn = $db;
     }
 
+    public function getAll() {
+        try {
+            $result = $this->conn->runQuery("SELECT users.*,customer_profiles.* FROM users INNER JOIN customer_profiles ON users.id = customer_profiles.user_id", []);
+            return $result;
+        } catch (Exception $e) {
+            throw new Exception("Error fetching all customers: " . $e->getMessage());
+        }
+    }
+
+
     public function getById($id) {
         try {
             $result = $this->conn->runQuery("SELECT * FROM customer_profiles WHERE user_id = ?", [$id]);

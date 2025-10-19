@@ -59,7 +59,7 @@ class Admin {
         }catch(Exception $e) {
                 throw new Error("Error fetching account: " . $e->getMessage());
             }
-    }
+        }
 
 
 }

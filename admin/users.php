@@ -54,11 +54,10 @@
                     </thead>
                     <tbody>
                             <?php
-                                include_once("../includes/Database.php");
-                                $db = new Database();
-                                $sql = "SELECT users.*,customer_profiles.* FROM users 
-                                INNER JOIN customer_profiles ON users.id = customer_profiles.user_id";
-                                $result = $db->runQuery($sql);
+                                require_once __DIR__ . '/../config.php';
+                                require_once __DIR__ . '/../includes/Users/Customer.php';
+                                $admin = new Customer();
+                                $result = $admin->get();
                                 if ($result['success']) {
                                     $i = 0;
                                     $result = $result["data"];
