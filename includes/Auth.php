@@ -58,7 +58,7 @@
             return true;
         }
 
-        public function createLogin($email, $password, $role="customer") {
+        public function createLogin($email, $password, $role = 'customer') { 
             if($this->userExists($email)) {
                 throw new Error("Account already exists");
             }

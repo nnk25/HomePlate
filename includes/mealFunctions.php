@@ -279,6 +279,24 @@
             }
         }
 
+        function getAvailabilityByMealId($meal_id){
+            $sql = "SELECT availableDays FROM meal_availability WHERE meal_id = :meal_id";
+            $param = [
+                ':meal_id' => $meal_id,
+            ];
+
+            return $this->conn->runQuery($sql, $param);
+        }
+
+        function getMealImagesByMealId($meal_id){
+            $sql = "SELECT image_url FROM meal_images WHERE meal_id = :meal_id";
+            $param = [
+                ':meal_id' => $meal_id,
+            ];
+
+            return $this->conn->runQuery($sql, $param);
+        }
+
     }
 
 ?>
