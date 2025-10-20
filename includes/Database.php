@@ -53,7 +53,7 @@
                 return ["success" => true, "rowCount" => $stmt->rowCount()];
                 
             } catch (PDOException $e) {
-                throw new Error("Database query error: " . $e->getMessage());
+                throw new Exception("Database query error: " . $e->getMessage());
             }
         }
 
