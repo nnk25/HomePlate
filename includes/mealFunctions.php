@@ -35,10 +35,10 @@
             }
             
             if($category !== ''){
-                $sql = "SELECT id FROM categories WHERE name = :category";
+                $sql = "SELECT id FROM categories WHERE id = :category";
                 $result = $this->conn->runQuery($sql, [':category' => $category]);
-
-                if(empty($result['success']) || empty($result['rowCount'])){
+                print_r($result);
+                if(!$result['success'] || !$result['rowCount']){
                     return ['success' => false, 'error' => 'invalid category'];
                 }
                 $category_id = $result['data'][0]['id'];
@@ -63,25 +63,8 @@
                 $meal_id = $this->conn->lastInsertId();
                 var_dump($meal_id);
 
-                // Insert availability days
-                $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-                $available = [];
-                
-                for($i = 0; $i < count($days); $i++){
-                    $is_available = in_array($days[$i], $available_days) ? 1 : 0;
-                    $available[$i] = (int)$is_available;
-                }
-
-                $available_string = implode($available); 
-                
-
-                $sql = "INSERT INTO meal_availability (meal_id, availableDays) VALUES (:meal_id, :availableDays)";
-                $param = [
-                    ':meal_id' => $meal_id,
-                    ':availableDays' => $available_string,
-                ];
-
-                $this->conn->runQuery($sql, $param);
+                // set meal availability
+                $this->setMealAvailability($meal_id, $available_days);
 
                 foreach($images as $image){
                     $dbPath = $this->createImagePath($meal_id, $image);
@@ -131,15 +114,24 @@
                 $available[$i] = (int)$is_available;
             }
 
-            $available_string = implode(',', $available);
+            $available_string = implode($available); 
 
-            $sql = "UPDATE meal_availability SET availableDays = :availableDays WHERE meal_id = :meal_id";
-            $param = [
-                ':availableDays' => $available_string,
-                ':meal_id' => $meal_id,
-            ];
-
-            return $this->conn->runQuery($sql, $param);
+            $check = $this->conn->runQuery("SELECT meal_id FROM meal_availability WHERE meal_id = :meal_id", [':meal_id' => $meal_id]);
+            if(empty($check['success']) || empty($check['rowCount'])){
+                $sql = "INSERT INTO meal_availability (meal_id, availableDays) VALUES (:meal_id, :availableDays)";
+                $param = [
+                    ':meal_id' => $meal_id,
+                    ':availableDays' => $available_string,
+                ];
+                return $this->conn->runQuery($sql, $param);
+            }else{
+                $sql = "UPDATE meal_availability SET availableDays = :availableDays WHERE meal_id = :meal_id";
+                $param = [
+                    ':availableDays' => $available_string,
+                    ':meal_id' => $meal_id,
+                ];
+                return $this->conn->runQuery($sql, $param);
+            }
         }
 
         function getMealCategories(){
@@ -148,14 +140,14 @@
         }
         
         function editMeal($meal_id, array $arr){
-            $dish_name = trim($arr['dish_name'] ?? '');
+            $dish_name = trim($arr['dishName'] ?? '');
             $description = trim($arr['description'] ?? '');
-            $prepare_time = $arr['prepare_time'] ?? '';
+            $prepare_time = $arr['preparationTime'] ?? '';
             $category = trim($arr['category'] ?? '');
-            $price = $arr['price'] ?? '';
-            $image_path = trim($arr['image_path'] ?? '');
-            $daily_limit = $arr['daily_limit'] ?? '';
-            $available_days = $arr['available_days'] ?? [];
+            $price = $arr['basePrice'] ?? '';
+            $images = $arr['photos'] ?? [];
+            $daily_limit = $arr['dailyLimit'] ?? '';
+            $available_days = $arr['availableDays'] ?? [];
 
             //validation
             if($dish_name === ''){
@@ -171,17 +163,41 @@
                 throw new Exception ('invalid daily limit');
             }
 
-            //update meal
-            $sql = "UPDATE meals SET dish_name = :dish_name, description = :description, price = :price, daily_limit = :daily_limit WHERE id = :meal_id";
-            $param = [
-                ':dish_name' => $dish_name,
-                ':description' => $description,
-                ':price' => $price,
-                ':daily_limit' => $daily_limit,
-                ':meal_id' => $meal_id,
-            ];
+            $category_id = null;
+            if($category !== ''){
+                $sql = "SELECT id FROM categories WHERE id = :category";
+                $result = $this->conn->runQuery($sql, [':category' => $category]);
 
-            return $this->conn->runQuery($sql, $param);
+                if(empty($result['success']) || empty($result['rowCount'])){
+                    return ['success' => false, 'error' => 'invalid category'];
+                }
+                $category_id = $result['data'][0]['id'];
+            }
+
+            try{
+                $this->conn->beginTransaction();
+
+                $sql = "UPDATE meals SET category_id = :category_id, name = :name, description = :description, price = :price, prep_time = :prep_time, daily_limit = :daily_limit WHERE id = :meal_id";
+                $param = [
+                    ':category_id' => $category_id,
+                    ':name' => $dish_name,
+                    ':description' => $description,
+                    ':price' => $price,
+                    ':prep_time' => $prepare_time,
+                    ':daily_limit' => $daily_limit,
+                    ':meal_id' => $meal_id,
+                ];
+                var_dump($param);
+
+                $this->conn->runQuery($sql, $param);
+                $this->setMealAvailability($meal_id, $available_days);
+                $this->conn->commit();
+                return ['success' => true];
+            } catch (Throwable $e) {
+                try {$this->conn->rollBack(); } catch (Throwable $_) {}
+                return ['success' => false, 'error' => $e->getMessage()];
+            }
+
         }
 
         function getMealsByFilter(array $filters){

@@ -12,9 +12,9 @@
     }
 
     //$mealId = $_GET['meal_id'] ?? null;
-    $mealId = 13;
+    $mealId = 15;
     $currentMealData = $meal->getMealById($mealId);
-    var_dump($currentMealData);
+    //var_dump($currentMealData);
     $mealAvailability = $meal->getAvailabilityByMealId($mealId);
     var_dump($mealAvailability);
     $mealImages = $meal->getMealImagesByMealId($mealId);
@@ -31,9 +31,11 @@
             'availableDays' => isset($_POST['availableDays']) ? $_POST['availableDays'] : [],
             'photos' => $_FILES['photos']
         ];
+        //var_dump($mealData);
 
         try{
-            $meal->editMeal($mealId, $mealData);
+            $resulst = $meal->editMeal($mealId, $mealData);
+            print_r($resulst);
             echo "<script>alert('Meal updated successfully!');</script>";
         } catch (Exception $e) {
             echo "<script>alert('Error updating meal: " . $e->getMessage() . "');</script>";
@@ -159,7 +161,7 @@
                             <label class="form-label" for="basePrice">Base Price *</label>
                             <div class="currency-input">
                                 <span class="currency-symbol">$</span>
-                                <input type="number" id="basePrice" value="<?php echo htmlspecialchars($currentMealData['data'][0]['price']); ?>" name="basePrice" class="form-input" placeholder="0.00" step="0.01" min="0" required>
+                                <input type="number" name="basePrice" id="basePrice" value="<?php echo htmlspecialchars($currentMealData['data'][0]['price']); ?>" class="form-input" placeholder="0.00" step="0.01" min="0" required>
                             </div>
                             <div class="error-message" id="basePriceError"></div>
                         </div>
