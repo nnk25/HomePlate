@@ -15,7 +15,7 @@
     <div class="main-container">
         <!-- Page Header -->
         <div class="page-header">
-            <h1 class="page-title">Order Management</h1>
+            <h1 class="page-title">Orders</h1>
         </div>
 
         <!-- Filter Section -->

@@ -15,7 +15,7 @@
         <?php include '../includes/components/chef_sidebar.php'; ?>
         <!-- Dashboard Header -->
         <div class="dashboard-header">
-            <h1 class="dashboard-title">Chef Dashboard</h1>
+            <h1 class="dashboard-title">Dashboard</h1>
         </div>
 
         <!-- Stats Grid with all required metrics -->
