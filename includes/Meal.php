@@ -1,0 +1,171 @@
+<?php
+    require_once 'Database.php';
+
+    class Meal {
+        private $conn;
+
+        public function __construct() {
+            global $db;
+            $this->conn = $db;
+        }
+
+        public function getMeals() {
+            $result = $this->conn->runQuery("SELECT * FROM meals", []);
+            return $result;
+        }
+
+        public function getMealById($id) {
+            $result = $this->conn->runQuery("SELECT * FROM meals WHERE id = ?", [$id]);
+            return $result;
+        }
+
+        public function getFeaturedMeals() {
+            $result = $this->conn->runQuery("SELECT * FROM meals WHERE is_featured = 1 AND (featured_until IS NULL OR featured_until > NOW())", []);
+            return $result;
+        }
+
+        public function getMealsByFilter($filters) {
+            $query = "SELECT * FROM meals WHERE 1=1";
+            $params = [];
+
+            if (isset($filters['is_active'])) {
+                $query .= " AND is_active = ?";
+                $params[] = $filters['is_active'];
+            }
+            if (isset($filters['max_price'])) {
+                $query .= " AND price <= ?";
+                $params[] = $filters['max_price'];
+            }
+            if (isset($filters['category_id'])) {
+                $query .= " AND category_id = ?";
+                $params[] = $filters['category_id'];
+            }
+
+
+            if (isset($filter['sortBy'])) {
+                if ($filters['sortBy'] == 'price_asc') {
+                    $query .= " ORDER BY price ASC";
+                } elseif ($filters['sortBy'] == 'price_desc') {
+                    $query .= " ORDER BY price DESC";
+                } elseif ($filters['sortBy'] == 'popularity') {
+                    $query .= " ORDER BY total_orders DESC";
+                } elseif($filters['sortBy'] == 'newest') {
+                    $query .= " ORDER BY created_at DESC";
+                }
+            }
+
+            $result = $this->conn->runQuery($query, $params);
+            return $result;
+        }
+
+        public function getMealsByCategory($categoryId) {
+            $result = $this->conn->runQuery("SELECT * FROM meals WHERE category_id = ?", [$categoryId]);
+            return $result;
+        }
+
+        public function createMeal($mealData) {
+            try {
+                $this->conn->runQuery("INSERT INTO meals (name, description, price, category_id) VALUES (?, ?, ?, ?)", [$mealData['name'], $mealData['description'], $mealData['price'], $mealData['category_id']]);
+            } catch(Exception $e) {
+                throw new Exception("Error creating meal: " . $e->getMessage());
+            }
+        }
+
+        public function updateMeal($id, $mealData) {
+            try {
+                $this->conn->runQuery("UPDATE meals SET name = ?, description = ?, price = ?, category_id = ? WHERE id = ?", [$mealData['name'], $mealData['description'], $mealData['price'], $mealData['category_id'], $id]);
+            } catch(Exception $e) {
+                throw new Exception("Error updating meal: " . $e->getMessage());
+            }
+        }
+
+        public function deleteMeal($id) {
+            try {
+                $this->conn->runQuery("DELETE FROM meals WHERE id = ?", [$id]);
+            } catch(Exception $e) {
+                throw new Exception("Error deleting meal: " . $e->getMessage());
+            }
+        }
+
+        public function setActiveStatus($id, $isActive) {
+            try {
+                $this->conn->runQuery("UPDATE meals SET is_active = ? WHERE id = ?", [$isActive, $id]);
+            } catch(Exception $e) {
+                throw new Exception("Error updating meal status: " . $e->getMessage());
+            }
+        }
+
+        public function setFeaturedStatus($id, $isFeatured, $featuredUntil=null) {
+            try {
+                $this->conn->runQuery("UPDATE meals SET is_featured = ?, featured_until=? WHERE id = ?", [$isFeatured, $featuredUntil,  $id]);
+            } catch(Exception $e) {
+                throw new Exception("Error updating meal featured status: " . $e->getMessage());
+            }
+        }
+
+        public function setMealAvailabilityDays($id, $daysArray) {
+            try {
+                $bitString = array_map(function($day) {
+                    return $day ? '1' : '0';
+                }, $daysArray);
+                $this->conn->runQuery("UPDATE meals SET availability_days = ? WHERE id = ?", [$bitString, $id]);
+            } catch(Exception $e) {
+                throw new Exception("Error updating meal availability days: " . $e->getMessage());
+            }
+        }
+
+        public function setMaxOrders($id, $maxOrders) {
+            try {
+                $this->conn->runQuery("UPDATE meals SET max_orders = ? WHERE id = ?", [$maxOrders, $id]);
+            } catch(Exception $e) {
+                throw new Exception("Error updating meal max orders: " . $e->getMessage());
+            }
+        }
+
+        public function setDailiyLimit($id, $dailyLimit) {
+            try {
+                $this->conn->runQuery("UPDATE meals set daily_limit = ? WHERE id = ?", [$dailyLimit, $id]);
+            } catch(Exception $e) {
+                throw new Exception("Error updating meal daily limit: " . $e->getMessage());
+            }
+        }
+
+        public function addOrdersCount($id, $orderCount) {
+            try {
+                $this->conn->runQuery("UPDATE meals SET orders_count = orders_count + ? WHERE id = ?", [$orderCount, $id]);
+            } catch(Exception $e) {
+                throw new Exception("Error updating meal orders count: " . $e->getMessage());
+            }
+        }
+
+        public function addMealImage($id, $imagePath, $isPrimary) {
+            try {
+                require_once 'File.php';
+                $imageFile = new File();
+                    if ($imageFile->isImage($imagePath) && $imageFile->checkSize($imagePath, 2 * 1024 * 1024)) {
+                        $imgName = "meal_".$id."_".uniqid().".".pathinfo($imagePath, PATHINFO_EXTENSION);
+                        if($imageFile->write($imagePath, __DIR__.'/../uploads/meals/'.$imgName)) {
+                            $this->conn->runQuery("INSERT INTO meal_images (meal_id, image_url, is_primary) VALUES (?, ?, ?)", [$id, $imgName, $isPrimary]);
+                        } else {
+                            throw new Exception ("Failed to upload image: " . $imagePath);
+                        }
+                    } else {
+                        throw new Exception ("Invalid image file: " . $imagePath);
+                    }
+                }
+            catch (Exception $e) {
+                throw new Exception("Error adding meal images: " . $e->getMessage());
+            }
+        }
+
+        public function getPrimaryImage($id) {
+            try {
+                $result = $this->conn->runQuery("SELECT * FROM meal_images WHERE meal_id = ? AND is_primary = 1 LIMIT 1", [$id]);
+                return $result;
+            } catch(Exception $e) {
+                throw new Exception("Error retrieving primary meal image: " . $e->getMessage());
+            }
+        }
+    }
+
+    
