@@ -147,7 +147,7 @@
                         </div>
                         <div class="payment-details">
                             <h4>Bank Account</h4>
-                            <p>Chase Bank •••• 4567</p>
+                            <p>People's Bank •••• 4567</p>
                         </div>
                     </div>
                     

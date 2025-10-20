@@ -1,5 +1,4 @@
 <?php
-    require_once __DIR__.'/../config.php';
 
     class Database {
         private $host;
@@ -8,8 +7,7 @@
         private $password;
         public $conn;
 
-        public function __construct() {
-            global $host, $db, $username, $password;
+        public function __construct($host, $db, $username, $password) {
             $this->host = $host;
             $this->db_name = $db;
             $this->username = $username;
@@ -32,7 +30,7 @@
             }
         }
 
-        public static function getConnection() {
+        public function getConnection() {
             $instance = new self();
             return $instance->conn;
         }

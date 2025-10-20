@@ -62,7 +62,7 @@
                     <h3 class="section-title">Personal Information</h3>
                     <div class="info-item">
                         <span class="info-label">Full Name</span>
-                        <span class="info-value">Alex Johnson</span>
+                        <span class="info-value">Radeesh Migara</span>
                     </div>
                     <div class="info-item">
                         <span class="info-label">Email</span>
@@ -141,7 +141,9 @@
                                 <svg class="settings-icon" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                                 </svg>
+                                <a href="notifications.php">
                                 <span class="settings-text">Notifications</span>
+                                </a>
                             </div>
                             <svg class="settings-arrow" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
@@ -152,7 +154,9 @@
                                 <svg class="settings-icon" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/>
                                 </svg>
+                                <a href="payment_methods.php">
                                 <span class="settings-text">Payment Methods</span>
+                                </a>
                             </div>
                             <svg class="settings-arrow" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
@@ -185,7 +189,9 @@
                                 <svg class="settings-icon" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
                                 </svg>
+                                <a href="index.php">
                                 <span class="settings-text">Sign Out</span>
+                                </a>
                             </div>
                             <svg class="settings-arrow" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>

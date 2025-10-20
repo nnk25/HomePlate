@@ -26,11 +26,15 @@
             }
             if($_SERVER["REQUEST_METHOD"] == "POST") {
                 if(!empty($_POST["email"]) && !empty($_POST["password"])) {
-                    $result = $auth->validateLogin($_POST["email"], $_POST["password"]);
-                    if(isset($result)) {
-                        header("Location: ../");
-                        exit;
-                    }  
+                    try {
+                        $result = $auth->validateLogin($_POST["email"], $_POST["password"]);
+                        if(isset($result)) {
+                            header("Location: ../");
+                            exit;
+                        }  
+                    } catch(Error $e) {
+                        $result = ["error"=>$e->getMessage()];
+                    }
                 }
             }
         ?>
@@ -38,7 +42,7 @@
         <div class="login-container">
             <h1>Welcome to <img src="../assets/img/green-logo.svg" alt=""></h1>
             <form class="form-container" action="" method="post">
-                <input type="text" name="email" placeholder="Email" id="username" value=""/><br>
+                <input type="text" name="email" placeholder="Email" id="username" value="" autofocus/><br>
                 <input type="password" name="password" placeholder="Password" id="password" value=""/><br>
                 <div id="error"><?php echo (isset($result["error"])) ? $result["error"]:"" ?></div>
                 <input type="submit" value="Login" class="login-btn"/><br/>
