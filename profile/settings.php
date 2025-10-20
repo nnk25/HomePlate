@@ -76,6 +76,13 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Email Address</label>
+                                <p class="error" style="color:red;">
+                                    <?php
+                                        if(isset($_GET["errorMessage"])) {
+                                            echo htmlspecialchars($_GET["errorMessage"]);
+                                        }
+                                    ?>
+                                </p>
                                 <input type="email" class="form-input" name="email" value=<?php echo $user["email"];?>>
                             </div>
                             <div class="form-group">

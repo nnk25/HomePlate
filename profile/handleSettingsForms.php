@@ -34,7 +34,8 @@
                     $_SESSION["phone"] = $userData['phone'];
                     $_SESSION["email"] = $userData['email'];
                 } catch (Exception $e) {
-                    echo $e->getMessage();
+                    header("Location: settings.php?errorMessage=Invalid email");
+                    exit;
                 }   
             } else {
                 $profileData['user_id'] = $userId;
