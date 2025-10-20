@@ -72,7 +72,7 @@
                     $available[$i] = (int)$is_available;
                 }
 
-                $available_string = implode(',', $available);
+                $available_string = implode($available); 
                 
 
                 $sql = "INSERT INTO meal_availability (meal_id, availableDays) VALUES (:meal_id, :availableDays)";

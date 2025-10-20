@@ -2,13 +2,15 @@
     require_once __DIR__.'/../config.php';
     require_once __DIR__.'/../includes/Auth.php';
 
-    $auth = new Auth();
+    /*$auth = new Auth();
     $user = $auth->isLoggedIn();
 
     if(!$user) {
         header("Location: ../login/index.php");
         exit;
-    }
+    }*/
+    
+    $user_id = 13;
 
     $sql = "SELECT * FROM cook_profiles WHERE user_id = ?";
     $params = [$user['user_id']];

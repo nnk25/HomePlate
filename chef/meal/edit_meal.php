@@ -12,21 +12,22 @@
     }
 
     //$mealId = $_GET['meal_id'] ?? null;
-    $mealId = 1;
+    $mealId = 13;
     $currentMealData = $meal->getMealById($mealId);
     var_dump($currentMealData);
     $mealAvailability = $meal->getAvailabilityByMealId($mealId);
+    var_dump($mealAvailability);
     $mealImages = $meal->getMealImagesByMealId($mealId);
     
     if($_SERVER['REQUEST_METHOD'] === 'POST'){
         $mealData = [
             'cook_id' => 1, // Replace with actual cook ID from session
-            'dishName' => $_POST['dish_name'],
-            'description' => $_POST['description'],
-            'category' => $_POST['category'],
-            'basePrice' => $_POST['basePrice'],
-            'preparationTime' => $_POST['preparationTime'],
-            'dailyLimit' => $_POST['dailyLimit'],
+            'dishName' => trim($_POST['dish_name']),
+            'description' => trim($_POST['description']),
+            'category' => trim($_POST['category']),
+            'basePrice' => trim($_POST['basePrice']),
+            'preparationTime' => trim($_POST['preparationTime']),
+            'dailyLimit' => trim($_POST['dailyLimit']),
             'availableDays' => isset($_POST['availableDays']) ? $_POST['availableDays'] : [],
             'photos' => $_FILES['photos']
         ];
@@ -111,9 +112,9 @@
                     <div class="form-group">
                         <label class="form-label" for="category">Category *</label>
                         <select id="category" name="category" class="form-input form-select" required>
-                            <option value=""><?php echo htmlspecialchars($currentMealData['data'][0]['category'] ?? ''); ?></option>
+                            <option value="">Select a category</option>
                             <?php foreach($mealCategories['data'] as $category): ?>
-                                <option name="category" value="<?php echo htmlspecialchars($category['name']); ?>"><?php echo htmlspecialchars($category['name']); ?></option>
+                                <option value="<?php echo htmlspecialchars($category['id']); ?>" <?php echo $category['id'] === ($currentMealData['data'][0]['category_id']) ? 'selected' : ''; ?>><?php echo htmlspecialchars($category['name']); ?></option>
                             <?php endforeach; ?>
                         </select>
                         <div class="error-message" id="categoryError"></div>
@@ -158,7 +159,7 @@
                             <label class="form-label" for="basePrice">Base Price *</label>
                             <div class="currency-input">
                                 <span class="currency-symbol">$</span>
-                                <input type="number" id="basePrice" name="basePrice" class="form-input" placeholder="0.00" step="0.01" min="0" required>
+                                <input type="number" id="basePrice" value="<?php echo htmlspecialchars($currentMealData['data'][0]['price']); ?>" name="basePrice" class="form-input" placeholder="0.00" step="0.01" min="0" required>
                             </div>
                             <div class="error-message" id="basePriceError"></div>
                         </div>
@@ -176,7 +177,7 @@
 
                     <div class="form-group">
                         <label class="form-label" for="preparationTime">Preparation Time (minutes)*</label>
-                        <input type="number" min="0" id="preparationTime" name="preparationTime" class="form-input" placeholder="e.g., 30" required>
+                        <input type="number" min="0" id="preparationTime" name="preparationTime" value="<?php echo htmlspecialchars($currentMealData['data'][0]['prep_time']); ?>" class="form-input" placeholder="e.g., 30" required>
                     </div>
 
                 </div>
@@ -204,87 +205,30 @@
 
                     <div class="form-group">
                         <label class="form-label" for="dailyLimit">Daily Limit*</label>
-                        <input type="number" min="0" id="dailyLimit" name="dailyLimit" class="form-input" placeholder="e.g., 100" required>
+                        <input type="number" min="0" id="dailyLimit" name="dailyLimit" value="<?php echo htmlspecialchars($currentMealData['data'][0]['daily_limit']); ?>" class="form-input" placeholder="e.g., 100" required>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="availableDays">Available Days *</label>
+                        <?php $daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; ?>
                         <div class="days-grid">
-                            <label class="day-checkbox" for="monday">
-                                <input type="checkbox" name="availableDays[]" value="Monday">
-                                <span class="day-label">Monday</span>
-                            </label>
-                            <label class="day-checkbox" for="tuesday">
-                                <input type="checkbox" name="availableDays[]" value="Tuesday">
-                                <span class="day-label">Tuesday</span>
-                            </label>
-                            <label class="day-checkbox" for="wednesday">
-                                <input type="checkbox" name="availableDays[]" value="Wednesday">
-                                <span class="day-label">Wednesday</span>
-                            </label>
-                            <label class="day-checkbox" for="thursday">
-                                <input type="checkbox" name="availableDays[]" value="Thursday">
-                                <span class="day-label">Thursday</span>
-                            </label>
-                            <label class="day-checkbox" for="friday">
-                                <input type="checkbox" name="availableDays[]" value="Friday">
-                                <span class="day-label">Friday</span>
-                            </label>
-                            <label class="day-checkbox" for="saturday">
-                                <input type="checkbox" name="availableDays[]" value="Saturday">
-                                <span class="day-label">Saturday</span>
-                            </label>
-                            <label class="day-checkbox" for="sunday">
-                                <input type="checkbox" name="availableDays[]" value="Sunday">
-                                <span class="day-label">Sunday</span>
-                            </label>
+                            <?php foreach($daysOfWeek as $index => $day): ?>
+                                <label class="day-checkbox" for="<?php echo strtolower($day); ?>">
+                                    <input type="checkbox" name="availableDays[]" value="<?php echo $day; ?>" <?php echo (isset($mealAvailability['data'][0]['availableDays'][$index]) && $mealAvailability['data'][0]['availableDays'][$index] == 1) ? 'checked' : ''; ?>>
+                                    <span class="day-label"><?php echo $day; ?></span>
+                                </label>
+                            <?php endforeach; ?>
                         </div>
                         <div class="error-message" id="availableDaysError"></div>
                     </div>
-                    
-                    <!--
-                    <div class="form-group">
-                        <label class="form-label" for="schedule">Special Schedule (Optional)</label>
-                        <input type="text" id="schedule" class="form-input" placeholder="e.g., Weekends only, Available after 5 PM">
-                    </div>
-                    -->
                 </div>
-
-                <!-- Add-ons Section -->
-                <!--
-                <div class="form-section">
-                    <div class="section-header">
-                        <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                        </svg>
-                        <h2 class="section-title">Add-ons / Extras (Optional)</h2>
-                    </div>
-
-                    <div id="addonsList">
-                        <div class="addon-item">
-                            <input type="checkbox" class="addon-checkbox" checked>
-                            <input type="text" class="addon-name" placeholder="Add-on name (e.g., Extra Cheese)" value="Extra Cheese">
-                            <input type="number" class="addon-price" placeholder="Price" step="0.01" min="0" value="2.50">
-                        </div>
-                        <div class="addon-item">
-                            <input type="checkbox" class="addon-checkbox" checked>
-                            <input type="text" class="addon-name" placeholder="Add-on name (e.g., Spicy Sauce)" value="Spicy Sauce">
-                            <input type="number" class="addon-price" placeholder="Price" step="0.01" min="0" value="1.00">
-                        </div>
-                    </div>
-
-                    <button type="button" class="add-addon-btn" id="addAddonBtn">
-                        + Add Another Add-on
-                    </button>
-                </div>
-                            -->
             </div>
 
             <!-- Form Actions -->
             <div class="form-actions">
-                <button type="button" class="btn btn-secondary">Save as Draft</button>
-                <button type="submit" class="btn btn-primary">Save & Publish</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
             </div>
+            <?php var_dump($_POST); ?>
         </form>
     </div>
 
