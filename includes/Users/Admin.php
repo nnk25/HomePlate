@@ -6,8 +6,7 @@ include_once __DIR__ . '/User.php';
 class Admin {
     private $conn;
     public function __construct() {
-        global $db;
-        $this->conn = $db;
+        $this->conn = new Database();
     }
 
     public function createAdminProfile($email, $password, $phone = null){ 

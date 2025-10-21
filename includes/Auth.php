@@ -9,8 +9,7 @@
             if(!isset($_SESSION)) {
                 session_start();
             }
-            global $db;
-            $this->conn = $db;
+            $this->conn = new Database();
         }
 
         public static function isLoggedIn($role=null) {

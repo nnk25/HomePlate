@@ -5,8 +5,7 @@
         private $conn;
 
         public function __construct() {
-            global $db;
-            $this->conn = $db;
+            $this->conn = new Database();
         }
 
         public function getMeals() {
