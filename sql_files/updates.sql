@@ -14,3 +14,14 @@ ALTER TABLE `meals` DROP FOREIGN KEY `meals_ibfk_1`; ALTER TABLE `meals` ADD CON
 ALTER TABLE `cook_profiles` ADD `ratings_count` INT NOT NULL DEFAULT '0' AFTER `rating_average`; 
 
 ALTER TABLE `meals` ADD `ratings_count` INT NOT NULL DEFAULT '0' AFTER `rating_average`; 
+ALTER TABLE `orders` DROP FOREIGN KEY `orders_ibfk_1`; ALTER TABLE `orders` ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+ALTER TABLE `orders` DROP FOREIGN KEY `orders_ibfk_2`; ALTER TABLE `orders` ADD CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT; ALTER TABLE `orders` DROP FOREIGN KEY `orders_ibfk_3`; ALTER TABLE `orders` ADD CONSTRAINT `orders_ibfk_3` FOREIGN KEY (`delivery_agent_id`) REFERENCES `delivery_profiles`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT; ALTER TABLE `orders` DROP FOREIGN KEY `orders_ibfk_4`; ALTER TABLE `orders` ADD CONSTRAINT `orders_ibfk_4` FOREIGN KEY (`delivery_address_id`) REFERENCES `customer_addresses`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+
+
+
+ALTER TABLE `orders` DROP FOREIGN KEY `orders_ibfk_2`; ALTER TABLE `orders` ADD CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT; ALTER TABLE `orders` DROP FOREIGN KEY `orders_ibfk_3`; ALTER TABLE `orders` ADD CONSTRAINT `orders_ibfk_3` FOREIGN KEY (`delivery_agent_id`) REFERENCES `delivery_profiles`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT; ALTER TABLE `orders` DROP FOREIGN KEY `orders_ibfk_4`; ALTER TABLE `orders` ADD CONSTRAINT `orders_ibfk_4` FOREIGN KEY (`delivery_address_id`) REFERENCES `customer_addresses`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+ALTER TABLE `notifications` DROP FOREIGN KEY `notifications_ibfk_2`; ALTER TABLE `notifications` ADD CONSTRAINT `notifications_ibfk_2` FOREIGN KEY (`order_id`) REFERENCES `orders`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+
+ALTER TABLE `subscription_plans` DROP FOREIGN KEY `subscription_plans_ibfk_1`; ALTER TABLE `subscription_plans` ADD CONSTRAINT `subscription_plans_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+ALTER TABLE `subscription_plans` DROP FOREIGN KEY `subscription_plans_ibfk_2`; ALTER TABLE `subscription_plans` ADD CONSTRAINT `subscription_plans_ibfk_2` FOREIGN KEY (`meal_id`) REFERENCES `meals`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+

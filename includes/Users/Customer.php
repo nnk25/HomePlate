@@ -3,8 +3,8 @@ require_once __DIR__.'/../../config.php';
 
 class Customer {
     private $conn;
-    public function __construct() {
-        $this->conn = new Database();
+    public function __construct($dbConnection = null) {
+        $this->conn = $dbConnection ?: new Database();
     }
 
     public function getAll() {
@@ -51,7 +51,7 @@ class Customer {
     public function deleteCustomer($id) {
         try {
             $this->conn->runQuery("DELETE FROM customer_profiles WHERE user_id = ?", [$id]);
-            include_once 'User.php';
+            include_once __DIR__ . '/User.php';
             $user = new User($this->conn);
             $user->deleteUser($id);
         } catch (Exception $e) {

@@ -17,7 +17,7 @@
         }
         if($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["password"]) && isset($_POST["username"])) {
             $result = $auth->validateLogin($_POST["username"], $_POST["password"]);
-            if(isset($result["success"])) {
+            if(isset($result)) {
                 header("Location: users.php");
                 exit;
             }

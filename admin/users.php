@@ -34,17 +34,17 @@
 
             <!-- Tabs -->
             <div class="tabs">
-                <button class="tab active" onclick="showTab('customer', this)">Customers</button>
-                <button class="tab" onclick="showTab('cook', this)">Cooks</button>
-                <button class="tab" onclick="showTab('delivery', this)">Delivery Agents</button>
-                <button class="tab" onclick="showTab('admin', this)">Admin</button>
+                <button class="tab active" data-tab="customer" onclick="showTab('customer', this)">Customers</button>
+                <button class="tab" data-tab="cook" onclick="showTab('cook', this)">Cooks</button>
+                <button class="tab" data-tab="delivery" onclick="showTab('delivery', this)">Delivery Agents</button>
+                <button class="tab" data-tab="admin" onclick="showTab('admin', this)">Admin</button>
             </div>
 
             <!-- Customers Tab -->
             <div id="customer" class="tab-content active">
                 <div class="table-controls">
                     <input type="text" class="search-box" placeholder="Search customers...">
-                    <button class="btn-primary">Add Customer</button>
+                    <button class="btn-primary" id="btn-add-customer" type="button">Add Customer</button>
                 </div>
 
                 <table class="data-table">
@@ -311,19 +311,26 @@
 
     <script>
     function showTab(tabId, btn) {
-    // Hide all content
-    const tabs = document.querySelectorAll('.tab-content');
-    tabs.forEach(tab => tab.style.display = 'none');
+        // Hide all content and remove active class
+        const contents = document.querySelectorAll('.tab-content');
+        contents.forEach(tab => {
+            tab.classList.remove('active');
+            tab.style.display = 'none';
+        });
 
-    // Remove active from all buttons
-    const buttons = document.querySelectorAll('.tabs button');
-    buttons.forEach(b => b.classList.remove('active'));
+        // Remove active from all buttons
+        const buttons = document.querySelectorAll('.tabs button');
+        buttons.forEach(b => b.classList.remove('active'));
 
-    // Show selected tab
-    document.getElementById(tabId).style.display = 'block';
+        // Show selected tab and mark active
+        const target = document.getElementById(tabId);
+        if (target) {
+            target.classList.add('active');
+            target.style.display = 'block';
+        }
 
-    // Highlight active button
-    btn.classList.add('active');
+        // Highlight active button
+        if (btn) btn.classList.add('active');
     }
 
     // Show default tab on page load
@@ -331,17 +338,16 @@
             const urlParams = new URLSearchParams(window.location.search);
             const tab = urlParams.get('tab');
             if (tab) {
-                const btn = Array.from(document.querySelectorAll('.tabs button')).find(b => b.textContent.toLowerCase() === tab);
-                if (btn) {
-                    btn.click();
-                    return;
-                }
+                const btn = document.querySelector('.tabs button[data-tab="' + tab + '"]');
+                if (btn) { showTab(tab, btn); return; }
             }
             const firstButton = document.querySelector('.tabs button');
-            firstButton.click();
+            if (firstButton) showTab(firstButton.getAttribute('data-tab'), firstButton);
         };
 </script>
 <script src="../assets/js/admin-hanndle.js"></script>
+<script src="../assets/js/handle-customerTab.js"></script>
+<script src="../assets/js/customer-modal.js"></script>
 </body>
 
 </html>
