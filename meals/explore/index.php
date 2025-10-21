@@ -14,49 +14,31 @@
         <div class="meal-categories">
             <div class="navigate"><img src="../../assets/img/Customer/index page/arrow-back.png" alt="navigate-left" class="navigate-icon"></div>
             <div class="category">
-                <div class="meal-category">
-                    <div class="meal-icon">
-                        <img src="../../assets/img/Customer/index page/main-meal.png" alt="Main meals" class="meal-icon-icon">
-                    </div>
-                    <div class="category-name">
-                        <p class="category-name--">Main meals</p>
-                    </div>
-                </div>
-                <div class="meal-category">
-                    <div class="meal-icon">
-                        <img src="../../assets/img/Customer/index page/bread-items.png" alt="Main meals" class="meal-icon-icon">
-                    </div>
-                    <div class="category-name">
-                        <p class="category-name--">Breads</p>
-                    </div>
-                </div>
-                <div class="meal-category">
-                    <div class="meal-icon">
-                        <img src="../../assets/img/Customer/index page/tea-time.png" alt="Main meals" class="meal-icon-icon">
-                    </div>
-                    <div class="category-name">
-                        <p class="category-name--">Tea time</p>
-                    </div>
-                </div>
-                <div class="meal-category">
-                    <div class="meal-icon">
-                        <img src="../../assets/img/Customer/index page/dessert.png" alt="Main meals" class="meal-icon-icon">
-                    </div>
-                    <div class="category-name">
-                        <p class="category-name--">Desserts</p>
-                    </div>
-                </div>
-                <div class="meal-category">
-                    <div class="meal-icon">
-                        <img src="../../assets/img/Customer/index page/sweets.png" alt="Main meals" class="meal-icon-icon">
-                    </div>
-                    <div class="category-name">
-                        <p class="category-name--">Sweets</p>
-                    </div>
-                </div>
+                <?php
+                    require_once '../../includes/Category.php';
+                    $category = new Category();
+                    $categories = $category->getAll();
+                    if(!$categories["success"]) {
+                        echo "<p class='error-message'>Failed to load categories.</p>";
+                    }
+                    else {
+                    $categories = $categories["data"];
+                        foreach ($categories as $cat) {
+                            echo '<div class="meal-category">
+                                    <div class="meal-icon">
+                                        <img src="../../uploads/categories/'.$cat['image'].'" alt="" class="meal-icon-icon">
+                                    </div>
+                                    <div class="category-name">
+                                        <p class="category-name--">'.$cat['name'].'</p>
+                                    </div>
+                                </div>';
+                        }
+                    }
+                ?>
             </div>
             <div class="navigate"><img src="../../assets/img/Customer/index page/forward-arrow.png" alt="navigate-right" class="navigate-icon"></div>
         </div>
+        <div class="meal-card-body">
         <div class="filters">
             <div class="delivery-filter">
                 <button type="button" class="delivery">Delivery</button>
@@ -80,204 +62,67 @@
                 </div>
             </div>
         </div>
+
         <div class="meals-feed">
             <div class="feed">
                 <div class="feed-titile">
                     <h4 class="feed-title-title">Today's pick</h4>
                 </div>
                 <div class="meal-cards">
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <?php
+                        require_once '../../includes/Meal.php';
+                        require_once '../../includes/Users/Chef.php';
+                        $mealObj = new Meal();
+                        $chefObj = new Chef();
+                        $meals = $mealObj->getMealsByFilter(['is_active' => 1, 'sortBy' => 'popularity']);
+                        if(!$meals["success"]) {
+                            echo "<p> Error getting meals.</p>"; return;
+                        }
+                        $meals = $meals["data"];
+                        foreach($meals as $meal) {
+                            $mealPImg =  $mealObj->getPrimaryImage($meal["id"]);
+                            $chef = $chefObj->getChefById($meal["cook_id"]);
+                            $chef = $chef["success"] ? $chef["data"][0] : null;
+                            
+                            $meal["image"] = isset($mealPImg["rowCount"]) && $mealPImg["rowCount"] > 0 ? $mealPImg["data"][0]["image_url"] : "default-meal.jpg";
+                            echo '
+                                <div class="meal-cards-card" onclick="showModal()">
+                                    <div class="meal-cards-card-img">
+                                        <img src="../../uploads/meals/'.$meal["image"].' alt="Meal">
+                                    </div>
+                                    <div class="card-description">
+                                        <div class="meal-title">
+                                            <h5 class="meal-title-name">'.$meal["name"].'</h5>
+                                            <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">'.$meal["rating_average"].')</h5></div>
+                                        </div>
+                                        <div class="meal-description">
+                                            <p class="meal-description-descriptioin">'.$meal["description"].'</p>
+                                        </div>
+                                        <div class="chef-profile-addmeal">
+                                            <div class="chef-profile">
+                                                <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chefs profle image"></div>
+                                                <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">'.$chef["business_name"].'</h6></div>
+                                            </div>
+                                            <div class="add-meal">
+                                                <button type="button" class="add-meal-button"><img src="../../assets/images/icons/cart.png" class="add-cart-img"/></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>';
+                        }
+                    ?>
                 </div>
+
             </div>
+
             <div class="feed">
                 <div class="feed-titile">
                     <h4 class="feed-title-title">Today's pick</h4>
                 </div>
+
                 <div class="meal-cards">
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
+
             </div>
         </div>
         <div class="chefs-feed">
@@ -286,241 +131,40 @@
                 <div class="profiles-feed">
                     <div class="nav-profiles"></div>
                     <div class="chefs-profiles-profiles">
-                        <div class="chef-profile">
-                            <div class="chef-profile-image"><img src="../../assets/img/Customer/index page/chef.jpg" alt="Chef profile image"></div>
-                            <div class="chef-profile-name"><h5 class="chef-profile-name-name">Chef. Niggar John</h5></div>
-                            <div class="chef-profile-rating"><img src="../../assets/img/Customer/index page/rating-star.png" alt="Star"><h6 class="chef-profile-rating-rating">4.7(100+)</h6></div>
-                            <div class="check-chef-profile"><button type="button" class="check-chef-profile-check"><p>See Profile</p></button></div>
-                        </div>
-                        <div class="chef-profile">
-                            <div class="chef-profile-image"><img src="../../assets/img/Customer/index page/chef.jpg" alt="Chef profile image"></div>
-                            <div class="chef-profile-name"><h5 class="chef-profile-name-name">Chef. Niggar John</h5></div>
-                            <div class="chef-profile-rating"><img src="../../assets/img/Customer/index page/rating-star.png" alt="Star"><h6 class="chef-profile-rating-rating">4.7(100+)</h6></div>
-                            <div class="check-chef-profile"><button type="button" class="check-chef-profile-check"><p>See Profile</p></button></div>
-                        </div>
-                        <div class="chef-profile">
-                            <div class="chef-profile-image"><img src="../../assets/img/Customer/index page/chef.jpg" alt="Chef profile image"></div>
-                            <div class="chef-profile-name"><h5 class="chef-profile-name-name">Chef. Niggar John</h5></div>
-                            <div class="chef-profile-rating"><img src="../../assets/img/Customer/index page/rating-star.png" alt="Star"><h6 class="chef-profile-rating-rating">4.7(100+)</h6></div>
-                            <div class="check-chef-profile"><button type="button" class="check-chef-profile-check"><p>See Profile</p></button></div>
-                        </div>
-                        <div class="chef-profile">
-                            <div class="chef-profile-image"><img src="../../assets/img/Customer/index page/chef.jpg" alt="Chef profile image"></div>
-                            <div class="chef-profile-name"><h5 class="chef-profile-name-name">Chef. Niggar John</h5></div>
-                            <div class="chef-profile-rating"><img src="../../assets/img/Customer/index page/rating-star.png" alt="Star"><h6 class="chef-profile-rating-rating">4.7(100+)</h6></div>
-                            <div class="check-chef-profile"><button type="button" class="check-chef-profile-check"><p>See Profile</p></button></div>
-                        </div>
-                        <div class="chef-profile">
-                            <div class="chef-profile-image"><img src="../../assets/img/Customer/index page/chef.jpg" alt="Chef profile image"></div>
-                            <div class="chef-profile-name"><h5 class="chef-profile-name-name">Chef. Niggar John</h5></div>
-                            <div class="chef-profile-rating"><img src="../../assets/img/Customer/index page/rating-star.png" alt="Star"><h6 class="chef-profile-rating-rating">4.7(100+)</h6></div>
-                            <div class="check-chef-profile"><button type="button" class="check-chef-profile-check"><p>See Profile</p></button></div>
-                        </div>
+
+                        <?php
+                            $chefs = $chefObj->getChefs();
+                            if(!$chefs["success"]) {
+                                echo "<p>Error getting chefs.</p>"; return;
+                            }
+                            $chefs = $chefs["data"];
+                            foreach($chefs as $chef) {
+                                echo '
+                                <div class="chef-profile">
+                                    <div class="chef-profile-image"><img src="../../assets/img/Customer/index page/chef.jpg" alt="Chef profile image"></div>
+                                    <div class="chef-profile-name"><h5 class="chef-profile-name-name">'.$chef["business_name"].'</h5></div>
+                                    <div class="chef-profile-rating"><img src="../../assets/img/Customer/index page/rating-star.png" alt="Star"><h6 class="chef-profile-rating-rating">'.$chef["rating_average"].' ('.$chef["ratings_count"].')</h6></div>
+                                    <div class="check-chef-profile">
+                                    <a href="../../kitchen/profile.php?chef_id='.$chef["user_id"].'">
+                                    <button type="button" class="check-chef-profile-check"><p>See Profile</p></button></a></div>
+                                </div>
+                                ';
+                            }
+                        ?>
+                   
                     </div>
                     <div class="nav-profiles"></div>
                 </div>
             </div>
         </div>
-        <div class="meals-feed">
-            <div class="feed">
-                <div class="feed-titile">
-                    <h4 class="feed-title-title">Today's pick</h4>
-                </div>
-                <div class="meal-cards">
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="feed">
-                <div class="feed-titile">
-                    <h4 class="feed-title-title">Today's pick</h4>
-                </div>
-                <div class="meal-cards">
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="meal-cards-card">
-                        <div class="meal-cards-card-img">
-                            <img src="../../assets/img/Customer/index page/meal-card-img.jpg" alt="Meal">
-                        </div>
-                        <div class="card-description">
-                            <div class="meal-title">
-                                <h5 class="meal-title-name">Chicken Biriyani</h5>
-                                <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">4.4)</h5></div>
-                            </div>
-                            <div class="meal-description">
-                                <p class="meal-description-descriptioin">Chiken Biriyani, made with special recipe with gravi</p>
-                            </div>
-                            <div class="chef-profile-addmeal">
-                                <div class="chef-profile">
-                                    <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chef's profle image"></div>
-                                    <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">Chef. Niggar</h6></div>
-                                </div>
-                                <div class="add-meal">
-                                    <button type="button" class="add-meal-button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>          
+
+        
+    </div>
+
+
         </div>
+        <?php include '../../includes/components/meal-modal.php'; ?>
+      
         <?php include '../../includes/components/footer.php' ?>
     </div>
 </body>

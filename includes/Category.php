@@ -5,12 +5,13 @@
     class Category {
         private $conn;
         public function __construct() {
+            global $db;
             $this->conn = $db;
         }
 
         public function getAll() {
             $result = $this->conn->runQuery("SELECT * FROM categories", []);
-            print_r($result);
+            return $result;
         }
 
         public function getById($id) {

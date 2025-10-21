@@ -48,7 +48,7 @@ function addNewPayment() {
 function changePassword() {
     const password = prompt("Enter your new password:");
     const confirmPassword = prompt("Confirm your new password:");
-    if((password == confirmPassword) && password != "" && confirmPassword != "") {
+    if((password == confirmPassword) && (password.trim() != "" && confirmPassword.trim() != "" && password != null && confirmPassword != null)) {
         fetch(`handleSettingsForms.php`, {
             method: 'POST',
             headers: {

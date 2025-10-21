@@ -16,7 +16,7 @@
         <div class="hero">
             
             <div class="overlay"></div>
-            <div class="hero-title"><h2>Real Home, Real Food, Real Close.</h2></div>
+            <div class="hero-title"><h2>Real Foods, Real Homes, Real Close.</h2></div>
             <div class="hero-desc">Discover homemade meals from talented cooks in your neighborhood. 
                 Order authentic home-cooked food delivered to your door </div>
             <form class="hero-search" method="get" action="meals/explore">

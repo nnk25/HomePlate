@@ -15,7 +15,11 @@ body {
 .meal-browse-body {
     /*max-width: 1200px;*/
     margin: 0 auto;
-    /*padding: 20px;*/
+}
+
+.meal-card-body {
+    margin: 0 auto;
+    max-width: 1400px;
 }
 
 /* Meal Categories */
@@ -315,19 +319,30 @@ body {
 }
 
 .add-meal-button {
-    width: 35px;
-    height: 35px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     background: #3bb44a;
     color: white;
     border: none;
-    font-size: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
     cursor: pointer;
     transition: background 0.2s;
+    object-fit: cover;
+}
+
+.add-cart-img {
+    object-fit: contain;
+    max-height: 20px;
+    max-width: 20px;
 }
 
 .add-meal-button:hover {
-    background: black;
+    background: white;
+    border: 3px solid #3bb44a;
     color: white;
 }
 
