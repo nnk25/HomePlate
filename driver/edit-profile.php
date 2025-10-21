@@ -115,7 +115,7 @@
                             </div>
                         </div>
                     </div>
-</form>
+
 
                     <form class="add-vehicle-form" action="addnew-vehicle-function.php" method="post" id="addVehicleForm" style="display: none;">
                         <h4 class="form-subtitle">Add New Vehicle</h4>
@@ -160,7 +160,7 @@
                             <button type="button" class="btn-secondary" onclick="cancelAddVehicle()">Cancel</button>
                             <button type="submit" class="btn-primary" >Save Vehicle</button>
                         </div>
-</form>>
+
                 </div>
     <form action="">
 

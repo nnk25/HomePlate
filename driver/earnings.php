@@ -71,7 +71,7 @@
                 <div class="breakdown-card">
                     <div class="breakdown-header">
                         <div class="breakdown-date">Today - December 15, 2024</div>
-                        <div class="breakdown-total">$127.50</div>
+                        <div class="breakdown-total">Rs:127.50</div>
                     </div>
                     <div class="breakdown-details">
                         <div class="detail-item">
@@ -79,11 +79,11 @@
                             <div class="detail-label">Deliveries</div>
                         </div>
                         <div class="detail-item">
-                            <div class="detail-value">$96.00</div>
+                            <div class="detail-value">Rs:96.00</div>
                             <div class="detail-label">Base Pay</div>
                         </div>
                         <div class="detail-item">
-                            <div class="detail-value">$15.25</div>
+                            <div class="detail-value">Rs:15.25</div>
                             <div class="detail-label">Tips</div>
                         </div>
                         <div class="detail-item">
