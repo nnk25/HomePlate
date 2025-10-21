@@ -1,6 +1,15 @@
-<div class="nav-popup"> 
+<div class="nav-popup">
+        <?php $role = $_SESSION['role'] ?? null; ?>
+        <?php if($role === 'chef'): ?>
+            <a href="/homeplate/chef/chef_dashboard.php">Dashboard</a>
+            <a href="/homeplate/chef/order_management.php">Orders</a>
+            <a href="/homeplate/chef/meal_management.php">Meals</a>
+            <a href="/homeplate/chef/chef_profile.php">Profile</a> 
+            <a href="/homeplate/logout.php">Logout</a>
+        <?php else: ?>
             <a href="/homeplate/profile/settings.php">Profile</a>
             <a href="/homeplate/logout.php">Logout</a>
+        <?php endif; ?>
     </div>
 
     
