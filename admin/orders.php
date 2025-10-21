@@ -10,6 +10,14 @@
     <link rel="stylesheet" href="../assets/css/admin/orders.css">
 </head>
 <body>
+     <?php
+          require_once __DIR__ . '/../includes/Auth.php';
+        $auth = new Auth();
+        if(!$auth->isLoggedIn("admin")) {
+            header("Location: index.php");
+            exit;
+        }
+    ?>
     <?php
         include "../includes/components/navbar.php";
         ?>
