@@ -109,7 +109,7 @@
 }
 
 .nav-popup a:hover {
-    background: var(--grey);
+    background: white;
     color:black;
     padding: 15px 0;
     width: 100%;

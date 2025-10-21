@@ -28,9 +28,8 @@
         ?>
     <div class="container">
         <div class="header">
-            <div class="profile-photo" onclick="changePhoto()">
-                <img src="/placeholder.svg?height=100&width=100" alt="Profile Photo">
-                <div class="photo-overlay">Change Photo</div>
+            <div class="profile-photo">
+                <img src="../assets/img/icons/user.png" alt="Profile Photo">
             </div>
             <div class="profile-info">
                 <?php
@@ -39,7 +38,7 @@
                     $userData = $customer->getById($user["user_id"])["data"][0];
                 ?>
                 <h1><?php echo $userData["first_name"]." ".$userData["last_name"] ?></h1>
-                <p>@<?php echo $user["email"]; ?></p>
+                <p><?php echo $user["email"]; ?></p>
             </div>
         </div>
 
@@ -77,6 +76,13 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Email Address</label>
+                                <p class="error" style="color:red;">
+                                    <?php
+                                        if(isset($_GET["errorMessage"])) {
+                                            echo htmlspecialchars($_GET["errorMessage"]);
+                                        }
+                                    ?>
+                                </p>
                                 <input type="email" class="form-input" name="email" value=<?php echo $user["email"];?>>
                             </div>
                             <div class="form-group">
@@ -97,7 +103,7 @@
                         <form method="post" action="handleSettingsForms.php" id="addressForm" style="border:1px solid #eee; border-radius:5px; padding: 20px; display: none;">
                             <div style="display: flex; margin:15px 0;">
                                 Is Primary Address?
-                                <input type="hidden" name="is_default" value="">
+                                <input type="hidden" name="is_default" value="0">
                                 <div class="toggle-switch" style="margin-left:10px;" onclick="toggleSwitch(this)" name="default_switch">
                                         <div class="toggle-slider"></div>
                                     </div>

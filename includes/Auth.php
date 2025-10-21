@@ -58,7 +58,7 @@
             return true;
         }
 
-        public function createLogin($email, $password, $role="customer") {
+        public function createLogin($email, $password, $role = 'customer') { 
             if($this->userExists($email)) {
                 throw new Error("Account already exists");
             }
@@ -67,15 +67,59 @@
             $user = new User($this->conn);
 
             try {
+                $this->conn->beginTransaction();
                 $user->createUser([
                     "email" => $email,
+                    "username" => explode("@", $email)[0],
                     "phone" => null,
                     "role" => $role
                 ]);
                 $userId = $this->conn->lastInsertId();
                 $user->setPassword($userId, $password);
+                
+                switch($role) {
+                    case 'customer':
+                        include_once __DIR__.'/Users/Customer.php';
+                        $customer = new Customer($this->conn);
+                        $customer->createCustomer([
+                            "user_id" => $userId,
+                            "first_name" => null,
+                            "last_name" => null,
+                            "profile_image" => null
+                        ]);
+                        break;
+
+                    case 'chef':
+                        // include_once __DIR__.'/Users/Chef.php';
+                        // $chef = new Chef($this->conn);
+                        // $chef->createChef([
+                        //     "user_id" => $userId,
+                        //     "first_name" => "New",
+                        //     "last_name" => "Chef",
+                        //     "profile_image" => null,
+                        //     "bio" => null
+                        // ]);
+                        break;
+
+                    // case 'driver':
+                    //     include_once __DIR__.'/Users/Driver.php';
+                    //     $driver = new Driver($this->conn);
+                    //     $driver->createDriver([
+                    //         "user_id" => $userId,
+                    //         "first_name" => "New",
+                    //         "last_name" => "Driver",
+                    //         "profile_image" => null,
+                    //         "vehicle_info" => null
+                    //     ]);
+                        break;
+
+                    default:
+                        throw new Error("Invalid role specified");
+                }
+                $this->conn->commit();
                 return $this->validateLogin($email, $password);
             } catch(Exception $e) {
+                $this->conn->rollBack();
                 throw new Error("Error creating account: " . $e->getMessage());
             }
 

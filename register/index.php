@@ -34,14 +34,14 @@
                         }
                         try {
                             $result = $auth->createLogin($_POST["username"], $_POST["password"], $_POST["role"]);
-                            if(isset($result["success"])) {
+                            if(isset($result)) {
                                 switch($_POST["role"]) {
                                     case 'customer':
-                                        header("Location: ../meals/explore/");
+                                        header("Location: ../meals/explore/index.php");
                                         break;
     
                                     case 'chef':
-                                        header("Location: ../chef/setup.html");
+                                        header("Location: ../chef/setup1.php");
                                         break;
     
                                     case 'driver':

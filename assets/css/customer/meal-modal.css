@@ -1,0 +1,361 @@
+.meal-modal__overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.meal-modal__container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    max-width: 900px;
+    width: 100%;
+    max-height: 90vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+}
+
+/* Left Side - Image Slideshow */
+.modal-images {
+    background: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    position: relative;
+    min-height: 500px;
+}
+
+.slideshow-container {
+    position: relative;
+    width: 100%;
+    height: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.slideM {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+    animation: fadeIn 0.5s;
+}
+
+.slideM.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.slideM-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(59, 180, 74, 0.8);
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s;
+    z-index: 10;
+}
+
+.slideM-nav:hover {
+    background: rgba(59, 180, 74, 1);
+}
+
+.slideM-nav.prev {
+    left: 10px;
+}
+
+.slideM-nav.next {
+    right: 10px;
+}
+
+.slideM-indicators {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+.slideM-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ddd;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.slideM-indicator.active {
+    background: #3bb44a;
+}
+
+/* Right Side - Order Details */
+.meal-modal__details {
+    padding: 30px;
+    display: flex;
+    height: 90vh;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+}
+
+.meal-modal__header {
+    margin-bottom: 20px;
+}
+
+.meal-modal__meal-name {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+}
+
+.meal-modal__meal-price {
+    font-size: 24px;
+    color: #3bb44a;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.meal-modal__meal-description {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.meal-modal__form-section {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+    display: block;
+}
+
+.options-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.meal-modal__option-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.meal-modal__option-item:hover {
+    border-color: #3bb44a;
+    background: #f0f8f3;
+}
+
+.meal-modal__option-item input[type="checkbox"],
+.meal-modal__option-item input[type="radio"] {
+    cursor: pointer;
+    accent-color: #3bb44a;
+}
+
+.option-label {
+    flex: 1;
+    cursor: pointer;
+    font-size: 14px;
+    color: #333;
+}
+
+.option-price {
+    font-size: 13px;
+    color: #3bb44a;
+    font-weight: 600;
+}
+
+.meal-modal__textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 80px;
+    transition: border-color 0.3s;
+}
+
+.meal-modal__textarea:focus {
+    outline: none;
+    border-color: #3bb44a;
+    box-shadow: 0 0 0 3px rgba(59, 180, 74, 0.1);
+}
+
+.meal-modal__quantity-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.quantity-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+.quantity-control {
+    display: flex;
+    align-items: center;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.meal-modal__quantity-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: #f5f5f5;
+    cursor: pointer;
+    font-size: 18px;
+    color: #333;
+    transition: background 0.3s;
+}
+
+.meal-modal__quantity-btn:hover {
+    background: #e0e0e0;
+}
+
+.quantity-input {
+    width: 50px;
+    border: none;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+.quantity-input:focus {
+    outline: none;
+}
+
+/* Remove native number input spinner arrows */
+.quantity-input::-webkit-outer-spin-button,
+.quantity-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.quantity-input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+.meal-modal__place-order-btn {
+    width: 100%;
+    padding: 14px;
+    background: #3bb44a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s;
+    margin-top: auto;
+}
+
+.meal-modal__place-order-btn:hover {
+    background: #2d9038;
+}
+
+.meal-modal__place-order-btn:active {
+    transform: scale(0.98);
+}
+
+.meal-modal__close-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: white;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 24px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    z-index: 20;
+}
+
+.meal-modal__close-btn:hover {
+    background: #f0f0f0;
+    color: #1a1a1a;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .meal-modal__container {
+        grid-template-columns: 1fr;
+        max-height: 95vh;
+    }
+
+    .modal-images {
+        min-height: 300px;
+        padding: 20px;
+    }
+
+    .slideshow-container {
+        height: 250px;
+        margin-bottom: 15px;
+    }
+
+    .meal-modal__details {
+        padding: 20px;
+    }
+
+    .meal-modal__meal-name {
+        font-size: 22px;
+    }
+
+    .meal-modal__meal-price {
+        font-size: 20px;
+    }
+}

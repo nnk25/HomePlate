@@ -20,16 +20,28 @@
         <?php
             require_once '../includes/Auth.php';
             $auth = new Auth();
+
+            if($auth->isLoggedIn('chef')) { 
+                header("Location: ../chef/order_management.php");
+                exit;
+            }
+
             if($auth->isLoggedIn()) {
                 header("Location: ../index.php");
                 exit;
             }
+
             if($_SERVER["REQUEST_METHOD"] == "POST") {
                 if(!empty($_POST["email"]) && !empty($_POST["password"])) {
                     try {
                         $result = $auth->validateLogin($_POST["email"], $_POST["password"]);
                         if(isset($result)) {
-                            header("Location: ../");
+                            $role = $_SESSION['role'] ?? null;
+                            if($role === 'chef'){
+                                header("Location: ../chef/order_management.php");
+                            }else{
+                                header("Location: ../index.php");
+                            }
                             exit;
                         }  
                     } catch(Error $e) {

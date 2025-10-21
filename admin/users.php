@@ -10,6 +10,14 @@
     <link rel="stylesheet" href="../assets/css/admin/users.css">
 </head>
 <body>
+      <?php
+          require_once __DIR__ . '/../includes/Auth.php';
+        $auth = new Auth();
+        if(!$auth->isLoggedIn("admin")) {
+            header("Location: index.php");
+            exit;
+        }
+    ?>
     <?php
         include "../includes/components/navbar.php";
         ?>
@@ -29,6 +37,7 @@
                 <button class="tab active" onclick="showTab('customer', this)">Customers</button>
                 <button class="tab" onclick="showTab('cook', this)">Cooks</button>
                 <button class="tab" onclick="showTab('delivery', this)">Delivery Agents</button>
+                <button class="tab" onclick="showTab('admin', this)">Admin</button>
             </div>
 
             <!-- Customers Tab -->
@@ -54,11 +63,10 @@
                     </thead>
                     <tbody>
                             <?php
-                                include_once("../includes/Database.php");
-                                $db = new Database();
-                                $sql = "SELECT users.*,customer_profiles.* FROM users 
-                                INNER JOIN customer_profiles ON users.id = customer_profiles.user_id";
-                                $result = $db->runQuery($sql);
+                                require_once __DIR__ . '/../config.php';
+                                require_once __DIR__ . '/../includes/Users/Customer.php';
+                                $admin = new Customer();
+                                $result = $admin->getAll();
                                 if ($result['success']) {
                                     $i = 0;
                                     $result = $result["data"];
@@ -228,8 +236,79 @@
                 include "../includes/components/pagination.php";
                 ?>
             </div>
+            
+            <!-- Admins Tab -->
+             <div id="admin" class="tab-content">
+                <div class="table-controls">
+                    <input type="text" class="search-box" placeholder="Search admins...">
+                    <button class="btn-primary" id="btn-add-admin" type="button">Add Admin</button>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                          require_once __DIR__ . '/../includes/Users/Admin.php';
+                          $admin = new Admin();
+                                $result = $admin->getAllAdminProfiles();
+                                if ($result['success']) {
+                                    $i = 0;
+                                    $result = $result["data"];
+                                    foreach($result as $row) {
+                                        
+                                        
+                                        // Determine status based on database values
+                                        $statusClass = 'status-active';
+                                        $statusText = 'Active';
+                                        
+                                        if ($row['is_banned']) {
+                                            $statusClass = 'status-banned';
+                                            $statusText = 'Banned';
+                                        } elseif (!$row['is_active']) {
+                                            $statusClass = 'status-inactive';
+                                            $statusText = 'Inactive';
+                                        } elseif (!$row['email_verified']) {
+                                            $statusClass = 'status-pending';
+                                            $statusText = 'Pending';
+                                        }
+
+                                      echo "<tr>
+                                            <td>{$row['id']}</td>
+                                            <td>{$row['email']}</td>
+                                            <td>{$row['phone']}</td>
+                                            <td><span class='status-badge {$statusClass}'>{$statusText}</span></td>
+                                            <td>
+                                                <div class='action-buttons'>
+                                                    <button class='btn-action btn-edit' data-id='{$row['id']}'>Edit</button>
+                                                    <button class='btn-action btn-delete' data-id='{$row['id']}'>Delete</button>
+                                                    <button class='btn-action btn-secondary' data-id='{$row['id']}'>Change Password</button>
+                                                </div>
+                                            </td>
+                                        </tr>";
+                                }
+                            } else {
+                                echo "<tr><td colspan='5'>No admin users found.</td></tr>";
+                            }
+                            ?>
+                    </tbody>
+                </table>
+
+                <?php
+                include "../includes/components/pagination.php";
+                ?>
+            </div>
+
         </main>
     </div>
+
     <script>
     function showTab(tabId, btn) {
     // Hide all content
@@ -248,11 +327,21 @@
     }
 
     // Show default tab on page load
-    window.onload = function() {
-    const firstButton = document.querySelector('.tabs button');
-    firstButton.click();
-    };
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tab = urlParams.get('tab');
+            if (tab) {
+                const btn = Array.from(document.querySelectorAll('.tabs button')).find(b => b.textContent.toLowerCase() === tab);
+                if (btn) {
+                    btn.click();
+                    return;
+                }
+            }
+            const firstButton = document.querySelector('.tabs button');
+            firstButton.click();
+        };
 </script>
+<script src="../assets/js/admin-hanndle.js"></script>
 </body>
 
 </html>

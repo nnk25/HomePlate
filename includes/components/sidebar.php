@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+    
 </head>
 <body>
 
@@ -17,7 +18,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <li><a href="orders.php" <?php echo ($current_page == 'orders.php') ? 'class="active"' : ''; ?>>Orders</a></li>
                 <li><a href="categories.php" <?php echo ($current_page == 'categories.php') ? 'class="active"' : ''; ?>>Categories</a></li>
                 <li><a href="complaints.php" <?php echo ($current_page == 'complaints.php') ? 'class="active"' : ''; ?>>Complaints</a></li>
-                 <li><a href="settings.php" <?php echo ($current_page == 'settings.php') ? 'class="active"' : ''; ?>>Settings</a></li>
+                <li><a href="settings.php" <?php echo ($current_page == 'settings.php') ? 'class="active"' : ''; ?>>Settings</a></li>
             </ul>
         </nav>
     </aside>

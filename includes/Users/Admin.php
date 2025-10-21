@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/../../includes/Database.php';
-require_once __DIR__ . '/../../includes/Auth.php';
-include_once __DIR__ . '/../../includes/Users/User.php';
+require_once __DIR__ . '/../Database.php';
+require_once __DIR__ . '/../Auth.php';
+include_once __DIR__ . '/User.php';
 
 class Admin {
     private $conn;
@@ -10,7 +10,7 @@ class Admin {
         $this->conn = $db;
     }
 
-    public function createAdminProfile($email, $password){ 
+    public function createAdminProfile($email, $password, $phone = null){ 
         $user = new User($this->conn);
         $auth = new Auth();
 
@@ -18,11 +18,13 @@ class Admin {
 
             $user->createUser([
                 "email" => $email,
-                "phone" => null,
+                "username" => null,
+                "phone" => $phone,
                 "role" => "admin"
             ]);
 
-            $user->setPassword($email, $password);
+            $userId = $this->conn->lastInsertId();
+            $user->setPassword($userId, $password);
             return $auth->validateLogin($email, $password);
         } catch(Exception $e) {
             throw new Error("Error creating account: " . $e->getMessage());
@@ -51,7 +53,17 @@ class Admin {
             }
     }
 
-    public function getAdminProfile($id){
+    public function changeAdminPassword($id, $newPassword) {
+        $user = new User($this->conn);
+        try {
+            $user->setPassword($id, $newPassword);
+            return true;
+        } catch (Exception $e) {
+            throw new Error("Error changing password: " . $e->getMessage());
+        }
+    }
+
+    public function getAdminProfileBYId($id){
         $user = new User($this->conn);
         try{
             $result = $user->getById($id);
@@ -59,8 +71,16 @@ class Admin {
         }catch(Exception $e) {
                 throw new Error("Error fetching account: " . $e->getMessage());
             }
+        }
+
+
+    public function getAllAdminProfiles() {
+        try {
+            $result = $this->conn->runQuery("SELECT users.* FROM users WHERE users.user_role = 'admin'", []);
+            return $result;
+        } catch (Exception $e) {
+            throw new Exception("Error fetching all admin profiles: " . $e->getMessage());
+        }
     }
-
-
 }
 ?>

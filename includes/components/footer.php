@@ -1,4 +1,6 @@
-<link rel="stylesheet" href="../assets/css/styles.css"/>
+<?php
+echo '
+<link rel="stylesheet" href="/homeplate/assets/css/styles.css"/>
 
 <div class="footer">
             <div class="footer-logo">
@@ -22,4 +24,6 @@
                     <p>© 2025 HomePlate. All rights reserved</p>
                 </div>
             </div>
-        </div>
+        </div>';
+
+        ?>
