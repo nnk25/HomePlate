@@ -41,7 +41,7 @@
                                         break;
     
                                     case 'chef':
-                                        header("Location: ../chef/chef_setup.php");
+                                        header("Location: ../chef/setup1.php");
                                         break;
     
                                     case 'driver':
