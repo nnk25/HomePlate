@@ -1,489 +1,390 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chef Profile Setup - HomePlate</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #f8f9fa;
-            color: #333;
-            line-height: 1.6;
-        }
-
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 40px 20px;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-
-        .header h1 {
-            font-size: 28px;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 8px;
-        }
-
-        .header p {
-            color: #666;
-            font-size: 16px;
-        }
-
-        .progress-section {
-            margin-bottom: 40px;
-        }
-
-        .progress-label {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-
-        .progress-label span {
-            font-weight: 500;
-            color: #3BB44A;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 8px;
-            background-color: #e9ecef;
-            border-radius: 4px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background-color: #3BB44A;
-            width: 20%;
-            transition: width 0.3s ease;
-        }
-
-        .form-section {
-            background: white;
-            border-radius: 12px;
-            padding: 32px;
-            margin-bottom: 32px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .section-title {
-            font-size: 20px;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 24px;
-        }
-
-        .form-group {
-            margin-bottom: 24px;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            font-weight: 500;
-            color: #333;
-            margin-bottom: 8px;
-        }
-
-        .form-group input,
-        .form-group textarea,
-        .form-group select {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e9ecef;
-            border-radius: 8px;
-            font-size: 16px;
-            background-color: #f8f9fa;
-            transition: all 0.2s ease;
-        }
-
-        .form-group input:focus,
-        .form-group textarea:focus,
-        .form-group select:focus {
-            outline: none;
-            border-color: #3BB44A;
-            background-color: #fff;
-        }
-
-        .form-group textarea {
-            resize: vertical;
-            min-height: 100px;
-        }
-
-        .upload-area {
-            border: 2px dashed #d1d5db;
-            border-radius: 12px;
-            padding: 40px 20px;
-            text-align: center;
-            background-color: #f9fafb;
-            transition: all 0.2s ease;
-            cursor: pointer;
-        }
-
-        .upload-area:hover {
-            border-color: #3BB44A;
-            background-color: #f0f9f0;
-        }
-
-        .upload-area.dragover {
-            border-color: #3BB44A;
-            background-color: #f0f9f0;
-        }
-
-        .upload-icon {
-            width: 48px;
-            height: 48px;
-            margin: 0 auto 16px;
-            background-color: #e5e7eb;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .upload-text {
-            color: #6b7280;
-            font-size: 14px;
-        }
-
-        .upload-button {
-            background-color: #3BB44A;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-size: 14px;
-            cursor: pointer;
-            margin-top: 12px;
-            transition: background-color 0.2s ease;
-        }
-
-        .upload-button:hover {
-            background-color: #2d8f39;
-        }
-
-        .add-dish-btn {
-            background-color: transparent;
-            color: #3BB44A;
-            border: 2px solid #3BB44A;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            margin-top: 16px;
-        }
-
-        .add-dish-btn:hover {
-            background-color: #3BB44A;
-            color: white;
-        }
-
-        .save-button {
-            background-color: #3BB44A;
-            color: white;
-            border: none;
-            padding: 16px 32px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 32px;
-            transition: background-color 0.2s ease;
-        }
-
-        .save-button:hover {
-            background-color: #2d8f39;
-        }
-
-        .optional-label {
-            color: #6b7280;
-            font-weight: 400;
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                padding: 20px 16px;
-            }
-
-            .form-section {
-                padding: 24px 20px;
-            }
-
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-
-            .header h1 {
-                font-size: 24px;
-            }
-        }
-    </style>
+    <title>Checkout - HomePlate</title>
+    <link rel="stylesheet" href="../../assets/css/customer/checkout.css">
 </head>
+
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>Chef Profile Setup</h1>
-            <p>Complete your profile to start sharing your culinary creations with the world</p>
+    <div class="checkout-container">
+        <div class="checkout-header">
+            <h1>Order Checkout</h1>
+            <p>Complete your order and enjoy delicious homemade meals</p>
         </div>
 
-        <div class="progress-section">
-            <div class="progress-label">
-                <span>Profile Completion</span>
-                <span>20%</span>
+        <div class="checkout-content">
+            <!-- Left Column: Delivery & Payment -->
+            <div class="checkout-left">
+                <!-- Delivery Address Section -->
+                <div class="checkout-section">
+                    <div class="section-header">
+                        <h2>Delivery Address</h2>
+                    </div>
+
+                    <!-- Added saved addresses section -->
+                    <div class="saved-addresses-section">
+                        <h3>Saved Addresses</h3>
+                        <div class="saved-addresses-list">
+                            <label class="saved-address-card">
+                                <input type="radio" name="saved-address" value="home"
+                                    data-address='{"name":"John Doe","phone":"555-0123","address":"123 Main St","city":"New York","postal":"10001"}'>
+                                <div class="address-card-content">
+                                    <span class="address-label">Home</span>
+                                    <span class="address-text">123 Main St, New York, NY 10001</span>
+                                </div>
+                            </label>
+                            <label class="saved-address-card">
+                                <input type="radio" name="saved-address" value="work"
+                                    data-address='{"name":"John Doe","phone":"555-0123","address":"456 Business Ave","city":"New York","postal":"10002"}'>
+                                <div class="address-card-content">
+                                    <span class="address-label">Work</span>
+                                    <span class="address-text">456 Business Ave, New York, NY 10002</span>
+                                </div>
+                            </label>
+                        </div>
+                        <button type="button" class="use-different-address-btn">Use Different Address</button>
+                    </div>
+
+                    <!-- Address Form (hidden by default) -->
+                    <form class="address-form" style="display: none;">
+                        <button type="button" class="back-to-saved-btn">← Back to Saved Addresses</button>
+                        <div class="form-group">
+                            <label for="full-name">Full Name</label>
+                            <input type="text" id="full-name" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" placeholder="Enter your phone number" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="address">Street Address</label>
+                            <input type="text" id="address" placeholder="Enter your street address" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="city">City</label>
+                                <input type="text" id="city" placeholder="Enter city" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="postal">Postal Code</label>
+                                <input type="text" id="postal" placeholder="Enter postal code" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="instructions">Delivery Instructions (Optional)</label>
+                            <textarea id="instructions" placeholder="e.g., Ring doorbell twice, leave at door"
+                                rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Delivery Option Section -->
+                <div class="checkout-section">
+                    <div class="section-header">
+                        <h2>Delivery Option</h2>
+                    </div>
+                    <div class="delivery-options">
+                        <label class="delivery-option">
+                            <input type="radio" name="delivery" value="standard" checked>
+                            <div class="option-content">
+                                <span class="option-title">Standard Delivery</span>
+                                <span class="option-time">30-45 minutes</span>
+                            </div>
+                            <span class="option-price">Free</span>
+                        </label>
+                        <label class="delivery-option">
+                            <input type="radio" name="delivery" value="express">
+                            <div class="option-content">
+                                <span class="option-title">Express Delivery</span>
+                                <span class="option-time">15-20 minutes</span>
+                            </div>
+                            <span class="option-price">+$2.99</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Payment Method Section -->
+                <div class="checkout-section">
+                    <div class="section-header">
+                        <h2>Payment Method</h2>
+                    </div>
+                    <div class="payment-methods">
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="card" checked>
+                            <span>Credit/Debit Card</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="wallet">
+                            <span>Digital Wallet</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="cash">
+                            <span>Cash on Delivery</span>
+                        </label>
+                    </div>
+
+                    <!-- Card Details (shown when card is selected) -->
+                    <div id="card-details" class="card-details">
+                        <div class="form-group">
+                            <label for="card-name">Cardholder Name</label>
+                            <input type="text" id="card-name" placeholder="Enter cardholder name">
+                        </div>
+                        <div class="form-group">
+                            <label for="card-number">Card Number</label>
+                            <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="expiry">Expiry Date</label>
+                                <input type="text" id="expiry" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div class="form-group">
+                                <label for="cvv">CVV</label>
+                                <input type="text" id="cvv" placeholder="123" maxlength="3">
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="progress-bar">
-                <div class="progress-fill"></div>
+
+            <!-- Right Column: Order Summary -->
+            <div class="checkout-right">
+                <div class="order-summary">
+                    <div class="summary-header">
+                        <h2>Order Summary</h2>
+                    </div>
+
+                    <!-- Cart Items -->
+                    <div class="summary-items">
+                        <div class="summary-item">
+                            <div class="item-info">
+                                <span class="item-name">Chicken Tikka Masala</span>
+                                <span class="item-qty">x 2</span>
+                            </div>
+                            <span class="item-price">$24.98</span>
+                        </div>
+                        <div class="summary-item">
+                            <div class="item-info">
+                                <span class="item-name">Garlic Naan</span>
+                                <span class="item-qty">x 1</span>
+                            </div>
+                            <span class="item-price">$4.99</span>
+                        </div>
+                        <div class="summary-item">
+                            <div class="item-info">
+                                <span class="item-name">Basmati Rice</span>
+                                <span class="item-qty">x 1</span>
+                            </div>
+                            <span class="item-price">$3.99</span>
+                        </div>
+                    </div>
+
+                    <!-- Price Breakdown -->
+                    <div class="summary-breakdown">
+                        <div class="breakdown-row">
+                            <span>Subtotal</span>
+                            <span>$33.96</span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span>Delivery Fee</span>
+                            <span id="delivery-fee">Free</span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span>Tax (10%)</span>
+                            <span>$3.40</span>
+                        </div>
+                        <div class="breakdown-row discount">
+                            <span>Discount</span>
+                            <span>-$2.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Total -->
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <span id="total-amount">$35.36</span>
+                    </div>
+
+                    <!-- Promo Code -->
+                    <div class="promo-section">
+                        <input type="text" id="promo-code" placeholder="Enter promo code" class="promo-input">
+                        <button class="promo-btn">Apply</button>
+                    </div>
+
+                    <!-- Place Order Button -->
+                    <button class="place-order-btn">Place Order</button>
+
+                    <!-- Continue Shopping -->
+                    <button class="continue-shopping-btn">Continue Shopping</button>
+                </div>
             </div>
         </div>
-
-        <form id="chefProfileForm">
-            <!-- Basic Information -->
-            <div class="form-section">
-                <h2 class="section-title">Basic Information</h2>
-                
-                <div class="form-group">
-                    <label for="fullName">Full Name</label>
-                    <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" placeholder="Enter your email address" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="phone">Phone Number</label>
-                    <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
-                </div>
-
-                <div class="form-group">
-                    <label>Upload Profile Photo</label>
-                    <div class="upload-area" onclick="document.getElementById('profilePhoto').click()">
-                        <div class="upload-icon">📷</div>
-                        <div class="upload-text">Drag and drop or click to upload</div>
-                        <button type="button" class="upload-button">Upload Photo</button>
-                    </div>
-                    <input type="file" id="profilePhoto" name="profilePhoto" accept="image/*" style="display: none;">
-                </div>
-            </div>
-
-            <!-- Location -->
-            <div class="form-section">
-                <h2 class="section-title">Location</h2>
-                
-                <div class="form-group">
-                    <label for="address">Address</label>
-                    <input type="text" id="address" name="address" placeholder="Enter your address" required>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="city">City</label>
-                        <input type="text" id="city" name="city" placeholder="Enter your city" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="state">State</label>
-                        <input type="text" id="state" name="state" placeholder="Enter your state" required>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="postalCode">Postal Code</label>
-                        <input type="text" id="postalCode" name="postalCode" placeholder="Enter postal code" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="deliveryRadius">Delivery Radius (miles)</label>
-                        <input type="number" id="deliveryRadius" name="deliveryRadius" placeholder="Enter delivery radius" min="1" max="50" required>
-                    </div>
-                </div>
-            </div>
-
-            <!-- About You -->
-            <div class="form-section">
-                <h2 class="section-title">About You</h2>
-                
-                <div class="form-group">
-                    <label for="bio">Short Bio</label>
-                    <textarea id="bio" name="bio" placeholder="Tell customers about your cooking background and passion..."></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label for="experience">Years of Cooking Experience</label>
-                    <input type="number" id="experience" name="experience" placeholder="Enter your years of experience" min="0" max="50">
-                </div>
-
-                <div class="form-group">
-                    <label for="specialty">Specialty Cuisine Type(s)</label>
-                    <select id="specialty" name="specialty" required>
-                        <option value="">Select your specialty</option>
-                        <option value="italian">Italian</option>
-                        <option value="mexican">Mexican</option>
-                        <option value="indian">Indian</option>
-                        <option value="chinese">Chinese</option>
-                        <option value="american">American</option>
-                        <option value="mediterranean">Mediterranean</option>
-                        <option value="thai">Thai</option>
-                        <option value="french">French</option>
-                        <option value="japanese">Japanese</option>
-                        <option value="fusion">Fusion</option>
-                        <option value="other">Other</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Initial Menu Setup -->
-            <div class="form-section">
-                <h2 class="section-title">Initial Menu Setup</h2>
-                
-                <div class="form-group">
-                    <label for="dishName">Dish Name</label>
-                    <input type="text" id="dishName" name="dishName" placeholder="Enter dish name" required>
-                </div>
-
-                <div class="form-group">
-                    <label>Upload Dish Photo</label>
-                    <div class="upload-area" onclick="document.getElementById('dishPhoto').click()">
-                        <div class="upload-icon">🍽️</div>
-                        <div class="upload-text">Drag and drop or click to upload</div>
-                        <button type="button" class="upload-button">Upload Photo</button>
-                    </div>
-                    <input type="file" id="dishPhoto" name="dishPhoto" accept="image/*" style="display: none;">
-                </div>
-
-                <div class="form-group">
-                    <label for="price">Price</label>
-                    <input type="number" id="price" name="price" placeholder="Enter price" min="0" step="0.01" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="description">Description</label>
-                    <textarea id="description" name="description" placeholder="Describe your dish, ingredients, and what makes it special..."></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label for="category">Category</label>
-                    <select id="category" name="category" required>
-                        <option value="">Select category</option>
-                        <option value="appetizer">Appetizer</option>
-                        <option value="main-course">Main Course</option>
-                        <option value="dessert">Dessert</option>
-                        <option value="beverage">Beverage</option>
-                        <option value="salad">Salad</option>
-                        <option value="soup">Soup</option>
-                        <option value="side-dish">Side Dish</option>
-                    </select>
-                </div>
-
-                <button type="button" class="add-dish-btn">Add Another Dish</button>
-            </div>
-
-            <!-- Business Details -->
-            <div class="form-section">
-                <h2 class="section-title">Business Details <span class="optional-label">(Optional)</span></h2>
-                
-                <div class="form-group">
-                    <label for="kitchenName">Kitchen Name</label>
-                    <input type="text" id="kitchenName" name="kitchenName" placeholder="Enter kitchen name (optional)">
-                </div>
-
-                <div class="form-group">
-                    <label>Upload Food License</label>
-                    <div class="upload-area" onclick="document.getElementById('foodLicense').click()">
-                        <div class="upload-icon">📄</div>
-                        <div class="upload-text">Drag and drop or click to upload</div>
-                        <button type="button" class="upload-button">Upload License</button>
-                    </div>
-                    <input type="file" id="foodLicense" name="foodLicense" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
-                </div>
-            </div>
-
-            <!-- Available Working Days/Hours -->
-            <div class="form-section">
-                <h2 class="section-title">Available Working Days/Hours</h2>
-                
-                <div class="form-group">
-                    <label for="workingHours">Enter available days/hours</label>
-                    <textarea id="workingHours" name="workingHours" placeholder="e.g., Monday-Friday: 9 AM - 8 PM, Saturday: 10 AM - 6 PM"></textarea>
-                </div>
-            </div>
-
-            <button type="submit" class="save-button">Save and Continue</button>
-        </form>
     </div>
 
     <script>
-        // Handle form submission
-        document.getElementById('chefProfileForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            // Update progress
-            const progressFill = document.querySelector('.progress-fill');
-            const progressText = document.querySelector('.progress-label span:last-child');
-            
-            progressFill.style.width = '100%';
-            progressText.textContent = '100%';
-            
-            // Show success message
-            alert('Profile setup completed successfully!');
-        });
+        // Payment method toggle
+        const paymentRadios = document.querySelectorAll('input[name="payment"]')
+        const cardDetails = document.getElementById("card-details")
 
-        // Handle file uploads with drag and drop
-        const uploadAreas = document.querySelectorAll('.upload-area');
-        
-        uploadAreas.forEach(area => {
-            area.addEventListener('dragover', function(e) {
-                e.preventDefault();
-                this.classList.add('dragover');
-            });
-            
-            area.addEventListener('dragleave', function(e) {
-                e.preventDefault();
-                this.classList.remove('dragover');
-            });
-            
-            area.addEventListener('drop', function(e) {
-                e.preventDefault();
-                this.classList.remove('dragover');
-                
-                const files = e.dataTransfer.files;
-                if (files.length > 0) {
-                    const fileInput = this.parentElement.querySelector('input[type="file"]');
-                    fileInput.files = files;
-                    
-                    // Update upload area text
-                    const uploadText = this.querySelector('.upload-text');
-                    uploadText.textContent = `Selected: ${files[0].name}`;
+        paymentRadios.forEach((radio) => {
+            radio.addEventListener("change", function () {
+                if (this.value === "card") {
+                    cardDetails.classList.add("active")
+                } else {
+                    cardDetails.classList.remove("active")
                 }
-            });
-        });
+            })
+        })
 
-        // Handle add another dish button
-        document.querySelector('.add-dish-btn').addEventListener('click', function() {
-            alert('Add another dish functionality would be implemented here');
-        });
+        // Delivery fee update
+        const deliveryRadios = document.querySelectorAll('input[name="delivery"]')
+        const deliveryFeeElement = document.getElementById("delivery-fee")
+        const totalAmountElement = document.getElementById("total-amount")
+
+        deliveryRadios.forEach((radio) => {
+            radio.addEventListener("change", function () {
+                const subtotal = 33.96
+                const tax = 3.4
+                const discount = 2.0
+                let deliveryFee = 0
+
+                if (this.value === "express") {
+                    deliveryFee = 2.99
+                    deliveryFeeElement.textContent = "+$2.99"
+                } else {
+                    deliveryFeeElement.textContent = "Free"
+                }
+
+                const total = subtotal + tax + deliveryFee - discount
+                totalAmountElement.textContent = "$" + total.toFixed(2)
+            })
+        })
+
+        // Card number formatting
+        const cardNumberInput = document.getElementById("card-number")
+        if (cardNumberInput) {
+            cardNumberInput.addEventListener("input", (e) => {
+                const value = e.target.value.replace(/\s/g, "")
+                const formattedValue = value.replace(/(\d{4})/g, "$1 ").trim()
+                e.target.value = formattedValue
+            })
+        }
+
+        // Expiry date formatting
+        const expiryInput = document.getElementById("expiry")
+        if (expiryInput) {
+            expiryInput.addEventListener("input", (e) => {
+                let value = e.target.value.replace(/\D/g, "")
+                if (value.length >= 2) {
+                    value = value.slice(0, 2) + "/" + value.slice(2, 4)
+                }
+                e.target.value = value
+            })
+        }
+
+        // CVV only numbers
+        const cvvInput = document.getElementById("cvv")
+        if (cvvInput) {
+            cvvInput.addEventListener("input", (e) => {
+                e.target.value = e.target.value.replace(/\D/g, "")
+            })
+        }
+
+        // Saved address selection functionality
+        const savedAddressRadios = document.querySelectorAll('input[name="saved-address"]')
+        const addressForm = document.querySelector(".address-form")
+        const savedAddressesSection = document.querySelector(".saved-addresses-section")
+        const useDifferentAddressBtn = document.querySelector(".use-different-address-btn")
+        const backToSavedBtn = document.querySelector(".back-to-saved-btn")
+
+        // Handle saved address selection
+        savedAddressRadios.forEach((radio) => {
+            radio.addEventListener("change", function () {
+                const addressData = JSON.parse(this.dataset.address)
+                document.getElementById("full-name").value = addressData.name
+                document.getElementById("phone").value = addressData.phone
+                document.getElementById("address").value = addressData.address
+                document.getElementById("city").value = addressData.city
+                document.getElementById("postal").value = addressData.postal
+            })
+        })
+
+        // Show address form when "Use Different Address" is clicked
+        useDifferentAddressBtn.addEventListener("click", () => {
+            savedAddressesSection.style.display = "none"
+            addressForm.style.display = "block"
+            // Clear form fields
+            document.getElementById("full-name").value = ""
+            document.getElementById("phone").value = ""
+            document.getElementById("address").value = ""
+            document.getElementById("city").value = ""
+            document.getElementById("postal").value = ""
+            document.getElementById("instructions").value = ""
+            // Uncheck saved address radios
+            savedAddressRadios.forEach((radio) => (radio.checked = false))
+        })
+
+        // Go back to saved addresses
+        backToSavedBtn.addEventListener("click", (e) => {
+            e.preventDefault()
+            savedAddressesSection.style.display = "block"
+            addressForm.style.display = "none"
+        })
+
+        // Place order button
+        const placeOrderBtn = document.querySelector(".place-order-btn")
+        placeOrderBtn.addEventListener("click", () => {
+            const fullName = document.getElementById("full-name").value
+            const phone = document.getElementById("phone").value
+            const address = document.getElementById("address").value
+            const city = document.getElementById("city").value
+            const postal = document.getElementById("postal").value
+
+            if (!fullName || !phone || !address || !city || !postal) {
+                alert("Please fill in all required delivery information")
+                return
+            }
+
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value
+
+            if (paymentMethod === "card") {
+                const cardName = document.getElementById("card-name").value
+                const cardNumber = document.getElementById("card-number").value
+                const expiry = document.getElementById("expiry").value
+                const cvv = document.getElementById("cvv").value
+
+                if (!cardName || !cardNumber || !expiry || !cvv) {
+                    alert("Please fill in all card details")
+                    return
+                }
+            }
+
+            alert("Order placed successfully! Your order will be delivered soon.")
+            // Here you would typically send the order data to your backend
+        })
+
+        // Continue shopping button
+        const continueShoppingBtn = document.querySelector(".continue-shopping-btn")
+        continueShoppingBtn.addEventListener("click", () => {
+            window.history.back()
+        })
+
+        // Promo code apply
+        const promoBtn = document.querySelector(".promo-btn")
+        promoBtn.addEventListener("click", () => {
+            const promoCode = document.getElementById("promo-code").value
+            if (promoCode.trim()) {
+                alert('Promo code "' + promoCode + '" applied successfully!')
+                document.getElementById("promo-code").value = ""
+            } else {
+                alert("Please enter a promo code")
+            }
+        })
+
     </script>
 </body>
+
 </html>
