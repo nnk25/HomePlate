@@ -83,12 +83,11 @@
                             $mealPImg =  $mealObj->getPrimaryImage($meal["id"]);
                             $chef = $chefObj->getChefById($meal["cook_id"]);
                             $chef = $chef["success"] ? $chef["data"][0] : null;
-                            
                             $meal["image"] = isset($mealPImg["rowCount"]) && $mealPImg["rowCount"] > 0 ? $mealPImg["data"][0]["image_url"] : "default-meal.jpg";
                             echo '
-                                <div class="meal-cards-card" onclick="showModal()">
+                                <div class="meal-cards-card" data-id="'.$meal["id"].'" onclick="showModal(this.getAttribute(\'data-id\'))">
                                     <div class="meal-cards-card-img">
-                                        <img src="../../uploads/meals/'.$meal["image"].' alt="Meal">
+                                        <img src="../../uploads/meals/'.$meal["image"].'" alt="Meal">
                                     </div>
                                     <div class="card-description">
                                         <div class="meal-title">

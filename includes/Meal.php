@@ -2,9 +2,10 @@
     require_once 'Database.php';
 
     class Meal {
-        private $conn;
+        private $conn = null;
 
         public function __construct() {
+            require_once __DIR__.'/../config.php';
             global $db;
             $this->conn = $db;
         }

@@ -27,6 +27,7 @@
             <div>
                 <div class="meal-modal__header">
                     <h2 class="meal-modal__meal-name">Chicken Tikka Masala</h2>
+                    <?php echo $_GET["mealId"] ?? ''; ?>    
                     <div class="meal-modal__meal-price">$12.99</div>
                     <p class="meal-modal__meal-description">
                         Tender chicken pieces cooked in a creamy tomato-based sauce with aromatic spices. Served with basmati rice and naan bread.
@@ -154,10 +155,58 @@
 
     function closeModal() {
     document.querySelector(".meal-modal__overlay").style.display = "none";
+    let url = new URL(window.location.href);
+            let params = url.searchParams;
+            params.delete('mealId');
+            url.search = params.toString(); 
+            history.replaceState(null, '', url.href);
     }
 
-    function showModal() {
+    function showModal(id=null) {
     document.querySelector(".meal-modal__overlay").style.display = "flex";
+        if(id != null) {
+            let url = new URL(window.location.href);
+            let params = url.searchParams;
+            params.set('mealId', id);
+            url.search = params.toString(); 
+            history.replaceState(null, '', url.href);
+            fetch('handleMealRequest.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({
+                    get_meals: '1',
+                    meal_id: id
+                })
+            })            .then(response => response.json())
+            .then(data => {
+                if(data.success) {
+                    const meal = data.data;
+                    document.querySelector('.meal-modal__meal-name').textContent = meal.name;
+                    document.querySelector('.meal-modal__meal-price').textContent = `$${meal.price.toFixed(2)}`;
+                    document.querySelector('.meal-modal__meal-description').textContent = meal.description;
+
+                    const slides = document.querySelectorAll('.slideM');
+                    const indicators = document.querySelectorAll('.slideM-indicator');
+
+                    slides.forEach((slide, index) => {
+                        if(meal.images[index]) {
+                            slide.src = `/uploads/meals/${meal.images[index]}`;
+                            slide.style.display = 'block';
+                            indicators[index].style.display = 'inline-block';
+                        } else {
+                            slide.style.display = 'none';
+                            indicators[index].style.display = 'none';
+                        }
+                    });
+
+                    currentSlide(0);
+                } else {
+                    alert('Error fetching meal details.');
+                }
+            })
+        }
     }
 
 </script>  
