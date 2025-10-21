@@ -6,6 +6,7 @@
             $this->conn = $dbConnection;
         }
 
+
         public function getById($id) {
             $result = $this->conn->runQuery("SELECT * FROM users WHERE id = ?", [$id]);
             return $result;
