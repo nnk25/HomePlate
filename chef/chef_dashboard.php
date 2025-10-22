@@ -124,13 +124,11 @@
 
         // Edit profile function
         function editProfile() {
-            alert('Redirecting to profile edit page...');
             // window.location.href = 'edit-profile.php';
         }
 
         // Withdraw earnings function
         function withdrawEarnings() {
-            alert('Redirecting to withdrawal page...');
             // window.location.href = 'withdraw.php';
         }
     </script>

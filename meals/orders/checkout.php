@@ -1,3 +1,5 @@
+<?php ob_start(); ?>
+<?php if(!isset($_SESSION)) { session_start(); } ?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -9,12 +11,14 @@
 </head>
 
 <body>
+    <?php include '../../includes/components/searchnav.php' ?>
     <div class="checkout-container">
         <div class="checkout-header">
             <h1>Order Checkout</h1>
             <p>Complete your order and enjoy delicious homemade meals</p>
         </div>
-
+        
+        <form action="status/complete.php" method="post">
         <div class="checkout-content">
             <!-- Left Column: Delivery & Payment -->
             <div class="checkout-left">
@@ -28,28 +32,41 @@
                     <div class="saved-addresses-section">
                         <h3>Saved Addresses</h3>
                         <div class="saved-addresses-list">
-                            <label class="saved-address-card">
-                                <input type="radio" name="saved-address" value="home"
-                                    data-address='{"name":"John Doe","phone":"555-0123","address":"123 Main St","city":"New York","postal":"10001"}'>
-                                <div class="address-card-content">
-                                    <span class="address-label">Home</span>
-                                    <span class="address-text">123 Main St, New York, NY 10001</span>
-                                </div>
-                            </label>
-                            <label class="saved-address-card">
-                                <input type="radio" name="saved-address" value="work"
-                                    data-address='{"name":"John Doe","phone":"555-0123","address":"456 Business Ave","city":"New York","postal":"10002"}'>
-                                <div class="address-card-content">
-                                    <span class="address-label">Work</span>
-                                    <span class="address-text">456 Business Ave, New York, NY 10002</span>
-                                </div>
-                            </label>
+                            <?php
+                                require_once '../../includes/Users/Customer.php';
+                                $customerAddressObj = new CustomerAddress();
+                                $addresses = $customerAddressObj->getAddresses($_SESSION['user_id']);
+                                if(isset($addresses["success"])) {
+                                    foreach($addresses["data"] as $index=>$address) {
+                                        $addressData = array(
+                                            "address" => $address['address_line1'].' '.$address['address_line2'],
+                                            "city" => $address['city'],
+                                            "postal" => $address['postal_code'],
+                                            "country" => $address['country'],
+                                            "label" => "Address ".$index+1,
+                                        );
+                                        $dataAttr = htmlspecialchars(json_encode($addressData), ENT_QUOTES, 'UTF-8');
+                                        echo '
+                                        <label class="saved-address-card">
+                                            <input type="radio" name="saved-address" value="'.$address['id'].'"
+                                                data-address=\''.$dataAttr.'\' '.(($index === 0 ) ? 'checked': '').'>
+                                            <div class="address-card-content">
+                                                <span class="address-label">'.$addressData['label'].'</span>
+                                                <span class="address-text">'.$addressData['address'].', '.$addressData['city'].' '.$addressData['postal'].', '.$addressData['country'].'</span>
+                                            </div>
+                                        </label>
+                                        ';
+                                    }
+                                }
+                            ?>
+                         
+
                         </div>
                         <button type="button" class="use-different-address-btn">Use Different Address</button>
                     </div>
 
-                    <!-- Address Form (hidden by default) -->
-                    <form class="address-form" style="display: none;">
+                    <!-- Address Form (hidden by default)
+                    <div class="address-form" style="display: none;">
                         <button type="button" class="back-to-saved-btn">← Back to Saved Addresses</button>
                         <div class="form-group">
                             <label for="full-name">Full Name</label>
@@ -78,7 +95,7 @@
                             <textarea id="instructions" placeholder="e.g., Ring doorbell twice, leave at door"
                                 rows="3"></textarea>
                         </div>
-                    </form>
+                    </div> -->
                 </div>
 
                 <!-- Delivery Option Section -->
@@ -88,17 +105,17 @@
                     </div>
                     <div class="delivery-options">
                         <label class="delivery-option">
-                            <input type="radio" name="delivery" value="standard" checked>
+                            <input type="radio" name="delivery" value="pickup" checked>
                             <div class="option-content">
-                                <span class="option-title">Standard Delivery</span>
+                                <span class="option-title">Pickup</span>
                                 <span class="option-time">30-45 minutes</span>
                             </div>
                             <span class="option-price">Free</span>
                         </label>
                         <label class="delivery-option">
-                            <input type="radio" name="delivery" value="express">
+                            <input type="radio" name="delivery" value="delivery">
                             <div class="option-content">
-                                <span class="option-title">Express Delivery</span>
+                                <span class="option-title">Delivery</span>
                                 <span class="option-time">15-20 minutes</span>
                             </div>
                             <span class="option-price">+$2.99</span>
@@ -127,7 +144,7 @@
                     </div>
 
                     <!-- Card Details (shown when card is selected) -->
-                    <div id="card-details" class="card-details">
+                    <div id="card-details" class="card-details active">
                         <div class="form-group">
                             <label for="card-name">Cardholder Name</label>
                             <input type="text" id="card-name" placeholder="Enter cardholder name">
@@ -158,69 +175,102 @@
                     </div>
 
                     <!-- Cart Items -->
-                    <div class="summary-items">
-                        <div class="summary-item">
-                            <div class="item-info">
-                                <span class="item-name">Chicken Tikka Masala</span>
-                                <span class="item-qty">x 2</span>
-                            </div>
-                            <span class="item-price">$24.98</span>
-                        </div>
-                        <div class="summary-item">
-                            <div class="item-info">
-                                <span class="item-name">Garlic Naan</span>
-                                <span class="item-qty">x 1</span>
-                            </div>
-                            <span class="item-price">$4.99</span>
-                        </div>
-                        <div class="summary-item">
-                            <div class="item-info">
-                                <span class="item-name">Basmati Rice</span>
-                                <span class="item-qty">x 1</span>
-                            </div>
-                            <span class="item-price">$3.99</span>
-                        </div>
-                    </div>
-
+                     <?php
+                        require_once '../../includes/Meal.php';
+                        $mealObj = new Meal();
+                        $price = 0.0;
+                        $customerCartObj = new CustomerCart();
+                        if(!isset($_GET['mealId']) && !isset($_GET['cartId'])) {
+                            header("Location: ../explore/index.php");
+                            exit();
+                        }
+                        $quantity = (isset($_GET['quantity'])) ? intval($_GET['quantity']) : 1;
+                        if(isset($_GET['cartId'])) {
+                            $cart = $customerCartObj->getCart($_GET['cartId']);
+                            if(!$cart['success'] || count($cart['data']) == 0) {
+                                echo "<p>Your cart is empty.</p>";
+                                exit();
+                            }
+                            $meals = array_map(function($meal) {
+                                $mealObj = new Meal();
+                                $tempMeal = $mealObj->getMealById($meal['meal_id'] );
+                                if($tempMeal['success']) {
+                                    $tempMeal['data'][0]['quantity'] = $meal['count'];
+                                    return $tempMeal['data'][0];
+                                }
+                            }, $cart['data']);
+                            foreach($meals as $meal) {
+                                $price += $meal['price'] * $meal['quantity'];
+                            } 
+                        }
+                        else if($_GET['mealId']) {
+                            $meals = $mealObj->getMealById($_GET['mealId']);
+                            if(!$meals['success']) {
+                                echo "<p>Error getting meal info.</p>";
+                                exit();
+                            }
+                            $meals = $meals['data'];
+                            $price = $meals[0]['price'] * $quantity;
+                            $meals[0]['quantity'] = $quantity;
+                        }
+                        foreach($meals as $meal) {
+                            echo '
+                           <div class="summary-items">
+                               <div class="summary-item">
+                                   <div class="item-info">
+                                       <span class="item-name">'.$meal['name'].'</span>
+                                       <span class="item-qty">x '.$meal['quantity'].'</span>
+                                   </div>
+                                   <span class="item-price">Rs. '.$meal['price'].'</span>
+                               </div>
+                           </div>
+                               ';
+                        }
+                        ?>
                     <!-- Price Breakdown -->
                     <div class="summary-breakdown">
                         <div class="breakdown-row">
                             <span>Subtotal</span>
-                            <span>$33.96</span>
+                            <input type="hidden" name="subtotal" value="<?php echo $price; ?>">
+                            <span id="subtotal">Rs. <?php echo $price; ?></span>
                         </div>
                         <div class="breakdown-row">
+                            <input type="hidden" name="delivery_fee" value="0.00">
                             <span>Delivery Fee</span>
                             <span id="delivery-fee">Free</span>
                         </div>
-                        <div class="breakdown-row">
-                            <span>Tax (10%)</span>
-                            <span>$3.40</span>
-                        </div>
-                        <div class="breakdown-row discount">
+                        
+                        <!-- <div class="breakdown-row discount">
                             <span>Discount</span>
-                            <span>-$2.00</span>
-                        </div>
+                            <span>0.00</span>
+                        </div> -->
                     </div>
-
+                    
                     <!-- Total -->
                     <div class="summary-total">
                         <span>Total</span>
-                        <span id="total-amount">$35.36</span>
+                        <input type="hidden" name="total_amount" value="0.00">
+                        <span id="total-amount">Rs. <?php echo $price; ?></span>
                     </div>
 
                     <!-- Promo Code -->
-                    <div class="promo-section">
+                    <!-- <div class="promo-section">
                         <input type="text" id="promo-code" placeholder="Enter promo code" class="promo-input">
                         <button class="promo-btn">Apply</button>
-                    </div>
+                    </div> -->
 
                     <!-- Place Order Button -->
-                    <button class="place-order-btn">Place Order</button>
-
+                    <!-- <a href="status/complete.php"> -->
+                        <input type="submit" class="place-order-btn" name="place_order" value="Place Order">
+                    <!-- </a> -->
+                    
                     <!-- Continue Shopping -->
-                    <button class="continue-shopping-btn">Continue Shopping</button>
+                    <a href="../explore/index.php">
+                        <button class="continue-shopping-btn">Continue Shopping</button>
+                    </a>
                 </div>
             </div>
+                    </form>
         </div>
     </div>
 
@@ -246,20 +296,19 @@
 
         deliveryRadios.forEach((radio) => {
             radio.addEventListener("change", function () {
-                const subtotal = 33.96
-                const tax = 3.4
-                const discount = 2.0
+                const subtotal = parseFloat(document.getElementById("subtotal").textContent.replace("Rs. ", ""))
+                console.log(subtotal)
                 let deliveryFee = 0
 
-                if (this.value === "express") {
-                    deliveryFee = 2.99
-                    deliveryFeeElement.textContent = "+$2.99"
+                if (this.value === "delivery") {
+                    deliveryFee = 199
+                    deliveryFeeElement.textContent = "+Rs. 199"
                 } else {
                     deliveryFeeElement.textContent = "Free"
                 }
 
-                const total = subtotal + tax + deliveryFee - discount
-                totalAmountElement.textContent = "$" + total.toFixed(2)
+                const total = subtotal + deliveryFee
+                totalAmountElement.textContent = "Rs. " + total.toFixed(2)
             })
         })
 
@@ -335,7 +384,7 @@
         })
 
         // Place order button
-        const placeOrderBtn = document.querySelector(".place-order-btn")
+        /*const placeOrderBtn = document.querySelector(".place-order-btn")
         placeOrderBtn.addEventListener("click", () => {
             const fullName = document.getElementById("full-name").value
             const phone = document.getElementById("phone").value
@@ -364,27 +413,28 @@
 
             alert("Order placed successfully! Your order will be delivered soon.")
             // Here you would typically send the order data to your backend
-        })
+        })*/
 
-        // Continue shopping button
-        const continueShoppingBtn = document.querySelector(".continue-shopping-btn")
-        continueShoppingBtn.addEventListener("click", () => {
-            window.history.back()
-        })
+        // // Continue shopping button
+        // const continueShoppingBtn = document.querySelector(".continue-shopping-btn")
+        // continueShoppingBtn.addEventListener("click", () => {
+        //     window.history.back()
+        // })
 
         // Promo code apply
-        const promoBtn = document.querySelector(".promo-btn")
-        promoBtn.addEventListener("click", () => {
-            const promoCode = document.getElementById("promo-code").value
-            if (promoCode.trim()) {
-                alert('Promo code "' + promoCode + '" applied successfully!')
-                document.getElementById("promo-code").value = ""
-            } else {
-                alert("Please enter a promo code")
-            }
-        })
+        // const promoBtn = document.querySelector(".promo-btn")
+        // promoBtn.addEventListener("click", () => {
+        //     const promoCode = document.getElementById("promo-code").value
+        //     if (promoCode.trim()) {
+        //         alert('Promo code "' + promoCode + '" applied successfully!')
+        //         document.getElementById("promo-code").value = ""
+        //     } else {
+        //         alert("Please enter a promo code")
+        //     }
+        // })
 
     </script>
 </body>
 
 </html>
+<?php ob_end_flush(); ?>

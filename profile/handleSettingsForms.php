@@ -11,7 +11,6 @@
         $customer = new Customer();
         $user = new User($dbConnection);
         $customerAddress = new CustomerAddress($dbConnection);
-        $customerFavorites = new CustomerFavorites($dbConnection);
 
         $userId = $_SESSION['user_id'];
         $customerProfile = $customer->getById($userId)["data"][0];
@@ -55,9 +54,9 @@
                 'state' => $_POST['state'],
                 'postal_code' => $_POST['postal_code'],
                 'country' => $_POST['country'],
-                'is_default' => $_POST['is_default  ']
+                'is_default' => $_POST['is_default']
             ];
-            $customerAddress->addAddress($customerProfile['id'], $addressData);
+            $customerAddress->addAddress($userId, $addressData);
             header("Location: ../profile/settings.php#addresses");
             exit;
         }
@@ -80,9 +79,13 @@
 
         if(isset($_POST['delete_address'])) {
             $addressId = $_POST['address_id'];
-            $customerAddress->deleteAddress($addressId);
-            header("Location: ../profile/settings.php#addresses");
-            exit;
+            try {
+                $customerAddress->deleteAddress($addressId);
+                header("Location: ../profile/settings.php#addresses");
+                exit;
+            } catch( Exception $e) {
+                echo $e->getMessage();
+            }
         }
 
         if(isset($_POST['change_password'])) {

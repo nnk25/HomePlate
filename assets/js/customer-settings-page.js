@@ -78,10 +78,11 @@ function confirmDelete(type, id) {
                         'Content-Type': 'application/x-www-form-urlencoded',
                     },
                     body: `delete_address=delete&address_id=${id}`
-                }).then(response => {if(response.ok) {
-                    location.reload();
-                }
-            })
+                }).then(response => {
+                    if(response.ok) {
+                        location.reload();
+                    }
+                })
             }
             break;
         case 'payment':
@@ -95,12 +96,11 @@ function confirmDelete(type, id) {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
-                    },
-                    body: `delete_account=delete`
-                }).then(response => {if(response.ok) {
-                    location.reload();
-                }
-            })
+                }}).then(response => {
+                    if(response.ok) {
+                        location.reload();
+                    }
+                })  
             }
             break;
         }

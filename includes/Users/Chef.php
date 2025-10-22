@@ -16,11 +16,8 @@
             return $result;
         }
 
-        public function createChef($chefData) {
-            try {
-                $this->conn->runQuery("INSERT INTO cook_profiles (user_id) VALUES (?)", [$chefData['user_id']]);
-            } catch(Exception $e) {
-                throw new Exception("Error creating chef: " . $e->getMessage());
-            }
+        public function createChef($userId, $kitchenName) {
+            $result = $this->conn->runQuery("INSERT INTO cook_profiles (user_id, business_name) VALUES (?, ?)", [$userId, $kitchenName]);
+            return $result;
         }
     }
