@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Updated title for delivery driver -->
     <title>Driver Profile Setup - HomePlate</title>
-    <link rel="stylesheet" href="../assets/css/driver/setup.css">
+    <link rel="stylesheet" href="setup.css">
 </head>
 <body>
     <?php include("../includes/components/navbar.php"); ?>
@@ -202,7 +202,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="save-button">Save and Continue</button>
+            <button type="submit" class="save-button"><a href= "profile/driver-profile.php">Save and Continue</a></button>
         </form>
     </div>
 

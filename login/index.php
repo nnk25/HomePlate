@@ -20,10 +20,15 @@ ob_start();
     require_once '../includes/Auth.php';
     $auth = new Auth();
 
-    if($auth->isLoggedIn('chef')) { 
-        header("Location: ../chef/order_management.php");
-        exit;
-    }
+            if($auth->isLoggedIn('chef')) { 
+                header("Location: ../chef/order_management.php");
+                exit;
+            }
+
+            if($auth->isLoggedIn('driver')) {
+                header("Location: ../driver/profile/driver-profile.php");
+                exit;
+            }
 
     if($auth->isLoggedIn()) {
         header("Location: ../index.php");
@@ -39,9 +44,13 @@ ob_start();
                     if($role === 'chef'){
                         header("Location: ../chef/order_management.php");
                         exit;
-                    }else{
-                        header("Location: ../index.php");
+                    }else if($role === 'driver'){
+                        header("Location: ../driver/profile/driver-profile.php");
                         exit;
+                    } else if($role === 'customer') {
+                        header("Location: ../meals/explore/index.php");
+                    } else if($role ==='admin'){
+                        header("Location: ../admin/index.php");
                     }
                     exit;
                 }  
