@@ -16,10 +16,14 @@
             exit;
         }
         if($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["password"]) && isset($_POST["username"])) {
-            $result = $auth->validateLogin($_POST["username"], $_POST["password"]);
-            if(isset($result)) {
-                header("Location: users.php");
-                exit;
+            try {
+                $result = $auth->validateLogin($_POST["username"], $_POST["password"]);
+                if(isset($result)) {
+                    header("Location: users.php");
+                    exit;
+                }
+            } catch(Exception $e) {
+                $result = ["error"=>$e->getMessage()];
             }
         }
     ?>
@@ -29,6 +33,7 @@
             <input type="text" name="username" placeholder="Username" id="username" value=""/><br>
             <input type="password" name="password" placeholder="Password" id="password" value=""/><br>
             <div id="error"><?php echo (isset($result["error"])) ? $result["error"]:"" ?></div>
+            <p class="error"><?php (isset($result["error"])) ? $result["error"] : "" ?></p>
             <input type="submit" value="Login" class="login-btn"/><br/>
             <a href="/forgot-password">Forgot password?</a>
         </form>

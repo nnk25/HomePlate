@@ -29,18 +29,18 @@
 
         public function validateLogin($email, $password) {
             if(!$checkUser = $this->userExists($email)) {
-                throw new Error("Account doesn't exist");
+                throw new Exception("Account doesn't exist");
             }
             $userData = $checkUser[0];
             if(!password_verify($password, $userData["password_hash"])) {
-                throw new Error("Password is incorrect");
+                throw new Exception("Password is incorrect");
             }
             
             if($userData["is_banned"]) {
-                throw new Error("Account is banned");
+                throw new Exception("Account is banned");
             }
             if(!$userData["is_active"]) {
-                throw new Error("Account is inactive");
+                throw new Exception("Account is inactive");
             }
             $this->createSession($userData);
 
