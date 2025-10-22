@@ -84,6 +84,7 @@
                         <button class="meal-modal__quantity-btn" onclick="increaseQuantity()">+</button>
                     </div>
                 </div>
+                <button class="meal-modal__place-order-btn" style="background:black; margin-bottom: 10px;" data-id="" data-quantity="1" onclick="addToCart(this)">Add to Cart</button>
                 <a href="#" id="orderButton" onclick="placeOrder(this)">
                     <button class="meal-modal__place-order-btn">Place Order</button>
                 </a>
@@ -93,6 +94,37 @@
 </div>
 
 <script>
+
+        function addToCart(btn) {
+            mealId = btn.getAttribute('data-id');
+            quantity = btn.getAttribute('data-quantity');
+            console.log(mealId, quantity);
+                        event.stopPropagation();
+                        fetch('handleMealRequest.php', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                            },
+                            body: new URLSearchParams({
+                                'add_to_cart': '1',
+                                'meal_id': mealId,
+                                'quantity': quantity
+                            })
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if(!data.success) {
+                                console.error('Error: ' + data.message);
+                            }
+                            localStorage.setItem('showCartPopup', 'true');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            location.reload()
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                        });
+                    }
+
     let currentSlideIndex = 0;
 
     function placeOrder() {
@@ -178,6 +210,8 @@
         url.searchParams.set("quantity", quantity);
 
         orderButton.href = url.toString();
+        const addToCartBtn = document.querySelector('.meal-modal__place-order-btn[style*="background:black"]');
+        addToCartBtn.setAttribute('data-quantity', quantity);
     }
 
     function showModal(id=null, clickedElem=null) {
@@ -207,9 +241,11 @@
                     const meal = data.data;
                     console.log(meal)
                     document.querySelector('.meal-modal__meal-name').textContent = meal.name;
-                    document.querySelector('.meal-modal__meal-price').textContent = `$${meal.price}`;
+                    document.querySelector('.meal-modal__meal-price').textContent = `Rs. ${meal.price}`;
                     document.querySelector('.meal-modal__meal-description').textContent = meal.description;
                     document.getElementById("orderButton").href = `../orders/checkout.php?mealId=${meal.id}&quantity=1`;
+                    const addToCartBtn = document.querySelector('.meal-modal__place-order-btn[style*="background:black"]');
+                    addToCartBtn.setAttribute('data-id', meal.id);
 
                     const slidesContainer = document.querySelector('.modal-slides-container');
                     const slidesImage = document.createElement('img');

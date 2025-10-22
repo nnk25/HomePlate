@@ -61,18 +61,19 @@
         $customerCartObj = new CustomerCart();
         $customerId = $_SESSION["user_id"];
         $mealId = $_POST['meal_id'];
+        $quantity = isset($_POST['quantity']) ? intval($_POST['quantity']) : 1;
 
         try {
             $cart = $customerCartObj->getCart($customerId);
-            if($cart["success"]) {
-                foreach($cart["data"] as $item) {
-                    if($item["meal_id"] == $mealId) {
-                        echo json_encode(["success" => false, "message" => "Meal is already in the cart."]);
-                        exit;
-                    }
-                }
-            }
-            $customerCartObj->addToCart($customerId, $mealId);
+            // if($cart["success"]) {
+            //     foreach($cart["data"] as $item) {
+            //         if($item["meal_id"] == $mealId) {
+            //             echo json_encode(["success" => false, "message" => "Meal is already in the cart."]);
+            //             exit;
+            //         }
+            //     }
+            // }
+            $customerCartObj->addToCart($customerId, $mealId, $quantity);
             echo json_encode(["success" => true, "message" => "Meal added to cart successfully."]);
         } catch (Exception $e) {
             echo json_encode(["success" => false, "message" => "Error adding meal to cart: " . $e->getMessage()]);
