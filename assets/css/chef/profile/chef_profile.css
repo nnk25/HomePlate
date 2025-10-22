@@ -20,6 +20,17 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
 
+        .container {
+            margin: 0 auto;
+            display: flex;
+          }
+          
+          .content-body {
+            flex: 1;
+            padding: 40px 60px;
+            max-width: 1200px;
+          }
+
         .navbar-brand {
             color: #3bb44a;
             font-size: 1.5rem;

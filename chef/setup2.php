@@ -61,7 +61,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="save-button">Save and Complete</button>
+            <button type="submit" class="save-button"><a href="chef_profile.php"> Save and Complete</a></button>
         </form>
     </div>
 

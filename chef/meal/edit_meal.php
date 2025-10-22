@@ -1,56 +1,50 @@
 <?php
-    
-    require_once '../../includes/mealFunctions.php';
+
+    session_start();
+    require_once '../../includes/Meal.php';
     require_once '../../includes/Database.php';
     require_once '../../config.php';
+    require_once '../../includes/Auth.php';
 
-    try{
-        $meal = new Meal($db);
-        $mealCategories = $meal->getMealCategories();
-    } catch (Exception $e) {
-        throw new Error("Error fetching meal categories: " . $e->getMessage());
+    if(!isset($_GET['id'])){
+        die("Meal id not provided");
     }
 
+    $mealId = (int)$_GET['id'];
+    $cook_id = $_SESSION['user_id'];
+    $db = new Database();
+    $mealObj = new Meal($db);
+
     //$mealId = $_GET['meal_id'] ?? null;
-    $mealId = 15;
-    $currentMealData = $meal->getMealById($mealId);
+    $currentMealData = $mealObj->getMealById($mealId);
     //var_dump($currentMealData);
-    $mealAvailability = $meal->getAvailabilityByMealId($mealId);
-    var_dump($mealAvailability);
-    $mealImages = $meal->getMealImagesByMealId($mealId);
+    $mealAvailability = $mealObj->getAvailabilityByMealId($mealId);
+    //$mealAvailabilityBits = str_split($mealAvailability['data'][0]['available_days'] ?? '0000000');
+    $mealCategories = $mealObj->getMealCategories();
+    //$mealImages = $meal->getMealImagesByMealId($mealId);
     
     if($_SERVER['REQUEST_METHOD'] === 'POST'){
         $mealData = [
-            'cook_id' => 1, // Replace with actual cook ID from session
-            'dishName' => trim($_POST['dish_name']),
-            'description' => trim($_POST['description']),
-            'category' => trim($_POST['category']),
-            'basePrice' => trim($_POST['basePrice']),
-            'preparationTime' => trim($_POST['preparationTime']),
-            'dailyLimit' => trim($_POST['dailyLimit']),
-            'availableDays' => isset($_POST['availableDays']) ? $_POST['availableDays'] : [],
+            'cook_id' => $cook_id,
+            'category_id' => $_POST['category'],
+            'name' => $_POST['name'],
+            'description' => $_POST['description'],
+            'price' => $_POST['price'],
+            'prep_time' => $_POST['preparationTime'],
+            'daily_limit' => $_POST['dailyLimit'],
+            'available_days' => isset($_POST['availableDays']) ? $_POST['availableDays'] : [],
             'photos' => $_FILES['photos']
         ];
         //var_dump($mealData);
 
         try{
-            $resulst = $meal->editMeal($mealId, $mealData);
-            print_r($resulst);
+            $resulst = $mealObj->updateMeal($mealId, $mealData);
+            $mealObj->setMealAvailabilityDays($mealId, $mealData['available_days']);
             echo "<script>alert('Meal updated successfully!');</script>";
+            header("Location: ../meal_management.php");
         } catch (Exception $e) {
             echo "<script>alert('Error updating meal: " . $e->getMessage() . "');</script>";
-        }
-    }
-        
-    
-
-    //session_start();
-
-    //if(!isset($_SESSION['chef_id'])) {
-      //  header("Location: ../../login.php");
-        //exit();
-    //}
-
+        }    }
 ?>
 
 <!DOCTYPE html>
@@ -93,7 +87,7 @@
                                 <span class="tooltip-text">Choose a catchy name that describes your dish</span>
                             </span>
                         </label>
-                        <input type="text" id="dishName" name="dish_name" class="form-input" value="<?php echo htmlspecialchars($currentMealData['data'][0]['name'] ?? ''); ?>" placeholder="e.g., Grandma's Chicken Tikka Masala" required>
+                        <input type="text" id="dishName" name="name" class="form-input" value="<?php echo htmlspecialchars($currentMealData['data'][0]['name'] ?? ''); ?>" placeholder="e.g., Grandma's Chicken Tikka Masala" required>
                         <div class="error-message" id="dishNameError"></div>
                     </div>
 
@@ -161,7 +155,7 @@
                             <label class="form-label" for="basePrice">Base Price *</label>
                             <div class="currency-input">
                                 <span class="currency-symbol">$</span>
-                                <input type="number" name="basePrice" id="basePrice" value="<?php echo htmlspecialchars($currentMealData['data'][0]['price']); ?>" class="form-input" placeholder="0.00" step="0.01" min="0" required>
+                                <input type="number" name="price" id="basePrice" value="<?php echo htmlspecialchars($currentMealData['data'][0]['price']); ?>" class="form-input" placeholder="0.00" step="0.01" min="0" required>
                             </div>
                             <div class="error-message" id="basePriceError"></div>
                         </div>
@@ -212,15 +206,23 @@
 
                     <div class="form-group">
                         <label class="form-label" for="availableDays">Available Days *</label>
-                        <?php $daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; ?>
+                        <?php 
+                        $daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; 
+                        $availabilityBits = str_split($mealAvailability['data'][0]['available_days'] ?? '0000000');
+                        ?>
                         <div class="days-grid">
                             <?php foreach($daysOfWeek as $index => $day): ?>
                                 <label class="day-checkbox" for="<?php echo strtolower($day); ?>">
-                                    <input type="checkbox" name="availableDays[]" value="<?php echo $day; ?>" <?php echo (isset($mealAvailability['data'][0]['availableDays'][$index]) && $mealAvailability['data'][0]['availableDays'][$index] == 1) ? 'checked' : ''; ?>>
+                                    <input 
+                                        type="checkbox" 
+                                        name="availableDays[]" 
+                                        value="<?php echo $day; ?>" 
+                                        <?php echo ($availabilityBits[$index] ?? '0') === '1' ? 'checked' : ''; ?>>
                                     <span class="day-label"><?php echo $day; ?></span>
                                 </label>
                             <?php endforeach; ?>
                         </div>
+
                         <div class="error-message" id="availableDaysError"></div>
                     </div>
                 </div>
@@ -337,7 +339,7 @@
         });
 
         // Form validation
-        const form = document.getElementById('addMealForm');
+        /*const form = document.getElementById('addMealForm');
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             
@@ -385,10 +387,10 @@
                 alert('Meal saved and published successfully!');
                 // Here you would typically submit the form data to your server
             }
-        });
+        });*/
 
         // Real-time validation
-        document.querySelectorAll('.form-input').forEach(input => {
+        /*document.querySelectorAll('.form-input').forEach(input => {
             input.addEventListener('blur', () => {
                 const errorEl = document.getElementById(input.id + 'Error');
                 if (input.hasAttribute('required') && !input.value.trim()) {
@@ -399,7 +401,7 @@
                     if (errorEl) errorEl.textContent = '';
                 }
             });
-        });
+        });*/
     </script>
 </body>
 </html>

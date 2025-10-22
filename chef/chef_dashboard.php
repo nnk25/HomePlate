@@ -12,9 +12,11 @@
 
     <!-- Main Content -->
     <div class="main-container">
-        <?php include '../includes/components/chef_sidebar.php'; ?>
-        <!-- Dashboard Header -->
-        <div class="dashboard-header">
+        <div class="container">
+            <?php include '../includes/components/chef_sidebar.php'; ?>
+            <div class="content-body">
+<!-- Dashboard Header -->
+<div class="dashboard-header">
             <h1 class="dashboard-title">Dashboard</h1>
         </div>
 
@@ -107,6 +109,9 @@
                 <button class="action-btn action-btn-secondary" onclick="withdrawEarnings()">Withdraw Earnings</button>
             </div>
         </div>
+            </div>
+        </div>
+        
     </div>
 
     <script>

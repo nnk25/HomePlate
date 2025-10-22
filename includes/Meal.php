@@ -40,6 +40,11 @@
                 $params[] = $filters['category_id'];
             }
 
+            if (isset($filters['cook_id'])) {
+                $query .= " AND cook_id = ?";
+                $params[] = $filters['cook_id'];
+            }
+
 
             if (isset($filter['sortBy'])) {
                 if ($filters['sortBy'] == 'price_asc') {
@@ -62,9 +67,14 @@
             return $result;
         }
 
+        public function getAvailabilityByMealId($mealId) {
+            $result = $this->conn->runQuery("SELECT available_days FROM meals WHERE id = ?", [$mealId]);
+            return $result;
+        }
+
         public function createMeal($mealData) {
             try {
-                $this->conn->runQuery("INSERT INTO meals (name, description, price, category_id) VALUES (?, ?, ?, ?)", [$mealData['name'], $mealData['description'], $mealData['price'], $mealData['category_id']]);
+                $this->conn->runQuery("INSERT INTO meals (cook_id, category_id, name, description, price, prep_time, daily_limit) VALUES (?, ?, ?, ?, ?, ?, ?)", [$mealData['cook_id'], $mealData['category_id'], $mealData['name'], $mealData['description'], $mealData['price'], $mealData['prep_time'], $mealData['daily_limit']]);
             } catch(Exception $e) {
                 throw new Exception("Error creating meal: " . $e->getMessage());
             }
@@ -72,7 +82,7 @@
 
         public function updateMeal($id, $mealData) {
             try {
-                $this->conn->runQuery("UPDATE meals SET name = ?, description = ?, price = ?, category_id = ? WHERE id = ?", [$mealData['name'], $mealData['description'], $mealData['price'], $mealData['category_id'], $id]);
+                $this->conn->runQuery("UPDATE meals SET cook_id = ?, category_id = ?, name = ?, description = ?, price = ?, prep_time = ?, daily_limit = ? WHERE id = ?", [$mealData['cook_id'], $mealData['category_id'],  $mealData['name'], $mealData['description'], $mealData['price'], $mealData['prep_time'], $mealData['daily_limit'], $id]);
             } catch(Exception $e) {
                 throw new Exception("Error updating meal: " . $e->getMessage());
             }
@@ -102,16 +112,36 @@
             }
         }
 
-        public function setMealAvailabilityDays($id, $daysArray) {
+        public function setMealAvailabilityDays($id, array $daysList) {
             try {
-                $bitString = array_map(function($day) {
-                    return $day ? '1' : '0';
-                }, $daysArray);
-                $this->conn->runQuery("UPDATE meals SET availability_days = ? WHERE id = ?", [$bitString, $id]);
-            } catch(Exception $e) {
+                // Fixed day order (Mon -> Sun)
+                $allDays = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+
+                // Normalize incoming list: lowercase and trim
+                $normalized = array_map(function($d){
+                    return trim(strtolower($d));
+                }, $daysList);
+
+                // Remove duplicates for efficiency
+                $normalized = array_values(array_unique($normalized));
+
+                // Build bitstring: '1' if present, otherwise '0'
+                $bitString = '';
+                foreach ($allDays as $day) {
+                    $bitString .= in_array($day, $normalized, true) ? '1' : '0';
+                }
+
+                // Persist as string
+                $this->conn->runQuery(
+                    "UPDATE meals SET available_days = ? WHERE id = ?",
+                    [$bitString, $id]
+                );
+            } catch (Exception $e) {
                 throw new Exception("Error updating meal availability days: " . $e->getMessage());
             }
         }
+
+
 
         public function setMaxOrders($id, $maxOrders) {
             try {
@@ -166,6 +196,15 @@
             }
         }
 
+        public function getMealCategories() {
+            try {
+                $result = $this->conn->runQuery("SELECT * FROM categories", []);
+                return $result;
+            } catch(Exception $e) {
+                throw new Exception("Error fetching meal categories: " . $e->getMessage());
+            }
+        }
+        
         public function getMealImages($id) {
             try {
                 $result = $this->conn->runQuery("SELECT * FROM meal_images WHERE meal_id = ?", [$id]);
