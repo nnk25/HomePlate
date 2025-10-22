@@ -65,12 +65,14 @@
 
         /* Main Content */
         .main-content {
+            display: flex;
+            flex-direction: column;
             padding: 24px 0;
         }
 
-        .section {
+        /* .section {
             margin-bottom: 24px;
-        }
+        } */
 
         .card {
             background: white;
