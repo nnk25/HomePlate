@@ -60,7 +60,6 @@
                     <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Image</th>
                             <th>Name</th>
                             <th>Description</th>
                             <th>Status</th>
@@ -89,15 +88,9 @@
                                             $statusText = 'Inactive';
                                         }
                                         
-                                        // Profile image handling
-                                        $profileImage = $row['image'] ? 
-                                            "<img src='../assets/img/{$row['image']}' alt='Profile' class='profile-img'>" : 
-                                            "<img src='/placeholder.svg?height=40&width=40' alt='Profile' class='profile-img'>";
-                                        
                                         echo "
                                         <tr>
                                             <td>{$row['id']}</td>
-                                            <td>$profileImage</td>
                                             <td>{$row['name']}</td>
                                             <td class='description-text'>{$row['description']}</td>
                                             <td><span class='status-badge $statusClass'>$statusText</span></td>
@@ -139,10 +132,6 @@
                     <label class="form-label">Description</label>
                     <textarea class="form-textarea" name="description" placeholder="Enter category description" required></textarea>
                 </div>
-                <div class="form-group">
-                    <label class="form-label">Upload Image (optional)</label>
-                    <input type="file" class="form-file" name="image" accept="image/*">
-                </div>
                 <div class="modal-actions">
                     <button type="button" class="btn-secondary" data-close="edit">Cancel</button>
                     <button type="submit" class="btn-primary">Save Changes</button>
@@ -165,10 +154,6 @@
                 <div class="form-group">
                     <label class="form-label">Description</label>
                     <textarea class="form-textarea" name="description" placeholder="Enter category description" required></textarea>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Upload Image</label>
-                    <input type="file" class="form-file" name="image" accept="image/*">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Status</label>

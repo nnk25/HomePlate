@@ -11,6 +11,14 @@
         require_once '../includes/Database.php';
         require_once '../includes/Auth.php';
         $auth = new Auth();
+        
+        // Handle logout
+        if(isset($_GET['logout'])) {
+            $auth->logout();
+            header("Location: index.php");
+            exit;
+        }
+        
         if($auth->isLoggedIn("admin")) {
             header("Location: users.php");
             exit;
