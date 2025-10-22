@@ -1,0 +1,27 @@
+<?php
+    require_once __DIR__.'/../Database.php';
+
+class Driver {
+    private $conn;
+
+    public function __construct() {
+        $this->conn = new Database();
+    }
+
+    public function createDriver($userId, $userData = []) {
+        $sql = "INSERT INTO delivery_profiles (user_id, phone) VALUES (:user_id, :phone)";
+        return $this->conn->runQuery($sql, [
+            'user_id' => $userId,
+            'phone' => $userData['phone']
+        ]);
+    }
+
+    public function creatVehicle($driverId, $vehicleData = []) {
+        $sql = "INSERT INTO delivery_vehicles (delivery_agent_id, vehicle_type, license_plate) VALUES (:delivery_agent_id, :vehicle_type, :license_plate)";
+        return $this->conn->runQuery($sql, [
+            'delivery_agent_id' => $driverId,
+            'vehicle_type' => $vehicleData['vehicle_type'],
+            'license_plate' => $vehicleData['license_plate']
+        ]);
+    }
+}

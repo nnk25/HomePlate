@@ -1,3 +1,4 @@
+<?php ob_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,10 +29,8 @@
                         $result["error"] = "Invalid role";
                     } else {
                         try {
-                            $result = $auth->createLogin($_POST["username"], $_POST["password"], $_POST["role"]);
-                            print_r($result);
+                            $result = $auth->createLogin($_POST["username"], $_POST["password"], $_POST["role"], $additionalData = $_POST);
                             if(isset($result)) {
-                                echo "sdfds";
                                 switch($_POST["role"]) {
                                     case 'customer':
                                         header("Location: ../meals/explore/index.php");
@@ -151,7 +150,7 @@
                         <label for="kitchenName">Kitchen Name</label>
                         <input type="text" id="kitchenName" name="kitchenName" placeholder="Enter your kitchen name">
                     </div>
-                    <div class="form-group">
+                    <!-- <div class="form-group">
                         <label for="cuisine">Specialty Cuisine</label>
                         <select id="cuisine" name="cuisine">
                             <option value="">Select cuisine type</option>
@@ -161,7 +160,7 @@
                             <option value="asian">Asian</option>
                             <option value="other">Other</option>
                         </select>
-                    </div>
+                    </div> -->
                 </div>
 
                 <!-- Driver-specific fields -->
@@ -179,6 +178,10 @@
                     <div class="form-group">
                         <label for="licensePlate">License Plate</label>
                         <input type="text" id="licensePlate" name="licensePlate" placeholder="Enter license plate number">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input type="text" id="phone" name="phone" placeholder="Enter phone number">
                     </div>
                 </div>
 
@@ -342,3 +345,4 @@ registerForm.addEventListener("submit", (e) => {
     </script>
 </body>
 </html>
+<?php ob_end_flush() ?>

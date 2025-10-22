@@ -15,4 +15,9 @@
             $result = $this->conn->runQuery("SELECT * FROM cook_profiles WHERE user_id = ?", [$id]);
             return $result;
         }
+
+        public function createChef($userId, $kitchenName) {
+            $result = $this->conn->runQuery("INSERT INTO cook_profiles (user_id, business_name) VALUES (?, ?)", [$userId, $kitchenName]);
+            return $result;
+        }
     }

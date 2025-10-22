@@ -56,7 +56,7 @@
             return true;
         }
 
-        public function createLogin($email, $password, $role = 'customer') { 
+        public function createLogin($email, $password, $role = 'customer', $additionalData = []) { 
             if($this->userExists($email)) {
                 throw new Error("Account already exists");
             }
@@ -88,27 +88,21 @@
                         break;
 
                     case 'chef':
-                        // include_once __DIR__.'/Users/Chef.php';
-                        // $chef = new Chef($this->conn);
-                        // $chef->createChef([
-                        //     "user_id" => $userId,
-                        //     "first_name" => "New",
-                        //     "last_name" => "Chef",
-                        //     "profile_image" => null,
-                        //     "bio" => null
-                        // ]);
+                        include_once __DIR__.'/Users/Chef.php';
+                        $chef = new Chef();
+                        $chef->createChef($userId, $additionalData['kitchenName'] ? $additionalData['kitchenName'] : "");
                         break;
 
-                    // case 'driver':
-                    //     include_once __DIR__.'/Users/Driver.php';
-                    //     $driver = new Driver($this->conn);
-                    //     $driver->createDriver([
-                    //         "user_id" => $userId,
-                    //         "first_name" => "New",
-                    //         "last_name" => "Driver",
-                    //         "profile_image" => null,
-                    //         "vehicle_info" => null
-                    //     ]);
+                    case 'driver':
+                        include_once __DIR__.'/Users/Driver.php';
+                        $driver = new Driver();
+                        $driver->createDriver($userId, [
+                            "phone" => $additionalData['phone'] ? $additionalData['phone'] : null
+                        ]);
+                        $driver->creatVehicle($userId, [
+                            "vehicle_type" => $additionalData['vehicleType'] ? $additionalData['vehicleType'] : null,
+                            "license_plate" => $additionalData['licensePlate'] ? $additionalData['licensePlate'] : null
+                        ]);
                         break;
 
                     default:
