@@ -1,12 +1,11 @@
 <?php
 
-    require_once __DIR__.'/../config.php';
+    require_once __DIR__.'/../includes/Database.php';
 
     class Category {
         private $conn;
         public function __construct() {
-            global $db;
-            $this->conn = $db;
+            $this->conn = new Database();
         }
 
         public function getAll() {
@@ -20,7 +19,7 @@
         }
 
         public function createCategory($categoryData) {
-            $this->conn->runQuery("INSERT INTO categories (name, description) VALUES (?, ?, ?)", [$categoryData['name'], $categoryData['description']]);
+            $this->conn->runQuery("INSERT INTO categories (name, description) VALUES (?, ?)", [$categoryData['name'], $categoryData['description']]);
         }
 
         public function updateCategory($id, $categoryData) {
@@ -51,4 +50,9 @@
         public function deleteCategory($id) {
             $this->conn->runQuery("DELETE FROM categories WHERE id = ?", [$id]);
         }
+
+        public function setBan($id) {
+            $this->conn->runQuery("UPDATE categories SET is_active = 0 WHERE id = ?", [$id]);
+        }
     }
+?>

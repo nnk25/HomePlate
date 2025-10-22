@@ -1,16 +1,14 @@
 <?php
+    if(!isset($_SESSION)) {
+        session_start();
+    }
     require_once __DIR__."/Database.php";
-    require_once __DIR__."/../config.php";
-
     class Auth {
         private $conn = null;
 
         public function __construct() {
-            if(!isset($_SESSION)) {
-                session_start();
-            }
-            global $db;
-            $this->conn = $db;
+           
+            $this->conn = new Database();
         }
 
         public static function isLoggedIn($role=null) {
@@ -31,18 +29,18 @@
 
         public function validateLogin($email, $password) {
             if(!$checkUser = $this->userExists($email)) {
-                throw new Error("Account doesn't exist");
+                throw new Exception("Account doesn't exist");
             }
             $userData = $checkUser[0];
             if(!password_verify($password, $userData["password_hash"])) {
-                throw new Error("Password is incorrect");
+                throw new Exception("Password is incorrect");
             }
             
             if($userData["is_banned"]) {
-                throw new Error("Account is banned");
+                throw new Exception("Account is banned");
             }
             if(!$userData["is_active"]) {
-                throw new Error("Account is inactive");
+                throw new Exception("Account is inactive");
             }
             $this->createSession($userData);
 
@@ -58,7 +56,7 @@
             return true;
         }
 
-        public function createLogin($email, $password, $role = 'customer') { 
+        public function createLogin($email, $password, $role = 'customer', $additionalData = []) { 
             if($this->userExists($email)) {
                 throw new Error("Account already exists");
             }
@@ -90,27 +88,21 @@
                         break;
 
                     case 'chef':
-                        // include_once __DIR__.'/Users/Chef.php';
-                        // $chef = new Chef($this->conn);
-                        // $chef->createChef([
-                        //     "user_id" => $userId,
-                        //     "first_name" => "New",
-                        //     "last_name" => "Chef",
-                        //     "profile_image" => null,
-                        //     "bio" => null
-                        // ]);
+                        include_once __DIR__.'/Users/Chef.php';
+                        $chef = new Chef();
+                        $chef->createChef($userId, $additionalData['kitchenName'] ? $additionalData['kitchenName'] : "");
                         break;
 
-                    // case 'driver':
-                    //     include_once __DIR__.'/Users/Driver.php';
-                    //     $driver = new Driver($this->conn);
-                    //     $driver->createDriver([
-                    //         "user_id" => $userId,
-                    //         "first_name" => "New",
-                    //         "last_name" => "Driver",
-                    //         "profile_image" => null,
-                    //         "vehicle_info" => null
-                    //     ]);
+                    case 'driver':
+                        include_once __DIR__.'/Users/Driver.php';
+                        $driver = new Driver();
+                        $driver->createDriver($userId, [
+                            "phone" => $additionalData['phone'] ? $additionalData['phone'] : null
+                        ]);
+                        $driver->creatVehicle($userId, [
+                            "vehicle_type" => $additionalData['vehicleType'] ? $additionalData['vehicleType'] : null,
+                            "license_plate" => $additionalData['licensePlate'] ? $additionalData['licensePlate'] : null
+                        ]);
                         break;
 
                     default:

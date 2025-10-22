@@ -142,26 +142,9 @@
             font-size: 12px;
             font-weight: 500;
             text-transform: uppercase;
-        }
-
-        .priority-low {
-            background-color: #6c757d;
-            color: white;
-        }
-
-        .priority-medium {
-            background-color: #007bff;
-            color: white;
-        }
-
-        .priority-high {
-            background-color: #fd7e14;
-            color: white;
-        }
-
-        .priority-urgent {
-            background-color: #dc3545;
-            color: white;
+            background-color: transparent;
+            color: #333;
+            border: 1px solid #ddd;
         }
 
         /* Status Dropdown */
@@ -171,26 +154,8 @@
             border-radius: 4px;
             font-size: 12px;
             font-weight: 500;
-        }
-
-        .status-open {
-            background-color: #dc3545;
-            color: white;
-        }
-
-        .status-investigating {
-            background-color: #ffc107;
-            color: #000;
-        }
-
-        .status-resolved {
-            background-color: #28a745;
-            color: white;
-        }
-
-        .status-closed {
-            background-color: #6c757d;
-            color: white;
+            background-color: white;
+            color: #333;
         }
 
         /* Action Buttons */

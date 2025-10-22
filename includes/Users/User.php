@@ -2,8 +2,8 @@
 
     class User {
         private $conn;
-        public function __construct($dbConnection) {
-            $this->conn = $dbConnection;
+        public function __construct() {
+            $this->conn = new Database();
         }
 
 

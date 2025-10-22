@@ -6,8 +6,7 @@ include_once __DIR__ . '/User.php';
 class Admin {
     private $conn;
     public function __construct() {
-        global $db;
-        $this->conn = $db;
+        $this->conn = new Database();
     }
 
     public function createAdminProfile($email, $password, $phone = null){ 
@@ -15,10 +14,12 @@ class Admin {
         $auth = new Auth();
 
         try {
+            // Extract username from email (part before @)
+            $username = strstr($email, '@', true);
 
             $user->createUser([
                 "email" => $email,
-                "username" => null,
+                "username" => $username,
                 "phone" => $phone,
                 "role" => "admin"
             ]);

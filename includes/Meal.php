@@ -2,11 +2,10 @@
     require_once 'Database.php';
 
     class Meal {
-        private $conn;
+        private $conn = null;
 
         public function __construct() {
-            global $db;
-            $this->conn = $db;
+            $this->conn = new Database();
         }
 
         public function getMeals() {
@@ -166,6 +165,95 @@
                 throw new Exception("Error retrieving primary meal image: " . $e->getMessage());
             }
         }
+
+        public function getMealImages($id) {
+            try {
+                $result = $this->conn->runQuery("SELECT * FROM meal_images WHERE meal_id = ?", [$id]);
+                return $result;
+            } catch(Exception $e) {
+                throw new Exception("Error retrieving meal images: " . $e->getMessage());
+            }
+        }
     }
 
-    
+    class MealOption {
+        private $conn = null;
+
+        public function __construct() {
+            $this->conn = new Database();
+        }
+
+        public function getOptionsByMealId($mealId) {
+            $result = $this->conn->runQuery("SELECT * FROM meal_options WHERE meal_id = ?", [$mealId]);
+            return $result;
+        }
+
+        public function addOption($mealId, $optionData) {
+            $optionData["isCurrencyAdjustment"] = isset($optionData["isCurrencyAdjustment"]) ? $optionData["isCurrencyAdjustment"] : 0;
+            $optionData["isMultiValued"] = isset($optionData["isMultiValued"]) ? $optionData["isMultiValued"] : 0;
+            try {
+                $this->conn->runQuery("INSERT INTO meal_options (meal_id, option_group_name, option_label, option_value, is_currency_adjustment, is_multi_valued) VALUES (?, ?, ?, ?, ?, ?)", [$mealId, ...$optionData]);
+            } catch(Exception $e) {
+                throw new Exception("Error adding meal option: " . $e->getMessage());
+            }
+        }
+
+        public function deleteOptionsByMealId($mealId) {
+            try {
+                $this->conn->runQuery("DELETE FROM meal_options WHERE meal_id = ?", [$mealId]);
+            } catch(Exception $e) {
+                throw new Exception("Error deleting meal options: " . $e->getMessage());
+            }
+        }
+
+        public function updateOption($optionId, $optionData) {
+            $allowedFields = [
+                'optionGroupName',
+                'optionLabel',
+                'optionValue',
+                'isCurrencyAdjustment',
+                'isMultiValued'
+            ];
+        
+            if (!isset($optionData["isCurrencyAdjustment"])) {
+                $optionData["isCurrencyAdjustment"] = 0;
+            }
+            if (!isset($optionData["isMultiValued"])) {
+                $optionData["isMultiValued"] = 0;
+            }
+        
+            $fieldMap = [
+                'optionGroupName' => 'option_group_name',
+                'optionLabel' => 'option_label',
+                'optionValue' => 'option_value',
+                'isCurrencyAdjustment' => 'is_currency_adjustment',
+                'isMultiValued' => 'is_multi_valued'
+            ];
+        
+            $setParts = [];
+            $values = [];
+        
+            foreach ($optionData as $key => $value) {
+                if (array_key_exists($key, $fieldMap)) {
+                    $setParts[] = "{$fieldMap[$key]} = ?";
+                    $values[] = $value;
+                }
+            }
+        
+            if (empty($setParts)) {
+                throw new Exception("No valid fields provided to update.");
+            }
+        
+            $values[] = $optionId;
+        
+            // Build query
+            $sql = "UPDATE meal_options SET " . implode(", ", $setParts) . " WHERE id = ?";
+        
+            try {
+                $this->conn->runQuery($sql, $values);
+            } catch (Exception $e) {
+                throw new Exception("Error updating meal option: " . $e->getMessage());
+            }
+        }
+        
+    }

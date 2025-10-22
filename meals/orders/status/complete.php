@@ -1,3 +1,6 @@
+<?php
+ob_start();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -403,6 +406,7 @@
     </style>
 </head>
 <body>
+    <?php include '../../../includes/components/searchnav.php'; ?>
     <div class="container">
         <!-- Success Section -->
         <div class="success-section">
@@ -539,9 +543,13 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="action-buttons">
-            <button class="btn btn-primary">Reorder This Meal</button>
-            <button class="btn btn-secondary">Browse More Meals</button>
+        <div class="action-buttons" style="justify-content:center; width:100%;">
+            <a href="../../explore/index.php">
+                <button class="btn btn-primary">Reorder This Meal</button>
+            </a>
+            <a href="../../explore/index.php">
+                <button class="btn btn-secondary">Browse More Meals</button>
+            </a>
         </div>
 
         <!-- Extras -->
@@ -585,13 +593,13 @@
         });
 
         // Button interactions
-        document.querySelector('.btn-primary').addEventListener('click', () => {
-            alert('Redirecting to reorder...');
-        });
+        // document.querySelector('.btn-primary').addEventListener('click', () => {
+        //     alert('Redirecting to reorder...');
+        // });
 
-        document.querySelector('.btn-secondary').addEventListener('click', () => {
-            alert('Browsing more meals...');
-        });
+        // document.querySelector('.btn-secondary').addEventListener('click', () => {
+        //     alert('Browsing more meals...');
+        // });
 
         document.querySelector('.share-btn').addEventListener('click', () => {
             if (navigator.share) {
@@ -607,3 +615,6 @@
     </script>
 </body>
 </html>
+<?php
+ob_end_flush();
+?>
