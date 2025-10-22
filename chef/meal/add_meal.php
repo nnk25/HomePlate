@@ -35,9 +35,12 @@ session_start();
         ];
 
 
+
         try{
             $meal->createMeal($mealData); 
-            $meal->setMealAvailabilityDays($db->lastInsertId(), $mealData['available_days']);
+            $mealId = $db->lastInsertId();
+            $meal->setMealAvailabilityDays($mealId, $mealData['available_days']);
+            $meal->addMealImages($mealId, $mealData['photos']);
             echo "<script>alert('Meal created successfully!');</script>";
             header('Location: ../meal_management.php');
         } catch (Exception $e) {

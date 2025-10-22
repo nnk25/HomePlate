@@ -542,3 +542,16 @@ body {
     color: #333;
     transition: color 0.3s ease;
 }
+
+.show-uploaded-images{
+    width: 150px;
+    height: 80px;
+    overflow: hidden;
+}
+
+.show-uploaded-images img{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}

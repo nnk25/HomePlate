@@ -1,3 +1,7 @@
+<?php
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -102,12 +106,13 @@
             </div>
 
             <!-- Action Buttons -->
+            <!--
             <div class="action-buttons">
                 <a href="orders.php" class="action-btn action-btn-primary">View Orders</a>
                 <a href="index.html" class="action-btn action-btn-secondary">My Profile</a>
                 <button class="action-btn action-btn-secondary" onclick="editProfile()">Edit Profile</button>
                 <button class="action-btn action-btn-secondary" onclick="withdrawEarnings()">Withdraw Earnings</button>
-            </div>
+            </div>-->
         </div>
             </div>
         </div>

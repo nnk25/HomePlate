@@ -23,7 +23,7 @@
 <body>
     <?php include '../includes/components/navbar.php'; ?>
     <div class="container">
-        <?php include '../includes/components/chef_sidebar.php'; ?>
+       <?php include '../includes/components/chef_sidebar.php'; ?>
         <!-- Header -->
          <div class="content-body">
          <header class="header">
@@ -31,11 +31,25 @@
             <p class="subtitle">Manage your homemade meals</p>
         </header>
 
-        <!-- Create Meal Button -->
-        <div class="create-meal-button-container">
-            <a href="meal/add_meal.php">
-                <button class="btn btn-primary btn-create">+ Add New Meal</button>
-            </a>
+        <div class="searchbar-add">
+            <div class="search-bar-container">
+                <form action="search_results.php" method="GET" class="search-form">
+                    <input 
+                        type="text" 
+                        name="query" 
+                        class="search-input" 
+                        placeholder="Search your meals..." 
+                    >
+                    <button type="submit" class="search-button">Search...</button>
+                </form>
+            </div>
+    
+            <!-- Create Meal Button -->
+            <div class="create-meal-button-container">
+                <a href="meal/add_meal.php">
+                    <button class="btn btn-primary btn-create">+ Add New Meal</button>
+                </a>
+            </div>
         </div>
 
 
@@ -49,20 +63,38 @@
                     echo '<p class="no-meals">No meals added yet. Click "Add New Meal" to create your first meal!</p>';
                 } else {
                     foreach ($meals['data'] as $meal) {
-                        $images = $mealObj->getPrimaryImage($meal['id'] ?? []);
+                        //$images = $mealObj->getPrimaryImage($meal['id'] ?? []);
                         //$imageUrl = $images[0]['image_url'];
                         $name = htmlspecialchars($meal['name'] ?? '');
                         $description = htmlspecialchars($meal['description'] ?? '');
                         $price = htmlspecialchars($meal['price'] ?? '');
-                        $category = htmlspecialchars($meal['category'] ?? '');
+                        $category_id = htmlspecialchars($meal['category_id'] ?? '');
+                        $category = $mealObj->getCategoryByCategoryId($category_id);
                         $mealId = htmlspecialchars($meal['id'] ?? '');
                         //$mealStatus = $meal['is_active'] ? 'active' : 'inactive';
+                        $availableDays = $mealObj->getAvailableDays($meal['available_days']);
+                        $imageUrl = $mealObj->getMealImageByMealId($meal['id']);
+                    
                         ?>
                         <div class="meal-row <?php echo $statusClass; ?>">
                             <div class="meal-info">
                                 <h3><?php echo $name; ?></h3>
                                 <p class="meal-category"><?php echo $category; ?></p>
-                                <p class="meal-description"><?php echo $description; ?></p>
+                                <p class="meal-description"><?php echo $description; ?> <br><br></p>
+                                <div class="available-days">
+                                    <p class="meal-available-string">Available:</p>
+                                    <p>
+                                        <?php
+                                            foreach ($availableDays as $day) {
+                                                echo ucfirst($day) . ' '; // Output: Monday, Sunday
+                                            }
+                                        ?>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="meal-image">
+                                <img src="../uploads/meal_images/<?php echo htmlspecialchars($imageUrl); ?>" alt = "<?php echo $meal['name']; ?>">
                             </div>
 
                             <div class="meal-details">
