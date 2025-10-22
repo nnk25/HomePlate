@@ -116,7 +116,18 @@
                 </div>
 
             </div>
-                <script>
+            <script>
+                    document.addEventListener('DOMContentLoaded', () => {
+                    if (localStorage.getItem('showCartPopup') === 'true') {
+                            toggleCartPopup(); 
+                            console.log("localsto")
+                            localStorage.removeItem('showCartPopup');
+                        toggleCartPopup(); 
+                        console.log("localsto")
+                        localStorage.removeItem('showCartPopup');
+                    } 
+                    });
+
                    function addToCart(mealId) {
                         event.stopPropagation();
                         fetch('handleMealRequest.php', {
@@ -143,19 +154,13 @@
                         });
                     }
 
-                    document.addEventListener('DOMContentLoaded', () => {
-                        if (localStorage.getItem('showCartPopup') === 'true') {
-                            toggleCartPopup(); 
-                            localStorage.removeItem('showCartPopup');
-                        }
-                    });
 
                     function toggleCartPopup() {
                     const popup = document.querySelector('.cart-popup');
-                    const overlay = document.querySelector('.cart-overlay');
-                    console.log(overlay)
+                    // const overlay = document.querySelector('.cart-overlay');
+                    // console.log(overlay)
                     popup.classList.toggle('active');
-                    overlay.classList.toggle('active');
+                    // overlay.classList.toggle('active');
                     }
                     </script>
 

@@ -8,8 +8,10 @@
             <a href="/homeplate/logout.php">Logout</a>
         <?php elseif($role === 'admin'): ?>
             <a href="/homeplate/admin/index.php?logout=1">Logout</a>
-        <?php else: ?>
+        <?php elseif($role === "customer"): ?>
             <a href="/homeplate/profile/settings.php">Profile</a>
+            <a href="/homeplate/logout.php">Logout</a>
+        <?php else: ?>
             <a href="/homeplate/logout.php">Logout</a>
         <?php endif; ?>
     </div>
