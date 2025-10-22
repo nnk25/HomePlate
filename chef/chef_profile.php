@@ -21,7 +21,7 @@
     $chefId = $_SESSION['user_id'];
 
     // Fetch meals created by the logged-in chef
-    $meals = $mealObj->getMealsByFilter($chefId);
+    $meals = $mealObj->getMealsByFilter(['cook_id' => $chefId]);
     $chefProfile = $chefObj->getChefById($chefId);
 ?>
 
