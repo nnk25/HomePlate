@@ -11,22 +11,11 @@
                 include "../../includes/components/navbar.php";
                 ?>
 
-    <?php include '../../includes/components/driver_sidebar.php'; ?>
 </head>
 <body>
-    <!-- Navigation Bar -->
-    <!-- <nav class="navbar">
-        <div class="navbar-brand">🍽️ HomePlate</div>
-        <div class="navbar-menu">
-            <a href="driver-profile.html">Profile</a>
-            <a href="view-deliveries.html" class="active">Deliveries</a>
-            <a href="earnings.html">Earnings</a>
-            <a href="notifications.html">Notifications</a>
-            <button class="logout-btn" onclick="logout()">Logout</button>
-        </div>
-    </nav> -->
-
-    <!-- Main Container -->
+    
+    <div style="display: flex;">
+    <?php include '../../includes/components/driver_sidebar.php'; ?>
     <div class="main-container">
         <!-- Page Header -->
         <div class="page-header">
@@ -297,6 +286,9 @@
             <button class="pagination-btn">Next &gt;</button>
         </div> -->
     </div>
+    </div>
+    <!-- Main Container -->
+   
      <?php include '../../includes/components/footer.php'; ?>
     <script>
         // Filter functionality

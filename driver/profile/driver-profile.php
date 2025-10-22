@@ -3,49 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deliverer Profile - HomePlate</title>
+    <title>Driver Profile - HomePlate</title>
 
     <link rel="stylesheet" href="driver-profile.css">
+
 </head>
 <body>
-    <!-- Sidebar Navigation -->
-   <!--  <div class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <div class="sidebar-brand">🍽️ HomePlate</div>
-            <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
-        </div>
-        <nav class="sidebar-nav">
-            <a href="deliverer-profile.html" class="sidebar-link active">
-                <span class="sidebar-icon">🚚</span>
-                <span class="sidebar-text">My Profile</span>
-            </a>
-            <a href="deliverer-deliveries.html" class="sidebar-link">
-                <span class="sidebar-icon">📦</span>
-                <span class="sidebar-text">Deliveries</span>
-            </a>
-            <a href="deliverer-earnings.html" class="sidebar-link">
-                <span class="sidebar-icon">💰</span>
-                <span class="sidebar-text">Earnings</span>
-            </a>
-            <hr class="sidebar-divider">
-            <button class="sidebar-link logout-link" onclick="logout()">
-                <span class="sidebar-icon">🚪</span>
-                <span class="sidebar-text">Logout</span>
-            </button>
-        </nav>
-    </div> -->
-    
+
 
     <!-- Navigation Bar -->
     <?php include '../../includes/components/navbar.php'; ?>
+    <div style="display:flex;width: 100%;">
 
     <?php include '../../includes/components/driver_sidebar.php'; ?>
     <!-- Main Content -->
-    <div class="main-container">
+    <div class="main-container" style="width: 100%;">
         
         <!-- Profile Header -->
         <div class="profile-header">
-            <h1 class="profile-title">Deliverer Profile</h1>
+            <h1 class="profile-title">Driver Profile</h1>
         </div>
 
         <!-- Profile Card -->
@@ -60,6 +36,15 @@
                     <p>📱 071-6196816</p>
                 </div>
             </div>
+            <div class="action-buttons">
+            <a href="../orders/view-deliveries.php" class="action-btn action-btn-primary">📦 View Deliveries</a>
+            <a href="edit-profile.php">
+            <button class="action-btn action-btn-secondary" onclick="editProfile()">✏️ Edit Profile</button>
+            </a>
+            <a href="../earnings/driver-earnings.php">
+            <button class="action-btn action-btn-secondary" onclick="withdrawEarnings()">💸 Withdraw Earnings</button>
+</a>
+        </div>
         </div>
 
         <!-- Stats Grid -->
@@ -87,15 +72,9 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="action-buttons">
-            <a href="deliverer-deliveries.html" class="action-btn action-btn-primary">📦 View Deliveries</a>
-            <a href="edit-profile.php">
-            <button class="action-btn action-btn-secondary" onclick="editProfile()">✏️ Edit Profile</button>
-            </a>
-            <button class="action-btn action-btn-secondary" onclick="withdrawEarnings()">💸 Withdraw Earnings</button>
-        </div>
+      
     </div>
-
+</div>
     <?php include '../../includes/components/footer.php'; ?>
 
     <script>

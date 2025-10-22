@@ -58,9 +58,9 @@
                 $customerCartObj = new CustomerCart();
                 $customerId = $_SESSION["user_id"];
                 $cartData = $customerCartObj->getCart($customerId);
-                $price = 0;
                 if($cartData["success"] && count($cartData["data"]) > 0) {
                     foreach($cartData["data"] as $item) {
+                        $price = 0;
                         echo '<div style="display:flex; justify-content:space-between; align-items:center; width: 100%;" class="cart-item">';
                         $meal = $mealObj->getMealById($item["meal_id"]);
                         $mealImg = $mealObj->getPrimaryImage($item["meal_id"]);
@@ -85,6 +85,9 @@
                 } else {
                     echo '<span style="padding: 40px;">Your cart is empty.</span>';
                 }
+            } else {
+                $price = 0;
+                $customerId = null;
             }
             ?>
             <div style="text-align:center;padding: 10px 0;">Subtotal: Rs. <?php echo $price; ?>/=</div>

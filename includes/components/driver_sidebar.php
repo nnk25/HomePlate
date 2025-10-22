@@ -29,7 +29,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a href="../../driver/login.php" class="<?php echo ($current_page == 'login.php') ? 'active' : ''; ?>">
+                    <a href="../../logout.php" class="<?php echo ($current_page == 'login.php') ? 'active' : ''; ?>">
                         Logout
                     </a>
                 </li>

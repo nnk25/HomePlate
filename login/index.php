@@ -45,7 +45,7 @@ ob_start();
                         header("Location: ../chef/order_management.php");
                         exit;
                     }else if($role === 'driver'){
-                        header("Location: ../driver/profile/driver-profile.php");
+                        header("Location: ../driver/orders/driver-orders.php");
                         exit;
                     } else if($role === 'customer') {
                         header("Location: ../meals/explore/index.php");
