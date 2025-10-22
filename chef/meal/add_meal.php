@@ -1,9 +1,19 @@
 <?php
-    
-    require_once '../../includes/mealFunctions.php';
-    require_once '../../includes/Database.php';
-    require_once '../../config.php';
 
+session_start();
+    require_once '../../includes/Meal.php';
+    require_once '../../includes/Database.php';
+    require_once '../../includes/Auth.php';
+
+    $user = Auth::isLoggedIn('chef');
+    if(!$user) {
+        header("Location: ../../login/index.php");
+        exit();
+    }   
+
+    $cook_id = $_SESSION['user_id'];
+
+    $db = new Database();
     try{
         $meal = new Meal($db);
         $mealCategories = $meal->getMealCategories();
@@ -13,22 +23,23 @@
     
     if($_SERVER['REQUEST_METHOD'] === 'POST'){
         $mealData = [
-            'cook_id' => 1, // Replace with actual cook ID from session
-            'dishName' => $_POST['dish_name'],
+            'cook_id' => $_POST['cook_id'],
+            'category_id' => $_POST['category'],
+            'name' => $_POST['name'],
             'description' => $_POST['description'],
-            'category' => $_POST['category'],
-            'basePrice' => $_POST['basePrice'],
-            'preparationTime' => $_POST['preparationTime'],
-            'dailyLimit' => $_POST['dailyLimit'],
-            'availableDays' => isset($_POST['availableDays']) ? $_POST['availableDays'] : [],
+            'price' => $_POST['price'],
+            'prep_time' => $_POST['prep_time'],
+            'daily_limit' => $_POST['daily_limit'],
+            'available_days' => isset($_POST['available_days']) ? $_POST['available_days'] : [],
             'photos' => $_FILES['photos']
         ];
 
-        var_dump($mealData);
 
         try{
-            $meal->createMeal($mealData);
+            $meal->createMeal($mealData); 
+            $meal->setMealAvailabilityDays($db->lastInsertId(), $mealData['available_days']);
             echo "<script>alert('Meal created successfully!');</script>";
+            header('Location: ../meal_management.php');
         } catch (Exception $e) {
             echo "<script>alert('Error creating meal: " . $e->getMessage() . "');</script>";
         }
@@ -64,6 +75,7 @@
         </div>
 
         <form class="form-card" id="addMealForm" action="" method = "POST" enctype="multipart/form-data">
+            <input type="hidden" name="cook_id" value="<?php echo htmlspecialchars($cook_id); ?>">
             <!-- Left Column -->
             <div class="form-column">
                 <!-- Meal Details Section -->
@@ -85,7 +97,7 @@
                                 <span class="tooltip-text">Choose a catchy name that describes your dish</span>
                             </span>
                         </label>
-                        <input type="text" id="dishName" name="dish_name" class="form-input" placeholder="e.g., Grandma's Chicken Tikka Masala" required>
+                        <input type="text" id="dishName" name="name" class="form-input" placeholder="e.g., Grandma's Chicken Tikka Masala" required>
                         <div class="error-message" id="dishNameError"></div>
                     </div>
 
@@ -108,7 +120,7 @@
                         <select id="category" name="category" class="form-input form-select" required>
                             <option value="">Select a category</option>
                             <?php foreach($mealCategories['data'] as $category): ?>
-                                <option name="category" value="<?php echo htmlspecialchars($category['name']); ?>"><?php echo htmlspecialchars($category['name']); ?></option>
+                                <option name="category" value="<?php echo htmlspecialchars($category['id']); ?>"><?php echo htmlspecialchars($category['name']); ?></option>
                             <?php endforeach; ?>
                         </select>
                         <div class="error-message" id="categoryError"></div>
@@ -153,7 +165,7 @@
                             <label class="form-label" for="basePrice">Base Price *</label>
                             <div class="currency-input">
                                 <span class="currency-symbol">$</span>
-                                <input type="number" id="basePrice" name="basePrice" class="form-input" placeholder="0.00" step="0.01" min="0" required>
+                                <input type="number" id="basePrice" name="price" class="form-input" placeholder="0.00" step="0.01" min="0" required>
                             </div>
                             <div class="error-message" id="basePriceError"></div>
                         </div>
@@ -171,7 +183,7 @@
 
                     <div class="form-group">
                         <label class="form-label" for="preparationTime">Preparation Time (minutes)*</label>
-                        <input type="number" min="0" id="preparationTime" name="preparationTime" class="form-input" placeholder="e.g., 30" required>
+                        <input type="number" min="0" id="preparationTime" name="prep_time" class="form-input" placeholder="e.g., 30" required>
                     </div>
 
                 </div>
@@ -199,38 +211,38 @@
 
                     <div class="form-group">
                         <label class="form-label" for="dailyLimit">Daily Limit*</label>
-                        <input type="number" min="0" id="dailyLimit" name="dailyLimit" class="form-input" placeholder="e.g., 100" required>
+                        <input type="number" min="0" id="dailyLimit" name="daily_limit" class="form-input" placeholder="e.g., 100" required>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="availableDays">Available Days *</label>
                         <div class="days-grid">
                             <label class="day-checkbox" for="monday">
-                                <input type="checkbox" name="availableDays[]" value="Monday">
+                                <input type="checkbox" name="available_days[]" value="Monday">
                                 <span class="day-label">Monday</span>
                             </label>
                             <label class="day-checkbox" for="tuesday">
-                                <input type="checkbox" name="availableDays[]" value="Tuesday">
+                                <input type="checkbox" name="available_days[]" value="Tuesday">
                                 <span class="day-label">Tuesday</span>
                             </label>
                             <label class="day-checkbox" for="wednesday">
-                                <input type="checkbox" name="availableDays[]" value="Wednesday">
+                                <input type="checkbox" name="available_days[]" value="Wednesday">
                                 <span class="day-label">Wednesday</span>
                             </label>
                             <label class="day-checkbox" for="thursday">
-                                <input type="checkbox" name="availableDays[]" value="Thursday">
+                                <input type="checkbox" name="available_days[]" value="Thursday">
                                 <span class="day-label">Thursday</span>
                             </label>
                             <label class="day-checkbox" for="friday">
-                                <input type="checkbox" name="availableDays[]" value="Friday">
+                                <input type="checkbox" name="available_days[]" value="Friday">
                                 <span class="day-label">Friday</span>
                             </label>
                             <label class="day-checkbox" for="saturday">
-                                <input type="checkbox" name="availableDays[]" value="Saturday">
+                                <input type="checkbox" name="available_days[]" value="Saturday">
                                 <span class="day-label">Saturday</span>
                             </label>
                             <label class="day-checkbox" for="sunday">
-                                <input type="checkbox" name="availableDays[]" value="Sunday">
+                                <input type="checkbox" name="available_days[]" value="Sunday">
                                 <span class="day-label">Sunday</span>
                             </label>
                         </div>

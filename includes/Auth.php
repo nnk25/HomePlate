@@ -89,15 +89,15 @@
                         break;
 
                     case 'chef':
-                        // include_once __DIR__.'/Users/Chef.php';
-                        // $chef = new Chef($this->conn);
-                        // $chef->createChef([
-                        //     "user_id" => $userId,
-                        //     "first_name" => "New",
-                        //     "last_name" => "Chef",
-                        //     "profile_image" => null,
-                        //     "bio" => null
-                        // ]);
+                        include_once __DIR__.'/Users/Chef.php';
+                        $chef = new Chef($this->conn);
+                        $chef->createChef([
+                            "user_id" => $userId,
+                            "first_name" => "New",
+                            "last_name" => "Chef",
+                            "profile_image" => null,
+                            "bio" => null
+                        ]);
                         break;
 
                     // case 'driver':

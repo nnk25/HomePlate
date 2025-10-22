@@ -116,22 +116,12 @@
 
             $available_string = implode($available); 
 
-            $check = $this->conn->runQuery("SELECT meal_id FROM meal_availability WHERE meal_id = :meal_id", [':meal_id' => $meal_id]);
-            if(empty($check['success']) || empty($check['rowCount'])){
-                $sql = "INSERT INTO meal_availability (meal_id, availableDays) VALUES (:meal_id, :availableDays)";
-                $param = [
-                    ':meal_id' => $meal_id,
-                    ':availableDays' => $available_string,
-                ];
-                return $this->conn->runQuery($sql, $param);
-            }else{
-                $sql = "UPDATE meal_availability SET availableDays = :availableDays WHERE meal_id = :meal_id";
-                $param = [
-                    ':availableDays' => $available_string,
-                    ':meal_id' => $meal_id,
-                ];
-                return $this->conn->runQuery($sql, $param);
-            }
+            $sql = "UPDATE meals SET availability_days = :availability_days WHERE id = :meal_id";
+            $param = [
+                ':availability_days' => $available_string,
+                ':meal_id' => $meal_id,
+            ];
+            return $this->conn->runQuery($sql, $param);
         }
 
         function getMealCategories(){

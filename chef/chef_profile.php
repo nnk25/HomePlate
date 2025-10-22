@@ -1,3 +1,30 @@
+<?php
+    
+    session_start();
+
+    require_once '../includes/Meal.php';
+    require_once '../includes/Database.php';
+    require_once '../includes/Auth.php';
+    require_once '../includes/Users/Chef.php';
+
+    //$user = Auth::isLoggedIn('chef');
+    //if(!$user) {
+      //  header("Location: ../login/index.php");
+        //exit();
+    //}   
+
+
+    $db = new Database();
+
+    $mealObj = new Meal($db);
+    $chefObj = new Chef($db);
+    $chefId = $_SESSION['user_id'];
+
+    // Fetch meals created by the logged-in chef
+    $meals = $mealObj->getMealsByFilter($chefId);
+    $chefProfile = $chefObj->getChefById($chefId);
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +34,7 @@
     <link rel="stylesheet" href="../assets/css/chef/profile/chef_profile.css">
 </head>
 <body>
+
     <!-- Navigation Bar -->
     <?php include '../includes/components/navbar.php'; ?>
     <?php include '../includes/components/chef_sidebar.php'; ?>
@@ -48,28 +76,37 @@
 
         <!-- Removed JavaScript meal generation - PHP loop will populate this -->
         <div class="meals-grid" id="mealsGrid">
-            <!-- PHP loop will generate meal cards here -->
-            <!-- Example meal card structure for PHP:
-            <div class="meal-card">
-                <img src="<?php echo $meal['image']; ?>" alt="<?php echo $meal['name']; ?>" class="meal-image">
-                <div class="meal-card-header">
-                    <h3 class="meal-name"><?php echo $meal['name']; ?></h3>
-                    <button class="meal-menu-btn" onclick="toggleMenu(event, <?php echo $meal['id']; ?>)">⋮</button>
-                    <div class="dropdown-menu" id="menu-<?php echo $meal['id']; ?>">
-                        <a href="edit-meal.php?id=<?php echo $meal['id']; ?>">✏️ Edit Meal</a>
-                        <button onclick="openDeleteModal(event, <?php echo $meal['id']; ?>, '<?php echo $meal['name']; ?>')">🗑️ Delete Meal</button>
+            <?php foreach ($meals['data'] as $meal): 
+                $images = $mealObj->getPrimaryImage($meal['id']) ?? [];
+                $imageUrl = $images[0]['image_url'] ?? '';
+                //$imgUrl = $images[0]['image_url'] ?? '/assets/img/placeholder-meal.png';
+                $name = htmlspecialchars($meal['name'] ?? 'Unnamed');
+                $desc = htmlspecialchars($meal['description'] ?? '');
+                $price = number_format((float)$meal['price'], 2);
+                $rating = htmlspecialchars($meal['rating_average'] ?? '0');
+                $mealId = (int)$meal['id'];
+            ?>
+                <div class="meal-card">
+                    <img src="<?php echo $imgUrl; ?>" alt="<?php echo $name; ?>" class="meal-image">
+                    <div class="meal-card-header">
+                        <h3 class="meal-name"><?php echo $name; ?></h3>
+                        <button class="meal-menu-btn" onclick="toggleMenu(event, <?php echo $mealId; ?>)">⋮</button>
+                        <div class="dropdown-menu" id="menu-<?php echo $mealId; ?>">
+                            <a href="edit_meal.php?meal_id=<?php echo $mealId; ?>">✏️ Edit Meal</a>
+                            <button onclick="openDeleteModal(event, <?php echo $mealId; ?>, '<?php echo addslashes($name); ?>')">🗑️ Delete Meal</button>
+                        </div>
+                    </div>
+                    <p class="meal-description"><?php echo $desc; ?></p>
+                    <div class="meal-footer">
+                        <span class="meal-price">$<?php echo $price; ?></span>
+                        <div class="meal-rating">
+                            <span>⭐ <?php echo $rating; ?></span>
+                        </div>
                     </div>
                 </div>
-                <p class="meal-description"><?php echo $meal['description']; ?></p>
-                <div class="meal-footer">
-                    <span class="meal-price"><?php echo $meal['price']; ?></span>
-                    <div class="meal-rating">
-                        <span>⭐ <?php echo $meal['rating']; ?></span>
-                    </div>
-                </div>
-            </div>
-            -->
+            <?php endforeach; ?>
         </div>
+
     </div>
 
     <!-- Delete Confirmation Modal -->
