@@ -122,7 +122,7 @@
                     </tbody>
                 </table>
 
-                <?php
+                <?php   
                 include "../includes/components/pagination.php";
                 ?>
             </div>
