@@ -25,10 +25,28 @@
     cursor: pointer;
 }
 
+.cart-checkout-btn {
+    width: 100%;
+    padding: 25px;
+    border: none;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
 .active {
     display: flex;
 }
+
+.cart-checkout-btn:hover {
+    cursor:pointer;
+    opacity: 0.7;
+}
+
 </style>
+
+<link rel="stylesheet" href="/homeplate/assets/css/meal-modal.css" />
 
 <div class="cart-popup">
     <?php session_start(); ?>
@@ -40,6 +58,7 @@
                 $customerCartObj = new CustomerCart();
                 $customerId = $_SESSION["user_id"];
                 $cartData = $customerCartObj->getCart($customerId);
+                $price = 0;
                 if($cartData["success"] && count($cartData["data"]) > 0) {
                     foreach($cartData["data"] as $item) {
                         echo '<div style="display:flex; justify-content:space-between; align-items:center;" class="cart-item">';
@@ -48,6 +67,7 @@
                         $mealImg = (!empty($mealImg["data"][0])) ? $mealImg["data"][0]["image_url"] : 'meal_1.png';
                         if($meal["success"] && count($meal["data"]) > 0) {
                             $mealInfo = $meal["data"][0];
+                            $price += $mealInfo["price"];
                             echo '<img src="/homeplate/uploads/meals/'.$mealImg.'" alt="'.$mealInfo["name"].'" style="width:50px; height:50px; object-fit:cover; border-radius:5px; margin-right:10px;">';
                             echo '<div style="text-align:right; width: 40%;">';
                             echo '<span style="font-weight:bold;">'.$mealInfo["name"].'</span><br>';
@@ -65,6 +85,11 @@
                     echo '<span style="padding: 40px;">Your cart is empty.</span>';
                 }
             }
+            ?>
+            <div style="text-align:center;padding: 10px 0;">Subtotal: <?php echo $price; ?></div>
+            <?php
+                echo '<a href="/homeplate/meals/orders/checkout.php?cartId='.$customerId.'">
+                <button class="meal-modal__place-order-btn cart-checkout-btn" style="border-radius: 0 0 10px 10px; background: black;">Checkout</button></a>';
             ?>
     </div>
 

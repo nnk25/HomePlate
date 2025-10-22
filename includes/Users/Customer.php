@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__.'/../../config.php';
+require_once __DIR__.'/../Database.php';
 
 class Customer {
     private $conn;
@@ -63,8 +63,8 @@ class Customer {
 class CustomerAddress {
     private $conn;
 
-    public function __construct($dbConnection) {
-        $this->conn = $dbConnection;
+    public function __construct() {
+        $this->conn = new Database();
     }
 
     public function getAddresses($id) {
@@ -120,7 +120,6 @@ class CustomerAddress {
     }
 }
 
-require_once __DIR__.'/../Database.php';
 
 class CustomerCart {
     private $conn;

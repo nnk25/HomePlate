@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="../../assets/css/vars.css">
     <!--<link rel="stylesheet" href="../assets/css/styles3.css">-->
     <link rel="stylesheet" href="../../assets/css/browse-meals.css">
+
 </head>
 <body>
     <?php include '../../includes/components/searchnav.php' ?>
@@ -83,7 +84,7 @@
                             $mealPImg =  $mealObj->getPrimaryImage($meal["id"]);
                             $chef = $chefObj->getChefById($meal["cook_id"]);
                             $chef = $chef["success"] ? $chef["data"][0] : null;
-                            $meal["image"] = isset($mealPImg["rowCount"]) && $mealPImg["rowCount"] > 0 ? $mealPImg["data"][0]["image_url"] : "default-meal.jpg";
+                            $meal["image"] = isset($mealPImg["rowCount"]) && $mealPImg["rowCount"] > 0 ? $mealPImg["data"][0]["image_url"] : "default-meal.png";
                             echo '
                                 <div class="meal-cards-card" data-id="'.$meal["id"].'" onclick="showModal(this.getAttribute(\'data-id\'), event.target)">
                                     <div class="meal-cards-card-img">
@@ -134,6 +135,7 @@
                                 console.error('Error: ' + data.message);
                             }
                             localStorage.setItem('showCartPopup', 'true');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
                             location.reload()
                         })
                         .catch(error => {
@@ -149,8 +151,11 @@
                     });
 
                     function toggleCartPopup() {
-                        const popup = document.querySelector('.cart-popup');
-                        popup.classList.toggle('active');
+                    const popup = document.querySelector('.cart-popup');
+                    const overlay = document.querySelector('.cart-overlay');
+                    console.log(overlay)
+                    popup.classList.toggle('active');
+                    overlay.classList.toggle('active');
                     }
                     </script>
 
@@ -200,17 +205,7 @@
         
     </div>
 
-        <script>
-            document.querySelector(".meal-browse-body").addEventListener('click', (e) => {
-                if(e.target.className !== 'cart-popup') {
-                    const popup = document.querySelector('.cart-popup');
-                    if(popup.classList.contains('active')) {
-                        popup.classList.remove('active');
-                    }
-                }
-            })
-                
-        </script>
+  
         </div>
         <?php include '../../includes/components/meal-modal.php'; ?>
       

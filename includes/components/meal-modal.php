@@ -218,7 +218,10 @@
                     const slidesIndicatorContainer = document.querySelector('.slideM-indicators');
                     const slidesIndicator = document.createElement('span');
                     slidesIndicator.classList.add('slideM-indicator');
-
+                    
+                    if(meal.images.length === 0) {
+                        meal.images.push('default-meal.png');
+                    }
                     meal.images.forEach((imgUrl, index) => {
                         const slideImg = slidesImage.cloneNode();
                         const slideIndicator = slidesIndicator.cloneNode();

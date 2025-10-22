@@ -1,3 +1,5 @@
+<?php ob_start(); ?>
+<?php if(!isset($_SESSION)) { session_start(); } ?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -29,22 +31,35 @@
                     <div class="saved-addresses-section">
                         <h3>Saved Addresses</h3>
                         <div class="saved-addresses-list">
-                            <label class="saved-address-card">
-                                <input type="radio" name="saved-address" value="home"
-                                    data-address='{"name":"John Doe","phone":"555-0123","address":"123 Main St","city":"New York","postal":"10001"}'>
-                                <div class="address-card-content">
-                                    <span class="address-label">Home</span>
-                                    <span class="address-text">123 Main St, New York, NY 10001</span>
-                                </div>
-                            </label>
-                            <label class="saved-address-card">
-                                <input type="radio" name="saved-address" value="work"
-                                    data-address='{"name":"John Doe","phone":"555-0123","address":"456 Business Ave","city":"New York","postal":"10002"}'>
-                                <div class="address-card-content">
-                                    <span class="address-label">Work</span>
-                                    <span class="address-text">456 Business Ave, New York, NY 10002</span>
-                                </div>
-                            </label>
+                            <?php
+                                require_once '../../includes/Users/Customer.php';
+                                $customerAddressObj = new CustomerAddress();
+                                $addresses = $customerAddressObj->getAddresses($_SESSION['user_id']);
+                                if(isset($addresses["success"])) {
+                                    foreach($addresses["data"] as $address) {
+                                        $addressData = array(
+                                            "address" => $address['address_line1'].' '.$address['address_line2'],
+                                            "city" => $address['city'],
+                                            "postal" => $address['postal_code'],
+                                            "country" => $address['country'],
+                                            "label" => $address['is_default'] ? 'Primary' : 'Secondary',
+                                        );
+                                        $dataAttr = htmlspecialchars(json_encode($addressData), ENT_QUOTES, 'UTF-8');
+                                        echo '
+                                        <label class="saved-address-card">
+                                            <input type="radio" name="saved-address" value="'.$address['id'].'"
+                                                data-address=\''.$dataAttr.'\'>
+                                            <div class="address-card-content">
+                                                <span class="address-label">'.$addressData['label'].'</span>
+                                                <span class="address-text">'.$addressData['address'].', '.$addressData['city'].' '.$addressData['postal'].', '.$addressData['country'].'</span>
+                                            </div>
+                                        </label>
+                                        ';
+                                    }
+                                }
+                            ?>
+                         
+
                         </div>
                         <button type="button" class="use-different-address-btn">Use Different Address</button>
                     </div>
@@ -159,54 +174,70 @@
                     </div>
 
                     <!-- Cart Items -->
+                     <?php
+                        require_once '../../includes/Meal.php';
+                        $mealObj = new Meal();
+                        $customerCartObj = new CustomerCart();
+                        if(!isset($_GET['mealId']) && !isset($_GET['cartId'])) {
+                            header("Location: ../explore/index.php");
+                            exit();
+                        }
+                        if(isset($_GET['cartId'])) {
+                            $cart = $customerCartObj->getCart($_GET['cartId']);
+                            if(!$cart['success'] || count($cart['data']) == 0) {
+                                echo "<p>Your cart is empty.</p>";
+                                exit();
+                            }
+                            $meals = array_map(function($meal) {
+                                $mealObj = new Meal();
+                                $tempMeal = $mealObj->getMealById($meal['meal_id'] );
+                                if($tempMeal['success']) {
+                                    return $tempMeal['data'][0];
+                                }
+                            }, $cart['data']);
+                            print_r($meals);
+                        }
+                        $meals = $mealObj->getMealById($_GET['mealId']);
+                        if(!$meals['success']) {
+                            echo "<p>Error getting meal info.</p>";
+                            exit();
+                        }
+                        $meal = $meals['data'][0];
+                        $quantity = (isset($_GET['quantity'])) ? intval($_GET['quantity']) : 1;
+                        $price = $meal['price'] * $quantity;
+                     echo '
                     <div class="summary-items">
                         <div class="summary-item">
                             <div class="item-info">
-                                <span class="item-name">Chicken Tikka Masala</span>
-                                <span class="item-qty">x 2</span>
+                                <span class="item-name">'.$meal['name'].'</span>
+                                <span class="item-qty">x '.$quantity.'</span>
                             </div>
-                            <span class="item-price">$24.98</span>
-                        </div>
-                        <div class="summary-item">
-                            <div class="item-info">
-                                <span class="item-name">Garlic Naan</span>
-                                <span class="item-qty">x 1</span>
-                            </div>
-                            <span class="item-price">$4.99</span>
-                        </div>
-                        <div class="summary-item">
-                            <div class="item-info">
-                                <span class="item-name">Basmati Rice</span>
-                                <span class="item-qty">x 1</span>
-                            </div>
-                            <span class="item-price">$3.99</span>
+                            <span class="item-price">$'.$price.'</span>
                         </div>
                     </div>
-
+                        ';
+                        ?>
                     <!-- Price Breakdown -->
                     <div class="summary-breakdown">
                         <div class="breakdown-row">
                             <span>Subtotal</span>
-                            <span>$33.96</span>
+                            <span><?php echo $price; ?></span>
                         </div>
                         <div class="breakdown-row">
                             <span>Delivery Fee</span>
                             <span id="delivery-fee">Free</span>
                         </div>
-                        <div class="breakdown-row">
-                            <span>Tax (10%)</span>
-                            <span>$3.40</span>
-                        </div>
+                        
                         <div class="breakdown-row discount">
                             <span>Discount</span>
-                            <span>-$2.00</span>
+                            <span>0.00</span>
                         </div>
                     </div>
 
                     <!-- Total -->
                     <div class="summary-total">
                         <span>Total</span>
-                        <span id="total-amount">$35.36</span>
+                        <span id="total-amount">$<?php echo $price; ?></span>
                     </div>
 
                     <!-- Promo Code -->
@@ -393,3 +424,4 @@
 </body>
 
 </html>
+<?php ob_end_flush(); ?>
