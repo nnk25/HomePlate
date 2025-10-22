@@ -73,11 +73,22 @@
         }
 
         /* Main Container */
-        .main-container {
+        /* .main-container {
             max-width: 1200px;
             margin: 2rem auto;
             padding: 0 2rem;
-        }
+        } */
+
+        .container {
+            margin: 0 auto;
+            display: flex;
+          }
+          
+          .content-body {
+            flex: 1;
+            padding: 40px 60px;
+            max-width: 1200px;
+          }
 
         .dashboard-header {
             display: flex;

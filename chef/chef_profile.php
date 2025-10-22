@@ -37,9 +37,12 @@
 
     <!-- Navigation Bar -->
     <?php include '../includes/components/navbar.php'; ?>
-    <?php include '../includes/components/chef_sidebar.php'; ?>
-
-    <!-- Chef Profile Section -->
+    
+    
+    <div class="container">
+        <?php include '../includes/components/chef_sidebar.php'; ?>
+        <div class="content-body">
+                <!-- Chef Profile Section -->
     <section class="chef-profile-section">
         <div class="chef-profile-container">
             <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" alt="Chef Avatar" class="chef-avatar">
@@ -108,6 +111,9 @@
         </div>
 
     </div>
+        </div>
+    </div>
+
 
     <!-- Delete Confirmation Modal -->
     <div class="modal" id="deleteModal">
