@@ -16,7 +16,15 @@ body {
     margin: 0 auto;
     padding: 0 60px;
     min-height: 100vh;
+    display: flex;
 }
+
+  
+  .content-body {
+    flex: 1;
+    padding: 40px 60px;
+    max-width: 1200px;
+  }
 
 /* Header */
 .header {

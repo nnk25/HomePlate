@@ -9,11 +9,13 @@
 <body>
     <!-- Navigation Bar -->
     <?php include '../includes/components/navbar.php'; ?>
-    <?php include '../includes/components/chef_sidebar.php'; ?>
-
+    
     <!-- Main Content -->
-    <div class="main-container">
+    <div class="container">
         <!-- Page Header -->
+        <?php include '../includes/components/chef_sidebar.php'; ?>
+
+        <div class="content-body">
         <div class="page-header">
             <h1 class="page-title">Orders</h1>
         </div>
@@ -104,6 +106,8 @@
                 <button class="modal-btn modal-btn-confirm" onclick="confirmAction()">Confirm</button>
             </div>
         </div>
+        </div>
+      
     </div>
 
     <script>

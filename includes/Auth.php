@@ -80,24 +80,30 @@
                     case 'customer':
                         include_once __DIR__.'/Users/Customer.php';
                         $customer = new Customer($this->conn);
-                        $customer->createCustomer([
+                        try {$customer->createCustomer([
                             "user_id" => $userId,
                             "first_name" => null,
                             "last_name" => null,
                             "profile_image" => null
-                        ]);
+                        ]);} catch (Exception $e) {
+                            throw new Exception("Error creating customer profile: " . $e->getMessage());
+                        }
                         break;
 
                     case 'chef':
                         include_once __DIR__.'/Users/Chef.php';
                         $chef = new Chef($this->conn);
-                        $chef->createChef([
-                            "user_id" => $userId,
-                            "first_name" => "New",
-                            "last_name" => "Chef",
-                            "profile_image" => null,
-                            "bio" => null
-                        ]);
+                        try {
+                            $chef->createChef([
+                                "user_id" => $userId,
+                                "first_name" => "New",
+                                "last_name" => "Chef",
+                                "profile_image" => null,
+                                "bio" => null
+                            ]);
+                        } catch(Exception $e) {
+                            throw new Exception("Error creating chef profile: " . $e->getMessage());
+                        }
                         break;
 
                     // case 'driver':
