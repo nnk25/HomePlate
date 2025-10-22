@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Orders - HomeMade Delivery</title>
-  <link rel="stylesheet" href="../../assets/css/driver/orders/driver-orders.css"/> 
+  <link rel="stylesheet" href="driver-orders.css"/> 
   <link rel="stylesheet" href="../../assets/css/vars.css">
     <?php
                 include "../../includes/components/navbar.php";

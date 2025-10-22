@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Deliverer Profile - HomePlate</title>
 
-    <link rel="stylesheet" href="../../assets/css/driver/profile/driver-profile.css">
+    <link rel="stylesheet" href="driver-profile.css">
 </head>
 <body>
     <!-- Sidebar Navigation -->
@@ -113,12 +113,10 @@
         }
 
         function editProfile() {
-            alert('Redirecting to profile edit page...');
             // window.location.href = 'edit-deliverer-profile.php';
         }
 
         function withdrawEarnings() {
-            alert('Redirecting to withdrawal page...');
             // window.location.href = 'withdraw.php';
         }
     </script>

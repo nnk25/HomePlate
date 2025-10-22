@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Earnings Dashboard - HomePlate</title>
-    <link rel="stylesheet" href="../../assets/css/driver/earnings/driver-earnings.css">
+    <link rel="stylesheet" href="driver-earnings.css">
 </head>
 <body>
     <!-- Sidebar Navigation

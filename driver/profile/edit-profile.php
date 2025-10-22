@@ -1,18 +1,23 @@
-
+<?php ob_start(); ?>
+<?php
+                        if(!isset($_SESSION) ) { 
+                            session_start(); 
+                        }
+                        $driverId = $_SESSION['user_id'];
+                        ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Profile - HomePlate</title>
-    <link rel="stylesheet" href="../../assets/css/driver/profile/edit-profile.css">
+    <link rel="stylesheet" href="edit-profile.css">
 </head>
 <body>
     <div class="container">
         <!-- Header -->
         <header class="header">
             <div class="header-content">
-                <button class="back-btn" onclick="window.location.href='driver-profile.php'">
                     <span>←</span>
                 </button>
                 <h1 class="header-title">Edit Profile</h1>
@@ -23,7 +28,6 @@
         <!-- Main Content -->
         
         <main class="main-content">
-            <form id="editProfileForm" action="driver-profile.php" method="POST">
                 <!-- Profile Photo Section -->
                 <section class="form-section profile-photo-section">
                     <div class="profile-photo-container">
@@ -79,16 +83,136 @@
                             <span>+</span> Add Vehicle
                         </button>
                     </div>
+                    <?php
+                          require_once '../../includes/Database.php'; // Adjusted path to include the correct directory
+                          $db = new Database();
+                    ?>
+                    <div id="vehiclesList" class="vehicles-list">
+                        <?php
+                            $sql = "SELECT * FROM delivery_vehicles WHERE delivery_agent_id=?";
+                            $result = $db->runQuery($sql, [$driverId]);
+                            if($result["success"])  {
+                                $data = $result["data"];
+                                foreach($data as $vehicle) {
+                                    echo "
+                                <div class='vehicle-info' id='v{$vehicle['id']}'>
+                                    <div class='vehicle-make'>{$vehicle['vehicle_make']}</div>
+                                    <div class='vehicle-plate'>{$vehicle['license_plate']}</div>
+                                    <div class='vehicle-plate'>{$vehicle['vehicle_type']}</div>
+                                    <div class='vehicle-plate'>{$vehicle['insurance_number']}</div>
+                                    <div class='vehicle-plate'>{$vehicle['insurance_expiry']}</div>
+                                </div>
+                                <div class='vehicle-actions'>
+                                    <button type='button' class='vehicle-btn vehicle-edit-btn' onclick='editVehicle(${vehicle['id']})'>Edit</button>
+                                    <button type='button' class='vehicle-btn vehicle-delete-btn' onclick='deleteVehicle(${vehicle['id']})'>Delete</button>
+                                </div>";
+                                }
+                            }
+                        ?>
+                    <script>
+                        function deleteVehicle(vehicleId) {
+                            if (confirm("Are you sure you want to delete this vehicle?")) {
+                                // Create a form to submit the deletion
+                                const form = document.createElement('form');
+                                form.method = 'POST';
+                                form.action = '';
 
-                    <div id="vehiclesList" class="vehicles-list"></div>
+                                const vehicleIdInput = document.createElement('input');
+                                vehicleIdInput.type = 'hidden';
+                                vehicleIdInput.name = 'vehicleId';
+                                vehicleIdInput.value = vehicleId;
+                                form.appendChild(vehicleIdInput);
+
+                                const deleteInput = document.createElement('input');
+                                deleteInput.type = 'hidden';
+                                deleteInput.name = 'delete_vehicle';
+                                deleteInput.value = '1';
+                                form.appendChild(deleteInput);
+
+                                document.body.appendChild(form);
+                                form.submit();
+                            }
+                        }
+                        </script>
+
+                    <!-- <div class="vehicle-info">
+                <div class="vehicle-make">${vehicle.make}</div>
+                <div class="vehicle-plate">${vehicle.plate}</div>
+            </div>
+            <div class="vehicle-actions">
+                <button type="button" class="vehicle-btn vehicle-edit-btn" onclick="editVehicle(${index})">Edit</button>
+                <button type="button" class="vehicle-btn vehicle-delete-btn" onclick="deleteVehicle(${index})">Delete</button>
+            </div> -->
+                    </div>
+                    
+                    <?php
+                       
+                        if($_SERVER["REQUEST_METHOD"] == "POST") {
+                            if(isset($_POST['save_vehicle'])) {
+                                $vehicle_type = $_POST['vehicle_type'];
+                                $vehicle_make = $_POST['vehicle_make'];
+                                $license_plate = $_POST['license_plate'];
+                                $insurance_number = $_POST['insurance_number'];
+                                $expiry_date = $_POST['expiry_date'];
+    
+                                $sql = "INSERT INTO delivery_vehicles (delivery_agent_id, vehicle_type, vehicle_make, license_plate, insurance_number, insurance_expiry) 
+                                        VALUES ('$driverId','$vehicle_type', '$vehicle_make', '$license_plate', '$insurance_number', '$expiry_date')";
+                              
+                                $db->runQuery($sql, []);
+    
+    
+                                echo "<div class='alert alert-success'>Vehicle added successfully: 
+                                      Type: $vehicle_type, Make: $vehicle_make, Plate: $license_plate, 
+                                      Insurance: $insurance_number, Expiry: $expiry_date</div>";
+                            }
+                            if(isset($_POST['update_vehicle'])) {
+                                $vehicle_type = $_POST['vehicle_type'];
+                                $vehicle_make = $_POST['vehicle_make'];
+                                $license_plate = $_POST['license_plate'];
+                                $insurance_number = $_POST['insurance_number'];
+                                $expiry_date = $_POST['expiry_date'];
+                                $vehicleId = $_POST['vehicleId'];
+    // After updating the vehicle, redirect to the same page
+    $sql = "UPDATE delivery_vehicles 
+                                        SET vehicle_type='$vehicle_type', vehicle_make='$vehicle_make', 
+                                            license_plate='$license_plate', insurance_number='$insurance_number', 
+                                            insurance_expiry='$expiry_date' 
+                                        WHERE delivery_agent_id='$driverId' AND id='$vehicleId'";
+                              
+                              $db->runQuery($sql, []);
+                              
+                              
+                              echo "<div class='alert alert-success'>Vehicle updated successfully: 
+                              Type: $vehicle_type, Make: $vehicle_make, Plate: $license_plate, 
+                              Insurance: $insurance_number, Expiry: $expiry_date</div>";
+                              header("Location: edit-profile.php");
+                              exit();
+                            }
+                            
+                            if(isset($_POST['delete_vehicle'])) {
+                                $vehicleId = $_POST['vehicleId'];
+                                
+                                $sql = "DELETE FROM delivery_vehicles 
+                                        WHERE delivery_agent_id='$driverId' AND id='$vehicleId'";
+                              
+                              print_r($db->runQuery($sql, []));
+                              
+                              
+                              echo "<div class='alert alert-success'>Vehicle deleted successfully.</div>";
+                              header("Location: edit-profile.php");
+                              exit();
+                            }
+                        }
+                    ?>
 
                     <!-- Add Vehicle Form (Hidden by default) -->
                     <div id="addVehicleForm" class="add-vehicle-form" style="display: none;">
                         <h3 class="form-subtitle">Add New Vehicle</h3>
-
+                        
+                        <form action="" method="post">
                         <div class="form-group">
                             <label for="newVehicleType" class="form-label">Vehicle Type</label>
-                            <select id="newVehicleType" class="form-input">
+                            <select id="newVehicleType" class="form-input" name="vehicle_type">
                                 <option value="">Select vehicle type</option>
                                 <option value="car">Car</option>
                                 <option value="motorcycle">Motorcycle</option>
@@ -96,38 +220,39 @@
                                 <option value="scooter">Scooter</option>
                             </select>
                         </div>
-
+                        <input type="hidden" name="vehicleId" value="">
                         <div class="form-group">
                             <label for="newVehicleMake" class="form-label">Vehicle Make</label>
-                            <input type="text" id="newVehicleMake" class="form-input" placeholder="e.g., 2020 Honda Civic">
+                            <input type="text" id="newVehicleMake" class="form-input" name="vehicle_make" placeholder="e.g., 2020 Honda Civic">
                         </div>
 
                         <div class="form-group">
                             <label for="newLicensePlate" class="form-label">License Plate</label>
-                            <input type="text" id="newLicensePlate" class="form-input" placeholder="e.g., ABC-1234">
+                            <input type="text" id="newLicensePlate" class="form-input" name="license_plate" placeholder="e.g., ABC-1234">
                         </div>
 
                         <div class="form-group">
                             <label for="newInsuranceNumber" class="form-label">Insurance Number</label>
-                            <input type="text" id="newInsuranceNumber" class="form-input" placeholder="Enter insurance number">
+                            <input type="text" id="newInsuranceNumber" class="form-input" name="insurance_number" placeholder="Enter insurance number">
                         </div>
-
+                        
                         <div class="form-group">
                             <label for="newInsuranceExpiry" class="form-label">Insurance Expiry Date</label>
-                            <input type="date" id="newInsuranceExpiry" class="form-input">
+                            <input type="date" id="newInsuranceExpiry" name="expiry_date" class="form-input">
                         </div>
 
                         <div class="form-actions">
-                            <button type="button" class="btn btn-secondary" onclick="cancelAddVehicle()">Cancel</button>
-                            <button type="button" class="btn btn-primary" onclick="saveNewVehicle()">Save Vehicle</button>
+                            <button type="reset" class="btn btn-secondary" onclick="cancelAddVehicle()">Cancel</button>
+                            <input type="submit" class="btn btn-primary" name="save_vehicle" value="Save vehicle"/>
                         </div>
+                    </form>
                     </div>
                 </section>
 
                 <!-- Emergency Contact Section -->
                 <section class="form-section">
                     <h2 class="section-title">Emergency Contact</h2>
-
+                    
                     <div class="form-group">
                         <label for="contactName" class="form-label">Contact Name</label>
                         <input type="text" id="contactName" class="form-input" placeholder="Enter contact name">
@@ -148,7 +273,6 @@
                         <button type="submit" class="btn btn-primary">Save Changes</button>
                     </div>
                 </section>
-            </form>
         </main>
 
         <!-- Footer Navigation
@@ -189,20 +313,22 @@ document.getElementById("photoInput").addEventListener("change", (e) => {
 })
 
 // Handle form submission
-document.getElementById("editProfileForm").addEventListener("submit", (e) => {
-  e.preventDefault()
-  alert("Profile updated successfully!")
-  // Redirect back to profile page
-  // window.location.href = 'profile.html';
-})
+// document.getElementById("editProfileForm").addEventListener("submit", (e) => {
+//   e.preventDefault()
+//   alert("Profile updated successfully!")
+//   // Redirect back to profile page
+// })
 
-const vehicles = [
-  { type: "car", make: "2020 Honda Civic", plate: "ABC-1234", insurance: "INS-123456", expiry: "2025-12-31" },
-]
+// const vehicles = [
+//   { type: "car", make: "2020 Honda Civic", plate: "ABC-1234", insurance: "INS-123456", expiry: "2025-12-31" },
+// ]
 
 function showAddVehicleForm() {
   document.getElementById("addVehicleForm").style.display = "block"
   document.querySelector(".add-vehicle-btn").style.display = "none"
+  const submitButton = document.querySelector("#addVehicleForm .form-actions .btn-primary")
+  submitButton.name = "save_vehicle"
+    submitButton.value = "Save Vehicle"
 }
 
 function cancelAddVehicle() {
@@ -265,46 +391,52 @@ function saveNewVehicle() {
 }
 
 function editVehicle(index) {
-  const vehicle = vehicles[index]
+  const vehicleElem = document.getElementById("v" + index).children
+  const vehicle = {
+    type: vehicleElem[2].innerText,
+    make: vehicleElem[0].innerText,
+    plate: vehicleElem[1].innerText,
+    insurance: vehicleElem[3].innerText,
+    expiry: vehicleElem[4].innerText,
+  }
+  document.querySelector("#addVehicleForm form input[name='vehicleId']").value = index
   document.getElementById("newVehicleType").value = vehicle.type
   document.getElementById("newVehicleMake").value = vehicle.make
   document.getElementById("newLicensePlate").value = vehicle.plate
   document.getElementById("newInsuranceNumber").value = vehicle.insurance
   document.getElementById("newInsuranceExpiry").value = vehicle.expiry
-
   showAddVehicleForm()
-  vehicles.splice(index, 1)
-  renderVehicles()
+  const submitButton = document.querySelector("#addVehicleForm .form-actions .btn-primary")
+  submitButton.name = "update_vehicle"
+    submitButton.value = "Update Vehicle"
 }
 
-function deleteVehicle(index) {
-  if (confirm("Are you sure you want to delete this vehicle?")) {
-    vehicles.splice(index, 1)
-    renderVehicles()
-  }
-}
 
-function renderVehicles() {
-  const vehiclesList = document.getElementById("vehiclesList")
-  vehiclesList.innerHTML = ""
 
-  vehicles.forEach((vehicle, index) => {
-    const vehicleItem = document.createElement("div")
-    vehicleItem.className = "vehicle-item"
-    vehicleItem.innerHTML = `
-            <div class="vehicle-info">
-                <div class="vehicle-make">${vehicle.make}</div>
-                <div class="vehicle-plate">${vehicle.plate}</div>
-            </div>
-            <div class="vehicle-actions">
-                <button type="button" class="vehicle-btn vehicle-edit-btn" onclick="editVehicle(${index})">Edit</button>
-                <button type="button" class="vehicle-btn vehicle-delete-btn" onclick="deleteVehicle(${index})">Delete</button>
-            </div>
-        `
-    vehiclesList.appendChild(vehicleItem)
-  })
-}
+
+// function renderVehicles() {
+//   const vehiclesList = document.getElementById("vehiclesList")
+//   vehiclesList.innerHTML = ""
+
+//   vehicles.forEach((vehicle, index) => {
+//     const vehicleItem = document.createElement("div")
+//     vehicleItem.className = "vehicle-item"
+//     vehicleItem.innerHTML = `
+//             <div class="vehicle-info">
+//                 <div class="vehicle-make">${vehicle.make}</div>
+//                 <div class="vehicle-plate">${vehicle.plate}</div>
+//             </div>
+//             <div class="vehicle-actions">
+//                 <button type="button" class="vehicle-btn vehicle-edit-btn" onclick="editVehicle(${index})">Edit</button>
+//                 <button type="button" class="vehicle-btn vehicle-delete-btn" onclick="deleteVehicle(${index})">Delete</button>
+//             </div>
+//         `
+//     vehiclesList.appendChild(vehicleItem)
+//   })
+// }
 
 // Initial render of vehicles
-renderVehicles()
+// renderVehicles()
 </script>
+
+<?php ob_end_flush(); ?>
