@@ -22,6 +22,7 @@
     //$mealAvailabilityBits = str_split($mealAvailability['data'][0]['available_days'] ?? '0000000');
     $mealCategories = $mealObj->getMealCategories();
     //$mealImages = $meal->getMealImagesByMealId($mealId);
+    $imageUrl = $mealObj->getMealImageByMealId($mealId);
     
     if($_SERVER['REQUEST_METHOD'] === 'POST'){
         $mealData = [
@@ -138,6 +139,7 @@
                         </div>
                         <div class="photo-preview" id="photoPreview"></div>
                         <div class="error-message" id="photoError"></div>
+                        <div class="show-uploaded-images"><img src="../../uploads/meal_images/<?php echo htmlspecialchars($imageUrl); ?>" alt="<?php echo htmlspecialchars($currentMealData['data'][0]['name']); ?>"></div>
                     </div>
                 </div>
 
@@ -278,6 +280,7 @@
                 }
             });
         }
+
 
         function renderPhotoPreview() {
             photoPreview.innerHTML = '';

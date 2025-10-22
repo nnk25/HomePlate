@@ -23,10 +23,10 @@
         <!-- Filter Section -->
         <div class="filter-section">
             <button class="filter-btn active" onclick="filterOrders('all')">All Orders</button>
-            <button class="filter-btn" onclick="filterOrders('pending')">⏳ Pending</button>
-            <button class="filter-btn" onclick="filterOrders('preparing')">👨‍🍳 Preparing</button>
-            <button class="filter-btn" onclick="filterOrders('finished')">✅ Finished</button>
-            <button class="filter-btn" onclick="filterOrders('rejected')">❌ Rejected</button>
+            <button class="filter-btn" onclick="filterOrders('pending')">Pending</button>
+            <button class="filter-btn" onclick="filterOrders('preparing')"> Preparing</button>
+            <button class="filter-btn" onclick="filterOrders('finished')"> Finished</button>
+            <button class="filter-btn" onclick="filterOrders('rejected')">Rejected</button>
         </div>
 
         <!-- Orders Grid - PHP loop will populate this -->

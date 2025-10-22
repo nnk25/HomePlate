@@ -572,3 +572,16 @@ input:checked + .toggle-slider:before {
 .fade-in {
     animation: fadeIn 0.5s ease;
 }
+
+.show-uploaded-images{
+    width: 100px;
+    height: 70px;
+    overflow: hidden;
+}
+
+.show-uploaded-images img{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}

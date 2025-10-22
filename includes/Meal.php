@@ -1,5 +1,7 @@
 <?php
     require_once 'Database.php';
+    require_once 'File.php';
+    $file = new File();
 
     class Meal {
         private $conn;
@@ -177,7 +179,7 @@
                             $this->conn->runQuery("INSERT INTO meal_images (meal_id, image_url, is_primary) VALUES (?, ?, ?)", [$id, $imgName, $isPrimary]);
                         } else {
                             throw new Exception ("Failed to upload image: " . $imagePath);
-                        }
+                                                }
                     } else {
                         throw new Exception ("Invalid image file: " . $imagePath);
                     }
@@ -204,7 +206,150 @@
                 throw new Exception("Error fetching meal categories: " . $e->getMessage());
             }
         }
+
+        public function getCategoryByCategoryId($categoryId){
+            try{
+                $result = $this->conn->runQuery("SELECT name FROM categories WHERE id = ?", [$categoryId]);
+                return $result['data'][0]['name'];
+            }catch(Exception $e){
+                throw new Exception("Error getting category by id: " . $e->getMessage());
+            }
+        }
         
+        public function getAvailableDays(string $bitString): array {
+            // Ensure bitstring is exactly 7 chars (Mon–Sun)
+            $bitString = str_pad(substr($bitString, 0, 7), 7, '0');
+
+            $allDays = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+            $availableDays = [];
+
+            // Loop through bits and map to days
+            for ($i = 0; $i < 7; $i++) {
+                if ($bitString[$i] === '1') {
+                    $availableDays[] = $allDays[$i];
+                }
+            }
+
+            return $availableDays;
+        }
+
+        public function setMealActive($mealId, $isActive) {
+            try {
+                // Ensure $isActive is either 1 (active) or 0 (inactive)
+                $isActive = (int)($isActive ? 1 : 0);
+
+                $this->conn->runQuery(
+                    "UPDATE meals SET is_active = ? WHERE id = ?",
+                    [$isActive, $mealId]
+                );
+
+                return true;
+            } catch (Exception $e) {
+                throw new Exception("Error setting meal active status: " . $e->getMessage());
+            }
+        }
+
+        public function addMealImages($mealId, $photoData) {
+            try {
+                // ensure File class is available (if not already required earlier)
+                if (!class_exists('File')) {
+                    require_once __DIR__ . '/File.php'; // adjust path if needed
+                }
+                $fileHandler = new File();
+
+                // Target upload directory (absolute path)
+                $uploadDir = __DIR__ . '/../../homeplate/uploads/meal_images/';
+
+                // Create folder if not exists
+                if (!is_dir($uploadDir)) {
+                    if (!mkdir($uploadDir, 0777, true) && !is_dir($uploadDir)) {
+                        throw new Exception("Failed to create upload directory: {$uploadDir}");
+                    }
+                }
+
+                // Normalize single-file upload (when $_FILES structure is not multi)
+                if (!is_array($photoData['name'])) {
+                    // turn into array of one element for uniform handling
+                    $photoData = [
+                        'name'     => [$photoData['name']],
+                        'type'     => [$photoData['type']],
+                        'tmp_name' => [$photoData['tmp_name']],
+                        'error'    => [$photoData['error']],
+                        'size'     => [$photoData['size']],
+                    ];
+                }
+
+                $fileCount = count($photoData['name']);
+                for ($i = 0; $i < $fileCount; $i++) {
+                    // Skip empty entries
+                    if (empty($photoData['tmp_name'][$i])) {
+                        continue;
+                    }
+
+                    // Check upload errors
+                    if ($photoData['error'][$i] !== UPLOAD_ERR_OK) {
+                        // Skip this file but continue with others, or throw if you prefer:
+                        throw new Exception("Upload error for file: " . $photoData['name'][$i]);
+                    }
+
+                    // Sanitize original name and prepare extension
+                    $originalName = basename($photoData['name'][$i]);
+                    $extension = pathinfo($originalName, PATHINFO_EXTENSION);
+                    $extension = $extension ? '.' . strtolower($extension) : '';
+
+                    // Build unique filename
+                    $newFileName = uniqid('meal_', true) . $extension;
+                    $fullPath = $uploadDir . $newFileName;
+
+                    // Read temp file content
+                    $tmpPath = $photoData['tmp_name'][$i];
+                    $content = file_get_contents($tmpPath);
+                    if ($content === false) {
+                        throw new Exception("Failed to read uploaded file: {$originalName}");
+                    }
+
+                    // Write using your File::write() helper
+                    $writeResult = $fileHandler->write($fullPath, $content);
+                    if ($writeResult === false) {
+                        throw new Exception("Failed to write file to: {$fullPath}");
+                    }
+
+                    // Build relative path for DB (use the path format you use in project)
+                    $relativePath =  $newFileName;
+
+                    // First successfully processed image -> primary
+                    $isPrimary = ($i === 0) ? 1 : 0;
+
+                    // Persist record
+                    $this->conn->runQuery(
+                        "INSERT INTO meal_images (meal_id, image_url, is_primary) VALUES (?, ?, ?)",
+                        [$mealId, $relativePath, $isPrimary]
+                    );
+                }
+
+                return true;
+            } catch (Exception $e) {
+                throw new Exception("Error adding meal images: " . $e->getMessage());
+            }
+        }
+
+        public function getMealImageByMealId($mealId){
+            $result = $this->conn->runQuery("SELECT image_url FROM meal_images WHERE meal_id = ?", [$mealId]);
+
+            $imageUrl = null;
+
+            if (!empty($result['data']) && isset($result['data'][0]['image_url'])) {
+                $imageUrl = $result['data'][0]['image_url'];
+            }
+
+            if ($imageUrl) {
+                return $imageUrl;
+            }
+            
+        }
+
+
+
     }
 
     

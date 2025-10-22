@@ -80,9 +80,9 @@
         <!-- Removed JavaScript meal generation - PHP loop will populate this -->
         <div class="meals-grid" id="mealsGrid">
             <?php foreach ($meals['data'] as $meal): 
-                $images = $mealObj->getPrimaryImage($meal['id']) ?? [];
-                $imageUrl = $images[0]['image_url'] ?? '';
-                //$imgUrl = $images[0]['image_url'] ?? '/assets/img/placeholder-meal.png';
+                //$images = $mealObj->getPrimaryImage($meal['id']) ?? [];
+                //$imageUrl = $images[0]['image_url'] ?? '';
+                $imageUrl = $mealObj->getMealImageByMealId($meal['id']);
                 $name = htmlspecialchars($meal['name'] ?? 'Unnamed');
                 $desc = htmlspecialchars($meal['description'] ?? '');
                 $price = number_format((float)$meal['price'], 2);
@@ -90,7 +90,7 @@
                 $mealId = (int)$meal['id'];
             ?>
                 <div class="meal-card">
-                    <img src="<?php echo $imgUrl; ?>" alt="<?php echo $name; ?>" class="meal-image">
+                    <img src= "../uploads/meal_images/<?php echo htmlspecialchars($imageUrl); ?>" alt="<?php echo $name; ?>" class="meal-image">
                     <div class="meal-card-header">
                         <h3 class="meal-name"><?php echo $name; ?></h3>
                         <button class="meal-menu-btn" onclick="toggleMenu(event, <?php echo $mealId; ?>)">⋮</button>
@@ -108,9 +108,6 @@
                     </div>
                 </div>
             <?php endforeach; ?>
-        </div>
-
-    </div>
         </div>
     </div>
 
