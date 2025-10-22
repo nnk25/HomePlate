@@ -1,16 +1,14 @@
 <?php
+    if(!isset($_SESSION)) {
+        session_start();
+    }
     require_once __DIR__."/Database.php";
-    require_once __DIR__."/../config.php";
-
     class Auth {
         private $conn = null;
 
         public function __construct() {
-            if(!isset($_SESSION)) {
-                session_start();
-            }
-            global $db;
-            $this->conn = $db;
+           
+            $this->conn = new Database();
         }
 
         public static function isLoggedIn($role=null) {
@@ -58,7 +56,7 @@
             return true;
         }
 
-        public function createLogin($email, $password, $role="customer") {
+        public function createLogin($email, $password, $role = 'customer') { 
             if($this->userExists($email)) {
                 throw new Error("Account already exists");
             }

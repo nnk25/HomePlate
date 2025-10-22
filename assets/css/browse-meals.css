@@ -261,6 +261,11 @@ body {
     color: #333;
 }
 
+.meal-title-price {
+    font-size: 22px;
+    font-weight: 600;
+}
+
 .meal-title-rating {
     display: flex;
     align-items: center;

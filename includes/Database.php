@@ -7,13 +7,13 @@
         private $password;
         public $conn;
 
-        public function __construct($host, $db, $username, $password) {
-            $this->host = $host;
-            $this->db_name = $db;
-            $this->username = $username;
-            $this->password = $password;
+        public function __construct() {
+            $this->host = "127.0.0.1";
+            $this->db_name = "homeplate";
+            $this->username = "root";
+            $this->password = ""; 
 
-            $ds = "mysql:host=$host;dbname=$db";
+            $ds = "mysql:host=$this->host;dbname=$this->db_name";
             $options = [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_PERSISTENT => true,

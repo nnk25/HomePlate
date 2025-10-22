@@ -16,7 +16,7 @@
             exit;
         }
         if($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["password"]) && isset($_POST["username"])) {
-            $result = $auth->adminLogin($_POST["username"], $_POST["password"]);
+            $result = $auth->validateLogin($_POST["username"], $_POST["password"]);
             if(isset($result["success"])) {
                 header("Location: users.php");
                 exit;

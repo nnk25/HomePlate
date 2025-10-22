@@ -2,9 +2,10 @@
 
     class User {
         private $conn;
-        public function __construct($dbConnection) {
-            $this->conn = $dbConnection;
+        public function __construct() {
+            $this->conn = new Database();
         }
+
 
         public function getById($id) {
             $result = $this->conn->runQuery("SELECT * FROM users WHERE id = ?", [$id]);

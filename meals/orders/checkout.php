@@ -9,6 +9,7 @@
 </head>
 
 <body>
+    <?php include '../../includes/components/searchnav.php' ?>
     <div class="checkout-container">
         <div class="checkout-header">
             <h1>Order Checkout</h1>
@@ -215,10 +216,14 @@
                     </div>
 
                     <!-- Place Order Button -->
-                    <button class="place-order-btn">Place Order</button>
-
+                    <a href="status/complete.php">
+                        <button class="place-order-btn">Place Order</button>
+                    </a>
+                    
                     <!-- Continue Shopping -->
-                    <button class="continue-shopping-btn">Continue Shopping</button>
+                    <a href="../explore/index.php">
+                        <button class="continue-shopping-btn">Continue Shopping</button>
+                    </a>
                 </div>
             </div>
         </div>
@@ -335,7 +340,7 @@
         })
 
         // Place order button
-        const placeOrderBtn = document.querySelector(".place-order-btn")
+        /*const placeOrderBtn = document.querySelector(".place-order-btn")
         placeOrderBtn.addEventListener("click", () => {
             const fullName = document.getElementById("full-name").value
             const phone = document.getElementById("phone").value
@@ -364,7 +369,7 @@
 
             alert("Order placed successfully! Your order will be delivered soon.")
             // Here you would typically send the order data to your backend
-        })
+        })*/
 
         // Continue shopping button
         const continueShoppingBtn = document.querySelector(".continue-shopping-btn")

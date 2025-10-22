@@ -1,3 +1,4 @@
+
 <link rel="stylesheet" href="/homeplate/assets/css/vars.css" />
 <link rel="stylesheet" href="/homeplate/assets/css/nav.css" />
 
@@ -20,7 +21,10 @@
                 ?>">
             </div>
             <div class="navbar-button-section">
-                <img class="nav-cart" src="../assets/img/icons/cart.svg" alt="">
+                <div style="position:relative;">
+                    <img onclick="toggleCartPopup()" class="nav-cart" src="/homeplate/assets/img/icons/cart.svg" alt="">
+                    <?php include 'cart-popup.php'; ?>
+                </div>
                 <?php
                     require_once __DIR__.'/../Auth.php';
                     $auth = new Auth();
@@ -39,6 +43,12 @@
                 ?>
             </div>
         </div>
+        <script>
+                function toggleCartPopup() {
+                    const popup = document.querySelector('.cart-popup');
+                    popup.classList.toggle('active');
+                }
+        </script>
         <?php
         include 'nav-popup.php';
     ?>
