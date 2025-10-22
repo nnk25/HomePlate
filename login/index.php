@@ -26,6 +26,11 @@
                 exit;
             }
 
+            if($auth->isLoggedIn('driver')) {
+                header("Location: ../driver/profile/driver-profile.php");
+                exit;
+            }
+
             if($auth->isLoggedIn()) {
                 header("Location: ../index.php");
                 exit;

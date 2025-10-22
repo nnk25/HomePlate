@@ -1,5 +1,4 @@
-<?php include '../../includes/Users/vehicle.php'; ?>
-<?php include '../../includes/Database.php'; ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>

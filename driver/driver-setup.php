@@ -202,7 +202,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="save-button">Save and Continue</button>
+            <button type="submit" class="save-button"><a href= "profile/driver-profile.php">Save and Continue</a></button>
         </form>
     </div>
 

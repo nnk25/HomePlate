@@ -205,6 +205,11 @@ body {
     transition: background-color 0.2s ease;
 }
 
+.save-button a {
+    color: white;
+    text-decoration: none;
+}
+
 .save-button:hover {
     background-color: #2d8f39;
 }
