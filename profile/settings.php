@@ -52,7 +52,7 @@
                     <li><a href="#addresses" class="nav-link" onclick="showSection('addresses', this)">Saved Addresses</a></li>
                     <!-- <li><a href="#payments" class="nav-link" onclick="showSection('payments', this)">Payment Methods</a></li>
                     <li><a href="#preferences" class="nav-link" onclick="showSection('preferences', this)">Order Preferences</a></li> -->
-                    <li><a href="#security" class="nav-link" onclick="showSection('security', this)">Security Settings</a></li>
+                    <li><a href="#security" class="nav-link" onclick="showSection('security', this)">Account Settings</a></li>
                 </ul>
             </div>
 
@@ -145,7 +145,7 @@
                                 require_once '../config.php';
                                 global $db;
                                 $address = new CustomerAddress($db);
-                                $addressList = $address->getAddresses($userData["id"])["data"];
+                                $addressList = $address->getAddresses($userData["user_id"])["data"];
                                 foreach($addressList as $addr) {
                                     echo '
                                     <div class="address-card">
@@ -249,7 +249,7 @@
                 <div class="content-section" id="security">
                     <div class="card">
                         <div class="card-header">
-                            <h2 class="card-title">Security Settings</h2>
+                            <h2 class="card-title">Account Settings</h2>
                         </div>
                         <div class="preference-item">
                             <div class="preference-info">

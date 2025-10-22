@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__.'/../../config.php';
+require_once __DIR__.'/../Database.php';
 
 class Customer {
     private $conn;
@@ -63,8 +63,8 @@ class Customer {
 class CustomerAddress {
     private $conn;
 
-    public function __construct($dbConnection) {
-        $this->conn = $dbConnection;
+    public function __construct() {
+        $this->conn = new Database();
     }
 
     public function getAddresses($id) {
@@ -120,25 +120,25 @@ class CustomerAddress {
     }
 }
 
-class CustomerFavorites {
-    private $conn;
 
-    public function __construct($dbConnection) {
-        $this->conn = $dbConnection;
+class CustomerCart {
+    private $conn;
+    public function __construct() {
+        $this->conn = new Database();
     }
 
-    public function getFavorites($customerId) {
+    public function getCart($customerId) {
         try {
-            return $this->conn->runQuery("SELECT * FROM customer_favorites WHERE customer_id = ?", [$customerId]);
+            return $this->conn->runQuery("SELECT * FROM customer_cart WHERE customer_id = ?", [$customerId]);
         } catch (Exception $e) {
             throw new Exception("Error fetching favorites: " . $e->getMessage());
         }
     }
 
-    public function addFavorite($customerId, $mealId) {
+    public function addToCart($customerId, $mealId) {
         try {
             $this->conn->runQuery(
-                "INSERT INTO customer_favorites (customer_id, meal_id) VALUES (?, ?)",
+                "INSERT INTO customer_cart (customer_id, meal_id) VALUES (?, ?)",
                 [$customerId, $mealId]
             );
         } catch (Exception $e) {
@@ -146,10 +146,11 @@ class CustomerFavorites {
         }
     }
 
-    public function removeFavorite($customerId, $mealId) {
+    public function removeFromCart($customerId, $mealId) {
         try {
+            echo "Removing meal ID: $mealId for customer ID: $customerId\n";
             $this->conn->runQuery(
-                "DELETE FROM customer_favorites WHERE customer_id = ? AND meal_id = ?",
+                "DELETE FROM customer_cart WHERE customer_id = ? AND meal_id = ?",
                 [$customerId, $mealId]
             );
         } catch (Exception $e) {

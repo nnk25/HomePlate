@@ -1,14 +1,13 @@
 <?php
+    if(!isset($_SESSION)) {
+        session_start();
+    }
     require_once __DIR__."/Database.php";
-    require_once __DIR__."/../config.php";
-
     class Auth {
         private $conn = null;
 
         public function __construct() {
-            if(!isset($_SESSION)) {
-                session_start();
-            }
+           
             $this->conn = new Database();
         }
 
