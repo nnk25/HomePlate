@@ -95,8 +95,7 @@
                         <h3 class="meal-name"><?php echo $name; ?></h3>
                         <button class="meal-menu-btn" onclick="toggleMenu(event, <?php echo $mealId; ?>)">⋮</button>
                         <div class="dropdown-menu" id="menu-<?php echo $mealId; ?>">
-                            <a href="edit_meal.php?meal_id=<?php echo $mealId; ?>">✏️ Edit Meal</a>
-                            <button onclick="openDeleteModal(event, <?php echo $mealId; ?>, '<?php echo addslashes($name); ?>')">🗑️ Delete Meal</button>
+                            <a href="meal/edit_meal.php?id=<?php echo $mealId; ?>">Edit Meal</a>
                         </div>
                     </div>
                     <p class="meal-description"><?php echo $desc; ?></p>

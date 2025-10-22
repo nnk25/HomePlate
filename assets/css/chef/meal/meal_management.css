@@ -45,7 +45,8 @@ body {
 .create-meal-button-container {
   display: flex;
   justify-content: center;
-  margin-bottom: 30px;
+  align-items: center;
+  
 }
 
 .btn-create {
@@ -458,7 +459,7 @@ body {
     width: 100%;
     max-width: 600px;
     
-    background-color: #ffffff; /* 95% white */
+    
     padding: 2px;
     border-radius: 10px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04); /* subtle black shadow, 4% */
@@ -475,7 +476,7 @@ body {
     flex: 1;
     padding: 12px 16px;
     font-size: 1rem;
-    border: 2px solid #ddd; /* neutral border */
+    
     border-radius: 10px;
     outline: none;
     color: #0a0a0a; /* 4% black */
@@ -508,10 +509,14 @@ body {
     transform: translateY(-1px);
 }
 
-.searchbar-addMeal{
+.searchbar-add{
   display: flex;
-  flex-direction: row;
-  align-items: center;
+  justify-content: space-between; /* spreads search bar and button */
+  align-items: center;            /* vertically centers them */
+  gap: 10px;                      /* small space between them */
+  flex-wrap: nowrap;              /* keeps them in one line */
+  margin-bottom: 20px;
 
 }
+
 

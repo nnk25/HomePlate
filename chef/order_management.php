@@ -3,222 +3,197 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order Management - HomePlate</title>
-    <link rel="stylesheet" href="../assets/css/chef/orders/order_management.css">
+    <title>Order Management</title>
+    <link rel="stylesheet" href="../assets/css/chef/orders/orders.css">
 </head>
 <body>
-    <!-- Navigation Bar -->
-    <?php include '../includes/components/navbar.php'; ?>
-    
-    <!-- Main Content -->
-    <div class="container">
-        <!-- Page Header -->
-        <?php include '../includes/components/chef_sidebar.php'; ?>
-
-        <div class="content-body">
-        <div class="page-header">
-            <h1 class="page-title">Orders</h1>
+    <?php include '../includes/components/navbar.php' ?>
+    <div class="main-container">
+        <div class="sidebar">
+            <?php include '../includes/components/chef_sidebar.php' ?>
         </div>
+        <div class="container">
+            <!-- Header -->
+            <header class="header">
+                <h1><b>Order Management</b></h1>
+                <p class="subtitle">Manage customer meal orders</p>
+            </header>
 
-        <!-- Filter Section -->
-        <div class="filter-section">
-            <button class="filter-btn active" onclick="filterOrders('all')">All Orders</button>
-            <button class="filter-btn" onclick="filterOrders('pending')">Pending</button>
-            <button class="filter-btn" onclick="filterOrders('preparing')"> Preparing</button>
-            <button class="filter-btn" onclick="filterOrders('finished')"> Finished</button>
-            <button class="filter-btn" onclick="filterOrders('rejected')">Rejected</button>
-        </div>
+            <!-- Navigation -->
 
-        <!-- Orders Grid - PHP loop will populate this -->
-        <div class="orders-grid" id="ordersGrid">
-            <!-- PHP loop will generate order cards here -->
-            <!-- Example order card structure for PHP:
-            <div class="order-card pending" id="order-<?php echo $order['id']; ?>">
-                <div class="order-header">
-                    <div>
-                        <div class="order-id">Order #<?php echo $order['id']; ?></div>
-                        <div class="order-time"><?php echo $order['created_at']; ?></div>
-                    </div>
-                    <span class="order-status status-pending">Pending</span>
-                </div>
-                <div class="order-body">
-                    <div class="customer-info">
-                        <div class="customer-name"><?php echo $order['customer_name']; ?></div>
-                        <div class="customer-phone"><?php echo $order['customer_phone']; ?></div>
-                        <div class="customer-address"><?php echo $order['customer_address']; ?></div>
-                    </div>
-                    <div class="order-items">
-                        <div class="items-title">Items</div>
-                        <?php foreach($order['items'] as $item): ?>
-                        <div class="item">
-                            <div>
-                                <div class="item-name"><?php echo $item['name']; ?></div>
-                                <div class="item-qty">Qty: <?php echo $item['quantity']; ?></div>
+
+            <!-- Added tabs for filtering orders by status -->
+            <div class="tabs-container">
+                <button class="tab-btn active" onclick="filterOrders('all')">All Orders</button>
+                <button class="tab-btn" onclick="filterOrders('pending')">Pending</button>
+                <button class="tab-btn" onclick="filterOrders('preparing')">Preparing</button>
+                <button class="tab-btn" onclick="filterOrders('finished')">Finished</button>
+                <button class="tab-btn" onclick="filterOrders('rejected')">Rejected</button>
+            </div>
+
+            <!-- Orders List -->
+            <section class="meals-section">
+                <div class="meals-list" id="orders-container">
+                    <?php
+                    // Sample orders data - Replace with database queries
+                    $orders = [
+                        [
+                            'id' => 1,
+                            'customer' => 'John Doe',
+                            'meals' => 'Grilled Salmon x2, Caesar Salad x1',
+                            'image' => '../uploads/meals/grilled-salmon.jpg',
+                            'quantity' => 3,
+                            'subtotal' => 62.97,
+                            'status' => 'pending'
+                        ],
+                        [
+                            'id' => 2,
+                            'customer' => 'Jane Smith',
+                            'meals' => 'Chocolate Cake x1',
+                            'image' => '../uploads/meals/triple-chocolate-cake-4.jpg',
+                            'quantity' => 1,
+                            'subtotal' => 8.99,
+                            'status' => 'preparing'
+                        ],
+                        [
+                            'id' => 3,
+                            'customer' => 'Mike Johnson',
+                            'meals' => 'Pasta Carbonara x2',
+                            'image' => '../uploads/meals/Spaghetti-carbonara.jpg',
+                            'quantity' => 2,
+                            'subtotal' => 35.98,
+                            'status' => 'finished'
+                        ],
+                        [
+                            'id' => 4,
+                            'customer' => 'Sarah Williams',
+                            'meals' => 'Grilled Chicken x1',
+                            'image' => '../uploads/meals/Grilled-Chicken.jpg',
+                            'quantity' => 1,
+                            'subtotal' => 18.99,
+                            'status' => 'rejected'
+                        ],
+                        [
+                            'id' => 5,
+                            'customer' => 'Emily Brown',
+                            'meals' => 'Vegetable Stir Fry x1',
+                            'image' => '../uploads/meals/VegetableStirFry_9.jpg',
+                            'quantity' => 1,
+                            'subtotal' => 12.99,
+                            'status' => 'pending'
+                        ],
+                        [
+                            'id' => 6,
+                            'customer' => 'David Lee',
+                            'meals' => 'Beef Steak x1, Mashed Potatoes x1',
+                            'image' => '../uploads/meals/mashed-potatoes.jpg',
+                            'quantity' => 2,
+                            'subtotal' => 45.98,
+                            'status' => 'preparing'
+                        ]
+                    ];
+
+                    if (empty($orders)) {
+                        echo '<p class="no-meals">No orders yet.</p>';
+                    } else {
+                        foreach ($orders as $order) {
+                            $statusClass = 'status-' . $order['status'];
+                            $statusLabel = ucfirst($order['status']);
+                            ?>
+                            <div class="order-row" data-status="<?php echo $order['status']; ?>">
+                                <div class="order-info">
+                                    <div class="order-meals">
+                                        <h3><?php echo htmlspecialchars($order['meals']); ?></h3>
+                                        <p class="order-customer">Customer: <strong><?php echo htmlspecialchars($order['customer']); ?></strong></p>
+                                    </div>
+                                </div>
+
+                                <div class="order-middle">
+                                    <div class="order-subtotal">
+                                        <span class="label">Subtotal:</span>
+                                        <span class="amount">$<?php echo number_format($order['subtotal'], 2); ?></span>
+                                    </div>
+                                    <div class="order-status <?php echo $statusClass; ?>">
+                                        <?php echo $statusLabel; ?>
+                                    </div>
+                                </div>
+
+                                <div class="order-right">
+                                    <img src="<?php echo htmlspecialchars($order['image']); ?>" alt="Meal" class="order-image">
+                                    <span class="order-quantity">Qty: <?php echo $order['quantity']; ?></span>
+                                </div>
+
+                                <div class="order-actions">
+                                    <div class="dropdown">
+                                        <button class="btn-menu" onclick="toggleMenu(this)">⋮</button>
+                                        <div class="dropdown-menu">
+                                            <?php
+                                            if ($order['status'] === 'pending') {
+                                                ?>
+                                                <a href="handlers/accept-order.php?id=<?php echo $order['id']; ?>" class="dropdown-item accept">Accept</a>
+                                                <a href="handlers/reject-order.php?id=<?php echo $order['id']; ?>" class="dropdown-item reject">Reject</a>
+                                                <?php
+                                            } elseif ($order['status'] === 'preparing') {
+                                                ?>
+                                                <a href="handlers/finish-order.php?id=<?php echo $order['id']; ?>" class="dropdown-item finish">Finish</a>
+                                                <?php
+                                            } elseif ($order['status'] === 'finished') {
+                                                ?>
+                                                <a href="handlers/remove-order.php?id=<?php echo $order['id']; ?>" class="dropdown-item remove" onclick="return confirm('Are you sure?');">Remove</a>
+                                                <?php
+                                            }
+                                            ?>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="item-price">$<?php echo $item['price']; ?></div>
-                        </div>
-                        <?php endforeach; ?>
-                    </div>
-                    <div class="order-total">
-                        <div class="total-label">Total Amount:</div>
-                        <div class="total-amount">$<?php echo $order['total']; ?></div>
-                    </div>
-                    <?php if($order['notes']): ?>
-                    <div class="order-notes">
-                        <div class="notes-title">Special Instructions</div>
-                        <div class="notes-text"><?php echo $order['notes']; ?></div>
-                    </div>
-                    <?php endif; ?>
-                    <div class="order-actions">
-                        <?php if($order['status'] == 'pending'): ?>
-                        <button class="action-btn btn-accept" onclick="acceptOrder(<?php echo $order['id']; ?>)">✅ Accept</button>
-                        <button class="action-btn btn-reject" onclick="rejectOrder(<?php echo $order['id']; ?>)">❌ Reject</button>
-                        <?php elseif($order['status'] == 'preparing'): ?>
-                        <button class="action-btn btn-finished" onclick="finishOrder(<?php echo $order['id']; ?>)">✅ Mark Finished</button>
-                        <?php elseif($order['status'] == 'finished'): ?>
-                        <button class="action-btn btn-disabled" disabled>✅ Completed</button>
-                        <?php elseif($order['status'] == 'rejected'): ?>
-                        <button class="action-btn btn-disabled" disabled>❌ Rejected</button>
-                        <?php endif; ?>
-                    </div>
+                            <?php
+                        }
+                    }
+                    ?>
                 </div>
-            </div>
-            -->
+            </section>
         </div>
-
-        <!-- Empty State (shown when no orders) -->
-        <div class="empty-state" id="emptyState" style="display: none;">
-            <div class="empty-state-icon">📭</div>
-            <div class="empty-state-title">No Orders Found</div>
-            <div class="empty-state-text">You don't have any orders in this category yet.</div>
-        </div>
-    </div>
-
-    <!-- Confirmation Modal -->
-    <div class="modal" id="confirmModal">
-        <div class="modal-content">
-            <div class="modal-header" id="modalTitle">Confirm Action</div>
-            <div class="modal-body">
-                <p id="modalMessage">Are you sure?</p>
-            </div>
-            <div class="modal-footer">
-                <button class="modal-btn modal-btn-cancel" onclick="closeModal()">Cancel</button>
-                <button class="modal-btn modal-btn-confirm" onclick="confirmAction()">Confirm</button>
-            </div>
-        </div>
-        </div>
-      
     </div>
 
     <script>
-        let currentAction = null;
-        let currentOrderId = null;
-
-        // Filter orders by status
-        function filterOrders(status) {
-            // Update active filter button
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.classList.remove('active');
+        function toggleMenu(button) {
+            const menu = button.nextElementSibling;
+            // Close all other menus
+            document.querySelectorAll('.dropdown-menu').forEach(m => {
+                if (m !== menu) m.style.display = 'none';
             });
-            event.target.classList.add('active');
-
-            // Filter logic - PHP will handle this server-side
-            // This is just for UI feedback
-            console.log('Filtering orders by status:', status);
-            
-            // Send filter request to PHP backend
-            fetch('get-orders.php?status=' + status)
-                .then(response => response.json())
-                .then(data => {
-                    // Update orders grid with filtered results
-                    console.log('Filtered orders:', data);
-                })
-                .catch(error => console.error('Error:', error));
+            // Toggle current menu
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
         }
 
-        // Accept order
-        function acceptOrder(orderId) {
-            currentOrderId = orderId;
-            currentAction = 'accept';
-            document.getElementById('modalTitle').textContent = 'Accept Order';
-            document.getElementById('modalMessage').textContent = 'Are you sure you want to accept this order? You will start preparing it.';
-            document.getElementById('confirmModal').classList.add('active');
-        }
-
-        // Reject order
-        function rejectOrder(orderId) {
-            currentOrderId = orderId;
-            currentAction = 'reject';
-            document.getElementById('modalTitle').textContent = 'Reject Order';
-            document.getElementById('modalMessage').textContent = 'Are you sure you want to reject this order? The customer will be notified.';
-            document.getElementById('confirmModal').classList.add('active');
-        }
-
-        // Mark order as finished
-        function finishOrder(orderId) {
-            currentOrderId = orderId;
-            currentAction = 'finish';
-            document.getElementById('modalTitle').textContent = 'Mark as Finished';
-            document.getElementById('modalMessage').textContent = 'Are you sure the order is ready for delivery?';
-            document.getElementById('confirmModal').classList.add('active');
-        }
-
-        // Confirm action
-        function confirmAction() {
-            if (!currentOrderId || !currentAction) return;
-
-            const actionMap = {
-                'accept': 'accept-order.php',
-                'reject': 'reject-order.php',
-                'finish': 'finish-order.php'
-            };
-
-            const endpoint = actionMap[currentAction];
-
-            fetch(endpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: 'order_id=' + currentOrderId
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    // Reload page to show updated orders
-                    location.reload();
-                } else {
-                    alert('Error: ' + data.message);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Error processing order');
-            });
-
-            closeModal();
-        }
-
-        // Close modal
-        function closeModal() {
-            document.getElementById('confirmModal').classList.remove('active');
-            currentAction = null;
-            currentOrderId = null;
-        }
-
-        // Close modal when clicking outside
-        document.getElementById('confirmModal').addEventListener('click', function(event) {
-            if (event.target === this) {
-                closeModal();
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown-menu').forEach(m => {
+                    m.style.display = 'none';
+                });
             }
         });
 
-        // Logout function
-        function logout() {
-            if (confirm('Are you sure you want to logout?')) {
-                window.location.href = 'logout.php';
-            }
+        function filterOrders(status) {
+            const orders = document.querySelectorAll('.order-row');
+            const tabs = document.querySelectorAll('.tab-btn');
+
+            // Update active tab
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Filter orders
+            orders.forEach(order => {
+                if (status === 'all') {
+                    order.style.display = 'flex';
+                } else {
+                    order.style.display = order.dataset.status === status ? 'flex' : 'none';
+                }
+            });
         }
     </script>
+    <?php include '../includes/components/footer.php' ?>
 </body>
 </html>

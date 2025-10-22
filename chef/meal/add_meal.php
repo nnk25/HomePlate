@@ -292,7 +292,6 @@ session_start();
 
             <!-- Form Actions -->
             <div class="form-actions">
-                <button type="button" class="btn btn-secondary">Save as Draft</button>
                 <button type="submit" class="btn btn-primary">Save & Publish</button>
             </div>
         </form>

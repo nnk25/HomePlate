@@ -20,8 +20,9 @@
             <?php include '../includes/components/chef_sidebar.php'; ?>
             <div class="content-body">
 <!-- Dashboard Header -->
-<div class="dashboard-header">
-            <h1 class="dashboard-title">Dashboard</h1>
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Chef Dashboard</h1>
+            <p>View your insight</p>
         </div>
 
         <!-- Stats Grid with all required metrics -->
@@ -137,5 +138,7 @@
             // window.location.href = 'withdraw.php';
         }
     </script>
+
+    <?php include '../includes/components/footer.php' ?>
 </body>
 </html>

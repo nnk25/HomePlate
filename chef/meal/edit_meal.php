@@ -234,7 +234,6 @@
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">Save Changes</button>
             </div>
-            <?php var_dump($_POST); ?>
         </form>
     </div>
 

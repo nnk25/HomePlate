@@ -27,7 +27,7 @@
         <!-- Header -->
          <div class="content-body">
          <header class="header">
-            <h1>Chef's Meal Management</h1>
+            <h1>Meal Management</h1>
             <p class="subtitle">Manage your homemade meals</p>
         </header>
 
@@ -43,6 +43,7 @@
                     <button type="submit" class="search-button">Search...</button>
                 </form>
             </div>
+        
     
             <!-- Create Meal Button -->
             <div class="create-meal-button-container">
@@ -119,26 +120,26 @@
                 ?>
             </div>
         </section>
-         </div>
-       
     </div>
-
-    <script>
-        function toggleForm() {
-            const formSection = document.getElementById('formSection');
-            formSection.style.display = formSection.style.display === 'none' ? 'block' : 'none';
+    
+</div>
+<script>
+    function toggleForm() {
+        const formSection = document.getElementById('formSection');
+        formSection.style.display = formSection.style.display === 'none' ? 'block' : 'none';
+    }
+    
+    function toggleMeal(mealId, checkbox) {
+        window.location.href = 'handlers/toggle-meal.php?id=' + mealId;
+    }
+    
+    function confirmDelete(mealId){
+        if(confirm("Are you sure? This action cannot be undone.")){
+            window.location.href = 'meal/delete_meal.php?id=' + mealId;
         }
-
-        function toggleMeal(mealId, checkbox) {
-            window.location.href = 'handlers/toggle-meal.php?id=' + mealId;
-        }
-
-        function confirmDelete(mealId){
-            if(confirm("Are you sure? This action cannot be undone.")){
-                window.location.href = 'meal/delete_meal.php?id=' + mealId;
-            }
-        }
-
+    }
+    
     </script>
+    <?php include '../includes/components/footer.php' ?>
 </body>
 </html>
