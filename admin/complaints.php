@@ -7,7 +7,7 @@
     <title>Complaints - HomePlate Admin</title>
     <link rel="stylesheet" href="../assets/css/styles.css">
     <link rel="stylesheet" href="../assets/css/admin/styles.css">
-    <link rel="stylesheet" href="../assets/css/admin/complaints.css">
+    <link rel="stylesheet" href="../assets/css/admin/complaints.css?v=3">
 
 </head>
 <body>
