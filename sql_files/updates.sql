@@ -46,3 +46,5 @@ ALTER TABLE `meal_options` ADD CONSTRAINT `meal_options_ibfk_1` FOREIGN KEY (`me
 RENAME TABLE `customer_favorites` TO `customer_cart`;
 
 ALTER TABLE `customer_cart` DROP FOREIGN KEY `customer_cart_ibfk_1`; ALTER TABLE `customer_cart` ADD CONSTRAINT `customer_cart_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles`(`user_id`) ON DELETE CASCADE ON UPDATE RESTRICT; 
+
+ALTER TABLE `customer_cart` ADD `count` INT NOT NULL DEFAULT '1' AFTER `meal_id`; 
