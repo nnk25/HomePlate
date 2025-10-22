@@ -54,7 +54,7 @@ ob_start();
                     }
                     exit;
                 }  
-            } catch(Error $e) {
+            } catch(Exception $e) {
                 $result = ["error"=>$e->getMessage()];
             }
         }

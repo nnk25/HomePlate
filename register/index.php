@@ -52,7 +52,7 @@
                             } else {
                                 $result = ["error" => "sdfs"];
                             }
-                        } catch (Error $e) {
+                        } catch (Exception $e) {
                             $result = ["error"=>$e->getMessage()];
                         }
                     }
@@ -186,8 +186,8 @@
                 </div>
 
                 <label class="terms-checkbox">
-                    <input type="checkbox" name="terms" required>
-                    <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+                    <!-- <input type="checkbox" name="terms" checked> -->
+                    <!-- <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span> -->
                 </label>
 
                 <button type="submit" class="register-button">Create Account</button>

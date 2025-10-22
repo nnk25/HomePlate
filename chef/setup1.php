@@ -77,10 +77,9 @@
     </div>
 
     <script>
-        document.getElementById('chefProfileForm1').addEventListener('submit', function(e) {
-            e.preventDefault();
-            alert('Part 1 saved successfully!');
-        });
+        // document.getElementById('chefProfileForm1').addEventListener('submit', function(e) {
+        //     e.preventDefault();
+        // });
 
         const uploadAreas = document.querySelectorAll('.upload-area');
         
