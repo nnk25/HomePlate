@@ -10,7 +10,6 @@
     $db = new Database();
     $mealObj = new Meal($db);
     $meals = $mealObj->getMealsByFilter(['cook_id' => $cook_id]);
-    
 ?>
 
 <!DOCTYPE html>
@@ -23,10 +22,11 @@
 </head>
 <body>
     <?php include '../includes/components/navbar.php'; ?>
-    <?php include '../includes/components/chef_sidebar.php'; ?>
     <div class="container">
+        <?php include '../includes/components/chef_sidebar.php'; ?>
         <!-- Header -->
-        <header class="header">
+         <div class="content-body">
+         <header class="header">
             <h1>Chef's Meal Management</h1>
             <p class="subtitle">Manage your homemade meals</p>
         </header>
@@ -87,6 +87,8 @@
                 ?>
             </div>
         </section>
+         </div>
+       
     </div>
 
     <script>
