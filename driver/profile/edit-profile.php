@@ -1,3 +1,5 @@
+<?php include '../../includes/Users/vehicle.php'; ?>
+<?php include '../../includes/Database.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,8 +22,9 @@
         </header>
 
         <!-- Main Content -->
+        
         <main class="main-content">
-            <form id="editProfileForm">
+            <form id="editProfileForm" action="driver-profile.php" method="POST">
                 <!-- Profile Photo Section -->
                 <section class="form-section profile-photo-section">
                     <div class="profile-photo-container">
@@ -229,9 +232,37 @@ function saveNewVehicle() {
     return
   }
 
-  vehicles.push({ type, make, plate, insurance, expiry })
-  renderVehicles()
-  cancelAddVehicle()
+    // POST to server endpoint
+    fetch('save_vehicle.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            vehicle_type: type,
+            vehicle_make: make,
+            vehicle_model: '',
+            license_plate: plate,
+            insurance_number: insurance,
+            insurance_expiry: expiry
+        })
+    })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert('Vehicle added');
+                // add to local list for immediate UI update
+                vehicles.push({ type, make, plate, insurance, expiry })
+                renderVehicles()
+                cancelAddVehicle()
+            } else {
+                alert('Error: ' + (data.message || 'Unable to add vehicle'))
+            }
+        })
+        .catch(err => {
+            console.error(err)
+            alert('Network error')
+        })
 }
 
 function editVehicle(index) {
