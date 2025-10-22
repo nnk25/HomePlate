@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sidebar Navigation</title>
-    <link rel="stylesheet" href="/homeplate/assets/css/chef/chef_sidebar.css">
+    <link rel="stylesheet" href="/homeplate/assets/css/chef/chef_sidebar2.css">
 </head>
 <body>
     <?php
