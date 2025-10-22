@@ -47,7 +47,7 @@
                             <option value="inactive">Inactive</option>
                         </select>
                     </div>
-                    <button class="add-btn">Add New Category</button>
+                    <button class="add-btn" type="button">Add New Category</button>
                     
                 </div>
             </div>
@@ -60,7 +60,6 @@
                     <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Image</th>
                             <th>Name</th>
                             <th>Description</th>
                             <th>Status</th>
@@ -69,104 +68,53 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td><img src="/placeholder.svg?height=50&width=50" alt="Pizza" class="category-image"></td>
-                            <td>Pizza</td>
-                            <td class="description-text">Delicious Italian pizzas with various toppings and crusts</td>
-                            <td><span class="status-badge status-active">Active</span></td>
-                            <td>2024-01-15</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-edit">Edit</button>
-                                    <button class="btn btn-delete">Delete</button>
-                                    <button class="btn btn-toggle">Deactivate</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td><img src="/placeholder.svg?height=50&width=50" alt="Burgers" class="category-image"></td>
-                            <td>Burgers</td>
-                            <td class="description-text">Juicy beef and chicken burgers with fresh ingredients</td>
-                            <td><span class="status-badge status-active">Active</span></td>
-                            <td>2024-01-16</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-edit">Edit</button>
-                                    <button class="btn btn-delete">Delete</button>
-                                    <button class="btn btn-toggle">Deactivate</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>3</td>
-                            <td><img src="/placeholder.svg?height=50&width=50" alt="Pasta" class="category-image"></td>
-                            <td>Pasta</td>
-                            <td class="description-text">Traditional and modern pasta dishes with authentic sauces</td>
-                            <td><span class="status-badge status-inactive">Inactive</span></td>
-                            <td>2024-01-17</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-edit">Edit</button>
-                                    <button class="btn btn-delete">Delete</button>
-                                    <button class="btn btn-toggle activate">Activate</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>4</td>
-                            <td><img src="/placeholder.svg?height=50&width=50" alt="Salads" class="category-image"></td>
-                            <td>Salads</td>
-                            <td class="description-text">Fresh and healthy salads with organic vegetables and dressings</td>
-                            <td><span class="status-badge status-active">Active</span></td>
-                            <td>2024-01-18</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-edit">Edit</button>
-                                    <button class="btn btn-delete">Delete</button>
-                                    <button class="btn btn-toggle">Deactivate</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>5</td>
-                            <td><img src="/placeholder.svg?height=50&width=50" alt="Desserts" class="category-image"></td>
-                            <td>Desserts</td>
-                            <td class="description-text">Sweet treats and desserts to complete your meal perfectly</td>
-                            <td><span class="status-badge status-active">Active</span></td>
-                            <td>2024-01-19</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-edit">Edit</button>
-                                    <button class="btn btn-delete">Delete</button>
-                                    <button class="btn btn-toggle">Deactivate</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>6</td>
-                            <td><img src="/placeholder.svg?height=50&width=50" alt="Beverages" class="category-image"></td>
-                            <td>Beverages</td>
-                            <td class="description-text">Refreshing drinks, juices, and beverages for all occasions</td>
-                            <td><span class="status-badge status-active">Active</span></td>
-                            <td>2024-01-20</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-edit">Edit</button>
-                                    <button class="btn btn-delete">Delete</button>
-                                    <button class="btn btn-toggle">Deactivate</button>
-                                </div>
-                            </td>
-                        </tr>
+                         <?php
+                                require_once __DIR__ . '/../config.php';
+                                require_once __DIR__ . '/../includes/Category.php';
+                                $admin = new Category();
+                                $result = $admin->getAll();
+                                if ($result['success']) {
+                                    $i = 0;
+                                    $result = $result["data"];
+                                    foreach($result as $row) {
+                                        
+                                        
+                                        // Determine status based on database values
+                                        $statusClass = 'status-active';
+                                        $statusText = 'Active';
+                                        
+                                        if (!$row['is_active']) {
+                                            $statusClass = 'status-inactive';
+                                            $statusText = 'Inactive';
+                                        }
+                                        
+                                        echo "
+                                        <tr>
+                                            <td>{$row['id']}</td>
+                                            <td>{$row['name']}</td>
+                                            <td class='description-text'>{$row['description']}</td>
+                                            <td><span class='status-badge $statusClass'>$statusText</span></td>
+                                            <td>{$row['created_at']}</td>
+                                        <td>
+                                                <div class='action-buttons'>
+                                                        <button class='btn btn-edit'>Edit</button>
+                                                    <button class='btn btn-delete'>Delete</button>
+                                                    <button class='btn btn-toggle'>Deactivate</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                           
+                                        ";
+                                        $i++;
+                                    }
+                                } else {
+                                    echo "<tr><td colspan='10'>Error: {$result['error']}</td></tr>";
+                                }
+                         ?> 
                     </tbody>
                 </table>
-                <?php
-                include "../includes/components/pagination.php";
-                ?>
-            </div>
-        </main>
-    </div>
+
+    
 
     <!-- Edit Category Modal -->
     <div class="modal" id="editModal">
@@ -174,31 +122,18 @@
             <div class="modal-header">
                 <h2 class="modal-title">Edit Category</h2>
             </div>
-            <form>
+            <form id="editCategoryForm">
+                <input type="hidden" name="id" />
                 <div class="form-group">
                     <label class="form-label">Category Name</label>
-                    <input type="text" class="form-input" value="Pizza" placeholder="Enter category name">
+                    <input type="text" class="form-input" name="name" placeholder="Enter category name" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Description</label>
-                    <textarea class="form-textarea" placeholder="Enter category description">Delicious Italian pizzas with various toppings and crusts</textarea>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Upload Image</label>
-                    <input type="file" class="form-file" accept="image/*">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Status</label>
-                    <div class="status-toggle">
-                        <span>Inactive</span>
-                        <div class="toggle-switch active">
-                            <div class="toggle-slider"></div>
-                        </div>
-                        <span>Active</span>
-                    </div>
+                    <textarea class="form-textarea" name="description" placeholder="Enter category description" required></textarea>
                 </div>
                 <div class="modal-actions">
-                    <button type="button" class="btn-secondary">Cancel</button>
+                    <button type="button" class="btn-secondary" data-close="edit">Cancel</button>
                     <button type="submit" class="btn-primary">Save Changes</button>
                 </div>
             </form>
@@ -211,18 +146,14 @@
             <div class="modal-header">
                 <h2 class="modal-title">Add New Category</h2>
             </div>
-            <form>
+            <form id="addCategoryForm">
                 <div class="form-group">
                     <label class="form-label">Category Name</label>
-                    <input type="text" class="form-input" placeholder="Enter category name">
+                    <input type="text" class="form-input" name="name" placeholder="Enter category name" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Description</label>
-                    <textarea class="form-textarea" placeholder="Enter category description"></textarea>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Upload Image</label>
-                    <input type="file" class="form-file" accept="image/*">
+                    <textarea class="form-textarea" name="description" placeholder="Enter category description" required></textarea>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Status</label>
@@ -235,11 +166,12 @@
                     </div>
                 </div>
                 <div class="modal-actions">
-                    <button type="button" class="btn-secondary">Cancel</button>
+                    <button type="button" class="btn-secondary" data-close="add">Cancel</button>
                     <button type="submit" class="btn-primary">Add Category</button>
                 </div>
             </form>
         </div>
     </div>
+    <script src="../assets/js/handle-categoryTab.js"></script>
 </body>
 </html>

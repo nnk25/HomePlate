@@ -66,10 +66,10 @@
     </div>
 
     <script>
-        document.getElementById('chefProfileForm2').addEventListener('submit', function(e) {
-            e.preventDefault();
-            alert('Part 2 saved successfully! Profile setup complete!');
-        });
+        // document.getElementById('chefProfileForm2').addEventListener('submit', function(e) {
+        //     e.preventDefault();
+        //     alert('Part 2 saved successfully! Profile setup complete!');
+        // });
 
         const uploadAreas = document.querySelectorAll('.upload-area');
         

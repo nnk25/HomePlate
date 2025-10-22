@@ -7,10 +7,11 @@
     <link rel="stylesheet" href="../../assets/css/vars.css">
     <!--<link rel="stylesheet" href="../assets/css/styles3.css">-->
     <link rel="stylesheet" href="../../assets/css/browse-meals.css">
+
 </head>
 <body>
+    <?php include '../../includes/components/searchnav.php' ?>
     <div class="meal-browse-body">
-        <?php include '../../includes/components/searchnav.php' ?>
         <div class="meal-categories">
             <div class="navigate"><img src="../../assets/img/Customer/index page/arrow-back.png" alt="navigate-left" class="navigate-icon"></div>
             <div class="category">
@@ -83,28 +84,29 @@
                             $mealPImg =  $mealObj->getPrimaryImage($meal["id"]);
                             $chef = $chefObj->getChefById($meal["cook_id"]);
                             $chef = $chef["success"] ? $chef["data"][0] : null;
-                            
-                            $meal["image"] = isset($mealPImg["rowCount"]) && $mealPImg["rowCount"] > 0 ? $mealPImg["data"][0]["image_url"] : "default-meal.jpg";
+                            $meal["image"] = isset($mealPImg["rowCount"]) && $mealPImg["rowCount"] > 0 ? $mealPImg["data"][0]["image_url"] : "default-meal.png";
                             echo '
-                                <div class="meal-cards-card" onclick="showModal()">
+                                <div class="meal-cards-card" data-id="'.$meal["id"].'" onclick="showModal(this.getAttribute(\'data-id\'), event.target)">
                                     <div class="meal-cards-card-img">
-                                        <img src="../../uploads/meals/'.$meal["image"].' alt="Meal">
+                                        <img src="../../uploads/meals/'.$meal["image"].'" alt="Meal">
                                     </div>
                                     <div class="card-description">
                                         <div class="meal-title">
                                             <h5 class="meal-title-name">'.$meal["name"].'</h5>
-                                            <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">'.$meal["rating_average"].')</h5></div>
-                                        </div>
-                                        <div class="meal-description">
+                                            <div class="meal-title-rating"><h5 class="meal-title-rating-rating">(<img src="../../assets/img/Customer/index page/rating-star.png" alt="star">'.$meal["rating_average"].')</h5>
+                                            </div>
+                                            </div>
+                                            <div class="meal-description">
                                             <p class="meal-description-descriptioin">'.$meal["description"].'</p>
-                                        </div>
-                                        <div class="chef-profile-addmeal">
+                                            </div>
+                                            <div class="meal-title-price">Rs. '.$meal["price"].'</div>
+                                            <div class="chef-profile-addmeal">
                                             <div class="chef-profile">
-                                                <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chefs profle image"></div>
-                                                <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">'.$chef["business_name"].'</h6></div>
+                                            <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chefs profle image"></div>
+                                            <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">'.$chef["business_name"].'</h6></div>
                                             </div>
                                             <div class="add-meal">
-                                                <button type="button" class="add-meal-button"><img src="../../assets/images/icons/cart.png" class="add-cart-img"/></button>
+                                                <button type="button" onclick="addToCart('.$meal["id"].')" class="add-meal-button"><img src="../../assets/images/icons/cart.png" class="add-cart-img"/></button>
                                             </div>
                                         </div>
                                     </div>
@@ -114,6 +116,53 @@
                 </div>
 
             </div>
+            <script>
+                    document.addEventListener('DOMContentLoaded', () => {
+                    if (localStorage.getItem('showCartPopup') === 'true') {
+                            toggleCartPopup(); 
+                            console.log("localsto")
+                            localStorage.removeItem('showCartPopup');
+                        toggleCartPopup(); 
+                        console.log("localsto")
+                        localStorage.removeItem('showCartPopup');
+                    } 
+                    });
+
+                   function addToCart(mealId) {
+                        event.stopPropagation();
+                        fetch('handleMealRequest.php', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                            },
+                            body: new URLSearchParams({
+                                'add_to_cart': '1',
+                                'meal_id': mealId
+                            })
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if(!data.success) {
+                                console.error('Error: ' + data.message);
+                            }
+                            localStorage.setItem('showCartPopup', 'true');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            location.reload()
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                        });
+                    }
+
+
+                    function toggleCartPopup() {
+                    const popup = document.querySelector('.cart-popup');
+                    // const overlay = document.querySelector('.cart-overlay');
+                    // console.log(overlay)
+                    popup.classList.toggle('active');
+                    // overlay.classList.toggle('active');
+                    }
+                    </script>
 
             <div class="feed">
                 <div class="feed-titile">
@@ -161,7 +210,7 @@
         
     </div>
 
-
+  
         </div>
         <?php include '../../includes/components/meal-modal.php'; ?>
       
