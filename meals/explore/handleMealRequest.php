@@ -1,19 +1,26 @@
 <?php
-
+    if($_SERVER["REQUEST_METHOD"] != "POST") {
+        exit;
+    }
+    if(!isset($_SESSION)) session_start();
     if(isset($_POST["get_meals"])) {
         require_once '../../includes/Meal.php';
         $mealObj = new Meal();
-
+        $mealOptionsObj = new MealOption();
         if(isset($_POST["meal_id"])) {
             $mealId = $_POST["meal_id"];
             $mealData = $mealObj->getMealById($mealId);
-            print_r($mealData);
+            $mealOptionsData = $mealOptionsObj->getOptionsByMealId($mealId);
             if(!$mealData["success"]) {
                 echo json_encode(["success" => false, "message" => "Error fetching meal details."]);
                 exit;
             }
+            if(!$mealOptionsData["success"]) {
+                echo json_encode(["success" => false, "message" => "Error fetching meal options."]);
+                exit;
+            }
             $meal = $mealData["data"][0];
-
+            $meal["options"] = $mealOptionsData["data"];
             $mealImagesData = $mealObj->getMealImages($mealId);
             $mealImages = [];
             if($mealImagesData["success"]) {
@@ -48,4 +55,41 @@
             echo json_encode(["success" => true, "data" => $mealsData["data"]]);
             exit;
         }
+    }
+    if(isset($_POST["add_to_cart"])) {
+        require_once '../../includes/Users/Customer.php';
+        $customerCartObj = new CustomerCart();
+        $customerId = $_SESSION["user_id"];
+        $mealId = $_POST['meal_id'];
+
+        try {
+            $cart = $customerCartObj->getCart($customerId);
+            if($cart["success"]) {
+                foreach($cart["data"] as $item) {
+                    if($item["meal_id"] == $mealId) {
+                        echo json_encode(["success" => false, "message" => "Meal is already in the cart."]);
+                        exit;
+                    }
+                }
+            }
+            $customerCartObj->addToCart($customerId, $mealId);
+            echo json_encode(["success" => true, "message" => "Meal added to cart successfully."]);
+        } catch (Exception $e) {
+            echo json_encode(["success" => false, "message" => "Error adding meal to cart: " . $e->getMessage()]);
+        }
+        exit;
+    }
+
+    if(isset($_POST["remove_from_cart"])) {
+        require_once '../../includes/Users/Customer.php';
+        $customerCartObj = new CustomerCart();
+        $cartItemId = $_POST['cart_item_id'];
+
+        try {
+            $customerCartObj->removeFromCart($_SESSION["user_id"], $cartItemId);
+            echo json_encode(["success" => true, "message" => "Meal removed from cart successfully."]);
+        } catch (Exception $e) {
+            echo json_encode(["success" => false, "message" => "Error removing meal from cart: " . $e->getMessage()]);
+        }
+        exit;
     }
