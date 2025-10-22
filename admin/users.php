@@ -56,7 +56,6 @@
                             <th>Last Name</th>
                             <th>Email</th>
                             <th>Phone</th>
-                            <th>Status</th>
                             <th>Created At</th>
                             <th>Actions</th>
                         </tr>
@@ -83,10 +82,7 @@
                                         } elseif (!$row['is_active']) {
                                             $statusClass = 'status-inactive';
                                             $statusText = 'Inactive';
-                                        } elseif (!$row['email_verified']) {
-                                            $statusClass = 'status-pending';
-                                            $statusText = 'Pending';
-                                        }
+                                        } 
                                         
                                         // Profile image handling
                                         $profileImage = $row['profile_image'] ? 
@@ -101,7 +97,6 @@
                                                 <td>{$row['last_name']}</td>
                                                 <td>{$row['email']}</td>
                                                 <td>{$row['phone']}</td>
-                                                <td><span class='status-badge $statusClass'>$statusText</span></td>
                                                 <td>" . date('Y-m-d', strtotime($row['created_at'])) . "</td>
                                                 <td>
                                                     <div class='action-buttons'>
@@ -250,7 +245,6 @@
                             <th>ID</th>
                             <th>Email</th>
                             <th>Phone</th>
-                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -275,16 +269,12 @@
                                         } elseif (!$row['is_active']) {
                                             $statusClass = 'status-inactive';
                                             $statusText = 'Inactive';
-                                        } elseif (!$row['email_verified']) {
-                                            $statusClass = 'status-pending';
-                                            $statusText = 'Pending';
                                         }
 
                                       echo "<tr>
                                             <td>{$row['id']}</td>
                                             <td>{$row['email']}</td>
                                             <td>{$row['phone']}</td>
-                                            <td><span class='status-badge {$statusClass}'>{$statusText}</span></td>
                                             <td>
                                                 <div class='action-buttons'>
                                                     <button class='btn-action btn-edit' data-id='{$row['id']}'>Edit</button>
