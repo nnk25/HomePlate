@@ -14,10 +14,12 @@ class Admin {
         $auth = new Auth();
 
         try {
+            // Extract username from email (part before @)
+            $username = strstr($email, '@', true);
 
             $user->createUser([
                 "email" => $email,
-                "username" => null,
+                "username" => $username,
                 "phone" => $phone,
                 "role" => "admin"
             ]);

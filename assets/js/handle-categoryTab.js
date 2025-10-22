@@ -34,8 +34,8 @@
       var tr = t.closest('tr');
       if (!tr) return;
       var id = (tr.children[0] && tr.children[0].textContent.trim()) || '';
-      var name = (tr.children[2] && tr.children[2].textContent.trim()) || '';
-      var desc = (tr.children[3] && tr.children[3].textContent.trim()) || '';
+      var name = (tr.children[1] && tr.children[1].textContent.trim()) || '';
+      var desc = (tr.children[2] && tr.children[2].textContent.trim()) || '';
       var form = document.getElementById('editCategoryForm');
       if (!form) return;
       form.reset();
