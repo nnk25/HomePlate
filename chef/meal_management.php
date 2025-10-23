@@ -105,7 +105,7 @@
                             <div class="meal-actions">
                                 <a href="meal/edit_meal.php?id=<?php echo $mealId; ?>" class="btn btn-edit">Edit</a>
                                 <a href="#" class="btn btn-danger" onclick="confirmDelete(<?php echo $meal['id']; ?>)">Delete</a>
-                                <a href="#" class="btn btn-view">View</a>
+                                <!--<a href="#" class="btn btn-view">View</a>-->
                                 <!-- Added slider toggle below buttons -->
                                  <!--
                                 <div class="toggle-container">
