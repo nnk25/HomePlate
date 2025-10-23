@@ -105,13 +105,15 @@
                             <div class="meal-actions">
                                 <a href="meal/edit_meal.php?id=<?php echo $mealId; ?>" class="btn btn-edit">Edit</a>
                                 <a href="#" class="btn btn-danger" onclick="confirmDelete(<?php echo $meal['id']; ?>)">Delete</a>
+                                <a href="#" class="btn btn-view">View</a>
                                 <!-- Added slider toggle below buttons -->
+                                 <!--
                                 <div class="toggle-container">
                                     <label class="toggle-switch">
                                        <input type="checkbox" class="toggle-input" <?php echo $meal['is_active'] ? 'checked' : ''; ?> onchange="toggleMeal(<?php echo $meal['id']; ?>, this)">
                                         <span class="slider"></span>
                                     </label>
-                                </div>
+                                </div>-->
                             </div>
                         </div>
                         <?php
@@ -121,8 +123,11 @@
             </div>
         </section>
     </div>
+
+    
     
 </div>
+
 <script>
     function toggleForm() {
         const formSection = document.getElementById('formSection');
