@@ -35,17 +35,17 @@
                 
                 <div class="form-group">
                     <label for="fullName">Full Name</label>
-                    <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required>
+                    <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" >
                 </div>
 
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" placeholder="Enter your email address" required>
+                    <input type="email" id="email" name="email" placeholder="Enter your email address" >
                 </div>
 
                 <div class="form-group">
                     <label for="phone">Phone Number</label>
-                    <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                    <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" >
                 </div>
 
                 <div class="form-group">
@@ -66,29 +66,29 @@
                 
                 <div class="form-group">
                     <label for="address">Home Address</label>
-                    <input type="text" id="address" name="address" placeholder="Enter your home address" required>
+                    <input type="text" id="address" name="address" placeholder="Enter your home address" >
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
                         <label for="city">City</label>
-                        <input type="text" id="city" name="city" placeholder="Enter your city" required>
+                        <input type="text" id="city" name="city" placeholder="Enter your city" >
                     </div>
                     <div class="form-group">
                         <label for="state">State</label>
-                        <input type="text" id="state" name="state" placeholder="Enter your state" required>
+                        <input type="text" id="state" name="state" placeholder="Enter your state" >
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
                         <label for="postalCode">Postal Code</label>
-                        <input type="text" id="postalCode" name="postalCode" placeholder="Enter postal code" required>
+                        <input type="text" id="postalCode" name="postalCode" placeholder="Enter postal code" >
                     </div>
                     <div class="form-group">
                         <!-- Updated label for driver service radius -->
                         <label for="serviceRadius">Service Radius (miles)</label>
-                        <input type="number" id="serviceRadius" name="serviceRadius" placeholder="Enter service radius" min="1" max="50" required>
+                        <input type="number" id="serviceRadius" name="serviceRadius" placeholder="Enter service radius" min="1" max="50" >
                     </div>
                 </div>
             </div>
@@ -112,7 +112,7 @@
                 <div class="form-group">
                     <!-- Updated field for vehicle type instead of cuisine -->
                     <label for="vehicleType">Vehicle Type</label>
-                    <select id="vehicleType" name="vehicleType" required>
+                    <select id="vehicleType" name="vehicleType" >
                         <option value="">Select your vehicle type</option>
                         <option value="car">Car</option>
                         <option value="motorcycle">Motorcycle</option>
@@ -132,22 +132,22 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="vehicleMake">Vehicle Make</label>
-                        <input type="text" id="vehicleMake" name="vehicleMake" placeholder="e.g., Toyota" required>
+                        <input type="text" id="vehicleMake" name="vehicleMake" placeholder="e.g., Toyota" >
                     </div>
                     <div class="form-group">
                         <label for="vehicleModel">Vehicle Model</label>
-                        <input type="text" id="vehicleModel" name="vehicleModel" placeholder="e.g., Camry" required>
+                        <input type="text" id="vehicleModel" name="vehicleModel" placeholder="e.g., Camry" >
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
                         <label for="vehicleYear">Year</label>
-                        <input type="number" id="vehicleYear" name="vehicleYear" placeholder="e.g., 2020" min="1990" max="2025" required>
+                        <input type="number" id="vehicleYear" name="vehicleYear" placeholder="e.g., 2020" min="1990" max="2025" >
                     </div>
                     <div class="form-group">
                         <label for="licensePlate">License Plate</label>
-                        <input type="text" id="licensePlate" name="licensePlate" placeholder="Enter license plate" required>
+                        <input type="text" id="licensePlate" name="licensePlate" placeholder="Enter license plate" >
                     </div>
                 </div>
 
@@ -176,7 +176,7 @@
                         <div class="upload-text">Drag and drop or click to upload</div>
                         <button type="button" class="upload-button">Upload License</button>
                     </div>
-                    <input type="file" id="driversLicense" name="driversLicense" accept=".pdf,.jpg,.jpeg,.png" style="display: none;" required>
+                    <input type="file" id="driversLicense" name="driversLicense" accept=".pdf,.jpg,.jpeg,.png" style="display: none;" >
                 </div>
 
                 <div class="form-group">
@@ -187,7 +187,7 @@
                         <div class="upload-text">Drag and drop or click to upload</div>
                         <button type="button" class="upload-button">Upload Insurance</button>
                     </div>
-                    <input type="file" id="insurance" name="insurance" accept=".pdf,.jpg,.jpeg,.png" style="display: none;" required>
+                    <input type="file" id="insurance" name="insurance" accept=".pdf,.jpg,.jpeg,.png" style="display: none;" >
                 </div>
             </div>
 
@@ -208,7 +208,7 @@
 
     <script>
         document.getElementById('driverProfileForm').addEventListener('submit', function(e) {
-            e.preventDefault();
+            // e.preventDefault();
             
             // Update progress
             const progressFill = document.querySelector('.progress-fill');
@@ -218,7 +218,7 @@
             progressText.textContent = '100%';
             
             // Show success message
-            alert('Driver profile setup completed successfully!');
+            // alert('Driver profile setup completed successfully!');
         });
 
     </script>

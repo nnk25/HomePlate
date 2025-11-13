@@ -167,7 +167,7 @@ session_start();
                         <div class="form-group">
                             <label class="form-label" for="basePrice">Base Price *</label>
                             <div class="currency-input">
-                                <span class="currency-symbol">$</span>
+                                <span class="currency-symbol">Rs. </span>
                                 <input type="number" id="basePrice" name="price" class="form-input" placeholder="0.00" step="0.01" min="0" required>
                             </div>
                             <div class="error-message" id="basePriceError"></div>

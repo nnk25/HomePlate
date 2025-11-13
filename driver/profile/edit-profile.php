@@ -159,11 +159,9 @@
                                         VALUES ('$driverId','$vehicle_type', '$vehicle_make', '$license_plate', '$insurance_number', '$expiry_date')";
                               
                                 $db->runQuery($sql, []);
+                                header("Location: edit-profile.php");
+                                exit;
     
-    
-                                echo "<div class='alert alert-success'>Vehicle added successfully: 
-                                      Type: $vehicle_type, Make: $vehicle_make, Plate: $license_plate, 
-                                      Insurance: $insurance_number, Expiry: $expiry_date</div>";
                             }
                             if(isset($_POST['update_vehicle'])) {
                                 $vehicle_type = $_POST['vehicle_type'];
@@ -182,9 +180,6 @@
                               $db->runQuery($sql, []);
                               
                               
-                              echo "<div class='alert alert-success'>Vehicle updated successfully: 
-                              Type: $vehicle_type, Make: $vehicle_make, Plate: $license_plate, 
-                              Insurance: $insurance_number, Expiry: $expiry_date</div>";
                               header("Location: edit-profile.php");
                               exit();
                             }

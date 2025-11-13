@@ -99,7 +99,7 @@
                             </div>
 
                             <div class="meal-details">
-                                <span class="meal-price">$<?php echo number_format($price, 2); ?></span>
+                                <span class="meal-price">Rs. <?php echo number_format($price, 2); ?></span>
                             </div>
 
                             <div class="meal-actions">

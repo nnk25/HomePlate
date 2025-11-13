@@ -57,8 +57,8 @@
 
                                     <div class="order-details">
                                         <div class="restaurant-info">
-                                            <img src="/placeholder.svg?height=40&width=40" alt="Restaurant"
-                                                class="restaurant-avatar">
+                                            <!-- <img src="/placeholder.svg?height=40&width=40" taurant" -->
+                                                <!-- class="restaurant-avatar"> -->
                                             <div class="restaurant-name">Radeesh's Kitchen</div>
                                         </div>
 
@@ -119,8 +119,6 @@
 
                                     <div class="order-details">
                                         <div class="restaurant-info">
-                                            <img src="/placeholder.svg?height=40&width=40" alt="Restaurant"
-                                                class="restaurant-avatar">
                                             <div class="restaurant-name">Mom's Recipes</div>
                                         </div>
 
@@ -176,8 +174,6 @@
 
                                     <div class="order-details">
                                         <div class="restaurant-info">
-                                            <img src="/placeholder.svg?height=40&width=40" alt="Restaurant"
-                                                class="restaurant-avatar">
                                             <div class="restaurant-name">Grandma's Kitchen</div>
                                         </div>
 
