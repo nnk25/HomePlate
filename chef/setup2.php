@@ -17,21 +17,25 @@
             <!-- Location + Business Details Combined -->
             <div class="form-section">
                 <h2 class="section-title">Location & Business Details</h2>
+
+                <div class="form-group">
+                    <label for="kitchenName">Kitchen Name <span class="optional-label">(Optional)</span></label>
+                    <input type="text" id="kitchenName" name="kitchenName" placeholder="Enter kitchen name (optional)">
+                </div>
                 
                 <div class="form-group">
-                    <label for="address">Address</label>
-                    <input type="text" id="address" name="address" placeholder="Enter your address" required>
+                    <label for="addressLine1">Address</label>
+                    <input type="text" id="addressLine1" name="addressLine1" placeholder="address line 1" required>
+                </div>
+                <div class="form-group">
+                    <label for="addressLine2">Address</label>
+                    <input type="text" id="addressLine2" name="addressLine2" placeholder="address line 2" required>
                 </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="city">City</label>
-                        <input type="text" id="city" name="city" placeholder="Enter your city" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="state">State</label>
-                        <input type="text" id="state" name="state" placeholder="Enter your state" required>
-                    </div>
+                
+                <div class="form-group">
+                    <label for="city">City</label>
+                    <input type="text" id="city" name="city" placeholder="Enter your city" required>
                 </div>
 
                 <div class="form-row">
@@ -43,11 +47,6 @@
                         <label for="deliveryRadius">Delivery Radius (miles)</label>
                         <input type="number" id="deliveryRadius" name="deliveryRadius" placeholder="Enter delivery radius" min="1" max="50" required>
                     </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="kitchenName">Kitchen Name <span class="optional-label">(Optional)</span></label>
-                    <input type="text" id="kitchenName" name="kitchenName" placeholder="Enter kitchen name (optional)">
                 </div>
 
                 <div class="form-group">

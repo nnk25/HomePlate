@@ -19,18 +19,12 @@
                 <h2 class="section-title">About You</h2>
                 
                 <div class="form-group">
-                    <label for="fullName">Full Name</label>
-                    <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required>
+                    <label for="firstName">First Name</label>
+                    <input type="text" id="firstName" name="firstName" placeholder="Enter your first name" required>
                 </div>
-
                 <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" placeholder="Enter your email address" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="phone">Phone Number</label>
-                    <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                    <label for="lastName">Last Name</label>
+                    <input type="text" id="lastName" name="lastName" placeholder="Enter your last name">
                 </div>
 
                 <div class="form-group">
@@ -44,7 +38,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="bio">Short Bio</label>
+                    <label for="bio">Bio</label>
                     <textarea id="bio" name="bio" placeholder="Tell customers about your cooking background and passion..."></textarea>
                 </div>
 
