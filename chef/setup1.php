@@ -1,3 +1,20 @@
+<?php
+    session_start();
+    require_once '../includes/Meal.php';
+    require_once '../includes/Database.php';
+
+    $db = new Database();
+    $cookId = $_SESSION['user_id'] ?? null;
+
+    try{
+        $meals = new Meal($db);
+        $mealCategories = $meals->getMealCategories();
+    } catch (Exception $e){
+        throw new Error('Error fetching meal categories: ' . $e->getMessage());
+    }
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,17 +68,9 @@
                     <label for="specialty">Specialty Cuisine Type(s)</label>
                     <select id="specialty" name="specialty" required>
                         <option value="">Select your specialty</option>
-                        <option value="italian">Italian</option>
-                        <option value="mexican">Mexican</option>
-                        <option value="indian">Indian</option>
-                        <option value="chinese">Chinese</option>
-                        <option value="american">American</option>
-                        <option value="mediterranean">Mediterranean</option>
-                        <option value="thai">Thai</option>
-                        <option value="french">French</option>
-                        <option value="japanese">Japanese</option>
-                        <option value="fusion">Fusion</option>
-                        <option value="other">Other</option>
+                        <?php foreach($mealCategories['data'] as $category):?>
+                            <option value="<?php echo htmlspecialchars($category['id']); ?>"><?php echo htmlspecialchars($category['name']); ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
             </div>
