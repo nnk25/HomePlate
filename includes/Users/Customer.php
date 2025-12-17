@@ -75,6 +75,15 @@ class CustomerAddress {
         }
     }
 
+    public function getLastId() {
+        try {
+            $result = $this->conn->lastInsertId();
+            return $result;
+        } catch (Exception $e) {
+            throw new Exception("Error fetching last address ID: " . $e->getMessage());
+        }
+    }
+
     public function addAddress($customerId, $addressData) {
         try {
             $this->conn->runQuery(
@@ -83,6 +92,7 @@ class CustomerAddress {
                 [$customerId, $addressData['address_line1'], $addressData['address_line2'], $addressData['city'],
                  $addressData['state'], $addressData['postal_code'], $addressData['country'], $addressData['is_default']]
             );
+            return $this->conn->lastInsertId();
         } catch (Exception $e) {
             throw new Exception("Error adding address: " . $e->getMessage());
         }
@@ -155,6 +165,14 @@ class CustomerCart {
             );
         } catch (Exception $e) {
             throw new Exception("Error removing favorite: " . $e->getMessage());
+        }
+    }
+
+    public function clearCart($customerId) {
+        try {
+            $this->conn->runQuery("DELETE FROM customer_cart WHERE customer_id=?", [$customerId]);
+        } catch(Exception $e) {
+            throw new Exception("Error deleting from cart". $e->getMessage());
         }
     }
 }

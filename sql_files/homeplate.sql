@@ -27,7 +27,10 @@ SET time_zone = "+00:00";
 -- Table structure for table `admin_activity_logs`
 --
 
-CREATE TABLE `admin_activity_logs` (
+CREATE DATABASE IF NOT EXISTS homeplate;
+USE homeplate;
+
+CREATE TABLE IF NOT EXISTS `admin_activity_logs` (
   `id` int(11) NOT NULL,
   `admin_id` int(11) NOT NULL,
   `action` varchar(255) NOT NULL,
@@ -44,7 +47,7 @@ CREATE TABLE `admin_activity_logs` (
 -- Table structure for table `categories`
 --
 
-CREATE TABLE `categories` (
+CREATE TABLE IF NOT EXISTS `categories` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
   `description` text DEFAULT NULL,
@@ -75,7 +78,7 @@ INSERT INTO `categories` (`id`, `name`, `description`, `image`, `is_active`, `cr
 -- Table structure for table `complaints`
 --
 
-CREATE TABLE `complaints` (
+CREATE TABLE IF NOT EXISTS `complaints` (
   `id` int(11) NOT NULL,
   `complainant_type` enum('customer','cook','delivery_agent') NOT NULL,
   `complainant_id` int(11) NOT NULL,
@@ -99,7 +102,7 @@ CREATE TABLE `complaints` (
 -- Table structure for table `cook_availability`
 --
 
-CREATE TABLE `cook_availability` (
+CREATE TABLE IF NOT EXISTS `cook_availability` (
   `id` int(11) NOT NULL,
   `cook_id` int(11) NOT NULL,
   `date` date NOT NULL,
@@ -117,7 +120,7 @@ CREATE TABLE `cook_availability` (
 -- Table structure for table `cook_earnings`
 --
 
-CREATE TABLE `cook_earnings` (
+CREATE TABLE IF NOT EXISTS `cook_earnings` (
   `id` int(11) NOT NULL,
   `cook_id` int(11) NOT NULL,
   `order_id` int(11) NOT NULL,
@@ -136,7 +139,7 @@ CREATE TABLE `cook_earnings` (
 -- Table structure for table `cook_profiles`
 --
 
-CREATE TABLE `cook_profiles` (
+CREATE TABLE IF NOT EXISTS `cook_profiles` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
   `business_name` varchar(255) NOT NULL,
@@ -172,7 +175,7 @@ INSERT INTO `cook_profiles` (`id`, `user_id`, `business_name`, `first_name`, `la
 -- Table structure for table `customer_addresses`
 --
 
-CREATE TABLE `customer_addresses` (
+CREATE TABLE IF NOT EXISTS `customer_addresses` (
   `id` int(11) NOT NULL,
   `customer_id` int(11) NOT NULL,
   `address_line1` varchar(255) NOT NULL,
@@ -205,7 +208,7 @@ INSERT INTO `customer_addresses` (`id`, `customer_id`, `address_line1`, `address
 -- Table structure for table `customer_cart`
 --
 
-CREATE TABLE `customer_cart` (
+CREATE TABLE IF NOT EXISTS `customer_cart` (
   `id` int(11) NOT NULL,
   `customer_id` int(11) NOT NULL,
   `meal_id` int(11) NOT NULL,
@@ -226,7 +229,7 @@ INSERT INTO `customer_cart` (`id`, `customer_id`, `meal_id`, `created_at`) VALUE
 -- Table structure for table `customer_payment_methods`
 --
 
-CREATE TABLE `customer_payment_methods` (
+CREATE TABLE IF NOT EXISTS `customer_payment_methods` (
   `id` int(11) NOT NULL,
   `customer_id` int(11) NOT NULL,
   `payment_type` enum('card','bank_account') NOT NULL,
@@ -247,7 +250,7 @@ CREATE TABLE `customer_payment_methods` (
 -- Table structure for table `customer_profiles`
 --
 
-CREATE TABLE `customer_profiles` (
+CREATE TABLE IF NOT EXISTS `customer_profiles` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
   `first_name` varchar(100) DEFAULT NULL,
@@ -277,7 +280,7 @@ INSERT INTO `customer_profiles` (`id`, `user_id`, `first_name`, `last_name`, `pr
 -- Table structure for table `delivery_earnings`
 --
 
-CREATE TABLE `delivery_earnings` (
+CREATE TABLE IF NOT EXISTS `delivery_earnings` (
   `id` int(11) NOT NULL,
   `delivery_agent_id` int(11) NOT NULL,
   `order_id` int(11) NOT NULL,
@@ -297,7 +300,7 @@ CREATE TABLE `delivery_earnings` (
 -- Table structure for table `delivery_fee_rates`
 --
 
-CREATE TABLE `delivery_fee_rates` (
+CREATE TABLE IF NOT EXISTS `delivery_fee_rates` (
   `id` int(11) NOT NULL,
   `distance_from_km` decimal(5,2) NOT NULL,
   `distance_to_km` decimal(5,2) NOT NULL,
@@ -323,7 +326,7 @@ INSERT INTO `delivery_fee_rates` (`id`, `distance_from_km`, `distance_to_km`, `b
 -- Table structure for table `delivery_profiles`
 --
 
-CREATE TABLE `delivery_profiles` (
+CREATE TABLE IF NOT EXISTS `delivery_profiles` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
   `first_name` varchar(100) NOT NULL,
@@ -353,7 +356,7 @@ INSERT INTO `delivery_profiles` (`id`, `user_id`, `first_name`, `last_name`, `pr
 -- Table structure for table `delivery_vehicles`
 --
 
-CREATE TABLE `delivery_vehicles` (
+CREATE TABLE IF NOT EXISTS `delivery_vehicles` (
   `id` int(11) NOT NULL,
   `delivery_agent_id` int(11) NOT NULL,
   `vehicle_type` enum('bicycle','motorcycle','car','scooter') NOT NULL,
@@ -383,7 +386,7 @@ INSERT INTO `delivery_vehicles` (`id`, `delivery_agent_id`, `vehicle_type`, `veh
 -- Table structure for table `meals`
 --
 
-CREATE TABLE `meals` (
+CREATE TABLE IF NOT EXISTS `meals` (
   `id` int(11) NOT NULL,
   `cook_id` int(11) NOT NULL,
   `category_id` int(11) NOT NULL,
@@ -425,7 +428,7 @@ INSERT INTO `meals` (`id`, `cook_id`, `category_id`, `name`, `description`, `pri
 -- Table structure for table `meal_images`
 --
 
-CREATE TABLE `meal_images` (
+CREATE TABLE IF NOT EXISTS `meal_images` (
   `id` int(11) NOT NULL,
   `meal_id` int(11) NOT NULL,
   `image_url` varchar(255) NOT NULL,
@@ -452,7 +455,7 @@ INSERT INTO `meal_images` (`id`, `meal_id`, `image_url`, `is_primary`, `created_
 -- Table structure for table `meal_options`
 --
 
-CREATE TABLE `meal_options` (
+CREATE TABLE IF NOT EXISTS `meal_options` (
   `option_id` int(11) NOT NULL,
   `meal_id` int(11) NOT NULL,
   `option_group_name` varchar(255) NOT NULL,
@@ -485,7 +488,7 @@ INSERT INTO `meal_options` (`option_id`, `meal_id`, `option_group_name`, `option
 -- Table structure for table `messages`
 --
 
-CREATE TABLE `messages` (
+CREATE TABLE IF NOT EXISTS `messages` (
   `id` int(11) NOT NULL,
   `sender_type` enum('customer','cook','delivery_agent','admin') NOT NULL,
   `sender_id` int(11) NOT NULL,
@@ -503,7 +506,7 @@ CREATE TABLE `messages` (
 -- Table structure for table `notifications`
 --
 
-CREATE TABLE `notifications` (
+CREATE TABLE IF NOT EXISTS `notifications` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
   `user_role` enum('customer','cook','delivery_agent','admin') NOT NULL,
@@ -532,7 +535,7 @@ INSERT INTO `notifications` (`id`, `user_id`, `user_role`, `type`, `title`, `mes
 -- Table structure for table `orders`
 --
 
-CREATE TABLE `orders` (
+CREATE TABLE IF NOT EXISTS `orders` (
   `id` int(11) NOT NULL,
   `order_number` varchar(50) DEFAULT NULL,
   `customer_id` int(11) NOT NULL,
@@ -574,7 +577,7 @@ INSERT INTO `orders` (`id`, `order_number`, `customer_id`, `cook_id`, `delivery_
 -- Table structure for table `order_items`
 --
 
-CREATE TABLE `order_items` (
+CREATE TABLE IF NOT EXISTS `order_items` (
   `id` int(11) NOT NULL,
   `order_id` int(11) NOT NULL,
   `meal_id` int(11) NOT NULL,
@@ -602,7 +605,7 @@ INSERT INTO `order_items` (`id`, `order_id`, `meal_id`, `quantity`, `unit_price`
 -- Table structure for table `order_status_history`
 --
 
-CREATE TABLE `order_status_history` (
+CREATE TABLE IF NOT EXISTS `order_status_history` (
   `id` int(11) NOT NULL,
   `order_id` int(11) NOT NULL,
   `status` enum('pending','confirmed','preparing','ready','picked_up','delivered','cancelled') NOT NULL,
@@ -629,7 +632,7 @@ INSERT INTO `order_status_history` (`id`, `order_id`, `status`, `notes`, `update
 -- Table structure for table `ratings`
 --
 
-CREATE TABLE `ratings` (
+CREATE TABLE IF NOT EXISTS `ratings` (
   `id` int(11) NOT NULL,
   `order_id` int(11) NOT NULL,
   `reviewer_type` enum('customer','cook','delivery_agent') NOT NULL,
@@ -658,7 +661,7 @@ INSERT INTO `ratings` (`id`, `order_id`, `reviewer_type`, `reviewer_id`, `review
 -- Table structure for table `subscription_plans`
 --
 
-CREATE TABLE `subscription_plans` (
+CREATE TABLE IF NOT EXISTS `subscription_plans` (
   `id` int(11) NOT NULL,
   `customer_id` int(11) NOT NULL,
   `meal_id` int(11) NOT NULL,
@@ -690,7 +693,7 @@ INSERT INTO `subscription_plans` (`id`, `customer_id`, `meal_id`, `plan_name`, `
 -- Table structure for table `system_settings`
 --
 
-CREATE TABLE `system_settings` (
+CREATE TABLE IF NOT EXISTS `system_settings` (
   `id` int(11) NOT NULL,
   `setting_key` varchar(100) NOT NULL,
   `setting_value` text NOT NULL,
@@ -718,7 +721,7 @@ INSERT INTO `system_settings` (`id`, `setting_key`, `setting_value`, `descriptio
 -- Table structure for table `users`
 --
 
-CREATE TABLE `users` (
+CREATE TABLE IF NOT EXISTS `users` (
   `id` int(11) NOT NULL,
   `email` varchar(255) NOT NULL,
   `username` varchar(255) DEFAULT NULL,
@@ -743,9 +746,9 @@ INSERT INTO `users` (`id`, `email`, `username`, `password_hash`, `phone`, `user_
 (4, 'agent.lisa@example.com', 'lisa', 'hash321', '555-4444', 'customer', 1, 0, 0, '2025-09-07 14:53:19', '2025-10-20 12:31:01'),
 (5, 'admin', 'admin', '$2a$12$7U5j3tA9Tw32k5sU2fXK3umu/sMdiq54lDYSsFuQViihiuZmjoUFm', '555-5555', 'admin', 1, 0, 1, '2025-09-07 14:53:19', '2025-10-20 12:31:03'),
 (13, 'nigga@gmai', 'nigga', '$2y$10$J/5JDNzNCgN9dtRq/YY9.ex68BZQLWNmIISfygOM8Q.q8tTve7yf.', '', 'customer', 1, 0, 0, '2025-10-19 13:47:14', '2025-10-20 12:31:06'),
-(14, 'nigga2', 'nigga2', '$2y$10$abYbfxGqPGuNYTlubUMGl.3pf263IzkV2seEROkXcXVGejnDaZ4ai', NULL, 'customer', 1, 0, 0, '2025-10-19 13:49:27', '2025-10-20 12:31:09'),
+(7, 'nigga2', 'nigga2', '$2y$10$abYbfxGqPGuNYTlubUMGl.3pf263IzkV2seEROkXcXVGejnDaZ4ai', NULL, 'customer', 1, 0, 0, '2025-10-19 13:49:27', '2025-10-20 12:31:09'),
 (16, 'nigga@gmail.com', 'niggag', '$2y$10$fRgyC6tfpX8X8rEjwG9EVupL4dKfsbGI72.o.yCeX5WZy.KxHgL.W', '234234', 'customer', 1, 0, 0, '2025-10-19 14:00:51', '2025-10-20 12:35:22'),
-(17, 'cook', 'cook', '$2y$10$JmNIK8we4LhwaHOqZUIs6O1wOCp2EMAurfiCxzjc5WOtaF3zrVE7C', NULL, 'chef', 1, 0, 0, '2025-10-19 14:31:15', '2025-10-19 14:31:15'),
+(8, 'cook', 'cook', '$2y$10$JmNIK8we4LhwaHOqZUIs6O1wOCp2EMAurfiCxzjc5WOtaF3zrVE7C', NULL, 'chef', 1, 0, 0, '2025-10-19 14:31:15', '2025-10-19 14:31:15'),
 (18, 'user@gmail.com', 'user', '$2y$10$7A12C8OjkIMkICG2yMHty.UAMyj81bxKrIoPf.hSAnmbx0b3iTVYi', '5454', 'customer', 1, 0, 0, '2025-10-21 04:19:24', '2025-10-21 04:19:46'),
 (19, 'chef', 'chef', '$2y$10$M8Ji77y7YfXlqXGLERIJUuu13EWpeKmSfvrGAJmg9J9Qdx/WsT7t.', NULL, 'chef', 1, 0, 0, '2025-10-21 05:00:07', '2025-10-21 05:00:07'),
 (20, 'customer@gmail.com', 'customer', '$2y$10$faBKwzT/sMebsb80QZ9ir./6/m4YStZAhADRj/e9wUj2zJYhlZijS', '13343', 'customer', 1, 0, 0, '2025-10-21 10:15:16', '2025-10-21 10:17:58'),
@@ -757,7 +760,7 @@ INSERT INTO `users` (`id`, `email`, `username`, `password_hash`, `phone`, `user_
 -- Table structure for table `user_roles`
 --
 
-CREATE TABLE `user_roles` (
+CREATE TABLE IF NOT EXISTS `user_roles` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
   `role` enum('customer','cook','delivery_agent','admin') NOT NULL,
@@ -1173,13 +1176,13 @@ ALTER TABLE `complaints`
 -- Constraints for table `cook_availability`
 --
 ALTER TABLE `cook_availability`
-  ADD CONSTRAINT `cook_availability_ibfk_1` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `cook_availability_ibfk_1` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`user_id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `cook_earnings`
 --
 ALTER TABLE `cook_earnings`
-  ADD CONSTRAINT `cook_earnings_ibfk_1` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`id`),
+  ADD CONSTRAINT `cook_earnings_ibfk_1` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`user_id`),
   ADD CONSTRAINT `cook_earnings_ibfk_2` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`);
 
 --
@@ -1192,7 +1195,7 @@ ALTER TABLE `cook_profiles`
 -- Constraints for table `customer_addresses`
 --
 ALTER TABLE `customer_addresses`
-  ADD CONSTRAINT `customer_addresses_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `customer_addresses_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`user_id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `customer_cart`
@@ -1205,7 +1208,7 @@ ALTER TABLE `customer_cart`
 -- Constraints for table `customer_payment_methods`
 --
 ALTER TABLE `customer_payment_methods`
-  ADD CONSTRAINT `customer_payment_methods_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `customer_payment_methods_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`user_id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `customer_profiles`
@@ -1217,7 +1220,7 @@ ALTER TABLE `customer_profiles`
 -- Constraints for table `delivery_earnings`
 --
 ALTER TABLE `delivery_earnings`
-  ADD CONSTRAINT `delivery_earnings_ibfk_1` FOREIGN KEY (`delivery_agent_id`) REFERENCES `delivery_profiles` (`id`),
+  ADD CONSTRAINT `delivery_earnings_ibfk_1` FOREIGN KEY (`delivery_agent_id`) REFERENCES `delivery_profiles` (`user_id`),
   ADD CONSTRAINT `delivery_earnings_ibfk_2` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`);
 
 --
@@ -1230,7 +1233,7 @@ ALTER TABLE `delivery_profiles`
 -- Constraints for table `delivery_vehicles`
 --
 ALTER TABLE `delivery_vehicles`
-  ADD CONSTRAINT `delivery_vehicles_ibfk_1` FOREIGN KEY (`delivery_agent_id`) REFERENCES `delivery_profiles` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `delivery_vehicles_ibfk_1` FOREIGN KEY (`delivery_agent_id`) REFERENCES `delivery_profiles` (`user_id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `meals`
@@ -1268,9 +1271,9 @@ ALTER TABLE `notifications`
 -- Constraints for table `orders`
 --
 ALTER TABLE `orders`
-  ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`id`),
-  ADD CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`id`),
-  ADD CONSTRAINT `orders_ibfk_3` FOREIGN KEY (`delivery_agent_id`) REFERENCES `delivery_profiles` (`id`) ON DELETE SET NULL;
+  ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`user_id`),
+  ADD CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`user_id`),
+  ADD CONSTRAINT `orders_ibfk_3` FOREIGN KEY (`delivery_agent_id`) REFERENCES `delivery_profiles` (`user_id`) ON DELETE SET NULL;
 
 --
 -- Constraints for table `order_items`
@@ -1289,7 +1292,7 @@ ALTER TABLE `order_status_history`
 -- Constraints for table `subscription_plans`
 --
 ALTER TABLE `subscription_plans`
-  ADD CONSTRAINT `subscription_plans_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`id`),
+  ADD CONSTRAINT `subscription_plans_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`user_id`),
   ADD CONSTRAINT `subscription_plans_ibfk_2` FOREIGN KEY (`meal_id`) REFERENCES `meals` (`id`);
 
 --

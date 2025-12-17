@@ -4,18 +4,7 @@
 
 <script src="/homeplate/assets/js/utils.js"></script>
 <style>
-        .cart-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            right: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 500;
-            display: none;
-        }
+
 
         .active {
             display: flex;
@@ -24,7 +13,7 @@
 
         <!-- <div class="cart-overlay"></div> -->
 
-<div class="navbar">
+<div class="navbar" style="position: fixed; top:0;">
             <div class="navbar-logo-section"><a href="/homeplate/"><img class="navbar-logo" src="/homeplate/assets/img/logo.png" alt="logo"></a></div>
             <div class="nav-search">
                 <select name="" id="" class="nav-select">

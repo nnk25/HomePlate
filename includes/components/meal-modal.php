@@ -67,11 +67,10 @@
                     </div>
                 </div> -->
 
-                <!-- Special Instructions -->
-                <div class="meal-modal__form-section">
+                <!-- <div class="meal-modal__form-section">
                     <label class="form-label">Special Instructions</label>
                     <textarea class="meal-modal__textarea" placeholder="Add any special requests or dietary preferences..."></textarea>
-                </div>
+                </div> -->
             </div>
 
             <!-- Quantity and Order Button -->
@@ -96,43 +95,38 @@
 <script>
 
         function addToCart(btn) {
-            mealId = btn.getAttribute('data-id');
-            quantity = btn.getAttribute('data-quantity');
+            const mealId = btn.getAttribute('data-id');
+            const quantity = btn.getAttribute('data-quantity');
             console.log(mealId, quantity);
-                        event.stopPropagation();
-                        fetch('handleMealRequest.php', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/x-www-form-urlencoded',
-                            },
-                            body: new URLSearchParams({
-                                'add_to_cart': '1',
-                                'meal_id': mealId,
-                                'quantity': quantity
-                            })
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if(!data.success) {
-                                console.error('Error: ' + data.message);
-                            }
-                            localStorage.setItem('showCartPopup', 'true');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                            location.reload()
-                        })
-                        .catch(error => {
-                            console.error('Error:', error);
-                        });
-                    }
+            event.stopPropagation();
+            fetch('handleMealRequest.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({
+                    'add_to_cart': '1',
+                    'meal_id': mealId,
+                    'quantity': quantity
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(!data.success) {
+                    console.error('Error: ' + data.message);
+                }
+                localStorage.setItem('showCartPopup', 'true');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                location.reload();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
 
     let currentSlideIndex = 0;
 
-    function placeOrder() {
-        const quantity = document.getElementById("quantity").value;
-        const instructions = document.querySelector(".meal-modal__textarea").value;
-
-       
-    }
+ 
 
     function changeSlide(n) {
     showSlide((currentSlideIndex += n));

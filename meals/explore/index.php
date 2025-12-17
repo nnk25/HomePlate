@@ -7,10 +7,24 @@
     <link rel="stylesheet" href="../../assets/css/vars.css">
     <!--<link rel="stylesheet" href="../assets/css/styles3.css">-->
     <link rel="stylesheet" href="../../assets/css/browse-meals.css">
-
+    <style>
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            min-width: 100%;
+            min-height: 100%;
+            background: black;
+            opacity: 0.7;
+            z-index: 1;
+            display: none;
+        }
+    </style>
 </head>
 <body>
     <?php include '../../includes/components/searchnav.php' ?>
+    <div class="cart-overlay" onclick="toggleCartPopup()"></div>
     <div class="meal-browse-body">
         <div class="meal-categories">
             <div class="navigate"><img src="../../assets/img/Customer/index page/arrow-back.png" alt="navigate-left" class="navigate-icon"></div>
@@ -106,7 +120,7 @@
                                             <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">'.$chef["business_name"].'</h6></div>
                                             </div>
                                             <div class="add-meal">
-                                                <button type="button" onclick="addToCart('.$meal["id"].')" class="add-meal-button"><img src="../../assets/images/icons/cart.png" class="add-cart-img"/></button>
+                                                <button type="button" onclick="addToCartBtn('.$meal["id"].')" class="add-meal-button"><img src="../../assets/images/icons/cart.png" class="add-cart-img"/></button>
                                             </div>
                                         </div>
                                     </div>
@@ -128,7 +142,7 @@
                     } 
                     });
 
-                   function addToCart(mealId) {
+                   function addToCartBtn(mealId) {
                         event.stopPropagation();
                         fetch('handleMealRequest.php', {
                             method: 'POST',
@@ -145,9 +159,9 @@
                             if(!data.success) {
                                 console.error('Error: ' + data.message);
                             }
-                            localStorage.setItem('showCartPopup', 'true');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                            location.reload()
+                            // localStorage.setItem('showCartPopup', 'true');
+                            // window.scrollTo({ top: 0, behavior: 'smooth' });
+                            toggleCartPopup()
                         })
                         .catch(error => {
                             console.error('Error:', error);
@@ -157,10 +171,10 @@
 
                     function toggleCartPopup() {
                     const popup = document.querySelector('.cart-popup');
-                    // const overlay = document.querySelector('.cart-overlay');
+                    const overlay = document.querySelector('.cart-overlay');
                     // console.log(overlay)
                     popup.classList.toggle('active');
-                    // overlay.classList.toggle('active');
+                    overlay.classList.toggle('active');
                     }
                     </script>
 

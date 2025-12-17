@@ -1,5 +1,12 @@
 <?php ob_start(); ?>
 <?php if(!isset($_SESSION)) { session_start(); } ?>
+<?php
+// Include all required files at the top
+require_once '../../includes/Users/Customer.php';
+require_once '../../includes/Meal.php';
+require_once '../../includes/Order.php';
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -11,14 +18,186 @@
 </head>
 
 <body>
+<?php
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+        
+    require_once '../../includes/Order.php';
+    require_once '../../includes/Meal.php';
+
+    $error = [];
+    $customerAddressId = $_POST['saved-address'] ?? null;
+
+    if (!empty($_POST['use_different_address'])) {
+
+        $requiredFields = ['full_name', 'street_address_line1', 'city', 'postal_code'];
+
+        foreach ($requiredFields as $field) {
+            if (empty(trim($_POST[$field] ?? ''))) {
+                $error['address_error'] = 'Please fill in all required delivery information.';
+                break;
+            }
+        }
+
+        if (empty($error)) {
+            try {
+                $customerAddressObj = new CustomerAddress();
+                $customerAddressId = $customerAddressObj->addAddress(
+                    $_SESSION['user_id'],
+                    [
+                        'address_line1' => $_POST['street_address_line1'],
+                        'address_line2' => $_POST['street_address_line2'] ?? '',
+                        'city'          => $_POST['city'],
+                        'state'         => $_POST['state'] ?? '',
+                        'postal_code'   => $_POST['postal_code'],
+                        'country'       => $_POST['country'] ?? 'LK',
+                        'is_default'    => 0
+                    ]
+                );
+            } catch (Exception $e) {
+                $error['address_error'] = 'Error saving address.';
+            }
+        }
+    }
+
+
+    if (!empty($_POST['card_payment'])) {
+        foreach (['card_name', 'card_number', 'expiry_date', 'cvv'] as $field) {
+            if (empty(trim($_POST[$field] ?? ''))) {
+                $error['card_error'] = 'Please fill in all card details.';
+                break;
+            }
+        }
+    }
+
+    if (empty($error)) {
+
+        function createOrder(Order $orderObj, array $orderData, array $meals) {
+            try {
+                $orderId = $orderObj->createOrder($orderData);
+
+                foreach ($meals as $meal) {
+                    $orderObj->createOrderItem([
+                        'order_id'   => $orderId,
+                        'meal_id'    => $meal['id'],
+                        'quantity'   => $meal['quantity'],
+                        'unit_price' => $meal['price'],
+                        'subtotal' => $meal['price'] * $meal['quantity']
+                    ]);
+                }
+                return true;
+        } catch (Exception $e) {
+            throw new Exception("Error placing order: ".$e->getMessage());
+            return false;
+        }
+        }
+
+        $orderObj = new Order();
+        $mealObj  = new Meal();
+
+        if (isset($_POST['cartId']) && $_POST['cartId'] > -1) {
+
+            $customerCartObj = new CustomerCart();
+            $cart = $customerCartObj->getCart($_POST['cartId']);
+            $mealGroups = [];
+
+            if ($cart['success']) {
+                foreach ($cart['data'] as $item) {
+
+                    $mealData = $mealObj->getMealById($item['meal_id']);
+                    if (!$mealData['success']) {
+                        continue;
+                    }
+
+                    $meal = $mealData['data'][0];
+                    $meal['quantity'] = $item['count'];
+                    $mealGroups[$meal['cook_id']][] = $meal;
+                }
+            }
+
+            foreach ($mealGroups as $chefId => $meals) {
+
+                $subtotal = array_reduce($meals, function ($sum, $m) {
+                    return $sum + ($m['price'] * $m['quantity']);
+                }, 0);
+
+                $orderData = [
+                    'customer_id'          => $_SESSION['user_id'],
+                    'cook_id'              => $chefId,
+                    'order_number'         => uniqid("ORD-"),
+                    'subtotal'             => $subtotal,
+                    'total_amount'         => $subtotal,
+                    'special_instructions' => $_POST['delivery_instructions'] ?? '',
+                    'delivery_address_id'  => $customerAddressId,
+                    'order_type'           => 'one_time',
+                    'delivery_method'      => $_POST['delivery'] ?? 'pickup',
+                    'payment_method'       => !empty($_POST['card_payment']) ? 'card' : 'cash'
+                ];
+
+                try {
+                    createOrder($orderObj, $orderData, $meals);
+                    $customerCartObj->clearCart($orderData["customer_id"]);
+                    header("Location: complete.php?orderNumber=".$orderData["order_number"]);
+                    exit;
+                } catch (Exception $e) {
+                    $error['order_error'] = 'Error placing order: ' . $e->getMessage();
+                }
+            }
+        }
+
+
+        elseif (!empty($_POST['mealId']) && $_POST['mealCount'] > 0) {
+
+            $mealInfo = $mealObj->getMealById($_POST['mealId']);
+
+            if ($mealInfo['success']) {
+                $meal = $mealInfo['data'][0];
+                $meal['quantity'] = (int) $_POST['mealCount'];
+
+                $orderData = [
+                    'customer_id'          => $_SESSION['user_id'],
+                    'cook_id'              => $meal['cook_id'],
+                    'order_number'         => uniqid("ORD-"),
+                    'subtotal'             => $meal['price'] * $meal['quantity'],
+                    'total_amount'         => $meal['price'] * $meal['quantity'],
+                    'special_instructions' => $_POST['delivery_instructions'] ?? '',
+                    'delivery_address_id'  => $customerAddressId,
+                    'order_type'           => 'one_time',
+                    'delivery_method'      => $_POST['delivery'] ?? 'pickup',
+                    'payment_method'       => !empty($_POST['card_payment']) ? 'card' : 'cash'
+                ];
+
+                try {
+                    createOrder($orderObj, $orderData, [$meal]);
+                    header("Location: complete.php?orderNumber=".$orderData["order_number"]);
+                    exit;
+                } catch (Exception $e) {
+                    $error['order_error'] = 'Error placing order: ' . $e->getMessage();
+                    echo "Error". $e->getMessage();
+                }            
+            }
+        }
+    }
+}
+
+?>
     <?php include '../../includes/components/searchnav.php' ?>
     <div class="checkout-container">
         <div class="checkout-header">
             <h1>Order Checkout</h1>
-            <p>Complete your order and enjoy delicious homemade meals</p>
+            <?php
+                if(!isset($_error["order_error"])) {
+                    echo "<p>Complete your order and enjoy delicious homemade meals</p>";
+                } else {
+                    echo "<p style='color:red;'>".$error["order_error"]."</p>";
+                }
+            ?>
         </div>
         
-        <form action="status/complete.php" method="post">
+        <form action="" method="post">
+            <input type="hidden" name="mealId" value="<?php echo isset($_GET['mealId']) ? $_GET['mealId'] : '-1'; ?>">
+            <input type="hidden" name="mealCount" value="<?php echo isset($_GET['quantity']) ? $_GET['quantity'] : '-1'; ?>">
+            <input type="hidden" name="cartId" value="<?php echo isset($_GET['cartId']) ? $_GET['cartId'] : '-1'; ?>">
         <div class="checkout-content">
             <!-- Left Column: Delivery & Payment -->
             <div class="checkout-left">
@@ -26,6 +205,7 @@
                 <div class="checkout-section">
                     <div class="section-header">
                         <h2>Delivery Address</h2>
+                        <p style="color:red;"><?php echo (isset($error["address_error"])) ? $error["address_error"]: ""; ?></p>
                     </div>
 
                     <!-- Added saved addresses section -->
@@ -33,7 +213,6 @@
                         <h3>Saved Addresses</h3>
                         <div class="saved-addresses-list">
                             <?php
-                                require_once '../../includes/Users/Customer.php';
                                 $customerAddressObj = new CustomerAddress();
                                 $addresses = $customerAddressObj->getAddresses($_SESSION['user_id']);
                                 if(isset($addresses["success"])) {
@@ -62,43 +241,46 @@
                          
 
                         </div>
-                        <button type="button" class="use-different-address-btn">Use Different Address</button>
+                        <button type="button" class="use-different-address-btn">Use different Address</button>
                     </div>
 
-                    <!-- Address Form (hidden by default)
                     <div class="address-form" style="display: none;">
                         <button type="button" class="back-to-saved-btn">← Back to Saved Addresses</button>
+                        <input type="hidden" name="use_different_address" value="0">
+
                         <div class="form-group">
-                            <label for="full-name">Full Name</label>
-                            <input type="text" id="full-name" placeholder="Enter your full name" required>
+                            <label for="full-name">Name</label>
+                            <input type="text" id="full-name" name="full_name" placeholder="Enter your full name">
                         </div>
                         <div class="form-group">
-                            <label for="phone">Phone Number</label>
-                            <input type="tel" id="phone" placeholder="Enter your phone number" required>
+                            <label for="address-line2">Street Address Line 1</label>
+                            <input type="text" id="address-line2" name="street_address_line1" placeholder="Enter your street address line 1" >
                         </div>
                         <div class="form-group">
-                            <label for="address">Street Address</label>
-                            <input type="text" id="address" placeholder="Enter your street address" required>
+                            <label for="address-line2">Street Address Line 2</label>
+                            <input type="text" id="address-line2" name="street_address_line2" placeholder="Enter your street address line 2" >
                         </div>
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="city">City</label>
-                                <input type="text" id="city" placeholder="Enter city" required>
+                                <input type="text" id="city" name="city" placeholder="Enter city" >
                             </div>
                             <div class="form-group">
                                 <label for="postal">Postal Code</label>
-                                <input type="text" id="postal" placeholder="Enter postal code" required>
+                                <input type="text" id="postal" name="postal_code" placeholder="Enter postal code" >
                             </div>
                         </div>
                         <div class="form-group">
+                            <label for="state">Province</label>
+                            <input type="text" id="state" name="state" placeholder="Enter your province" >
+                        </div>
+                        <div class="form-group">
                             <label for="instructions">Delivery Instructions (Optional)</label>
-                            <textarea id="instructions" placeholder="e.g., Ring doorbell twice, leave at door"
+                            <textarea id="instructions" name="delivery_instructions" placeholder="e.g. leave at door"
                                 rows="3"></textarea>
                         </div>
-                    </div> -->
-                </div>
+                    </div> 
 
-                <!-- Delivery Option Section -->
                 <div class="checkout-section">
                     <div class="section-header">
                         <h2>Delivery Option</h2>
@@ -112,14 +294,14 @@
                             </div>
                             <span class="option-price">Free</span>
                         </label>
-                        <label class="delivery-option">
+                        <!-- <label class="delivery-option">
                             <input type="radio" name="delivery" value="delivery">
                             <div class="option-content">
                                 <span class="option-title">Delivery</span>
                                 <span class="option-time">15-20 minutes</span>
                             </div>
                             <span class="option-price">+$2.99</span>
-                        </label>
+                        </label> -->
                     </div>
                 </div>
 
@@ -127,16 +309,14 @@
                 <div class="checkout-section">
                     <div class="section-header">
                         <h2>Payment Method</h2>
+                        <p style="color:red;"><?php echo (isset($error["card_error"])) ? $error["card_error"]: ""; ?></p>
                     </div>
                     <div class="payment-methods">
                         <label class="payment-option">
                             <input type="radio" name="payment" value="card" checked>
                             <span>Credit/Debit Card</span>
                         </label>
-                        <label class="payment-option">
-                            <input type="radio" name="payment" value="wallet">
-                            <span>Digital Wallet</span>
-                        </label>
+                  
                         <label class="payment-option">
                             <input type="radio" name="payment" value="cash">
                             <span>Cash on Delivery</span>
@@ -145,36 +325,35 @@
 
                     <!-- Card Details (shown when card is selected) -->
                     <div id="card-details" class="card-details active">
+                        <input type="hidden" name="card_payment" value="1">
                         <div class="form-group">
                             <label for="card-name">Cardholder Name</label>
-                            <input type="text" id="card-name" placeholder="Enter cardholder name">
+                            <input type="text" id="card-name" name="card_name" placeholder="Enter cardholder name">
                         </div>
                         <div class="form-group">
                             <label for="card-number">Card Number</label>
-                            <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19">
+                            <input type="text" id="card-number" name="card_number" placeholder="1234 5678 9012 3456" maxlength="19">
                         </div>
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="expiry">Expiry Date</label>
-                                <input type="text" id="expiry" placeholder="MM/YY" maxlength="5">
+                                <input type="text" id="expiry" name="expiry_date" placeholder="MM/YY" maxlength="5">
                             </div>
                             <div class="form-group">
                                 <label for="cvv">CVV</label>
-                                <input type="text" id="cvv" placeholder="123" maxlength="3">
+                                <input type="text" id="cvv" name="cvv" placeholder="123" maxlength="3">
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <!-- Right Column: Order Summary -->
+                            </div>
             <div class="checkout-right">
                 <div class="order-summary">
                     <div class="summary-header">
                         <h2>Order Summary</h2>
                     </div>
 
-                    <!-- Cart Items -->
                      <?php
                         require_once '../../includes/Meal.php';
                         $mealObj = new Meal();
@@ -221,7 +400,7 @@
                                        <span class="item-name">'.$meal['name'].'</span>
                                        <span class="item-qty">x '.$meal['quantity'].'</span>
                                    </div>
-                                   <span class="item-price">Rs. '.$meal['price'].'</span>
+                                   <span class="item-price">Rs. '.$meal['price'] * $meal['quantity'].'</span>
                                </div>
                            </div>
                                ';
@@ -253,21 +432,10 @@
                         <span id="total-amount">Rs. <?php echo $price; ?></span>
                     </div>
 
-                    <!-- Promo Code -->
-                    <!-- <div class="promo-section">
-                        <input type="text" id="promo-code" placeholder="Enter promo code" class="promo-input">
-                        <button class="promo-btn">Apply</button>
-                    </div> -->
 
-                    <!-- Place Order Button -->
-                    <!-- <a href="status/complete.php"> -->
                         <input type="submit" class="place-order-btn" name="place_order" value="Place Order">
-                    <!-- </a> -->
                     
-                    <!-- Continue Shopping -->
-                    <a href="../explore/index.php">
-                        <button class="continue-shopping-btn">Continue Shopping</button>
-                    </a>
+                  
                 </div>
             </div>
                     </form>
@@ -283,8 +451,11 @@
             radio.addEventListener("change", function () {
                 if (this.value === "card") {
                     cardDetails.classList.add("active")
+                    document.querySelector('input[name="card_payment"]').value = "1"
                 } else {
                     cardDetails.classList.remove("active")
+                    document.querySelector('input[name="card_payment"]').value = "0"
+
                 }
             })
         })
@@ -365,6 +536,8 @@
         useDifferentAddressBtn.addEventListener("click", () => {
             savedAddressesSection.style.display = "none"
             addressForm.style.display = "block"
+            //change hidden input value
+            document.querySelector('input[name="use_different_address"]').value = "1"
             // Clear form fields
             document.getElementById("full-name").value = ""
             document.getElementById("phone").value = ""
@@ -381,6 +554,7 @@
             e.preventDefault()
             savedAddressesSection.style.display = "block"
             addressForm.style.display = "none"
+            document.querySelector('input[name="use_different_address"]').value = "0"
         })
 
         // Place order button
