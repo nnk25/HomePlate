@@ -23,6 +23,8 @@
     // Fetch meals created by the logged-in chef
     $meals = $mealObj->getMealsByFilter(['cook_id' => $chefId]);
     $chefProfile = $chefObj->getChefById($chefId);
+
+    $chefData = $chefProfile['data'][0] ?? [];
 ?>
 
 <!DOCTYPE html>
@@ -47,10 +49,10 @@
         <div class="chef-profile-container">
             <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" alt="Chef Avatar" class="chef-avatar">
             <div class="chef-info">
-                <h1 class="chef-name">Marco Rossi</h1>
+                <h1 class="chef-name"><?php echo htmlspecialchars($chefData['business_name'] ?? 'Chef Name'); ?></h1>
                 <p class="chef-title">Professional Home Chef</p>
                 <p class="chef-about">
-                    Passionate about creating authentic Italian and Mediterranean cuisine. With 10+ years of culinary experience, I bring traditional recipes and modern techniques to your table. Every meal is prepared with love and the finest ingredients.
+                    <?php echo htmlspecialchars($chefData['bio'] ?? 'No bio available.'); ?>
                 </p>
                 <div class="chef-stats">
                     <div class="stat">

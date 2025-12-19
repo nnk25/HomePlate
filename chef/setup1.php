@@ -13,6 +13,21 @@
         throw new Error('Error fetching meal categories: ' . $e->getMessage());
     }
 
+    if($_SERVER['REQUEST_METHOD'] === 'POST'){
+        $_SESSION['firstName'] = $_POST['firstName'] ?? '';
+        $_SESSION['lastName'] = $_POST['lastName'] ?? '';
+        $_SESSION['bio'] = $_POST['bio'] ?? '';
+        $_SESSION['experience'] = $_POST['experience'] ?? '';
+
+        header('Location: setup2.php');
+        exit;
+
+        // echo $_SESSION['firstName'];
+        // echo $_SESSION['lastName'];
+        // echo $_SESSION['bio'];
+        // echo $_SESSION['experience'];
+    }
+
 ?>
 
 <!DOCTYPE html>
@@ -30,7 +45,7 @@
             <p>Tell us about yourself</p>
         </div>
 
-        <form id="chefProfileForm1">
+        <form id="chefProfileForm1" action="setup1.php" method="POST">
             <!-- Basic Information + About You Combined -->
             <div class="form-section">
                 <h2 class="section-title">About You</h2>
@@ -75,7 +90,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="save-button"><a href="setup2.php">Save and Continue</a></button>
+            <button type="submit" class="save-button"><a>Save and Continue</a></button>
         </form>
     </div>
 

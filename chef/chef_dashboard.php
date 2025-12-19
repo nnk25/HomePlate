@@ -19,8 +19,8 @@
         <div class="container">
             <?php include '../includes/components/chef_sidebar.php'; ?>
             <div class="content-body">
-<!-- Dashboard Header -->
-<div class="dashboard-header">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
             <h1 class="dashboard-title">Dashboard</h1>
         </div>
 

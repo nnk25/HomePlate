@@ -1,0 +1,146 @@
+*{
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+}
+.main-container{
+    display: flex;
+    width: 100%;
+}
+
+.content{
+    padding: 10px;
+    position: relative;
+    left: 0;
+    top: 0;
+    flex: 1;
+}
+
+.cover-container{
+    position: relative;
+    margin-bottom: 80px;
+}
+
+.cover-image{
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 20px 20px 20px 0px;
+}
+
+.profile-details{
+    margin-bottom:50px;
+}
+
+.profile-image{
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    position: absolute;
+    left: 0;
+    bottom: -75px;
+}
+
+.profile-info{
+    position: absolute;
+    right: 3px;
+    bottom: -40px;
+}
+
+.profile-button{
+    padding: 10px 20px;
+    border-radius: 10px;
+    background-color: #3bb44a;
+    color: white;
+    border: none;
+}
+
+.profile-button:hover{
+    background-color: black;
+    cursor: pointer;
+}
+
+.username{
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.location{
+    font-size: 14px;
+    opacity: 0.6;
+    margin-top:2px;
+
+}
+
+.ratings{
+    font-size: 16px;
+    font-weight: 500;
+    margin-top: 10px;
+    display: flex;
+}
+
+.rate{
+    margin-left: 20px;
+    font-weight: 400;
+}
+
+.bio-section{
+    width: 50%;
+}
+
+.bio{
+    margin-top: 5px;
+    font-size: 16px;
+}
+
+.meals{
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 30px;
+    row-gap: 15px;
+}
+
+.meals-header{
+    font-size: 24px;
+    font-weight: 500;
+}
+
+.meal-card{
+    width: 300px;
+    height: 250px;
+    border-radius: 10px;
+    background-color: whitesmoke;
+}
+
+
+.meal-image{
+    width: 100%;
+    height: 60%;
+    object-fit: cover;
+    border-radius: 10px 10px 0px 0px;
+}
+
+.meal-name-price{
+    display: flex;
+    justify-content: space-between;
+}
+
+.meal-price, .meal-rating, .meal-name{
+    font-weight: 600;
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+.meal-caption{
+    font-size: 14px;
+    margin-top: 10px;
+    margin-left: 5px;
+    margin-right: 5px;
+
+}
+
+
