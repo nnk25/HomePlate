@@ -17,6 +17,15 @@
             <img class="meal-image" src="../../uploads/meals/Grilled-Chicken.jpg" alt="meal image">
             <div class="meal-name">Grilled Chicken</div>
             <div class="meal-caption">This is a delicious grilled chicken dish with herbs and spices.</div>
+            <div class="available-days">Available Days
+                <div class="days">
+                    <div class="day">Mon</div>
+                    <div class="day">Tue</div>
+                    <div class="day">Wed</div>
+                    <div class="day">Thu</div>
+                    <div class="day">Fri</div>
+                </div>
+            </div>
             <div class="ratings">
                 <div class="overall-rating rating-oneline">
                     <div class="overall-rating">Rating</div>
@@ -35,31 +44,43 @@
                 <div class="review">
                     <div class="reviewer">
                         <img class="reviewer-profile-image" src="../../uploads/meal_images/profile-image.jpg">
-                        <div class="reviewer-name">Alice</div>
+                        <div class="review-name-date">
+                            <div class="reviewer-name">Alice</div>
+                            <div class="review-date">11/4/2025</div>
+                        </div>
                     </div>
                     <div class="review-content">This meal was absolutely delicious!</div>
-                </div>
+                </div>                
                 <div class="review">
                     <div class="reviewer">
                         <img class="reviewer-profile-image" src="../../uploads/meal_images/profile-image.jpg">
-                        <div class="reviewer-name">Alice</div>
+                        <div class="review-name-date">
+                            <div class="reviewer-name">Alice</div>
+                            <div class="review-date">11/4/2025</div>
+                        </div>
                     </div>
                     <div class="review-content">This meal was absolutely delicious!</div>
-                </div>
+                </div>                
                 <div class="review">
                     <div class="reviewer">
                         <img class="reviewer-profile-image" src="../../uploads/meal_images/profile-image.jpg">
-                        <div class="reviewer-name">Samual</div>
+                        <div class="review-name-date">
+                            <div class="reviewer-name">Alice</div>
+                            <div class="review-date">11/4/2025</div>
+                        </div>
                     </div>
-                    <div class="review-content">This meal is valuable for price and absolutely delicious. I order every weekend.</div>
-                </div>
+                    <div class="review-content">This meal was absolutely delicious!</div>
+                </div>                
                 <div class="review">
                     <div class="reviewer">
                         <img class="reviewer-profile-image" src="../../uploads/meal_images/profile-image.jpg">
-                        <div class="reviewer-name">Alice</div>
+                        <div class="review-name-date">
+                            <div class="reviewer-name">Alice</div>
+                            <div class="review-date">11/4/2025</div>
+                        </div>
                     </div>
                     <div class="review-content">This meal was absolutely delicious!</div>
-                </div>
+                </div>                
             </div>
         </div>
     </div>
