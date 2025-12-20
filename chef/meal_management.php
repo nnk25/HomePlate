@@ -22,8 +22,8 @@
 </head>
 <body>
     <?php include '../includes/components/navbar.php'; ?>
+    <?php include '../includes/components/chef_sidebar.php'; ?>
     <div class="container">
-       <?php include '../includes/components/chef_sidebar.php'; ?>
         <!-- Header -->
          <div class="content-body">
          <header class="header">
