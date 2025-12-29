@@ -10,7 +10,7 @@ ob_start();
     <link rel="stylesheet" href="../assets/css/newlogin.css">
 </head>
 <body>
-<div style="display: flex; flex-direction: column; width: 100%;">
+<div style="display: flex; flex-direction: column; width: 100%; ">
     
 <?php
     include '../includes/components/searchnav.php';
@@ -60,7 +60,7 @@ ob_start();
         }
     }
 ?>
-    <div class="login-container">
+    <div class="login-container" style="padding-top: 450px;">
         <div class="login-card">
             <div class="login-header">
                 <h1>Welcome Back</h1>

@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Past Orders - HomePlate</title>
     <link rel="stylesheet" href="../../assets/css/customer/order-history.css">
+    <link rel="stylesheet" href="../../assets/css/vars.css">
 </head>
 
 <body>
@@ -102,7 +103,7 @@ if ($orders['success'] && count($orders['data']) > 0) {
                 echo '<div class="order-item">
                         <span class="item-name">' . htmlspecialchars($item['name']) . '</span>
                         <span class="item-quantity">x' . htmlspecialchars($item['quantity']) . '</span>
-                        <span class="item-subtotal">$' . number_format($item['subtotal'], 2) . '</span>
+                        <span class="item-subtotal">Rs. ' . number_format($item['subtotal'], 2) . '</span>
                       </div>';
             }
 

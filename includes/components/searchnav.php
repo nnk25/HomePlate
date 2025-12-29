@@ -50,6 +50,9 @@
                     }
                 ?>
             </div>
+            <?php
+        include 'nav-popup.php';
+    ?>
         </div>
         <script>
                 function toggleCartPopup() {
@@ -72,7 +75,5 @@
                 }
             })
         </script>
-        <?php
-        include 'nav-popup.php';
-    ?>
+       
         
