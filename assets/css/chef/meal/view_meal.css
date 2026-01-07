@@ -12,15 +12,14 @@
 .profile-info{
     width: 300px;
     flex-shrink: 0;
-    height: 100vh;
     display: flex;
     flex-direction: column;
-    align-items: center;
     margin-right: 10px;
     border-right: 1px solid whitesmoke;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     position: fixed;
     background-color: white;
+    height: 100vh;
 }
 
 
@@ -30,11 +29,38 @@
     height: 100px;
     border-radius: 50px;
     object-fit: cover;
+    align-self: center;
 }
 
 .username{
     font-size: 24px;
     font-weight: 700;
+    align-self: center;
+}
+
+.social-media{
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-self: left;
+    margin-left: 10px;
+}
+
+.social-media-link{
+    display: flex; 
+    align-items: flex-start;   
+}
+
+.social-media-icon{
+    height: 25px;
+    width: auto;
+    margin-right: 10px;
+}
+
+.social-media-username{
+    font-size: 14px;
+    opacity: 0.7;
 }
 
 .meal-info{
@@ -42,8 +68,8 @@
     flex-direction: column;
     margin-top: 20px;
     margin-right: 20px;
-    margin-left: 320px;
     flex: 1;
+    margin-left: 320px;
 }
 
 .meal-image{

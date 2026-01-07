@@ -1,0 +1,128 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+.main-container{
+    position: relative;
+    flex: 1;
+}
+
+.container{
+    position: absolute;
+    left: 250px;
+    margin-right: 30px;
+    display: flex;
+    flex-direction: column;
+}
+
+.page-title{
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 30px;
+
+}
+
+.page-description{
+    margin-top: 10px;
+    margin-bottom: 100px;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.tab-box{
+    display: flex;
+    justify-content: space-between;
+    align-self: flex-start;
+    width: 500px;
+    border-bottom: 2px solid rgba(229, 229, 229);
+    margin-bottom: 50px;
+    padding-bottom: 20px;
+}
+
+.tab-button{
+    font-size: 18px;
+    border: none;
+    background-color: white;
+    font-weight: 500;
+    opacity: 0.7;
+}
+
+.tab-button.active{
+    color: #3bb44a;
+}
+
+.content-box .content{
+    display: none;
+}
+
+.content-box{
+    overflow-x: hidden;
+}
+
+.content-box .content.active{
+    display: block;
+    animation: moving 0.5s ease;
+}
+
+@keyframes moving{
+    from{transform: translateX(50px); opacity: 0;}
+    to{transform: translateX(0px); opacity: 1;}
+}
+
+.order{
+    display: flex;
+    justify-content: space-between;
+    box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+    height: 150px;
+    align-items: center;
+    border-radius: 10px;
+    padding: 20px;
+    /* margin-bottom: 20px;
+    margin-right: 20px;
+    margin-left: 10px; */
+    margin: 15px;
+}
+
+.order-request{
+    display: flex;
+    align-items: center;
+}
+
+.profile-image{
+    width: 100px;
+    height: 100px;
+    border-radius: 50px;
+    object-fit: cover;
+    margin-right: 30px;
+    background-color: antiquewhite;
+}
+
+.customer-name-order{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.customer-name{
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.order-details{
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.order-item-quantity,.order-total{
+    font-size: 20px;
+    font-weight: 500;
+    opacity: 0.8;
+}
+
+.order-total{
+    font-weight: 600;
+}
+

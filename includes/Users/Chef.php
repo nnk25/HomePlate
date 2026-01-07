@@ -25,4 +25,6 @@
             $result = $this->conn->runQuery("INSERT INTO cook_profiles (user_id, business_name, first_name, last_name, profile_image, bio, specialties, experience_years, kitchen_address) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", 
             [$userId, $kitchenName, $firstName, $lastName, $profileImage_path, $bio, $specialties, $experience_years, $kitchen_address]);
         }
+
+        
     }

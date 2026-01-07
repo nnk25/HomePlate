@@ -23,7 +23,7 @@
         
         $chef->createProfile($cookId, $kitchenName, $firstName, $lastName, null, $bio, null, $experience_years, $address);
         
-        header('Location: chef_profile.php');
+        header('Location: profile.php');
         exit; 
     }
     

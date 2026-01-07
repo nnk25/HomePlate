@@ -12,6 +12,24 @@
         <div class="profile-info">
             <img class="profile-image" src="../../uploads/meal_images/profile-image.jpg" alt="profile image">
             <div class="username">Chef. Johna</div>
+            <div class="social-media">
+                <div class="social-media-link">
+                    <img class="social-media-icon" src="../../assets/images/icons/whatsapp.png" alt="WhatsApp">
+                    <div class="social-media-username">+94 771234567</div>
+                </div>
+                <div class="social-media-link">
+                    <img class="social-media-icon" src="../../assets/images/icons/youtube.png" alt="YouTube">
+                    <div class="social-media-username">c_john</div>
+                </div>
+                <div class="social-media-link">
+                    <img class="social-media-icon" src="../../assets/images/icons/instagram.png" alt="instagram">
+                    <div class="social-media-username">cc_john</div>
+                </div>
+                <div class="social-media-link">
+                    <img class="social-media-icon" src="../../assets/images/icons/facebook.png" alt="facebook">
+                    <div class="social-media-username">John Martin</div>
+                </div>
+            </div>
         </div>
         <div class="meal-info">
             <img class="meal-image" src="../../uploads/meals/Grilled-Chicken.jpg" alt="meal image">

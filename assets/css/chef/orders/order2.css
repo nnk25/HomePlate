@@ -1,0 +1,164 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.main-container{
+    opacity: 1;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.order-card{
+    padding: 10px 10px;
+    width: 700px;
+    height: 90vh;
+    background-color: white;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    overflow: hidden;
+}
+
+.status{
+    width: 100px;
+    height: 40px;
+    border-radius: 20px;
+    border: none;
+    background-color: aquamarine;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.customer-info{
+    display: flex;
+    gap: 10px;
+    margin-left: 20px;
+    align-items: center;
+}
+
+.customer-profile-image{
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    object-fit: cover;
+    background-color: antiquewhite;
+}
+
+.customer-username{
+    font-size: 14px;
+    opacity: 0.7;
+}
+
+.order-items{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    overflow-y: auto;
+    flex: 1;
+    padding-right: 5px;
+}
+
+.order-item{
+    position: relative;
+    width: 95%;
+    height: 150px;
+    background-color: white;
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.item-image{
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    background-color: aliceblue;
+}
+
+.item-name{
+    margin-left: 10px;
+    margin-right: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    opacity: 0.7;
+}
+
+.item-quantity{
+    font-size: 20px;
+    font-weight: 700;
+    margin-left: 10px;
+    margin-right: 10px;
+    opacity: 0.7;
+}
+
+.quantity{
+    opacity: 0.7;
+}
+
+.item-price{
+    position: absolute;
+    right: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    opacity: 0.7;
+    
+}
+
+.sub-count{
+    display: flex;
+    align-self: flex-end;
+    width: 70%;
+    justify-content: space-between;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 10px;
+    margin: 20px;
+}
+
+.sub{
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.acceptence{
+    display: flex;
+    justify-content: space-between;
+    margin: 20px;
+}
+
+.button{
+    width: 150px;
+    height: 50px;
+    border-radius: 10px;
+    border: none;
+    font-size: 18px;
+
+}
+
+.reject-button{
+    background-color: lightsalmon;
+}
+
+.accept-button{
+    background-color: aquamarine;
+}

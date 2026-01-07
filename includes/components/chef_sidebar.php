@@ -10,7 +10,7 @@
     <?php
     $current_page = basename($_SERVER['PHP_SELF']);
     ?>
-    <aside class="sidebar">
+    <aside id="sidebar" class="sidebar">
         <nav>
             <ul class="nav-menu">
                 <li class="nav-item">
@@ -24,12 +24,12 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a href="meal_management.php" class="<?php echo ($current_page == 'meal_management.php') ? 'active' : ''; ?>">
+                    <a href="meal_management2.php" class="<?php echo ($current_page == 'meal_management.php') ? 'active' : ''; ?>">
                         Meals
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a href="chef_profile.php" class="<?php echo ($current_page == 'chef_profile.php') ? 'active' : ''; ?>">
+                    <a href="profile.php" class="<?php echo ($current_page == 'chef_profile.php') ? 'active' : ''; ?>">
                         Profile
                     </a>
                 </li>
