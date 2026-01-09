@@ -35,7 +35,8 @@
                 <?php
                     require_once '../includes/Users/Customer.php';
                     $customer = new Customer();
-                    $userData = $customer->getById($user["user_id"])["data"][0];
+                    $userData = $customer->getById($user["user_id"]);
+                    $userData = $userData["data"][0];
                 ?>
                 <h1><?php echo $userData["first_name"]." ".$userData["last_name"] ?></h1>
                 <p><?php echo $user["email"]; ?></p>

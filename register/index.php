@@ -8,10 +8,11 @@
     <link rel="stylesheet" href="../assets/css/newregister.css">
 </head>
 <body>
-<div style="display: flex; flex-direction: column; width: 100%;">
 <?php
     include "../includes/components/searchnav.php";
 ?>
+<div style="display: flex; flex-direction: column; width: 100%;">
+
 
 <?php
     require_once '../includes/Auth.php';

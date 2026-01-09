@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Oct 17, 2025 at 09:41 AM
+-- Generation Time: Dec 29, 2025 at 06:03 AM
 -- Server version: 10.4.32-MariaDB
--- PHP Version: 8.2.12
+-- PHP Version: 8.0.30
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -26,9 +26,10 @@ SET time_zone = "+00:00";
 --
 -- Table structure for table `admin_activity_logs`
 --
+DROP DATABASE IF EXISTS homeplate;
+CREATE DATABASE IF NOT EXISTS homeplate;
+use homeplate;
 
-create database homeplate;
-USE homeplate;
 
 CREATE TABLE `admin_activity_logs` (
   `id` int(11) NOT NULL,
@@ -60,17 +61,6 @@ CREATE TABLE `categories` (
 -- Dumping data for table `categories`
 --
 
-INSERT INTO `categories` (`id`, `name`, `description`, `image`, `is_active`, `created_at`) VALUES
-(1, 'Indian', 'Traditional Indian cuisine', NULL, 1, '2025-09-07 14:52:32'),
-(2, 'Italian', 'Authentic Italian dishes', NULL, 1, '2025-09-07 14:52:32'),
-(3, 'Chinese', 'Chinese food and cuisine', NULL, 1, '2025-09-07 14:52:32'),
-(4, 'Mexican', 'Mexican and Tex-Mex dishes', NULL, 1, '2025-09-07 14:52:32'),
-(5, 'American', 'Classic American comfort food', NULL, 1, '2025-09-07 14:52:32'),
-(6, 'Thai', 'Thai cuisine and flavors', NULL, 1, '2025-09-07 14:52:32'),
-(7, 'Mediterranean', 'Mediterranean and Middle Eastern', NULL, 1, '2025-09-07 14:52:32'),
-(8, 'Japanese', 'Japanese cuisine including sushi', NULL, 1, '2025-09-07 14:52:32'),
-(9, 'Healthy', 'Health-conscious and diet-friendly meals', NULL, 1, '2025-09-07 14:52:32'),
-(10, 'Desserts', 'Sweet treats and desserts', NULL, 1, '2025-09-07 14:52:32');
 
 -- --------------------------------------------------------
 
@@ -156,6 +146,7 @@ CREATE TABLE `cook_profiles` (
   `hygiene_inspection_date` date DEFAULT NULL,
   `hygiene_certificate` varchar(255) DEFAULT NULL,
   `rating_average` decimal(3,2) DEFAULT 0.00,
+  `ratings_count` int(11) NOT NULL DEFAULT 0,
   `total_orders` int(11) DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
@@ -165,8 +156,7 @@ CREATE TABLE `cook_profiles` (
 -- Dumping data for table `cook_profiles`
 --
 
-INSERT INTO `cook_profiles` (`id`, `user_id`, `business_name`, `first_name`, `last_name`, `profile_image`, `bio`, `specialties`, `experience_years`, `kitchen_address`, `is_online`, `account_balance`, `hygiene_inspection_status`, `hygiene_inspection_date`, `hygiene_certificate`, `rating_average`, `total_orders`, `created_at`, `updated_at`) VALUES
-(1, 3, 'Mike’s Kitchen', 'Mike', 'Brown', NULL, NULL, 'Italian, Pizza', 8, '12 Food St, Springfield, IL', 1, 0.00, 'approved', NULL, NULL, 0.00, 0, '2025-09-07 14:53:19', '2025-09-07 14:53:19');
+
 
 -- --------------------------------------------------------
 
@@ -193,36 +183,23 @@ CREATE TABLE `customer_addresses` (
 -- Dumping data for table `customer_addresses`
 --
 
-INSERT INTO `customer_addresses` (`id`, `customer_id`, `address_line1`, `address_line2`, `city`, `state`, `postal_code`, `country`, `latitude`, `longitude`, `is_default`, `created_at`) VALUES
-(1, 1, '123 Main St', NULL, 'Springfield', 'IL', '62701', 'USA', NULL, NULL, 1, '2025-09-07 14:53:19'),
-(2, 1, '456 Oak Ave', NULL, 'Springfield', 'IL', '62702', 'USA', NULL, NULL, 0, '2025-09-07 14:53:19'),
-(3, 2, '789 Pine Rd', NULL, 'Madison', 'WI', '53703', 'USA', NULL, NULL, 1, '2025-09-07 14:53:19'),
-(4, 2, '101 Maple St', NULL, 'Madison', 'WI', '53704', 'USA', NULL, NULL, 0, '2025-09-07 14:53:19'),
-(5, 2, '202 Elm St', NULL, 'Madison', 'WI', '53705', 'USA', NULL, NULL, 0, '2025-09-07 14:53:19');
-
 -- --------------------------------------------------------
 
 --
--- Table structure for table `customer_favorites`
+-- Table structure for table `customer_cart`
 --
 
-CREATE TABLE `customer_favorites` (
+CREATE TABLE `customer_cart` (
   `id` int(11) NOT NULL,
   `customer_id` int(11) NOT NULL,
   `meal_id` int(11) NOT NULL,
+  `count` int(11) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `customer_favorites`
+-- Dumping data for table `customer_cart`
 --
-
-INSERT INTO `customer_favorites` (`id`, `customer_id`, `meal_id`, `created_at`) VALUES
-(1, 1, 1, '2025-09-07 14:53:19'),
-(2, 1, 5, '2025-09-07 14:53:19'),
-(3, 2, 2, '2025-09-07 14:53:19'),
-(4, 2, 4, '2025-09-07 14:53:19'),
-(5, 2, 3, '2025-09-07 14:53:19');
 
 -- --------------------------------------------------------
 
@@ -254,8 +231,8 @@ CREATE TABLE `customer_payment_methods` (
 CREATE TABLE `customer_profiles` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
-  `first_name` varchar(100) NOT NULL,
-  `last_name` varchar(100) NOT NULL,
+  `first_name` varchar(100) DEFAULT NULL,
+  `last_name` varchar(100) DEFAULT NULL,
   `profile_image` varchar(255) DEFAULT NULL,
   `date_of_birth` date DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -266,9 +243,6 @@ CREATE TABLE `customer_profiles` (
 -- Dumping data for table `customer_profiles`
 --
 
-INSERT INTO `customer_profiles` (`id`, `user_id`, `first_name`, `last_name`, `profile_image`, `date_of_birth`, `created_at`, `updated_at`) VALUES
-(1, 1, 'John', 'Doe', NULL, '1990-01-15', '2025-09-07 14:53:19', '2025-09-07 14:53:19'),
-(2, 2, 'Jane', 'Smith', NULL, '1985-05-20', '2025-09-07 14:53:19', '2025-09-07 14:53:19');
 
 -- --------------------------------------------------------
 
@@ -310,12 +284,6 @@ CREATE TABLE `delivery_fee_rates` (
 -- Dumping data for table `delivery_fee_rates`
 --
 
-INSERT INTO `delivery_fee_rates` (`id`, `distance_from_km`, `distance_to_km`, `base_fee`, `per_km_fee`, `is_active`, `created_at`) VALUES
-(1, 0.00, 3.00, 2.99, 0.00, 1, '2025-09-07 14:52:32'),
-(2, 3.01, 5.00, 3.99, 0.50, 1, '2025-09-07 14:52:32'),
-(3, 5.01, 10.00, 4.99, 0.75, 1, '2025-09-07 14:52:32'),
-(4, 10.01, 999.99, 6.99, 1.00, 1, '2025-09-07 14:52:32');
-
 -- --------------------------------------------------------
 
 --
@@ -343,8 +311,6 @@ CREATE TABLE `delivery_profiles` (
 -- Dumping data for table `delivery_profiles`
 --
 
-INSERT INTO `delivery_profiles` (`id`, `user_id`, `first_name`, `last_name`, `profile_image`, `phone`, `is_online`, `current_latitude`, `current_longitude`, `account_balance`, `rating_average`, `total_deliveries`, `created_at`, `updated_at`) VALUES
-(1, 4, 'Lisa', 'Green', NULL, '555-4444', 1, 39.78170000, -89.65010000, 0.00, 0.00, 0, '2025-09-07 14:53:19', '2025-09-07 14:53:19');
 
 -- --------------------------------------------------------
 
@@ -367,14 +333,6 @@ CREATE TABLE `delivery_vehicles` (
 
 --
 -- Dumping data for table `delivery_vehicles`
---
-
-INSERT INTO `delivery_vehicles` (`id`, `delivery_agent_id`, `vehicle_type`, `vehicle_make`, `vehicle_model`, `license_plate`, `insurance_number`, `insurance_expiry`, `is_active`, `created_at`) VALUES
-(1, 1, 'bicycle', 'Trek', 'FX 3', 'ABC123', 'INS001', '2026-01-01', 1, '2025-09-07 14:53:19'),
-(2, 1, 'motorcycle', 'Honda', 'CB500', 'XYZ789', 'INS002', '2025-08-01', 1, '2025-09-07 14:53:19'),
-(3, 1, 'car', 'Toyota', 'Corolla', 'CAR456', 'INS003', '2025-12-15', 1, '2025-09-07 14:53:19'),
-(4, 1, 'scooter', 'Vespa', 'Primavera', 'SCO111', 'INS004', '2025-06-20', 1, '2025-09-07 14:53:19'),
-(5, 1, 'bicycle', 'Giant', 'Escape 3', 'BIC222', 'INS005', '2026-05-05', 1, '2025-09-07 14:53:19');
 
 -- --------------------------------------------------------
 
@@ -391,17 +349,15 @@ CREATE TABLE `meals` (
   `price` decimal(8,2) NOT NULL,
   `prep_time` int(11) NOT NULL,
   `serves` int(11) DEFAULT 1,
-  `is_vegetarian` tinyint(1) DEFAULT 0,
-  `is_vegan` tinyint(1) DEFAULT 0,
-  `is_gluten_free` tinyint(1) DEFAULT 0,
-  `allergens` text DEFAULT NULL,
-  `calories` int(11) DEFAULT NULL,
+  `available_days` varchar(7) NOT NULL DEFAULT '1111111',
+  `max_orders` int(11) DEFAULT NULL,
   `is_active` tinyint(1) DEFAULT 1,
   `is_featured` tinyint(1) DEFAULT 0,
   `featured_until` timestamp NULL DEFAULT NULL,
   `daily_limit` int(11) DEFAULT NULL,
   `current_orders_count` int(11) DEFAULT 0,
   `rating_average` decimal(3,2) DEFAULT 0.00,
+  `ratings_count` int(11) NOT NULL DEFAULT 0,
   `total_orders` int(11) DEFAULT 0,
   `boost_expires_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -412,28 +368,7 @@ CREATE TABLE `meals` (
 -- Dumping data for table `meals`
 --
 
-INSERT INTO `meals` (`id`, `cook_id`, `category_id`, `name`, `description`, `price`, `prep_time`, `serves`, `is_vegetarian`, `is_vegan`, `is_gluten_free`, `allergens`, `calories`, `is_active`, `is_featured`, `featured_until`, `daily_limit`, `current_orders_count`, `rating_average`, `total_orders`, `boost_expires_at`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, 'Butter Chicken', 'Creamy tomato curry with tender chicken', 12.99, 30, 2, 0, 0, 0, 'dairy', 650, 1, 0, NULL, NULL, 0, 0.00, 0, NULL, '2025-09-07 14:53:19', '2025-09-07 14:53:19'),
-(2, 1, 2, 'Margherita Pizza', 'Classic pizza with tomato, mozzarella, and basil', 9.99, 20, 2, 1, 0, 0, 'dairy, gluten', 700, 1, 0, NULL, NULL, 0, 0.00, 0, NULL, '2025-09-07 14:53:19', '2025-09-07 14:53:19'),
-(3, 1, 3, 'Kung Pao Chicken', 'Spicy stir-fry with peanuts and vegetables', 11.50, 25, 2, 0, 0, 0, 'peanuts', 550, 1, 0, NULL, NULL, 0, 0.00, 0, NULL, '2025-09-07 14:53:19', '2025-09-07 14:53:19'),
-(4, 1, 4, 'Beef Tacos', 'Three tacos with seasoned beef and fresh toppings', 8.99, 15, 1, 0, 0, 0, 'gluten', 450, 1, 0, NULL, NULL, 0, 0.00, 0, NULL, '2025-09-07 14:53:19', '2025-09-07 14:53:19'),
-(5, 1, 10, 'Chocolate Cake', 'Rich and moist chocolate dessert', 5.50, 15, 4, 1, 0, 0, 'dairy, gluten', 400, 1, 0, NULL, NULL, 0, 0.00, 0, NULL, '2025-09-07 14:53:19', '2025-09-07 14:53:19');
 
--- --------------------------------------------------------
-
---
--- Table structure for table `meal_availability`
---
-
-CREATE TABLE `meal_availability` (
-  `id` int(11) NOT NULL,
-  `meal_id` int(11) NOT NULL,
-  `availableDays` varchar(7) NOT NULL DEFAULT '1111111',
-  `max_orders` int(11) DEFAULT NULL,
-  `current_orders` int(11) DEFAULT 0,
-  `is_available` tinyint(1) DEFAULT 1,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -453,12 +388,25 @@ CREATE TABLE `meal_images` (
 -- Dumping data for table `meal_images`
 --
 
-INSERT INTO `meal_images` (`id`, `meal_id`, `image_url`, `is_primary`, `created_at`) VALUES
-(1, 1, 'https://example.com/images/butter_chicken.jpg', 1, '2025-09-07 14:53:19'),
-(2, 2, 'https://example.com/images/margherita_pizza.jpg', 1, '2025-09-07 14:53:19'),
-(3, 3, 'https://example.com/images/kung_pao_chicken.jpg', 1, '2025-09-07 14:53:19'),
-(4, 4, 'https://example.com/images/beef_tacos.jpg', 1, '2025-09-07 14:53:19'),
-(5, 5, 'https://example.com/images/chocolate_cake.jpg', 1, '2025-09-07 14:53:19');
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `meal_options`
+--
+
+CREATE TABLE `meal_options` (
+  `option_id` int(11) NOT NULL,
+  `meal_id` int(11) NOT NULL,
+  `option_group_name` varchar(255) NOT NULL,
+  `option_label` varchar(255) NOT NULL,
+  `option_value` varchar(255) DEFAULT NULL,
+  `is_currency_adjustment` tinyint(4) NOT NULL DEFAULT 0,
+  `is_multi_valued` tinyint(4) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `meal_options`
+--
 
 -- --------------------------------------------------------
 
@@ -498,14 +446,6 @@ CREATE TABLE `notifications` (
 
 --
 -- Dumping data for table `notifications`
---
-
-INSERT INTO `notifications` (`id`, `user_id`, `user_role`, `type`, `title`, `message`, `is_read`, `order_id`, `created_at`) VALUES
-(1, 1, 'customer', 'order_update', 'Order Confirmed', 'Your order ORD001 has been confirmed', 0, 1, '2025-09-07 14:53:19'),
-(2, 2, 'customer', 'order_update', 'Order Ready', 'Your order ORD002 is ready for pickup', 0, 2, '2025-09-07 14:53:19'),
-(3, 3, 'cook', 'order_update', 'New Order', 'You have a new order ORD003', 0, 3, '2025-09-07 14:53:19'),
-(4, 4, 'delivery_agent', 'order_update', 'Delivery Assigned', 'You have been assigned order ORD004', 0, 4, '2025-09-07 14:53:19'),
-(5, 1, 'customer', 'promotion', 'Special Offer', 'Get 20% off your next order', 0, NULL, '2025-09-07 14:53:19');
 
 -- --------------------------------------------------------
 
@@ -515,19 +455,18 @@ INSERT INTO `notifications` (`id`, `user_id`, `user_role`, `type`, `title`, `mes
 
 CREATE TABLE `orders` (
   `id` int(11) NOT NULL,
-  `order_number` varchar(50) NOT NULL,
+  `order_number` varchar(50) DEFAULT NULL,
   `customer_id` int(11) NOT NULL,
   `cook_id` int(11) NOT NULL,
   `delivery_agent_id` int(11) DEFAULT NULL,
   `delivery_address_id` int(11) NOT NULL,
-  `order_type` enum('one_time','scheduled','subscription') NOT NULL,
+  `order_type` enum('one_time','scheduled','subscription') NOT NULL DEFAULT 'one_time',
   `scheduled_for` timestamp NULL DEFAULT NULL,
   `delivery_method` enum('delivery','pickup') NOT NULL,
   `payment_method` enum('card','cash','wallet') NOT NULL,
   `order_status` enum('pending','confirmed','preparing','ready','picked_up','delivered','cancelled') DEFAULT 'pending',
   `subtotal` decimal(10,2) NOT NULL,
   `delivery_fee` decimal(8,2) DEFAULT 0.00,
-  `tax_amount` decimal(8,2) DEFAULT 0.00,
   `total_amount` decimal(10,2) NOT NULL,
   `special_instructions` text DEFAULT NULL,
   `estimated_delivery_time` timestamp NULL DEFAULT NULL,
@@ -543,12 +482,7 @@ CREATE TABLE `orders` (
 -- Dumping data for table `orders`
 --
 
-INSERT INTO `orders` (`id`, `order_number`, `customer_id`, `cook_id`, `delivery_agent_id`, `delivery_address_id`, `order_type`, `scheduled_for`, `delivery_method`, `payment_method`, `order_status`, `subtotal`, `delivery_fee`, `tax_amount`, `total_amount`, `special_instructions`, `estimated_delivery_time`, `actual_delivery_time`, `lead_time_minutes`, `is_paid`, `payment_id`, `created_at`, `updated_at`) VALUES
-(1, 'ORD001', 1, 1, 1, 1, 'one_time', NULL, 'delivery', 'card', 'pending', 25.98, 3.99, 2.00, 31.97, NULL, '2025-08-12 13:30:00', NULL, NULL, 1, NULL, '2025-09-07 14:53:19', '2025-09-07 14:53:19'),
-(2, 'ORD002', 2, 1, 1, 3, 'one_time', NULL, 'pickup', 'cash', 'pending', 9.99, 0.00, 0.80, 10.79, NULL, NULL, NULL, NULL, 0, NULL, '2025-09-07 14:53:19', '2025-09-07 14:53:19'),
-(3, 'ORD003', 1, 1, 1, 2, 'scheduled', NULL, 'delivery', 'wallet', 'pending', 12.99, 3.99, 1.00, 17.98, NULL, '2025-08-13 07:00:00', NULL, NULL, 1, NULL, '2025-09-07 14:53:19', '2025-09-07 14:53:19'),
-(4, 'ORD004', 2, 1, 1, 4, 'one_time', NULL, 'delivery', 'card', 'pending', 8.99, 3.99, 0.70, 13.68, NULL, '2025-08-12 14:45:00', NULL, NULL, 1, NULL, '2025-09-07 14:53:19', '2025-09-07 14:53:19'),
-(5, 'ORD005', 1, 1, 1, 1, 'subscription', NULL, 'delivery', 'card', 'pending', 5.50, 3.99, 0.50, 9.99, NULL, '2025-08-14 12:30:00', NULL, NULL, 1, NULL, '2025-09-07 14:53:19', '2025-09-07 14:53:19');
+
 
 -- --------------------------------------------------------
 
@@ -571,14 +505,6 @@ CREATE TABLE `order_items` (
 -- Dumping data for table `order_items`
 --
 
-INSERT INTO `order_items` (`id`, `order_id`, `meal_id`, `quantity`, `unit_price`, `customization_requests`, `subtotal`, `created_at`) VALUES
-(1, 1, 1, 2, 12.99, NULL, 25.98, '2025-09-07 14:53:19'),
-(2, 2, 2, 1, 9.99, NULL, 9.99, '2025-09-07 14:53:19'),
-(3, 3, 1, 1, 12.99, NULL, 12.99, '2025-09-07 14:53:19'),
-(4, 4, 4, 1, 8.99, NULL, 8.99, '2025-09-07 14:53:19'),
-(5, 5, 5, 1, 5.50, NULL, 5.50, '2025-09-07 14:53:19');
-
--- --------------------------------------------------------
 
 --
 -- Table structure for table `order_status_history`
@@ -597,13 +523,6 @@ CREATE TABLE `order_status_history` (
 --
 -- Dumping data for table `order_status_history`
 --
-
-INSERT INTO `order_status_history` (`id`, `order_id`, `status`, `notes`, `updated_by_type`, `updated_by_id`, `created_at`) VALUES
-(1, 1, 'confirmed', 'Cook accepted the order', 'cook', 1, '2025-09-07 14:53:19'),
-(2, 2, 'ready', 'Order prepared and ready for pickup', 'cook', 1, '2025-09-07 14:53:19'),
-(3, 3, 'pending', 'Scheduled for tomorrow', 'system', NULL, '2025-09-07 14:53:19'),
-(4, 4, 'picked_up', 'Picked up by delivery agent', 'delivery_agent', 1, '2025-09-07 14:53:19'),
-(5, 5, 'delivered', 'Enjoy your meal!', 'delivery_agent', 1, '2025-09-07 14:53:19');
 
 -- --------------------------------------------------------
 
@@ -627,12 +546,6 @@ CREATE TABLE `ratings` (
 -- Dumping data for table `ratings`
 --
 
-INSERT INTO `ratings` (`id`, `order_id`, `reviewer_type`, `reviewer_id`, `reviewee_type`, `reviewee_id`, `rating`, `review_text`, `created_at`) VALUES
-(1, 1, 'customer', 1, 'cook', 1, 5, 'Amazing butter chicken!', '2025-09-07 14:53:19'),
-(2, 2, 'customer', 2, 'cook', 1, 4, 'Pizza was great, but could be hotter.', '2025-09-07 14:53:19'),
-(3, 3, 'customer', 1, 'cook', 1, 5, 'Perfect as always.', '2025-09-07 14:53:19'),
-(4, 4, 'customer', 2, 'cook', 1, 3, 'Tacos were okay, but a bit soggy.', '2025-09-07 14:53:19'),
-(5, 5, 'customer', 1, 'cook', 1, 5, 'Loved the chocolate cake!', '2025-09-07 14:53:19');
 
 -- --------------------------------------------------------
 
@@ -659,13 +572,6 @@ CREATE TABLE `subscription_plans` (
 -- Dumping data for table `subscription_plans`
 --
 
-INSERT INTO `subscription_plans` (`id`, `customer_id`, `meal_id`, `plan_name`, `frequency`, `delivery_days`, `start_date`, `end_date`, `is_active`, `next_delivery_date`, `total_deliveries`, `created_at`) VALUES
-(1, 1, 5, 'Dessert Every Friday', 'weekly', 'friday', '2025-08-01', NULL, 1, '2025-08-15', 0, '2025-09-07 14:53:19'),
-(2, 2, 2, 'Pizza Mondays', 'weekly', 'monday', '2025-08-01', NULL, 1, '2025-08-18', 0, '2025-09-07 14:53:19'),
-(3, 1, 1, 'Daily Curry', 'daily', 'monday,tuesday,wednesday,thursday,friday', '2025-08-10', NULL, 1, '2025-08-13', 0, '2025-09-07 14:53:19'),
-(4, 2, 4, 'Taco Tuesday Special', 'weekly', 'tuesday', '2025-08-01', NULL, 1, '2025-08-19', 0, '2025-09-07 14:53:19'),
-(5, 1, 3, 'Healthy Stir Fry', 'monthly', 'wednesday', '2025-08-01', NULL, 1, '2025-09-01', 0, '2025-09-07 14:53:19');
-
 -- --------------------------------------------------------
 
 --
@@ -685,14 +591,6 @@ CREATE TABLE `system_settings` (
 -- Dumping data for table `system_settings`
 --
 
-INSERT INTO `system_settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_by`, `updated_at`) VALUES
-(1, 'commission_rate_cook', '0.15', 'Commission rate for cooks (15%)', NULL, '2025-09-07 14:52:32'),
-(2, 'commission_rate_delivery', '0.10', 'Commission rate for delivery agents (10%)', NULL, '2025-09-07 14:52:32'),
-(3, 'default_delivery_fee', '3.99', 'Default delivery fee', NULL, '2025-09-07 14:52:32'),
-(4, 'free_delivery_threshold', '25.00', 'Minimum order amount for free delivery', NULL, '2025-09-07 14:52:32'),
-(5, 'max_delivery_distance', '10.00', 'Maximum delivery distance in kilometers', NULL, '2025-09-07 14:52:32'),
-(6, 'order_cancellation_time', '30', 'Time limit for order cancellation in minutes', NULL, '2025-09-07 14:52:32'),
-(7, 'app_maintenance_mode', '0', 'Application maintenance mode (0=off, 1=on)', NULL, '2025-09-07 14:52:32');
 
 -- --------------------------------------------------------
 
@@ -718,15 +616,6 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `email`, `username`, `password_hash`, `phone`, `user_role`, `is_active`, `is_banned`, `email_verified`, `created_at`, `updated_at`) VALUES
-(1, 'customer', NULL, '$2a$12$89GV44Xzdk8COK6nDIkWLOlKt5L8q4dKUEAtTbGq.O0f45nQoHIOe', '555-1111', 'customer', 1, 0, 1, '2025-09-07 14:53:19', '2025-09-07 16:36:18'),
-(2, 'jane', NULL, '$2y$10$SqOELCxSpeB5Jsk78tKzA.VugFpGrCz8qC5kUpwnHfGZpK94s0OMu', '555-2222', 'customer', 1, 0, 1, '2025-09-07 14:53:19', '2025-10-16 18:28:59'),
-(3, 'cook.mike@example.com', NULL, 'hash789', '555-3333', 'customer', 1, 0, 1, '2025-09-07 14:53:19', '2025-09-07 14:53:19'),
-(4, 'agent.lisa@example.com', NULL, 'hash321', '555-4444', 'customer', 1, 0, 0, '2025-09-07 14:53:19', '2025-09-07 14:53:19'),
-(5, 'admin', NULL, '$2a$12$7U5j3tA9Tw32k5sU2fXK3umu/sMdiq54lDYSsFuQViihiuZmjoUFm', '555-5555', 'admin', 1, 0, 1, '2025-09-07 14:53:19', '2025-09-07 16:13:59'),
-(6, 'nigga', NULL, '$2y$10$giAAWHLqumk6OnoTIBMBY.mW68Ir1K96OAKnm1OWclRjmN5Od8Jt2', NULL, 'customer', 1, 0, 0, '2025-10-16 16:58:37', '2025-10-16 16:58:37'),
-(7, 'nig', NULL, '$2y$10$SqOELCxSpeB5Jsk78tKzA.VugFpGrCz8qC5kUpwnHfGZpK94s0OMu', NULL, 'customer', 1, 0, 0, '2025-10-16 16:59:45', '2025-10-16 16:59:45');
-
 -- --------------------------------------------------------
 
 --
@@ -743,14 +632,6 @@ CREATE TABLE `user_roles` (
 
 --
 -- Dumping data for table `user_roles`
---
-
-INSERT INTO `user_roles` (`id`, `user_id`, `role`, `is_active`, `created_at`) VALUES
-(1, 1, 'customer', 1, '2025-09-07 14:53:19'),
-(2, 2, 'customer', 1, '2025-09-07 14:53:19'),
-(3, 3, 'cook', 1, '2025-09-07 14:53:19'),
-(4, 4, 'delivery_agent', 1, '2025-09-07 14:53:19'),
-(5, 5, 'admin', 1, '2025-09-07 14:53:19');
 
 --
 -- Indexes for dumped tables
@@ -797,7 +678,7 @@ ALTER TABLE `cook_earnings`
 --
 ALTER TABLE `cook_profiles`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `user_id` (`user_id`);
+  ADD UNIQUE KEY `user_id` (`user_id`);
 
 --
 -- Indexes for table `customer_addresses`
@@ -807,9 +688,9 @@ ALTER TABLE `customer_addresses`
   ADD KEY `customer_id` (`customer_id`);
 
 --
--- Indexes for table `customer_favorites`
+-- Indexes for table `customer_cart`
 --
-ALTER TABLE `customer_favorites`
+ALTER TABLE `customer_cart`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `unique_customer_meal` (`customer_id`,`meal_id`),
   ADD KEY `meal_id` (`meal_id`);
@@ -826,7 +707,7 @@ ALTER TABLE `customer_payment_methods`
 --
 ALTER TABLE `customer_profiles`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `user_id` (`user_id`);
+  ADD UNIQUE KEY `user_id` (`user_id`);
 
 --
 -- Indexes for table `delivery_earnings`
@@ -866,17 +747,18 @@ ALTER TABLE `meals`
   ADD KEY `idx_meals_featured` (`is_featured`);
 
 --
--- Indexes for table `meal_availability`
---
-ALTER TABLE `meal_availability`
-  ADD PRIMARY KEY (`id`);
-
---
 -- Indexes for table `meal_images`
 --
 ALTER TABLE `meal_images`
   ADD PRIMARY KEY (`id`),
   ADD KEY `meal_id` (`meal_id`);
+
+--
+-- Indexes for table `meal_options`
+--
+ALTER TABLE `meal_options`
+  ADD PRIMARY KEY (`option_id`),
+  ADD KEY `meal_options_ibfk_1` (`meal_id`);
 
 --
 -- Indexes for table `messages`
@@ -999,19 +881,19 @@ ALTER TABLE `cook_earnings`
 -- AUTO_INCREMENT for table `cook_profiles`
 --
 ALTER TABLE `cook_profiles`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `customer_addresses`
 --
 ALTER TABLE `customer_addresses`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
--- AUTO_INCREMENT for table `customer_favorites`
+-- AUTO_INCREMENT for table `customer_cart`
 --
-ALTER TABLE `customer_favorites`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+ALTER TABLE `customer_cart`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
 
 --
 -- AUTO_INCREMENT for table `customer_payment_methods`
@@ -1023,7 +905,7 @@ ALTER TABLE `customer_payment_methods`
 -- AUTO_INCREMENT for table `customer_profiles`
 --
 ALTER TABLE `customer_profiles`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `delivery_earnings`
@@ -1053,19 +935,19 @@ ALTER TABLE `delivery_vehicles`
 -- AUTO_INCREMENT for table `meals`
 --
 ALTER TABLE `meals`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
---
--- AUTO_INCREMENT for table `meal_availability`
---
-ALTER TABLE `meal_availability`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `meal_images`
 --
 ALTER TABLE `meal_images`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
+-- AUTO_INCREMENT for table `meal_options`
+--
+ALTER TABLE `meal_options`
+  MODIFY `option_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `messages`
@@ -1119,7 +1001,7 @@ ALTER TABLE `system_settings`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
 
 --
 -- AUTO_INCREMENT for table `user_roles`
@@ -1148,13 +1030,13 @@ ALTER TABLE `complaints`
 -- Constraints for table `cook_availability`
 --
 ALTER TABLE `cook_availability`
-  ADD CONSTRAINT `cook_availability_ibfk_1` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `cook_availability_ibfk_1` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`user_id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `cook_earnings`
 --
 ALTER TABLE `cook_earnings`
-  ADD CONSTRAINT `cook_earnings_ibfk_1` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`id`),
+  ADD CONSTRAINT `cook_earnings_ibfk_1` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`user_id`),
   ADD CONSTRAINT `cook_earnings_ibfk_2` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`);
 
 --
@@ -1167,20 +1049,20 @@ ALTER TABLE `cook_profiles`
 -- Constraints for table `customer_addresses`
 --
 ALTER TABLE `customer_addresses`
-  ADD CONSTRAINT `customer_addresses_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `customer_addresses_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`user_id`) ON DELETE CASCADE;
 
 --
--- Constraints for table `customer_favorites`
+-- Constraints for table `customer_cart`
 --
-ALTER TABLE `customer_favorites`
-  ADD CONSTRAINT `customer_favorites_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `customer_favorites_ibfk_2` FOREIGN KEY (`meal_id`) REFERENCES `meals` (`id`) ON DELETE CASCADE;
+ALTER TABLE `customer_cart`
+  ADD CONSTRAINT `customer_cart_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`user_id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `customer_cart_ibfk_2` FOREIGN KEY (`meal_id`) REFERENCES `meals` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `customer_payment_methods`
 --
 ALTER TABLE `customer_payment_methods`
-  ADD CONSTRAINT `customer_payment_methods_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `customer_payment_methods_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`user_id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `customer_profiles`
@@ -1215,16 +1097,16 @@ ALTER TABLE `meals`
   ADD CONSTRAINT `meals_ibfk_2` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`);
 
 --
--- Constraints for table `meal_availability`
---
-ALTER TABLE `meal_availability`
-  ADD CONSTRAINT `meal_availability_ibfk_1` FOREIGN KEY (`meal_id`) REFERENCES `meals` (`id`) ON DELETE CASCADE;
-
---
 -- Constraints for table `meal_images`
 --
 ALTER TABLE `meal_images`
   ADD CONSTRAINT `meal_images_ibfk_1` FOREIGN KEY (`meal_id`) REFERENCES `meals` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `meal_options`
+--
+ALTER TABLE `meal_options`
+  ADD CONSTRAINT `meal_options_ibfk_1` FOREIGN KEY (`meal_id`) REFERENCES `meals` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `messages`
@@ -1243,10 +1125,9 @@ ALTER TABLE `notifications`
 -- Constraints for table `orders`
 --
 ALTER TABLE `orders`
-  ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`id`),
-  ADD CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`id`),
-  ADD CONSTRAINT `orders_ibfk_3` FOREIGN KEY (`delivery_agent_id`) REFERENCES `delivery_profiles` (`id`),
-  ADD CONSTRAINT `orders_ibfk_4` FOREIGN KEY (`delivery_address_id`) REFERENCES `customer_addresses` (`id`);
+  ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`user_id`),
+  ADD CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`user_id`),
+  ADD CONSTRAINT `orders_ibfk_3` FOREIGN KEY (`delivery_agent_id`) REFERENCES `delivery_profiles` (`id`) ON DELETE SET NULL;
 
 --
 -- Constraints for table `order_items`
@@ -1260,12 +1141,6 @@ ALTER TABLE `order_items`
 --
 ALTER TABLE `order_status_history`
   ADD CONSTRAINT `order_status_history_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `ratings`
---
-ALTER TABLE `ratings`
-  ADD CONSTRAINT `ratings_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`);
 
 --
 -- Constraints for table `subscription_plans`
@@ -1285,8 +1160,154 @@ ALTER TABLE `system_settings`
 --
 ALTER TABLE `user_roles`
   ADD CONSTRAINT `user_roles_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+
+
+
+-- Dummy Data Inserts for HomePlate Database
+-- Run this after creating the database structure
+
+-- Insert Users
+INSERT INTO `users` (`id`, `email`, `username`, `password_hash`, `phone`, `user_role`, `is_active`, `is_banned`, `is_setup`, `created_at`) VALUES
+(1, 'admin@homeplate.com', 'admin', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0001', 'admin', 1, 0, 1, NOW()),
+(2, 'john@mail.com', 'john', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0002', 'customer', 1, 0, 1, NOW()),
+(3, 'david@mail.com', 'david', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0003', 'customer', 1, 0, 1, NOW()),
+(4, 'chef.mario@mail.com', 'chefmario', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0004', 'chef', 1, 0, 1, NOW()),
+(5, 'chef.emma@mail.com', 'chefemma', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0005', 'chef', 1, 0, 1, NOW()),
+(6, 'driver.mike@mail.com', 'drivermike', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0006', 'delivery_agent', 1, 0, 1, NOW()),
+(7, 'driver.lisa@mail.com', 'driverlisa', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0007', 'delivery_agent', 1, 0, 1, NOW());
+
+-- Insert Categories
+INSERT INTO `categories` (`id`, `name`, `description`, `image`, `is_active`, `created_at`) VALUES
+(1, 'Italian', 'Authentic Italian cuisine', 'italian.jpg', 1, NOW()),
+(2, 'Asian', 'Asian fusion dishes', 'asian.jpg', 1, NOW()),
+(3, 'American', 'Classic American comfort food', 'american.jpg', 1, NOW()),
+(4, 'Mexican', 'Traditional Mexican dishes', 'mexican.jpg', 1, NOW()),
+(5, 'Desserts', 'Sweet treats and desserts', 'desserts.jpg', 1, NOW()),
+(6, 'Healthy', 'Nutritious and diet-friendly meals', 'healthy.jpg', 1, NOW()),
+(7, 'Indian', 'Traditional Indian cuisine', 'indian.jpg', 1, NOW());
+
+-- Insert Customer Profiles (using user_id which must be unique)
+INSERT INTO `customer_profiles` (`id`, `user_id`, `first_name`, `last_name`, `profile_image`, `date_of_birth`, `created_at`) VALUES
+(1, 2, 'John', 'Smith', NULL, '1990-05-15', NOW()),
+(2, 3, 'Sarah', 'Johnson', NULL, '1985-08-22', NOW());
+
+-- Insert Cook Profiles (using user_id which must be unique)
+INSERT INTO `cook_profiles` (`id`, `user_id`, `business_name`, `first_name`, `last_name`, `profile_image`, `bio`, `specialties`, `experience_years`, `kitchen_address`, `is_online`, `account_balance`, `hygiene_inspection_status`, `rating_average`, `total_orders`, `created_at`) VALUES
+(1, 4, 'Mario\'s Italian Kitchen', 'Mario', 'Rossi', NULL, 'Authentic Italian chef with 15 years of experience', 'Italian, Pasta, Pizza', 15, '123 Culinary Street, Food City', 1, 0.00, 'approved', 4.85, 0, NOW()),
+(2, 5, 'Emma\'s Asian Fusion', 'Emma', 'Chen', NULL, 'Specializing in Asian fusion cuisine', 'Chinese, Thai, Japanese', 10, '456 Flavor Avenue, Food City', 1, 0.00, 'approved', 4.75, 0, NOW());
+
+-- Insert Delivery Profiles (using user_id which must be unique)
+INSERT INTO `delivery_profiles` (`id`, `user_id`, `first_name`, `last_name`, `profile_image`, `phone`, `is_online`, `current_latitude`, `current_longitude`, `account_balance`, `rating_average`, `total_deliveries`, `created_at`) VALUES
+(1, 6, 'Mike', 'Anderson', NULL, '555-0006', 1, 40.712800, -74.006000, 0.00, 4.90, 0, NOW()),
+(2, 7, 'Lisa', 'Martinez', NULL, '555-0007', 1, 40.730600, -73.935200, 0.00, 4.85, 0, NOW());
+
+-- Insert Customer Addresses (customer_id references customer_profiles.user_id)
+INSERT INTO `customer_addresses` (`id`, `customer_id`, `address_line1`, `address_line2`, `city`, `state`, `postal_code`, `country`, `latitude`, `longitude`, `is_default`, `created_at`) VALUES
+(1, 2, '789 Main Street', 'Apt 4B', 'Food City', 'FC', '12345', 'USA', 40.748800, -73.985600, 1, NOW()),
+(2, 2, '321 Oak Avenue', NULL, 'Food City', 'FC', '12346', 'USA', 40.758900, -73.985100, 0, NOW()),
+(3, 3, '555 Elm Street', 'Suite 200', 'Food City', 'FC', '12347', 'USA', 40.730800, -73.997500, 1, NOW());
+
+-- Insert Meals (cook_id references cook_profiles.user_id)
+INSERT INTO `meals` (`id`, `cook_id`, `category_id`, `name`, `description`, `price`, `prep_time`, `serves`, `available_days`, `max_orders`, `is_active`, `is_featured`, `daily_limit`, `rating_average`, `total_orders`, `created_at`) VALUES
+(1, 4, 1, 'Spaghetti Carbonara', 'Classic Italian pasta with creamy egg sauce and crispy bacon', 14.99, 25, 2, '1111111', 20, 1, 1, 15, 4.90, 0, NOW()),
+(2, 4, 1, 'Margherita Pizza', 'Traditional pizza with fresh mozzarella, tomatoes, and basil', 12.99, 20, 2, '1111111', 25, 1, 0, 20, 4.85, 0, NOW()),
+(3, 5, 2, 'Pad Thai', 'Stir-fried rice noodles with shrimp, tofu, and peanuts', 13.50, 20, 2, '1111111', 15, 1, 1, 12, 4.80, 0, NOW()),
+(4, 5, 2, 'Chicken Teriyaki Bowl', 'Grilled chicken with teriyaki glaze over steamed rice', 11.99, 18, 1, '1111111', 20, 1, 0, 18, 4.75, 0, NOW()),
+(5, 4, 5, 'Tiramisu', 'Classic Italian dessert with coffee-soaked ladyfingers', 7.99, 15, 4, '1111111', 10, 1, 0, 8, 4.95, 0, NOW());
+
+-- Insert Meal Images
+INSERT INTO `meal_images` (`id`, `meal_id`, `image_url`, `is_primary`, `created_at`) VALUES
+(1, 1, 'carbonara_1.jpg', 1, NOW()),
+(2, 2, 'pizza_1.jpg', 1, NOW()),
+(3, 3, 'padthai_1.jpg', 1, NOW()),
+(4, 4, 'teriyaki_1.jpg', 1, NOW()),
+(5, 5, 'tiramisu_1.jpg', 1, NOW());
+
+-- Insert Meal Options
+INSERT INTO `meal_options` (`option_id`, `meal_id`, `option_group_name`, `option_label`, `option_value`, `is_currency_adjustment`, `is_multi_valued`) VALUES
+(1, 1, 'Portion Size', 'Regular', NULL, 0, 0),
+(2, 1, 'Portion Size', 'Large', '3.00', 1, 0),
+(3, 1, 'Add-ons', 'Extra Parmesan', '1.50', 1, 0),
+(4, 2, 'Size', '10 inch', NULL, 0, 0),
+(5, 2, 'Size', '14 inch', '5.00', 1, 0),
+(6, 3, 'Spice Level', 'Mild', NULL, 0, 0),
+(7, 3, 'Spice Level', 'Medium', NULL, 0, 0);
+
+-- Insert Orders (customer_id and cook_id reference user_id from profiles)
+INSERT INTO `orders` (`id`, `order_number`, `customer_id`, `cook_id`, `delivery_agent_id`, `delivery_address_id`, `order_type`, `delivery_method`, `payment_method`, `order_status`, `subtotal`, `delivery_fee`, `total_amount`, `special_instructions`, `is_paid`, `created_at`) VALUES
+(1, 'ORD20251229001', 2, 4, 1, 1, 'one_time', 'delivery', 'card', 'delivered', 14.99, 3.99, 18.98, 'Please ring doorbell twice', 1, NOW() - INTERVAL 2 DAY),
+(2, 'ORD20251229002', 3, 5, 2, 3, 'one_time', 'delivery', 'card', 'preparing', 25.49, 3.99, 29.48, NULL, 1, NOW()),
+(3, 'ORD20251229003', 2, 4, NULL, 1, 'one_time', 'pickup', 'cash', 'ready', 12.99, 0.00, 12.99, NULL, 0, NOW());
+
+-- Insert Order Items
+INSERT INTO `order_items` (`id`, `order_id`, `meal_id`, `quantity`, `unit_price`, `customization_requests`, `subtotal`, `created_at`) VALUES
+(1, 1, 1, 1, 14.99, 'Regular portion', 14.99, NOW() - INTERVAL 2 DAY),
+(2, 2, 3, 1, 13.50, 'Medium spice', 13.50, NOW()),
+(3, 2, 4, 1, 11.99, NULL, 11.99, NOW()),
+(4, 3, 2, 1, 12.99, '10 inch', 12.99, NOW());
+
+-- Insert Order Status History
+INSERT INTO `order_status_history` (`id`, `order_id`, `status`, `notes`, `updated_by_type`, `updated_by_id`, `created_at`) VALUES
+(1, 1, 'pending', 'Order placed', 'customer', 2, NOW() - INTERVAL 2 DAY),
+(2, 1, 'confirmed', 'Chef accepted order', 'cook', 4, NOW() - INTERVAL 2 DAY),
+(3, 1, 'delivered', 'Successfully delivered', 'delivery_agent', 6, NOW() - INTERVAL 2 DAY),
+(4, 2, 'pending', 'Order placed', 'customer', 3, NOW()),
+(5, 2, 'confirmed', 'Chef accepted order', 'cook', 5, NOW());
+
+-- Insert Delivery Vehicles
+INSERT INTO `delivery_vehicles` (`id`, `delivery_agent_id`, `vehicle_type`, `vehicle_make`, `vehicle_model`, `license_plate`, `insurance_number`, `insurance_expiry`, `is_active`, `created_at`) VALUES
+(1, 1, 'motorcycle', 'Honda', 'PCX 150', 'ABC-1234', 'INS-001-2024', '2026-12-31', 1, NOW()),
+(2, 2, 'bicycle', 'Trek', 'FX Sport', 'BIKE-567', 'INS-002-2024', '2026-12-31', 1, NOW());
+
+-- Insert Delivery Fee Rates
+INSERT INTO `delivery_fee_rates` (`id`, `distance_from_km`, `distance_to_km`, `base_fee`, `per_km_fee`, `is_active`, `created_at`) VALUES
+(1, 0.00, 3.00, 2.99, 0.00, 1, NOW()),
+(2, 3.01, 5.00, 3.99, 0.50, 1, NOW()),
+(3, 5.01, 10.00, 4.99, 0.75, 1, NOW()),
+(4, 10.01, 999.99, 6.99, 1.00, 1, NOW());
+
+-- Insert System Settings
+INSERT INTO `system_settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_by`, `updated_at`) VALUES
+(1, 'commission_rate_cook', '0.15', 'Commission rate for cooks (15%)', 1, NOW()),
+(2, 'commission_rate_delivery', '0.10', 'Commission rate for delivery agents (10%)', 1, NOW()),
+(3, 'default_delivery_fee', '3.99', 'Default delivery fee', 1, NOW()),
+(4, 'free_delivery_threshold', '25.00', 'Minimum order amount for free delivery', 1, NOW()),
+(5, 'max_delivery_distance', '10.00', 'Maximum delivery distance in kilometers', 1, NOW());
+
+-- Insert Ratings
+INSERT INTO `ratings` (`id`, `order_id`, `reviewer_type`, `reviewer_id`, `reviewee_type`, `reviewee_id`, `rating`, `review_text`, `created_at`) VALUES
+(1, 1, 'customer', 2, 'cook', 4, 5, 'Amazing pasta! Just like in Italy!', NOW() - INTERVAL 2 DAY),
+(2, 1, 'customer', 2, 'delivery_agent', 6, 5, 'Fast and friendly delivery', NOW() - INTERVAL 2 DAY),
+(3, 1, 'customer', 2, 'meal', 1, 5, 'Best carbonara I\'ve ever had', NOW() - INTERVAL 2 DAY);
+
+-- Insert Notifications
+INSERT INTO `notifications` (`id`, `user_id`, `user_role`, `type`, `title`, `message`, `is_read`, `order_id`, `created_at`) VALUES
+(1, 3, 'customer', 'order_update', 'Order Confirmed', 'Your order ORD20251229002 has been confirmed by the chef', 0, 2, NOW()),
+(2, 5, 'cook', 'order_update', 'New Order', 'You have received a new order', 1, 2, NOW()),
+(3, 3, 'customer', 'promotion', 'Special Offer', 'Get 20% off on your next order above $30!', 0, NULL, NOW());
+
+-- Insert User Roles
+INSERT INTO `user_roles` (`id`, `user_id`, `role`, `is_active`, `created_at`) VALUES
+(1, 1, 'admin', 1, NOW()),
+(2, 2, 'customer', 1, NOW()),
+(3, 3, 'customer', 1, NOW()),
+(4, 4, 'cook', 1, NOW()),
+(5, 5, 'cook', 1, NOW()),
+(6, 6, 'delivery_agent', 1, NOW()),
+(7, 7, 'delivery_agent', 1, NOW());
+
+
+
+
+
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+-- Dummy Data Inserts for HomePlate Database
+-- Run this after creating the database structure
+
+
