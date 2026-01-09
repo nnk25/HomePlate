@@ -10,12 +10,12 @@ ob_start();
     <link rel="stylesheet" href="../assets/css/newlogin.css">
 </head>
 <body>
-<div style="display: flex; flex-direction: column; width: 100%; ">
-    
-<?php
-    include '../includes/components/searchnav.php';
+      
+    <div style="display: flex; flex-direction: column; width: 100%; ">
+        
+    <?php
+        include '../includes/components/searchnav.php';
 ?>
-
 <?php
     require_once '../includes/Auth.php';
     $auth = new Auth();

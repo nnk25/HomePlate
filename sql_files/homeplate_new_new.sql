@@ -193,6 +193,7 @@ CREATE TABLE `customer_cart` (
   `id` int(11) NOT NULL,
   `customer_id` int(11) NOT NULL,
   `meal_id` int(11) NOT NULL,
+  `count` int(11) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -1029,13 +1030,13 @@ ALTER TABLE `complaints`
 -- Constraints for table `cook_availability`
 --
 ALTER TABLE `cook_availability`
-  ADD CONSTRAINT `cook_availability_ibfk_1` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `cook_availability_ibfk_1` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`user_id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `cook_earnings`
 --
 ALTER TABLE `cook_earnings`
-  ADD CONSTRAINT `cook_earnings_ibfk_1` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`id`),
+  ADD CONSTRAINT `cook_earnings_ibfk_1` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`user_id`),
   ADD CONSTRAINT `cook_earnings_ibfk_2` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`);
 
 --
@@ -1048,7 +1049,7 @@ ALTER TABLE `cook_profiles`
 -- Constraints for table `customer_addresses`
 --
 ALTER TABLE `customer_addresses`
-  ADD CONSTRAINT `customer_addresses_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `customer_addresses_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`user_id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `customer_cart`
@@ -1061,7 +1062,7 @@ ALTER TABLE `customer_cart`
 -- Constraints for table `customer_payment_methods`
 --
 ALTER TABLE `customer_payment_methods`
-  ADD CONSTRAINT `customer_payment_methods_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `customer_payment_methods_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`user_id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `customer_profiles`
@@ -1124,8 +1125,8 @@ ALTER TABLE `notifications`
 -- Constraints for table `orders`
 --
 ALTER TABLE `orders`
-  ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`id`),
-  ADD CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`id`),
+  ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer_profiles` (`user_id`),
+  ADD CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`user_id`),
   ADD CONSTRAINT `orders_ibfk_3` FOREIGN KEY (`delivery_agent_id`) REFERENCES `delivery_profiles` (`id`) ON DELETE SET NULL;
 
 --
@@ -1159,24 +1160,22 @@ ALTER TABLE `system_settings`
 --
 ALTER TABLE `user_roles`
   ADD CONSTRAINT `user_roles_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
-COMMIT;
 
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+
+
 -- Dummy Data Inserts for HomePlate Database
 -- Run this after creating the database structure
 
-
 -- Insert Users
 INSERT INTO `users` (`id`, `email`, `username`, `password_hash`, `phone`, `user_role`, `is_active`, `is_banned`, `is_setup`, `created_at`) VALUES
-(1, 'admin@homeplate.com', 'admin', '$2y$10$abcdefghijklmnopqrstuvwxyz123456789', '555-0001', 'admin', 1, 0, 1, NOW()),
-(2, 'john.customer@email.com', 'johncustomer', '$2y$10$abcdefghijklmnopqrstuvwxyz123456789', '555-0002', 'customer', 1, 0, 1, NOW()),
-(3, 'sarah.customer@email.com', 'sarahcustomer', '$2y$10$abcdefghijklmnopqrstuvwxyz123456789', '555-0003', 'customer', 1, 0, 1, NOW()),
-(4, 'chef.mario@email.com', 'chefmario', '$2y$10$abcdefghijklmnopqrstuvwxyz123456789', '555-0004', 'chef', 1, 0, 1, NOW()),
-(5, 'chef.emma@email.com', 'chefemma', '$2y$10$abcdefghijklmnopqrstuvwxyz123456789', '555-0005', 'chef', 1, 0, 1, NOW()),
-(6, 'driver.mike@email.com', 'drivermike', '$2y$10$abcdefghijklmnopqrstuvwxyz123456789', '555-0006', 'delivery_agent', 1, 0, 1, NOW()),
-(7, 'driver.lisa@email.com', 'driverlisa', '$2y$10$abcdefghijklmnopqrstuvwxyz123456789', '555-0007', 'delivery_agent', 1, 0, 1, NOW());
+(1, 'admin@homeplate.com', 'admin', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0001', 'admin', 1, 0, 1, NOW()),
+(2, 'john@mail.com', 'john', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0002', 'customer', 1, 0, 1, NOW()),
+(3, 'david@mail.com', 'david', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0003', 'customer', 1, 0, 1, NOW()),
+(4, 'chef.mario@mail.com', 'chefmario', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0004', 'chef', 1, 0, 1, NOW()),
+(5, 'chef.emma@mail.com', 'chefemma', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0005', 'chef', 1, 0, 1, NOW()),
+(6, 'driver.mike@mail.com', 'drivermike', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0006', 'delivery_agent', 1, 0, 1, NOW()),
+(7, 'driver.lisa@mail.com', 'driverlisa', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0007', 'delivery_agent', 1, 0, 1, NOW());
 
 -- Insert Categories
 INSERT INTO `categories` (`id`, `name`, `description`, `image`, `is_active`, `created_at`) VALUES
@@ -1188,28 +1187,28 @@ INSERT INTO `categories` (`id`, `name`, `description`, `image`, `is_active`, `cr
 (6, 'Healthy', 'Nutritious and diet-friendly meals', 'healthy.jpg', 1, NOW()),
 (7, 'Indian', 'Traditional Indian cuisine', 'indian.jpg', 1, NOW());
 
--- Insert Customer Profiles
+-- Insert Customer Profiles (using user_id which must be unique)
 INSERT INTO `customer_profiles` (`id`, `user_id`, `first_name`, `last_name`, `profile_image`, `date_of_birth`, `created_at`) VALUES
 (1, 2, 'John', 'Smith', NULL, '1990-05-15', NOW()),
 (2, 3, 'Sarah', 'Johnson', NULL, '1985-08-22', NOW());
 
--- Insert Cook Profiles
+-- Insert Cook Profiles (using user_id which must be unique)
 INSERT INTO `cook_profiles` (`id`, `user_id`, `business_name`, `first_name`, `last_name`, `profile_image`, `bio`, `specialties`, `experience_years`, `kitchen_address`, `is_online`, `account_balance`, `hygiene_inspection_status`, `rating_average`, `total_orders`, `created_at`) VALUES
 (1, 4, 'Mario\'s Italian Kitchen', 'Mario', 'Rossi', NULL, 'Authentic Italian chef with 15 years of experience', 'Italian, Pasta, Pizza', 15, '123 Culinary Street, Food City', 1, 0.00, 'approved', 4.85, 0, NOW()),
 (2, 5, 'Emma\'s Asian Fusion', 'Emma', 'Chen', NULL, 'Specializing in Asian fusion cuisine', 'Chinese, Thai, Japanese', 10, '456 Flavor Avenue, Food City', 1, 0.00, 'approved', 4.75, 0, NOW());
 
--- Insert Delivery Profiles
+-- Insert Delivery Profiles (using user_id which must be unique)
 INSERT INTO `delivery_profiles` (`id`, `user_id`, `first_name`, `last_name`, `profile_image`, `phone`, `is_online`, `current_latitude`, `current_longitude`, `account_balance`, `rating_average`, `total_deliveries`, `created_at`) VALUES
 (1, 6, 'Mike', 'Anderson', NULL, '555-0006', 1, 40.712800, -74.006000, 0.00, 4.90, 0, NOW()),
 (2, 7, 'Lisa', 'Martinez', NULL, '555-0007', 1, 40.730600, -73.935200, 0.00, 4.85, 0, NOW());
 
--- Insert Customer Addresses
+-- Insert Customer Addresses (customer_id references customer_profiles.user_id)
 INSERT INTO `customer_addresses` (`id`, `customer_id`, `address_line1`, `address_line2`, `city`, `state`, `postal_code`, `country`, `latitude`, `longitude`, `is_default`, `created_at`) VALUES
-(1, 1, '789 Main Street', 'Apt 4B', 'Food City', 'FC', '12345', 'USA', 40.748800, -73.985600, 1, NOW()),
-(2, 1, '321 Oak Avenue', NULL, 'Food City', 'FC', '12346', 'USA', 40.758900, -73.985100, 0, NOW()),
-(3, 2, '555 Elm Street', 'Suite 200', 'Food City', 'FC', '12347', 'USA', 40.730800, -73.997500, 1, NOW());
+(1, 2, '789 Main Street', 'Apt 4B', 'Food City', 'FC', '12345', 'USA', 40.748800, -73.985600, 1, NOW()),
+(2, 2, '321 Oak Avenue', NULL, 'Food City', 'FC', '12346', 'USA', 40.758900, -73.985100, 0, NOW()),
+(3, 3, '555 Elm Street', 'Suite 200', 'Food City', 'FC', '12347', 'USA', 40.730800, -73.997500, 1, NOW());
 
--- Insert Meals
+-- Insert Meals (cook_id references cook_profiles.user_id)
 INSERT INTO `meals` (`id`, `cook_id`, `category_id`, `name`, `description`, `price`, `prep_time`, `serves`, `available_days`, `max_orders`, `is_active`, `is_featured`, `daily_limit`, `rating_average`, `total_orders`, `created_at`) VALUES
 (1, 4, 1, 'Spaghetti Carbonara', 'Classic Italian pasta with creamy egg sauce and crispy bacon', 14.99, 25, 2, '1111111', 20, 1, 1, 15, 4.90, 0, NOW()),
 (2, 4, 1, 'Margherita Pizza', 'Traditional pizza with fresh mozzarella, tomatoes, and basil', 12.99, 20, 2, '1111111', 25, 1, 0, 20, 4.85, 0, NOW()),
@@ -1235,11 +1234,11 @@ INSERT INTO `meal_options` (`option_id`, `meal_id`, `option_group_name`, `option
 (6, 3, 'Spice Level', 'Mild', NULL, 0, 0),
 (7, 3, 'Spice Level', 'Medium', NULL, 0, 0);
 
--- Insert Orders
+-- Insert Orders (customer_id and cook_id reference user_id from profiles)
 INSERT INTO `orders` (`id`, `order_number`, `customer_id`, `cook_id`, `delivery_agent_id`, `delivery_address_id`, `order_type`, `delivery_method`, `payment_method`, `order_status`, `subtotal`, `delivery_fee`, `total_amount`, `special_instructions`, `is_paid`, `created_at`) VALUES
-(1, 'ORD20251229001', 1, 1, 1, 1, 'one_time', 'delivery', 'card', 'delivered', 14.99, 3.99, 18.98, 'Please ring doorbell twice', 1, NOW() - INTERVAL 2 DAY),
-(2, 'ORD20251229002', 2, 2, 2, 3, 'one_time', 'delivery', 'card', 'preparing', 25.49, 3.99, 29.48, NULL, 1, NOW()),
-(3, 'ORD20251229003', 1, 1, NULL, 1, 'one_time', 'pickup', 'cash', 'ready', 12.99, 0.00, 12.99, NULL, 0, NOW());
+(1, 'ORD20251229001', 2, 4, 1, 1, 'one_time', 'delivery', 'card', 'delivered', 14.99, 3.99, 18.98, 'Please ring doorbell twice', 1, NOW() - INTERVAL 2 DAY),
+(2, 'ORD20251229002', 3, 5, 2, 3, 'one_time', 'delivery', 'card', 'preparing', 25.49, 3.99, 29.48, NULL, 1, NOW()),
+(3, 'ORD20251229003', 2, 4, NULL, 1, 'one_time', 'pickup', 'cash', 'ready', 12.99, 0.00, 12.99, NULL, 0, NOW());
 
 -- Insert Order Items
 INSERT INTO `order_items` (`id`, `order_id`, `meal_id`, `quantity`, `unit_price`, `customization_requests`, `subtotal`, `created_at`) VALUES
@@ -1284,8 +1283,8 @@ INSERT INTO `ratings` (`id`, `order_id`, `reviewer_type`, `reviewer_id`, `review
 
 -- Insert Notifications
 INSERT INTO `notifications` (`id`, `user_id`, `user_role`, `type`, `title`, `message`, `is_read`, `order_id`, `created_at`) VALUES
-(1, 2, 'customer', 'order_update', 'Order Confirmed', 'Your order ORD20251229002 has been confirmed by the chef', 0, 2, NOW()),
-(2, 4, 'cook', 'order_update', 'New Order', 'You have received a new order', 1, 2, NOW()),
+(1, 3, 'customer', 'order_update', 'Order Confirmed', 'Your order ORD20251229002 has been confirmed by the chef', 0, 2, NOW()),
+(2, 5, 'cook', 'order_update', 'New Order', 'You have received a new order', 1, 2, NOW()),
 (3, 3, 'customer', 'promotion', 'Special Offer', 'Get 20% off on your next order above $30!', 0, NULL, NOW());
 
 -- Insert User Roles
@@ -1297,3 +1296,18 @@ INSERT INTO `user_roles` (`id`, `user_id`, `role`, `is_active`, `created_at`) VA
 (5, 5, 'cook', 1, NOW()),
 (6, 6, 'delivery_agent', 1, NOW()),
 (7, 7, 'delivery_agent', 1, NOW());
+
+
+
+
+
+
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+-- Dummy Data Inserts for HomePlate Database
+-- Run this after creating the database structure
+
+

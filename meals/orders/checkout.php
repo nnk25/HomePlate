@@ -18,6 +18,8 @@ require_once '../../includes/Order.php';
 </head>
 
 <body>
+<?php include '../../includes/components/searchnav.php' ?>
+
 <?php
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -181,7 +183,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 }
 
 ?>
-    <?php include '../../includes/components/searchnav.php' ?>
     <div class="checkout-container">
         <div class="checkout-header">
             <h1>Order Checkout</h1>

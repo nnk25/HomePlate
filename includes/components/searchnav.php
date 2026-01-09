@@ -13,20 +13,22 @@
 
         <!-- <div class="cart-overlay"></div> -->
 
-<div class="navbar" style="position: fixed; top:0;">
+<div class="navbar">
             <div class="navbar-logo-section"><a href="/homeplate/"><img class="navbar-logo" src="/homeplate/assets/img/logo.png" alt="logo"></a></div>
             <div class="nav-search">
                 <select name="" id="" class="nav-select">
                     <option value="">Deliver now</option>
                     <option value="">Schedule later</option>
                 </select>
-
-                <input type="text" class="search-input" placeholder="Enter your delivery location"
+                <form action="">
+                <input type="text" class="search-input" placeholder="Search meals" name="search"
                 value="<?php 
-                    if(isset($_GET["location"])) {
-                        echo $_GET["location"];
+                    if(isset($_GET["search"])) {
+                        echo $_GET["search"];
                     }
                 ?>">
+                </form>
+                
             </div>
             <div class="navbar-button-section">
                 <div style="position:relative;">

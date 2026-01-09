@@ -8,11 +8,12 @@
   
 </head>
 <body>
-    <div class="main">
-        
-        <?php
+<?php
         include 'includes/components/navbar.php';
         ?>
+    <div class="main">
+        
+     
 
         <div class="hero">
             

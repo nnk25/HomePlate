@@ -8,6 +8,10 @@
     <!--<link rel="stylesheet" href="../assets/css/styles3.css">-->
     <link rel="stylesheet" href="../../assets/css/browse-meals.css">
     <style>
+        body {
+            height: 100vh;
+        }
+        
         .cart-overlay {
             position: fixed;
             top: 0;
@@ -23,9 +27,13 @@
     </style>
 </head>
 <body>
-    <?php include '../../includes/components/searchnav.php' ?>
+
     <div class="cart-overlay" onclick="toggleCartPopup()"></div>
+    <?php include '../../includes/components/searchnav.php' ?>
+    
+
     <div class="meal-browse-body">
+   
         <div class="meal-categories">
             <div class="navigate"><img src="../../assets/img/Customer/index page/arrow-back.png" alt="navigate-left" class="navigate-icon"></div>
             <div class="category">
@@ -53,7 +61,10 @@
             </div>
             <div class="navigate"><img src="../../assets/img/Customer/index page/forward-arrow.png" alt="navigate-right" class="navigate-icon"></div>
         </div>
+        
+        <?php include '../../includes/components/filter-panel.php'; ?>
         <div class="meal-card-body">
+        
         <div class="filters">
             <div class="delivery-filter">
                 <button type="button" class="delivery">Delivery</button>
@@ -86,10 +97,19 @@
                 <div class="meal-cards">
                     <?php
                         require_once '../../includes/Meal.php';
-                        require_once '../../includes/Users/Chef.php';
+                        require_once '../../includes/Users/Chef.php';   
+
+                        $filters["is_active"] = 1;
+                        $filters["min_price"] = $_GET["minPrice"] ?? 0;
+                        $filters["max_price"] = $_GET["maxPrice"] ?? 10000000000;
+                        $filters["min_rating"] = $_GET["minRating"] ?? 0;
+                        $filters["sortBy"] = "popularity";
+                        $filters["search"] = $_GET["search"] ?? "";
+                        // $filters["maxDeliveryTime"] = $_GET["maxDeliveryTime"] ?? PHP_INT_MAX;
                         $mealObj = new Meal();
                         $chefObj = new Chef();
-                        $meals = $mealObj->getMealsByFilter(['is_active' => 1, 'sortBy' => 'popularity']);
+                        $meals = $mealObj->getMealsByFilter($filters);
+                        // print_r($filters);
                         if(!$meals["success"]) {
                             echo "<p> Error getting meals.</p>"; return;
                         }
@@ -161,6 +181,7 @@
                             }
                             // localStorage.setItem('showCartPopup', 'true');
                             // window.scrollTo({ top: 0, behavior: 'smooth' });
+                            location.reload()
                             toggleCartPopup()
                         })
                         .catch(error => {

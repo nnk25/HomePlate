@@ -33,6 +33,13 @@
             $query = "SELECT * FROM meals WHERE 1=1";
             $params = [];
 
+            if(isset($filters['search'])) {
+                $query .= " AND (name LIKE ? OR description LIKE ?)";
+                $searchTerm = '%' . $filters['search'] . '%';
+                $params[] = $searchTerm;
+                $params[] = $searchTerm;
+            }
+
             if (isset($filters['is_active'])) {
                 $query .= " AND is_active = ?";
                 $params[] = $filters['is_active'];
@@ -41,6 +48,12 @@
                 $query .= " AND price <= ?";
                 $params[] = $filters['max_price'];
             }
+
+            if (isset($filters['min_price'])) {
+                $query .= " AND price >= ?";
+                $params[] = $filters['min_price'];
+            }
+
             if (isset($filters['category_id'])) {
                 $query .= " AND category_id = ?";
                 $params[] = $filters['category_id'];
@@ -49,6 +62,11 @@
             if (isset($filters['cook_id'])) {
                 $query .= " AND cook_id = ?";
                 $params[] = $filters['cook_id'];
+            }
+
+            if(isset($filters['min_rating'])) {
+                $query .= " AND rating_average >= ?";
+                $params[] = $filters['min_rating'];
             }
 
             if (isset($filters['sortBy'])) {

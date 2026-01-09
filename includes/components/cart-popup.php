@@ -57,17 +57,16 @@
                 $customerCartObj = new CustomerCart();
                 $customerId = $_SESSION["user_id"];
                 $cartData = $customerCartObj->getCart($customerId);
-                $price = 0;
+                $subTotal = 0;
                 if($cartData["success"] && count($cartData["data"]) > 0) {
                     foreach($cartData["data"] as $item) {
-                        $price = 0;
                         echo '<div style="display:flex; justify-content:space-between; align-items:center; width: 100%;" class="cart-item">';
                         $meal = $mealObj->getMealById($item["meal_id"]);
                         $mealImg = $mealObj->getPrimaryImage($item["meal_id"]);
                         $mealImg = (!empty($mealImg["data"][0])) ? $mealImg["data"][0]["image_url"] : 'meal_1.png';
                         if($meal["success"] && count($meal["data"]) > 0) {
                             $mealInfo = $meal["data"][0];
-                            $price += $mealInfo["price"] * $item["count"];
+                            $subTotal += $mealInfo["price"] * $item["count"];
                             echo '<img src="/homeplate/uploads/meals/'.$mealImg.'" alt="'.$mealInfo["name"].'" style="width:50px; height:50px; object-fit:cover; border-radius:5px; margin-right:10px;">';
                             echo '<div style="text-align:left; width: 40%;">';
                             echo '<span style="font-weight:bold;">'.$mealInfo["name"].'</span><br>';
@@ -90,7 +89,7 @@
                 $customerId = null;
             }
             ?>
-    <div style="text-align:center;padding: 10px 0;">Subtotal: Rs. <?php echo $price; ?>/=</div>
+    <div style="text-align:center;padding: 10px 0;">Subtotal: Rs. <?php echo $subTotal; ?>/=</div>
     <?php
                 echo '<a href="/homeplate/meals/orders/checkout.php?cartId='.$customerId.'">
                 <button class="meal-modal__place-order-btn cart-checkout-btn" style="border-radius: 0 0 10px 10px; background: black;">Checkout</button></a>';
