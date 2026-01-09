@@ -1,132 +1,171 @@
--- 1. Users
-INSERT INTO users (email, password_hash, phone, is_active, is_banned, email_verified)
-VALUES
-('john.doe@example.com', 'hash123', '555-1111', TRUE, FALSE, TRUE),
-('jane.smith@example.com', 'hash456', '555-2222', TRUE, FALSE, TRUE),
-('cook.mike@example.com', 'hash789', '555-3333', TRUE, FALSE, TRUE),
-('agent.lisa@example.com', 'hash321', '555-4444', TRUE, FALSE, FALSE),
-('admin.bob@example.com', 'hash654', '555-5555', TRUE, FALSE, TRUE);
+-- Dummy Data Inserts for HomePlate Database
+-- Run this after creating the database structure
 
--- 2. User Roles
-INSERT INTO user_roles (user_id, role)
-VALUES
-(1, 'customer'),
-(2, 'customer'),
-(3, 'cook'),
-(4, 'delivery_agent'),
-(5, 'admin');
+USE homeplate;
+SET FOREIGN_KEY_CHECKS = 0;
+-- Insert Users
+DELETE FROM `users`;
+INSERT INTO `users` (`id`, `email`, `username`, `password_hash`, `phone`, `user_role`, `is_active`, `is_banned`, `is_setup`, `created_at`) VALUES
+(1, 'admin@homeplate.com', 'admin', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0001', 'admin', 1, 0, 1, NOW()),
+(2, 'john@mail.com', 'john', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0002', 'customer', 1, 0, 1, NOW()),
+(3, 'david@mail.com', 'david', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0003', 'customer', 1, 0, 1, NOW()),
+(4, 'chef.mario@mail.com', 'chefmario', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0004', 'chef', 1, 0, 1, NOW()),
+(5, 'chef.emma@mail.com', 'chefemma', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0005', 'chef', 1, 0, 1, NOW()),
+(6, 'driver.mike@mail.com', 'drivermike', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0006', 'delivery_agent', 1, 0, 1, NOW()),
+(7, 'driver.lisa@mail.com', 'driverlisa', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0007', 'delivery_agent', 1, 0, 1, NOW());
 
--- 3. Customer Profiles
-INSERT INTO customer_profiles (user_id, first_name, last_name, date_of_birth)
-VALUES
-(1, 'John', 'Doe', '1990-01-15'),
-(2, 'Jane', 'Smith', '1985-05-20');
+-- Insert Categories
+DELETE FROM `categories`;
 
--- 4. Customer Addresses
-INSERT INTO customer_addresses (customer_id, address_line1, city, state, postal_code, country, is_default)
-VALUES
-(1, '123 Main St', 'Springfield', 'IL', '62701', 'USA', TRUE),
-(1, '456 Oak Ave', 'Springfield', 'IL', '62702', 'USA', FALSE),
-(2, '789 Pine Rd', 'Madison', 'WI', '53703', 'USA', TRUE),
-(2, '101 Maple St', 'Madison', 'WI', '53704', 'USA', FALSE),
-(2, '202 Elm St', 'Madison', 'WI', '53705', 'USA', FALSE);
+INSERT INTO `categories` (`id`, `name`, `description`, `image`, `is_active`, `created_at`) VALUES
+(1, 'Italian', 'Authentic Italian cuisine', 'italian.jpg', 1, NOW()),
+(2, 'Asian', 'Asian fusion dishes', 'asian.jpg', 1, NOW()),
+(3, 'American', 'Classic American comfort food', 'american.jpg', 1, NOW()),
+(4, 'Mexican', 'Traditional Mexican dishes', 'mexican.jpg', 1, NOW()),
+(5, 'Desserts', 'Sweet treats and desserts', 'desserts.jpg', 1, NOW()),
+(6, 'Healthy', 'Nutritious and diet-friendly meals', 'healthy.jpg', 1, NOW()),
+(7, 'Indian', 'Traditional Indian cuisine', 'indian.jpg', 1, NOW());
 
--- 5. Cook Profiles
-INSERT INTO cook_profiles (user_id, business_name, first_name, last_name, specialties, experience_years, kitchen_address, is_online, hygiene_inspection_status)
-VALUES
-(3, 'Mike’s Kitchen', 'Mike', 'Brown', 'Italian, Pizza', 8, '12 Food St, Springfield, IL', TRUE, 'approved');
+-- Insert Customer Profiles (using user_id which must be unique)
+DELETE FROM `customer_profiles`;
 
--- 6. Delivery Profiles
-INSERT INTO delivery_profiles (user_id, first_name, last_name, phone, is_online, current_latitude, current_longitude)
-VALUES
-(4, 'Lisa', 'Green', '555-4444', TRUE, 39.7817, -89.6501);
+INSERT INTO `customer_profiles` (`id`, `user_id`, `first_name`, `last_name`, `profile_image`, `date_of_birth`, `created_at`) VALUES
+(1, 2, 'John', 'Smith', NULL, '1990-05-15', NOW()),
+(2, 3, 'Sarah', 'Johnson', NULL, '1985-08-22', NOW());
 
--- 7. Delivery Vehicles
-INSERT INTO delivery_vehicles (delivery_agent_id, vehicle_type, vehicle_make, vehicle_model, license_plate, insurance_number, insurance_expiry)
-VALUES
-(1, 'bicycle', 'Trek', 'FX 3', 'ABC123', 'INS001', '2026-01-01'),
-(1, 'motorcycle', 'Honda', 'CB500', 'XYZ789', 'INS002', '2025-08-01'),
-(1, 'car', 'Toyota', 'Corolla', 'CAR456', 'INS003', '2025-12-15'),
-(1, 'scooter', 'Vespa', 'Primavera', 'SCO111', 'INS004', '2025-06-20'),
-(1, 'bicycle', 'Giant', 'Escape 3', 'BIC222', 'INS005', '2026-05-05');
+-- Insert Cook Profiles (using user_id which must be unique)
+DELETE FROM `cook_profiles`;
 
--- 8. Meals
-INSERT INTO meals (cook_id, category_id, name, description, price, prep_time, serves, is_vegetarian, allergens, calories)
-VALUES
-(1, 1, 'Butter Chicken', 'Creamy tomato curry with tender chicken', 12.99, 30, 2, FALSE, 'dairy', 650),
-(1, 2, 'Margherita Pizza', 'Classic pizza with tomato, mozzarella, and basil', 9.99, 20, 2, TRUE, 'dairy, gluten', 700),
-(1, 3, 'Kung Pao Chicken', 'Spicy stir-fry with peanuts and vegetables', 11.50, 25, 2, FALSE, 'peanuts', 550),
-(1, 4, 'Beef Tacos', 'Three tacos with seasoned beef and fresh toppings', 8.99, 15, 1, FALSE, 'gluten', 450),
-(1, 10, 'Chocolate Cake', 'Rich and moist chocolate dessert', 5.50, 15, 4, TRUE, 'dairy, gluten', 400);
+INSERT INTO `cook_profiles` (`id`, `user_id`, `business_name`, `first_name`, `last_name`, `profile_image`, `bio`, `specialties`, `experience_years`, `kitchen_address`, `is_online`, `account_balance`, `hygiene_inspection_status`, `rating_average`, `total_orders`, `created_at`) VALUES
+(1, 4, 'Mario\'s Italian Kitchen', 'Mario', 'Rossi', NULL, 'Authentic Italian chef with 15 years of experience', 'Italian, Pasta, Pizza', 15, '123 Culinary Street, Food City', 1, 0.00, 'approved', 4.85, 0, NOW()),
+(2, 5, 'Emma\'s Asian Fusion', 'Emma', 'Chen', NULL, 'Specializing in Asian fusion cuisine', 'Chinese, Thai, Japanese', 10, '456 Flavor Avenue, Food City', 1, 0.00, 'approved', 4.75, 0, NOW());
 
--- 9. Meal Images
-INSERT INTO meal_images (meal_id, image_url, is_primary)
-VALUES
-(1, 'https://example.com/images/butter_chicken.jpg', TRUE),
-(2, 'https://example.com/images/margherita_pizza.jpg', TRUE),
-(3, 'https://example.com/images/kung_pao_chicken.jpg', TRUE),
-(4, 'https://example.com/images/beef_tacos.jpg', TRUE),
-(5, 'https://example.com/images/chocolate_cake.jpg', TRUE);
+-- Insert Delivery Profiles (using user_id which must be unique)
+DELETE FROM `delivery_profiles`;
 
--- 10. Orders
-INSERT INTO orders (order_number, customer_id, cook_id, delivery_agent_id, delivery_address_id, order_type, delivery_method, payment_method, subtotal, delivery_fee, tax_amount, total_amount, estimated_delivery_time, is_paid)
-VALUES
-('ORD001', 1, 1, 1, 1, 'one_time', 'delivery', 'card', 25.98, 3.99, 2.00, 31.97, '2025-08-12 19:00:00', TRUE),
-('ORD002', 2, 1, 1, 3, 'one_time', 'pickup', 'cash', 9.99, 0.00, 0.80, 10.79, NULL, FALSE),
-('ORD003', 1, 1, 1, 2, 'scheduled', 'delivery', 'wallet', 12.99, 3.99, 1.00, 17.98, '2025-08-13 12:30:00', TRUE),
-('ORD004', 2, 1, 1, 4, 'one_time', 'delivery', 'card', 8.99, 3.99, 0.70, 13.68, '2025-08-12 20:15:00', TRUE),
-('ORD005', 1, 1, 1, 1, 'subscription', 'delivery', 'card', 5.50, 3.99, 0.50, 9.99, '2025-08-14 18:00:00', TRUE);
+INSERT INTO `delivery_profiles` (`id`, `user_id`, `first_name`, `last_name`, `profile_image`, `phone`, `is_online`, `current_latitude`, `current_longitude`, `account_balance`, `rating_average`, `total_deliveries`, `created_at`) VALUES
+(1, 6, 'Mike', 'Anderson', NULL, '555-0006', 1, 40.712800, -74.006000, 0.00, 4.90, 0, NOW()),
+(2, 7, 'Lisa', 'Martinez', NULL, '555-0007', 1, 40.730600, -73.935200, 0.00, 4.85, 0, NOW());
 
--- 11. Order Items
-INSERT INTO order_items (order_id, meal_id, quantity, unit_price, subtotal)
-VALUES
-(1, 1, 2, 12.99, 25.98),
-(2, 2, 1, 9.99, 9.99),
-(3, 1, 1, 12.99, 12.99),
-(4, 4, 1, 8.99, 8.99),
-(5, 5, 1, 5.50, 5.50);
+-- Insert Customer Addresses (customer_id references customer_profiles.user_id)
+DELETE FROM `customer_addresses`;
 
--- 12. Subscription Plans
-INSERT INTO subscription_plans (customer_id, meal_id, plan_name, frequency, delivery_days, start_date, next_delivery_date)
-VALUES
-(1, 5, 'Dessert Every Friday', 'weekly', 'friday', '2025-08-01', '2025-08-15'),
-(2, 2, 'Pizza Mondays', 'weekly', 'monday', '2025-08-01', '2025-08-18'),
-(1, 1, 'Daily Curry', 'daily', 'monday,tuesday,wednesday,thursday,friday', '2025-08-10', '2025-08-13'),
-(2, 4, 'Taco Tuesday Special', 'weekly', 'tuesday', '2025-08-01', '2025-08-19'),
-(1, 3, 'Healthy Stir Fry', 'monthly', 'wednesday', '2025-08-01', '2025-09-01');
+INSERT INTO `customer_addresses` (`id`, `customer_id`, `address_line1`, `address_line2`, `city`, `state`, `postal_code`, `country`, `latitude`, `longitude`, `is_default`, `created_at`) VALUES
+(1, 2, '789 Main Street', 'Apt 4B', 'Food City', 'FC', '12345', 'USA', 40.748800, -73.985600, 1, NOW()),
+(2, 2, '321 Oak Avenue', NULL, 'Food City', 'FC', '12346', 'USA', 40.758900, -73.985100, 0, NOW()),
+(3, 3, '555 Elm Street', 'Suite 200', 'Food City', 'FC', '12347', 'USA', 40.730800, -73.997500, 1, NOW());
 
--- 13. Customer Favorites
-INSERT INTO customer_favorites (customer_id, meal_id)
-VALUES
-(1, 1),
-(1, 5),
-(2, 2),
-(2, 4),
-(2, 3);
+-- Insert Meals (cook_id references cook_profiles.user_id)
+DELETE FROM `meals`;
 
--- 14. Ratings
-INSERT INTO ratings (order_id, reviewer_type, reviewer_id, reviewee_type, reviewee_id, rating, review_text)
-VALUES
-(1, 'customer', 1, 'cook', 1, 5, 'Amazing butter chicken!'),
-(2, 'customer', 2, 'cook', 1, 4, 'Pizza was great, but could be hotter.'),
-(3, 'customer', 1, 'cook', 1, 5, 'Perfect as always.'),
-(4, 'customer', 2, 'cook', 1, 3, 'Tacos were okay, but a bit soggy.'),
-(5, 'customer', 1, 'cook', 1, 5, 'Loved the chocolate cake!');
+INSERT INTO `meals` (`id`, `cook_id`, `category_id`, `name`, `description`, `price`, `prep_time`, `serves`, `available_days`, `max_orders`, `is_active`, `is_featured`, `daily_limit`, `rating_average`, `total_orders`, `created_at`) VALUES
+(1, 4, 1, 'Spaghetti Carbonara', 'Classic Italian pasta with creamy egg sauce and crispy bacon', 14.99, 25, 2, '1111111', 20, 1, 1, 15, 4.90, 0, NOW()),
+(2, 4, 1, 'Margherita Pizza', 'Traditional pizza with fresh mozzarella, tomatoes, and basil', 12.99, 20, 2, '1111111', 25, 1, 0, 20, 4.85, 0, NOW()),
+(3, 5, 2, 'Pad Thai', 'Stir-fried rice noodles with shrimp, tofu, and peanuts', 13.50, 20, 2, '1111111', 15, 1, 1, 12, 4.80, 0, NOW()),
+(4, 5, 2, 'Chicken Teriyaki Bowl', 'Grilled chicken with teriyaki glaze over steamed rice', 11.99, 18, 1, '1111111', 20, 1, 0, 18, 4.75, 0, NOW()),
+(5, 4, 5, 'Tiramisu', 'Classic Italian dessert with coffee-soaked ladyfingers', 7.99, 15, 4, '1111111', 10, 1, 0, 8, 4.95, 0, NOW());
 
--- 15. Notifications
-INSERT INTO notifications (user_id, user_role, type, title, message, order_id)
-VALUES
-(1, 'customer', 'order_update', 'Order Confirmed', 'Your order ORD001 has been confirmed', 1),
-(2, 'customer', 'order_update', 'Order Ready', 'Your order ORD002 is ready for pickup', 2),
-(3, 'cook', 'order_update', 'New Order', 'You have a new order ORD003', 3),
-(4, 'delivery_agent', 'order_update', 'Delivery Assigned', 'You have been assigned order ORD004', 4),
-(1, 'customer', 'promotion', 'Special Offer', 'Get 20% off your next order', NULL);
+-- Insert Meal Images
+DELETE FROM `meal_images`;
 
--- 16. Order Status History
-INSERT INTO order_status_history (order_id, status, notes, updated_by_type, updated_by_id)
-VALUES
-(1, 'confirmed', 'Cook accepted the order', 'cook', 1),
-(2, 'ready', 'Order prepared and ready for pickup', 'cook', 1),
-(3, 'pending', 'Scheduled for tomorrow', 'system', NULL),
-(4, 'picked_up', 'Picked up by delivery agent', 'delivery_agent', 1),
-(5, 'delivered', 'Enjoy your meal!', 'delivery_agent', 1);
+INSERT INTO `meal_images` (`id`, `meal_id`, `image_url`, `is_primary`, `created_at`) VALUES
+(1, 1, 'carbonara_1.jpg', 1, NOW()),
+(2, 2, 'pizza_1.jpg', 1, NOW()),
+(3, 3, 'padthai_1.jpg', 1, NOW()),
+(4, 4, 'teriyaki_1.jpg', 1, NOW()),
+(5, 5, 'tiramisu_1.jpg', 1, NOW());
+
+-- Insert Meal Options
+DELETE FROM `meal_options`;
+
+INSERT INTO `meal_options` (`option_id`, `meal_id`, `option_group_name`, `option_label`, `option_value`, `is_currency_adjustment`, `is_multi_valued`) VALUES
+(1, 1, 'Portion Size', 'Regular', NULL, 0, 0),
+(2, 1, 'Portion Size', 'Large', '3.00', 1, 0),
+(3, 1, 'Add-ons', 'Extra Parmesan', '1.50', 1, 0),
+(4, 2, 'Size', '10 inch', NULL, 0, 0),
+(5, 2, 'Size', '14 inch', '5.00', 1, 0),
+(6, 3, 'Spice Level', 'Mild', NULL, 0, 0),
+(7, 3, 'Spice Level', 'Medium', NULL, 0, 0);
+
+-- Insert Orders (customer_id and cook_id reference user_id from profiles)
+DELETE FROM `orders`;
+
+INSERT INTO `orders` (`id`, `order_number`, `customer_id`, `cook_id`, `delivery_agent_id`, `delivery_address_id`, `order_type`, `delivery_method`, `payment_method`, `order_status`, `subtotal`, `delivery_fee`, `total_amount`, `special_instructions`, `is_paid`, `created_at`) VALUES
+(1, 'ORD20251229001', 2, 4, 1, 1, 'one_time', 'delivery', 'card', 'delivered', 14.99, 3.99, 18.98, 'Please ring doorbell twice', 1, NOW() - INTERVAL 2 DAY),
+(2, 'ORD20251229002', 3, 5, 2, 3, 'one_time', 'delivery', 'card', 'preparing', 25.49, 3.99, 29.48, NULL, 1, NOW()),
+(3, 'ORD20251229003', 2, 4, NULL, 1, 'one_time', 'pickup', 'cash', 'ready', 12.99, 0.00, 12.99, NULL, 0, NOW());
+
+-- Insert Order Items
+DELETE FROM `order_items`;
+
+INSERT INTO `order_items` (`id`, `order_id`, `meal_id`, `quantity`, `unit_price`, `customization_requests`, `subtotal`, `created_at`) VALUES
+(1, 1, 1, 1, 14.99, 'Regular portion', 14.99, NOW() - INTERVAL 2 DAY),
+(2, 2, 3, 1, 13.50, 'Medium spice', 13.50, NOW()),
+(3, 2, 4, 1, 11.99, NULL, 11.99, NOW()),
+(4, 3, 2, 1, 12.99, '10 inch', 12.99, NOW());
+
+-- Insert Order Status History
+DELETE FROM `order_status_history`;
+
+INSERT INTO `order_status_history` (`id`, `order_id`, `status`, `notes`, `updated_by_type`, `updated_by_id`, `created_at`) VALUES
+(1, 1, 'pending', 'Order placed', 'customer', 2, NOW() - INTERVAL 2 DAY),
+(2, 1, 'confirmed', 'Chef accepted order', 'cook', 4, NOW() - INTERVAL 2 DAY),
+(3, 1, 'delivered', 'Successfully delivered', 'delivery_agent', 6, NOW() - INTERVAL 2 DAY),
+(4, 2, 'pending', 'Order placed', 'customer', 3, NOW()),
+(5, 2, 'confirmed', 'Chef accepted order', 'cook', 5, NOW());
+
+-- Insert Delivery Vehicles
+DELETE FROM `delivery_vehicles`;
+
+INSERT INTO `delivery_vehicles` (`id`, `delivery_agent_id`, `vehicle_type`, `vehicle_make`, `vehicle_model`, `license_plate`, `insurance_number`, `insurance_expiry`, `is_active`, `created_at`) VALUES
+(1, 1, 'motorcycle', 'Honda', 'PCX 150', 'ABC-1234', 'INS-001-2024', '2026-12-31', 1, NOW()),
+(2, 2, 'bicycle', 'Trek', 'FX Sport', 'BIKE-567', 'INS-002-2024', '2026-12-31', 1, NOW());
+
+-- Insert Delivery Fee Rates
+DELETE FROM `delivery_fee_rates`;
+
+INSERT INTO `delivery_fee_rates` (`id`, `distance_from_km`, `distance_to_km`, `base_fee`, `per_km_fee`, `is_active`, `created_at`) VALUES
+(1, 0.00, 3.00, 2.99, 0.00, 1, NOW()),
+(2, 3.01, 5.00, 3.99, 0.50, 1, NOW()),
+(3, 5.01, 10.00, 4.99, 0.75, 1, NOW()),
+(4, 10.01, 999.99, 6.99, 1.00, 1, NOW());
+
+-- Insert System Settings
+DELETE FROM `system_settings`;
+
+INSERT INTO `system_settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_by`, `updated_at`) VALUES
+(1, 'commission_rate_cook', '0.15', 'Commission rate for cooks (15%)', 1, NOW()),
+(2, 'commission_rate_delivery', '0.10', 'Commission rate for delivery agents (10%)', 1, NOW()),
+(3, 'default_delivery_fee', '3.99', 'Default delivery fee', 1, NOW()),
+(4, 'free_delivery_threshold', '25.00', 'Minimum order amount for free delivery', 1, NOW()),
+(5, 'max_delivery_distance', '10.00', 'Maximum delivery distance in kilometers', 1, NOW());
+
+-- Insert Ratings
+DELETE FROM `ratings`;
+
+INSERT INTO `ratings` (`id`, `order_id`, `reviewer_type`, `reviewer_id`, `reviewee_type`, `reviewee_id`, `rating`, `review_text`, `created_at`) VALUES
+(1, 1, 'customer', 2, 'cook', 4, 5, 'Amazing pasta! Just like in Italy!', NOW() - INTERVAL 2 DAY),
+(2, 1, 'customer', 2, 'delivery_agent', 6, 5, 'Fast and friendly delivery', NOW() - INTERVAL 2 DAY),
+(3, 1, 'customer', 2, 'meal', 1, 5, 'Best carbonara I\'ve ever had', NOW() - INTERVAL 2 DAY);
+
+-- Insert Notifications
+DELETE FROM `notifications`;
+
+INSERT INTO `notifications` (`id`, `user_id`, `user_role`, `type`, `title`, `message`, `is_read`, `order_id`, `created_at`) VALUES
+(1, 3, 'customer', 'order_update', 'Order Confirmed', 'Your order ORD20251229002 has been confirmed by the chef', 0, 2, NOW()),
+(2, 5, 'cook', 'order_update', 'New Order', 'You have received a new order', 1, 2, NOW()),
+(3, 3, 'customer', 'promotion', 'Special Offer', 'Get 20% off on your next order above $30!', 0, NULL, NOW());
+
+-- Insert User Roles
+DELETE FROM `user_roles`;
+
+INSERT INTO `user_roles` (`id`, `user_id`, `role`, `is_active`, `created_at`) VALUES
+(1, 1, 'admin', 1, NOW()),
+(2, 2, 'customer', 1, NOW()),
+(3, 3, 'customer', 1, NOW()),
+(4, 4, 'cook', 1, NOW()),
+(5, 5, 'cook', 1, NOW()),
+(6, 6, 'delivery_agent', 1, NOW()),
+(7, 7, 'delivery_agent', 1, NOW());
+
+SET FOREIGN_KEY_CHECKS = 1;

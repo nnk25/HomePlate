@@ -7,11 +7,33 @@
     <link rel="stylesheet" href="../../assets/css/vars.css">
     <!--<link rel="stylesheet" href="../assets/css/styles3.css">-->
     <link rel="stylesheet" href="../../assets/css/browse-meals.css">
-
+    <style>
+        body {
+            height: 100vh;
+        }
+        
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            min-width: 100%;
+            min-height: 100%;
+            background: black;
+            opacity: 0.7;
+            z-index: 1;
+            display: none;
+        }
+    </style>
 </head>
 <body>
+
+    <div class="cart-overlay" onclick="toggleCartPopup()"></div>
     <?php include '../../includes/components/searchnav.php' ?>
+    
+
     <div class="meal-browse-body">
+   
         <div class="meal-categories">
             <div class="navigate"><img src="../../assets/img/Customer/index page/arrow-back.png" alt="navigate-left" class="navigate-icon"></div>
             <div class="category">
@@ -39,7 +61,10 @@
             </div>
             <div class="navigate"><img src="../../assets/img/Customer/index page/forward-arrow.png" alt="navigate-right" class="navigate-icon"></div>
         </div>
+        
+        <?php include '../../includes/components/filter-panel.php'; ?>
         <div class="meal-card-body">
+        
         <div class="filters">
             <div class="delivery-filter">
                 <button type="button" class="delivery">Delivery</button>
@@ -72,10 +97,19 @@
                 <div class="meal-cards">
                     <?php
                         require_once '../../includes/Meal.php';
-                        require_once '../../includes/Users/Chef.php';
+                        require_once '../../includes/Users/Chef.php';   
+
+                        $filters["is_active"] = 1;
+                        $filters["min_price"] = $_GET["minPrice"] ?? 0;
+                        $filters["max_price"] = $_GET["maxPrice"] ?? 10000000000;
+                        $filters["min_rating"] = $_GET["minRating"] ?? 0;
+                        $filters["sortBy"] = "popularity";
+                        $filters["search"] = $_GET["search"] ?? "";
+                        // $filters["maxDeliveryTime"] = $_GET["maxDeliveryTime"] ?? PHP_INT_MAX;
                         $mealObj = new Meal();
                         $chefObj = new Chef();
-                        $meals = $mealObj->getMealsByFilter(['is_active' => 1, 'sortBy' => 'popularity']);
+                        $meals = $mealObj->getMealsByFilter($filters);
+                        // print_r($filters);
                         if(!$meals["success"]) {
                             echo "<p> Error getting meals.</p>"; return;
                         }
@@ -106,7 +140,7 @@
                                             <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">'.$chef["business_name"].'</h6></div>
                                             </div>
                                             <div class="add-meal">
-                                                <button type="button" onclick="addToCart('.$meal["id"].')" class="add-meal-button"><img src="../../assets/images/icons/cart.png" class="add-cart-img"/></button>
+                                                <button type="button" onclick="addToCartBtn('.$meal["id"].')" class="add-meal-button"><img src="../../assets/images/icons/cart.png" class="add-cart-img"/></button>
                                             </div>
                                         </div>
                                     </div>
@@ -128,7 +162,7 @@
                     } 
                     });
 
-                   function addToCart(mealId) {
+                   function addToCartBtn(mealId) {
                         event.stopPropagation();
                         fetch('handleMealRequest.php', {
                             method: 'POST',
@@ -145,9 +179,10 @@
                             if(!data.success) {
                                 console.error('Error: ' + data.message);
                             }
-                            localStorage.setItem('showCartPopup', 'true');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            // localStorage.setItem('showCartPopup', 'true');
+                            // window.scrollTo({ top: 0, behavior: 'smooth' });
                             location.reload()
+                            toggleCartPopup()
                         })
                         .catch(error => {
                             console.error('Error:', error);
@@ -157,10 +192,10 @@
 
                     function toggleCartPopup() {
                     const popup = document.querySelector('.cart-popup');
-                    // const overlay = document.querySelector('.cart-overlay');
+                    const overlay = document.querySelector('.cart-overlay');
                     // console.log(overlay)
                     popup.classList.toggle('active');
-                    // overlay.classList.toggle('active');
+                    overlay.classList.toggle('active');
                     }
                     </script>
 

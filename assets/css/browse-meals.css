@@ -15,6 +15,8 @@ body {
 .meal-browse-body {
     /*max-width: 1200px;*/
     margin: 0 auto;
+    display: flex;
+    flex-direction: column;
 }
 
 .meal-card-body {
@@ -215,7 +217,8 @@ body {
 
 .meal-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    place-items: center;
+    grid-template-columns: repeat(4, 1fr);
     gap: 20px;
 }
 

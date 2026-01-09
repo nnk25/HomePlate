@@ -1,5 +1,9 @@
 <?php
 ob_start();
+// if(empty($_GET["orderNumber"])) {
+//     header("Location: ../../index.php");
+//     exit;
+// }
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -406,7 +410,7 @@ ob_start();
     </style>
 </head>
 <body>
-    <?php include '../../../includes/components/searchnav.php'; ?>
+    <?php include '../../includes/components/searchnav.php'; ?>
     <div class="container">
         <!-- Success Section -->
         <div class="success-section">
@@ -415,154 +419,99 @@ ob_start();
                     <polyline points="20,6 9,17 4,12"></polyline>
                 </svg>
             </div>
-            <h1 class="success-title">Order Delivered</h1>
-            <p class="success-subtitle">Enjoy your meal! Here's your receipt.</p>
+            <h1 class="success-title">Order Placed</h1>
+            <!-- <p class="success-subtitle">Enjoy your meal! Here's your receipt.</p> -->
         </div>
 
         <!-- Receipt Card -->
+         <?php
+            require_once '../../includes/Order.php';
+            $orderObj = new Order();
+            $filters = [
+                "order_number" => $_GET["orderNumber"],
+                "limit" => 1
+            ]; 
+            $orderInfo = $orderObj->getOrdersByFilter($filters);
+            if(!$orderInfo["success"] && count($orderInfo["data"]) !== 1) {
+                header("Location: ../explore/");
+            } else {
+                $orderData = $orderInfo["data"][0];
+
+            }
+         ?>
         <div class="receipt-card">
             <div class="receipt-header">
                 <div class="order-info">
                     <div class="info-item">
                         <span class="info-label">Order ID</span>
-                        <span class="info-value">#HM-2024-0892</span>
+                        <span class="info-value"><?= htmlspecialchars($_GET["orderNumber"]); ?></span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">Delivered On</span>
-                        <span class="info-value">Dec 15, 2024 at 7:32 PM</span>
+                        <span class="info-label">Placed On</span>
+                        <span class="info-value"><?= $orderData["created_at"] ?></span>
                     </div>
                 </div>
             </div>
 
             <div class="order-items">
                 <h3 class="items-title">Your Order</h3>
-                
-                <div class="item">
-                    <img src="/placeholder.svg?height=60&width=60" alt="Grandma's Pasta" class="item-image">
-                    <div class="item-details">
-                        <div class="item-name">Grandma's Pasta Special</div>
-                        <div class="item-quantity">Quantity: 2</div>
-                    </div>
-                    <div class="item-price">$24.98</div>
-                </div>
+                <?php
+                    $orderItems = $orderObj->getOrderItemsByOrderId($orderData["id"]);
+                    if(count($orderItems["data"]) < 1) $error["message"] = "Invalid order";
+                    else {
+                        require_once '../../includes/Meal.php';
+                        $mealObj = new Meal();
+                        foreach($orderItems["data"] as $item) {
+                            $mealInfo = $mealObj->getMealById($item["meal_id"]);
+                            if($mealInfo["success"] && count($mealInfo["data"]) > 0) {
+                                $mealInfo = $mealInfo["data"][0];
+                                echo '
+                                <div class="item">
+                                    <div style="height:50px; width: 50px; background: #dddddd; margin: 10px; border-radius: 100%;"></div>
+                                    <div class="item-details">
+                                        <div class="item-name">'.$mealInfo['name'].'</div>
+                                        <div class="item-quantity">Quantity: '.$item["quantity"].'</div>
+                                    </div>
+                                    <div class="item-price">Rs. '.$item["subtotal"].'</div>
+                                </div>';
+                            }
+                        }
+                    }
+                ?>
+              
 
-                <div class="item">
-                    <img src="/placeholder.svg?height=60&width=60" alt="Garlic Bread" class="item-image">
-                    <div class="item-details">
-                        <div class="item-name">Homemade Garlic Bread</div>
-                        <div class="item-quantity">Quantity: 1</div>
-                    </div>
-                    <div class="item-price">$6.99</div>
-                </div>
-
-                <div class="item">
-                    <img src="/placeholder.svg?height=60&width=60" alt="Chocolate Brownie" class="item-image">
-                    <div class="item-details">
-                        <div class="item-name">Double Chocolate Brownie</div>
-                        <div class="item-quantity">Quantity: 1</div>
-                    </div>
-                    <div class="item-price">$4.99</div>
-                </div>
             </div>
 
             <div class="order-summary">
                 <div class="summary-row">
                     <span class="summary-label">Subtotal</span>
-                    <span class="summary-value">$36.96</span>
+                    <span class="summary-value">Rs. <?= $orderData["subtotal"] ?></span>
                 </div>
                 <div class="summary-row">
                     <span class="summary-label">Delivery Fee</span>
-                    <span class="summary-value">$2.99</span>
-                </div>
-                <div class="summary-row">
-                    <span class="summary-label">Taxes</span>
-                    <span class="summary-value">$3.19</span>
-                </div>
-                <div class="summary-row">
-                    <span class="summary-label">First Order Discount</span>
-                    <span class="summary-value">-$5.00</span>
+                    <span class="summary-value">Rs. 0.00</span>
                 </div>
                 <div class="summary-row total-row">
                     <span class="summary-label">Total</span>
-                    <span class="summary-value">$38.14</span>
+                    <span class="summary-value">Rs. <?= $orderData["subtotal"] ?></span>
                 </div>
             </div>
 
-            <div class="payment-method">
+            <!-- <div class="payment-method">
                 Paid with Card ending **** 1234
-            </div>
+            </div>-->
         </div>
 
-        <!-- Feedback Section -->
-        <div class="feedback-section">
-            <div class="feedback-card">
-                <h3 class="feedback-title">Rate Your Chef</h3>
-                <p class="feedback-subtitle">How was your experience?</p>
-                <div class="star-rating" data-rating="chef">
-                    <svg class="star" viewBox="0 0 24 24">
-                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon>
-                    </svg>
-                    <svg class="star" viewBox="0 0 24 24">
-                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon>
-                    </svg>
-                    <svg class="star" viewBox="0 0 24 24">
-                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon>
-                    </svg>
-                    <svg class="star" viewBox="0 0 24 24">
-                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon>
-                    </svg>
-                    <svg class="star" viewBox="0 0 24 24">
-                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon>
-                    </svg>
-                </div>
-                <textarea class="comment-box" placeholder="Tell us about the food quality..."></textarea>
-            </div>
-
-            <div class="feedback-card">
-                <h3 class="feedback-title">Rate Your Driver</h3>
-                <p class="feedback-subtitle">How was your experience?</p>
-                <div class="star-rating" data-rating="driver">
-                    <svg class="star" viewBox="0 0 24 24">
-                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon>
-                    </svg>
-                    <svg class="star" viewBox="0 0 24 24">
-                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon>
-                    </svg>
-                    <svg class="star" viewBox="0 0 24 24">
-                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon>
-                    </svg>
-                    <svg class="star" viewBox="0 0 24 24">
-                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon>
-                    </svg>
-                    <svg class="star" viewBox="0 0 24 24">
-                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon>
-                    </svg>
-                </div>
-                <textarea class="comment-box" placeholder="Tell us about the delivery experience..."></textarea>
-            </div>
-        </div>
-
-        <!-- Action Buttons -->
         <div class="action-buttons" style="justify-content:center; width:100%;">
-            <a href="../../explore/index.php">
-                <button class="btn btn-primary">Reorder This Meal</button>
+            <a href="history.php">
+                <button class="btn btn-primary">View Order History</button>
             </a>
-            <a href="../../explore/index.php">
+            <a href="../explore/index.php">
                 <button class="btn btn-secondary">Browse More Meals</button>
             </a>
         </div>
 
-        <!-- Extras -->
-        <div class="extras">
-            <div class="loyalty-points">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                </svg>
-                You earned 38 points!
-            </div>
-            <button class="share-btn">Share Receipt</button>
-        </div>
-    </div>
+    </div> 
 
     <script>
         // Star rating functionality

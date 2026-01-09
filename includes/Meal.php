@@ -16,8 +16,12 @@
         }
 
         public function getMealById($id) {
-            $result = $this->conn->runQuery("SELECT * FROM meals WHERE id = ?", [$id]);
-            return $result;
+            try {
+                $result = $this->conn->runQuery("SELECT * FROM meals WHERE id = ?", [$id]);
+                return $result;
+            } catch(Exception $e) {
+                throw new Exception("Error selecting meals: " . $e->getMessage());
+            }
         }
 
         public function getFeaturedMeals() {
@@ -29,6 +33,13 @@
             $query = "SELECT * FROM meals WHERE 1=1";
             $params = [];
 
+            if(isset($filters['search'])) {
+                $query .= " AND (name LIKE ? OR description LIKE ?)";
+                $searchTerm = '%' . $filters['search'] . '%';
+                $params[] = $searchTerm;
+                $params[] = $searchTerm;
+            }
+
             if (isset($filters['is_active'])) {
                 $query .= " AND is_active = ?";
                 $params[] = $filters['is_active'];
@@ -37,6 +48,12 @@
                 $query .= " AND price <= ?";
                 $params[] = $filters['max_price'];
             }
+
+            if (isset($filters['min_price'])) {
+                $query .= " AND price >= ?";
+                $params[] = $filters['min_price'];
+            }
+
             if (isset($filters['category_id'])) {
                 $query .= " AND category_id = ?";
                 $params[] = $filters['category_id'];
@@ -47,8 +64,12 @@
                 $params[] = $filters['cook_id'];
             }
 
+            if(isset($filters['min_rating'])) {
+                $query .= " AND rating_average >= ?";
+                $params[] = $filters['min_rating'];
+            }
 
-            if (isset($filter['sortBy'])) {
+            if (isset($filters['sortBy'])) {
                 if ($filters['sortBy'] == 'price_asc') {
                     $query .= " ORDER BY price ASC";
                 } elseif ($filters['sortBy'] == 'price_desc') {
@@ -60,6 +81,9 @@
                 }
             }
 
+            if(isset($filters["limit"])) {
+                $query .= " LIMIT ".$filters["limit"];
+            }
             $result = $this->conn->runQuery($query, $params);
             return $result;
         }

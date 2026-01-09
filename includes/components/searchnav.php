@@ -4,18 +4,7 @@
 
 <script src="/homeplate/assets/js/utils.js"></script>
 <style>
-        .cart-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            right: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 500;
-            display: none;
-        }
+
 
         .active {
             display: flex;
@@ -31,13 +20,15 @@
                     <option value="">Deliver now</option>
                     <option value="">Schedule later</option>
                 </select>
-
-                <input type="text" class="search-input" placeholder="Enter your delivery location"
+                <form action="">
+                <input type="text" class="search-input" placeholder="Search meals" name="search"
                 value="<?php 
-                    if(isset($_GET["location"])) {
-                        echo $_GET["location"];
+                    if(isset($_GET["search"])) {
+                        echo $_GET["search"];
                     }
                 ?>">
+                </form>
+                
             </div>
             <div class="navbar-button-section">
                 <div style="position:relative;">
@@ -61,6 +52,9 @@
                     }
                 ?>
             </div>
+            <?php
+        include 'nav-popup.php';
+    ?>
         </div>
         <script>
                 function toggleCartPopup() {
@@ -83,7 +77,5 @@
                 }
             })
         </script>
-        <?php
-        include 'nav-popup.php';
-    ?>
+       
         

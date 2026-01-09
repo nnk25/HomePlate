@@ -2,7 +2,7 @@
 
   <script src="/homeplate/assets/js/utils.js"></script>
 
-  <div class="navbar">
+  <div class="navbar" style="positon:fixed;top:0;">
             <div class="navbar-logo-section"><a href="/homeplate"><img class="navbar-logo" src="/homeplate/assets/img/logo.png" alt="logo"/></a></div>
             <div class="navbar-button-section">
                 <?php

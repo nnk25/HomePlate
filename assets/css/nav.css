@@ -1,5 +1,7 @@
 
 .navbar {
+    position: sticky; 
+    top:0;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -95,9 +97,10 @@
     gap:20px;
     color: white;
     position: absolute;
-    top:250;
+    top: 450;
     right: 0;
     background: black;
+    margin-top: 300px;
     margin-right: 10px;
     z-index: 40;
     width: 200px;

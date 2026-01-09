@@ -6,6 +6,7 @@
     --grey: #ECE6F0;
 }
 
-body {
+html, body {
     font-family: 'Poppins';
+    height: 100vh;
 }

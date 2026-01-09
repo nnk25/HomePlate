@@ -7,13 +7,13 @@
     <link rel="stylesheet" href="view-deliveries.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
-    <?php
-                include "../../includes/components/navbar.php";
-                ?>
+  
 
 </head>
 <body>
-    
+<?php
+                include "../../includes/components/navbar.php";
+                ?>
     <div style="display: flex;">
     <?php include '../../includes/components/driver_sidebar.php'; ?>
     <div class="main-container">
