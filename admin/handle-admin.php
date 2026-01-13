@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once __DIR__ . '/../includes/Auth.php';
@@ -28,6 +29,38 @@ if ($action) {
   try {
     $admin = new Admin();
     switch ($action) {
+      case 'create_admin':{
+          $email = trim($_POST['email'] ?? '');
+          $phone = trim($_POST['phone'] ?? '');
+          $password = trim($_POST['password'] ?? '');
+          $confirm = trim($_POST['confirm'] ?? '');
+
+          if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Please enter a valid email address.';
+          }
+          if ($password === '' || strlen($password) < 6) {
+            $errors[] = 'Password must be at least 6 characters.';
+          }
+          if ($password !== $confirm) {
+            $errors[] = 'Password confirmation does not match.';
+          }
+
+          if ($errors) {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'errors' => $errors]);
+            exit;
+          }
+
+          try {
+            $admin = new Admin();
+            $admin->createAdminProfile($email, $password, $phone);
+            echo json_encode(['ok' => true]);
+          } catch (Throwable $e) {
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'errors' => [$e->getMessage()]]);
+          }
+          break;
+        }
       case 'edit_admin': {
         $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
         $email = isset($_POST['email']) ? trim($_POST['email']) : '';
@@ -87,34 +120,6 @@ if ($action) {
   exit;
 }
 
-// 2) Default: treat as create admin request when no action is provided
-$email = trim($_POST['email'] ?? '');
-$phone = trim($_POST['phone'] ?? '');
-$password = trim($_POST['password'] ?? '');
-$confirm = trim($_POST['confirm'] ?? '');
 
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-  $errors[] = 'Please enter a valid email address.';
-}
-if ($password === '' || strlen($password) < 6) {
-  $errors[] = 'Password must be at least 6 characters.';
-}
-if ($password !== $confirm) {
-  $errors[] = 'Password confirmation does not match.';
-}
 
-if ($errors) {
-  http_response_code(400);
-  echo json_encode(['ok' => false, 'errors' => $errors]);
-  exit;
-}
-
-try {
-  $admin = new Admin();
-  $admin->createAdminProfile($email, $password, $phone ?: null);
-  echo json_encode(['ok' => true]);
-} catch (Throwable $e) {
-  http_response_code(500);
-  echo json_encode(['ok' => false, 'errors' => [$e->getMessage()]]);
-}
 ?>
