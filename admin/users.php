@@ -236,13 +236,14 @@
              <div id="admin" class="tab-content">
                 <div class="table-controls">
                     <input type="text" class="search-box" placeholder="Search admins...">
-                    <button class="btn-primary" id="btn-add-admin" type="button">Add Admin</button>
+                    <button class="btn-primary" id="btn-add-admin" type="button" onclick="showModal('addAdminModal')">Add Admin</button>
                 </div>
 
                 <table class="data-table">
                     <thead>
                         <tr>
                             <th>ID</th>
+                            <th>Name</th>
                             <th>Email</th>
                             <th>Phone</th>
                             <th>Actions</th>
@@ -273,12 +274,13 @@
 
                                       echo "<tr>
                                             <td>{$row['id']}</td>
+                                            <td>{$row['username']}</td>
                                             <td>{$row['email']}</td>
                                             <td>{$row['phone']}</td>
                                             <td>
                                                 <div class='action-buttons'>
                                                     <button class='btn-action btn-edit' data-id='{$row['id']}'>Edit</button>
-                                                    <button class='btn-action btn-delete' data-id='{$row['id']}'>Delete</button>
+                                                    <button class='btn-action btn-delete' data-id='{$row['id']}' onclick='deleteAdmin({$row['id']})'>Delete</button>
                                                     <button class='btn-action btn-secondary' data-id='{$row['id']}'>Change Password</button>
                                                 </div>
                                             </td>
@@ -297,6 +299,40 @@
             </div>
 
         </main>
+    </div>
+
+    <div class="modal" id="addAdminModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add Admin</h2>
+            </div>
+            <form id="adminForm">
+                <div class="form-group">
+                    <label class="form-label">Admin Name</label>
+                    <input id="admin-name" type="text" class="form-input" name="name" placeholder="Enter admin name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone number</label>
+                    <input id="admin-phone" type="text" class="form-input" name="phone" placeholder="Enter phone number" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input id="admin-email" type="text" class="form-input" name="email" placeholder="Enter email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input id="admin-password" type="password" class="form-input" name="password" placeholder="Enter password" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input id="admin-confirm-password" type="password" class="form-input" name="confirm_password" placeholder="Confirm password" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" data-close="edit" onclick="closeModal('addAdminModal')">Cancel</button>
+                    <button type="submit" class="btn-primary" onclick="createAdmin()">Add</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <script>

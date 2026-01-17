@@ -9,7 +9,7 @@ class Admin {
         $this->conn = new Database();
     }
 
-    public function createAdminProfile($email, $password, $phone = null){ 
+    public function createAdminProfile($email, $password, $phone){ 
         $user = new User($this->conn);
         $auth = new Auth();
 
@@ -26,7 +26,7 @@ class Admin {
 
             $userId = $this->conn->lastInsertId();
             $user->setPassword($userId, $password);
-            return $auth->validateLogin($email, $password);
+            return true;
         } catch(Exception $e) {
             throw new Error("Error creating account: " . $e->getMessage());
         }
