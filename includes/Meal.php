@@ -33,43 +33,48 @@
             $query = "SELECT * FROM meals WHERE 1=1";
             $params = [];
 
-            if(isset($filters['search'])) {
+            if(!empty($filters['search'])) {
                 $query .= " AND (name LIKE ? OR description LIKE ?)";
                 $searchTerm = '%' . $filters['search'] . '%';
                 $params[] = $searchTerm;
                 $params[] = $searchTerm;
             }
 
-            if (isset($filters['is_active'])) {
+            if (!empty($filters['is_active'])) {
                 $query .= " AND is_active = ?";
                 $params[] = $filters['is_active'];
             }
-            if (isset($filters['max_price'])) {
+            if (!empty($filters['max_price'])) {
                 $query .= " AND price <= ?";
                 $params[] = $filters['max_price'];
             }
 
-            if (isset($filters['min_price'])) {
+            if (!empty($filters['min_price'])) {
                 $query .= " AND price >= ?";
                 $params[] = $filters['min_price'];
             }
 
-            if (isset($filters['category_id'])) {
+            if (!empty($filters['category_id'])) {
                 $query .= " AND category_id = ?";
                 $params[] = $filters['category_id'];
             }
 
-            if (isset($filters['cook_id'])) {
+            if (!empty($filters['cook_id'])) {
                 $query .= " AND cook_id = ?";
                 $params[] = $filters['cook_id'];
             }
 
-            if(isset($filters['min_rating'])) {
+            if(!empty($filters['min_rating'])) {
                 $query .= " AND rating_average >= ?";
                 $params[] = $filters['min_rating'];
             }
 
-            if (isset($filters['sortBy'])) {
+            if(!empty($filters['max_prep_time'])) {
+                $query .= " AND prep_time <= ?";
+                $params[] = $filters['max_prep_time'];
+            }
+
+            if (!empty($filters['sortBy'])) {
                 if ($filters['sortBy'] == 'price_asc') {
                     $query .= " ORDER BY price ASC";
                 } elseif ($filters['sortBy'] == 'price_desc') {
@@ -81,7 +86,7 @@
                 }
             }
 
-            if(isset($filters["limit"])) {
+            if(!empty($filters["limit"])) {
                 $query .= " LIMIT ".$filters["limit"];
             }
             $result = $this->conn->runQuery($query, $params);
