@@ -1,4 +1,6 @@
 
+
+
 .navbar {
     position: sticky; 
     top:0;
@@ -13,6 +15,7 @@
     right: 0;
     z-index: 100;
 }
+
 
 .navbar-logo-section {
     display: flex;
@@ -29,6 +32,7 @@
     gap: 1rem;
     align-items: center;
     justify-content: center;
+    position: relative;
 }
 
 .navbar-btn {
@@ -97,10 +101,9 @@
     gap:20px;
     color: white;
     position: absolute;
-    top: 450;
     right: 0;
+    top: 70px;
     background: black;
-    margin-top: 300px;
     margin-right: 10px;
     z-index: 40;
     width: 200px;
