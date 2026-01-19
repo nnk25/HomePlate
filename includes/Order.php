@@ -15,6 +15,21 @@
             }
         }
 
+
+        public function getAllOrders() {
+            try {
+                return $this->conn->runQuery("SELECT orders.*, 
+                customer_profiles.first_name AS customer_name, 
+                cook_profiles.first_name AS cook_name, 
+                delivery_profiles.first_name AS delivery_agent_name FROM orders 
+                INNER JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id 
+                INNER JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id 
+                INNER JOIN delivery_profiles ON orders.delivery_agent_id = delivery_profiles.user_id", []);
+            } catch(Exception $e) {
+                return ["success" => false, "message" => "Error fetching orders: " . $e->getMessage()];
+            }
+        }
+
         public function getOrdersByChefId($chefId) {
             try {
                 return $this->conn->runQuery("SELECT * FROM orders WHERE cook_id = :chef_id", ['chef_id' => $chefId]);
