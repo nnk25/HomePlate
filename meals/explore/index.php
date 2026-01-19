@@ -7,10 +7,10 @@
     <link rel="stylesheet" href="../../assets/css/vars.css">
     <!--<link rel="stylesheet" href="../assets/css/styles3.css">-->
     <link rel="stylesheet" href="../../assets/css/browse-meals.css">
+    <link rel="stylesheet" href="../../assets/css/customer/filter-panel.css">
+
     <style>
-        body {
-            height: 100vh;
-        }
+      
         
         .cart-overlay {
             position: fixed;
@@ -24,13 +24,13 @@
             z-index: 1;
             display: none;
         }
+
     </style>
 </head>
 <body>
 
     <div class="cart-overlay" onclick="toggleCartPopup()"></div>
-    <?php include '../../includes/components/searchnav.php' ?>
-    
+        <?php include '../../includes/components/searchnav.php' ?>
 
     <div class="meal-browse-body">
    
@@ -69,6 +69,10 @@
             <div class="delivery-filter">
                 <button type="button" class="delivery">Delivery</button>
                 <button type="button" class="pickup">Pick up</button>
+                <button class="pickup filter-trigger" onclick="showFilterPanel(this)">
+                    <img src="/homeplate/assets/img/filter-icon.png" alt="">
+                    Filter
+                </button>
             </div>
         </div>
         <div class="notice-board">
@@ -100,9 +104,10 @@
                         require_once '../../includes/Users/Chef.php';   
 
                         $filters["is_active"] = 1;
-                        $filters["min_price"] = $_GET["minPrice"] ?? 0;
-                        $filters["max_price"] = $_GET["maxPrice"] ?? 10000000000;
-                        $filters["min_rating"] = $_GET["minRating"] ?? 0;
+                        $filters["min_price"] = $_GET["minPrice"] ?? null;
+                        $filters["max_price"] = $_GET["maxPrice"] ?? null;
+                        $filters["min_rating"] = $_GET["minRating"] ?? null;
+                        $filters["max_prep_time"] = $_GET["maxPrepTime"] ?? null;
                         $filters["sortBy"] = "popularity";
                         $filters["search"] = $_GET["search"] ?? "";
                         // $filters["maxDeliveryTime"] = $_GET["maxDeliveryTime"] ?? PHP_INT_MAX;
@@ -110,8 +115,8 @@
                         $chefObj = new Chef();
                         $meals = $mealObj->getMealsByFilter($filters);
                         // print_r($filters);
-                        if(!$meals["success"]) {
-                            echo "<p> Error getting meals.</p>"; return;
+                        if(!$meals["rowCount"]) {
+                            echo "<p> No meals.</p>"; return;
                         }
                         $meals = $meals["data"];
                         foreach($meals as $meal) {
@@ -135,10 +140,12 @@
                                             </div>
                                             <div class="meal-title-price">Rs. '.$meal["price"].'</div>
                                             <div class="chef-profile-addmeal">
+                                            <a style="text-decoration: none;" href="../../kitchen/profile.php?chef_id='.$chef["user_id"].'">
                                             <div class="chef-profile">
                                             <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chefs profle image"></div>
                                             <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">'.$chef["business_name"].'</h6></div>
                                             </div>
+                                            </a>
                                             <div class="add-meal">
                                                 <button type="button" onclick="addToCartBtn('.$meal["id"].')" class="add-meal-button"><img src="../../assets/images/icons/cart.png" class="add-cart-img"/></button>
                                             </div>

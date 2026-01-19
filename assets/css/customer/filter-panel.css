@@ -1,0 +1,221 @@
+:root {
+    --primary-color: #3BB44A;
+    --primary-hover: #2e8e3a;
+    --text-color: #333;
+    --light-gray: #f8f9fa;
+    --border-color: #e9ecef;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.filter-sidebar {
+    width: 300px;
+    background: white;
+    position: fixed;
+    left: -300px;
+    height: 100vh;
+    padding: 10px 2rem;
+    box-shadow: var(--shadow);
+    overflow-y: auto;
+    z-index: 1000;
+    transition: left 1s ease;
+    box-sizing: border-box;
+}
+
+.filter-trigger {
+    background: white;
+    padding: 15px; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 10px;
+    transition: background-color 0.5s;
+    user-select: none;
+    transition: left 1s ease;
+}
+
+.filter-trigger img {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+}
+
+.collapse-filter-panel-btn {
+    position: fixed;
+    z-index: 400;
+    top: 50%;
+    left: -100px;
+    border: 1px solid grey;
+    border-radius: 100%;
+    padding: 8px;
+    height: 40px;
+    width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: left 1s ease;
+    cursor: pointer;
+}
+
+
+.filter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: .4rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+}
+
+.filter-header h2 {
+    font-size: 1.25rem;
+    margin: 0;
+    color: var(--text-color);
+}
+
+.clear-filters {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.clear-filters:hover {
+    text-decoration: underline;
+}
+
+.filter-section {
+    margin-bottom: 1.5rem;
+}
+
+.filter-section h3 {
+    font-size: 1rem;
+    margin-bottom: 1.25rem;
+    color: #555;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Price Range Styling */
+.price-inputs {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.price-input-wrapper {
+    flex: 1;
+}
+
+.price-input-wrapper label {
+    display: block;
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 0.25rem;
+}
+
+.price-input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.price-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+/* Checkbox Styling */
+.checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    color: var(--text-color);
+}
+
+.checkbox-item input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary-color);
+    cursor: pointer;
+}
+
+.count {
+    margin-left: auto;
+    color: #999;
+    font-size: 0.85rem;
+}
+
+/* Rating Stars */
+.rating-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+}
+
+.stars {
+    color: #ffc107;
+    font-size: 1.1rem;
+}
+
+/* Apply Button */
+.apply-filters {
+    width: 100%;
+    padding: 1rem;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: background 0.3s ease;
+}
+
+.apply-filters:hover {
+    background: var(--primary-hover);
+}
+
+/* Distance Slider */
+.distance-slider {
+    width: 100%;
+    height: 6px;
+    background: var(--border-color);
+    border-radius: 3px;
+    appearance: none;
+    outline: none;
+    accent-color: var(--primary-color);
+    margin: 1rem 0;
+}
+
+.distance-value {
+    text-align: center;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+/* Mobile responsive toggle (optional implementation) */
+@media (max-width: 768px) {
+    .filter-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .filter-sidebar.active {
+        transform: translateX(0);
+    }
+}
