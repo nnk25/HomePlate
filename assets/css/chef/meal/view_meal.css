@@ -92,6 +92,7 @@
     flex-direction: row;
     margin-top: 5px;
     gap: 10px;
+    position: relative;
 }
 
 .days{
@@ -103,6 +104,35 @@
 .day{
     opacity: 0.8;
 
+}
+
+.aditional-data{
+    display: flex;
+    flex-direction: column;
+}
+
+.offer{
+    padding: 20px;
+    border-radius: 10px;
+    background-color: #3bb44a;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.address-delivery-fee{
+    display: flex;
+    justify-content: space-around;
+    gap: 30px;
+    position: absolute;
+    right: 200px;
+    top: 0;
+    padding: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+}
+
+.address{
+    font-weight: 400;
 }
 
 .overall-rating{

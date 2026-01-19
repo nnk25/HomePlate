@@ -14,7 +14,7 @@
         <nav>
             <ul class="nav-menu">
                 <li class="nav-item">
-                    <a href="chef_dashboard.php" class="<?php echo ($current_page == 'chef_dashboard.php') ? 'active' : ''; ?>">
+                    <a href="dashboard.php" class="<?php echo ($current_page == 'chef_dashboard.php') ? 'active' : ''; ?>">
                         Dashboard
                     </a>
                 </li>

@@ -197,7 +197,7 @@
     }
 
     function updateOrderButtonHref(quantity) {
-        const orderButton = document.getElementById("orderButton");
+        const orderButton = document.getElementById("orderButton"); 
 
         const url = new URL(orderButton.href, window.location.origin);
 

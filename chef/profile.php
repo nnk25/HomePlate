@@ -44,12 +44,12 @@
             </div>
             <div class="profile-details">
                 <div class="username"><?php echo htmlspecialchars($chefData['data'][0]['business_name'])?></div>
-                <div class="location">Colombo 6</div>
+                <div class="location"><?php echo htmlspecialchars($chefData['data'][0]['kitchen_address'])?></div>
                 <div class="edit-button">
                     <button id="edit-profile-button" class="profile-button">Edit</button>
                 </div>
                 <div class="ratings">
-                    Rating <div class="rate"><span>4.3 ⭐</span></div>
+                    Rating <div class="rate"><span><?php echo htmlspecialchars($chefData['data'][0]['rating_average'])?> ⭐</span></div>
                 </div>
                 <div class="bio-section">
                     <span class="bio"><?php echo htmlspecialchars($chefData['data'][0]['bio'])?></span>

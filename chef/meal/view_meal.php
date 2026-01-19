@@ -12,24 +12,11 @@
         <div class="profile-info">
             <img class="profile-image" src="../../uploads/meal_images/profile-image.jpg" alt="profile image">
             <div class="username">Chef. Johna</div>
-            <div class="social-media">
-                <div class="social-media-link">
-                    <img class="social-media-icon" src="../../assets/images/icons/whatsapp.png" alt="WhatsApp">
-                    <div class="social-media-username">+94 771234567</div>
-                </div>
-                <div class="social-media-link">
-                    <img class="social-media-icon" src="../../assets/images/icons/youtube.png" alt="YouTube">
-                    <div class="social-media-username">c_john</div>
-                </div>
-                <div class="social-media-link">
-                    <img class="social-media-icon" src="../../assets/images/icons/instagram.png" alt="instagram">
-                    <div class="social-media-username">cc_john</div>
-                </div>
-                <div class="social-media-link">
-                    <img class="social-media-icon" src="../../assets/images/icons/facebook.png" alt="facebook">
-                    <div class="social-media-username">John Martin</div>
-                </div>
+            <div class="total-orders">
+                <span class="total-orders">Total Orders</span>
+                <span class="total">38</span>
             </div>
+            div.net
         </div>
         <div class="meal-info">
             <img class="meal-image" src="../../uploads/meals/Grilled-Chicken.jpg" alt="meal image">
@@ -43,18 +30,23 @@
                     <div class="day">Thu</div>
                     <div class="day">Fri</div>
                 </div>
+                <div class="aditional-data">
+                    <div class="address-delivery-fee">
+                        <div class="address">171, Mahanama Junction, Galle Road, Panadura</div>
+                        <div class="delivery-fee">Rs. 99 Delivery fee</div>
+                    </div>
+                    <!-- <div class="offers">
+                        <div class="offer">
+                            Save 40% every meal up to Rs. 1000
+                        </div>
+                    </div> -->
+                </div>
             </div>
+            <div class="available-time">8.30 AM to 2.00 PM</div>
             <div class="ratings">
                 <div class="overall-rating rating-oneline">
                     <div class="overall-rating">Rating</div>
                     <div class="overall-rating">4.3 ⭐</div>
-                </div>
-                <div class="rating">
-                    <div class="rating-bar">5</div>
-                    <div class="rating-bar">12</div>
-                    <div class="rating-bar">4</div>
-                    <div class="rating-bar">2</div>
-                    <div class="rating-bar">3</div>
                 </div>
             </div>
             <div class="review-title">Reviews</div>

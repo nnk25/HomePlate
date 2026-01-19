@@ -14,7 +14,7 @@
                 <img class="customer-profile-image" src="" alt="dp">
                 <span class="customer-username">Shenal Fernando</span>
             </div>
-            <div class="order-items">
+            <div class="order-items"> 
                 <div class="order-item">
                     <div class="item-image">
                         <img class="item-image" src="" alt="order-item">

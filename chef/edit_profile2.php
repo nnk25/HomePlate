@@ -37,11 +37,11 @@
             <div class="edit-profile-details">
                 <div class="edit-profile-detail edit-kitchen-name">
                     <label for="kitchen_name">Kitchen Name</label>
-                    <input class="edit-input-box" name="kitchen_name" id="kitchen_name" type="text" placeholder="<?php echo htmlspecialchars($chefData['data'][0]['business_name'])?>">
+                    <input class="edit-input-box" name="kitchen_name" id="kitchen_name" type="text" value="<?php echo htmlspecialchars($chefData['data'][0]['business_name'])?>">
                 </div>
                 <div class="edit-profile-detail edit-bio">
                     <label for="bio">Bio</label>
-                    <textarea class="edit-input-box" name="bio" rows="10" cols="30" id="bio" placeholder="<?php echo htmlspecialchars($chefData['data'][0]['bio']) ?>"></textarea>
+                    <textarea class="edit-input-box" name="bio" rows="10" cols="30" id="bio" ><?php echo htmlspecialchars($chefData['data'][0]['bio']) ?></textarea>
                 </div>
             </div>
             <button class="submit-button" id="save-changes" class="button" type="submit">Save Changes</button>
