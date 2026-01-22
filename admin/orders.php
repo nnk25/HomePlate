@@ -116,7 +116,7 @@
                                                         <td>{$row['created_at']}</td>
                                                         <td>
                                                             <div class='action-buttons'>
-                                                                <button class='btn btn-secondary' onclick= 'viewOrderDetails('ORD-001')'>View Details</button>git
+                                                                <button class='btn btn-secondary' onclick= 'viewOrderDetails('ORD-001')'>View Details</button>
                                                                 <button class='btn btn-danger'>Cancel</button>
                                                             </div>
                                                         </td>
