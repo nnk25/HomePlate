@@ -67,125 +67,43 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Dummy Data Row 1 -->
-                        <tr>
-                            <td>1</td>
-                            <td><img src="../assets/img/avatar.png" alt="Profile" class="profile-img"></td>
-                            <td>John Smith</td>
-                            <td>555-1234</td>
-                            <td><span class="status-badge status-online">Online</span></td>
-                            <td>145</td>
-                            <td><span class="rating">⭐ 4.85</span></td>
-                            <td>$523.50</td>
-                            <td>2024-01-15 10:30:00</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-edit" onclick="openEditModal(1)">Edit</button>
-                                    <button class="btn btn-delete" onclick="openDeleteModal(1)">Delete</button>
-                                    <button class="btn btn-toggle" onclick="openToggleModal(1)">Toggle</button>
-                                </div>
-                            </td>
-                        </tr>
+                        <?php 
+                            include_once __DIR__ . '/../config.php';
+                            include_once __DIR__ . '/../includes/Users/driver.php';
 
-                        <!-- Dummy Data Row 2 -->
-                        <tr>
-                            <td>2</td>
-                            <td><img src="../assets/img/avatar.png" alt="Profile" class="profile-img"></td>
-                            <td>Sarah Johnson</td>
-                            <td>555-5678</td>
-                            <td><span class="status-badge status-online">Online</span></td>
-                            <td>203</td>
-                            <td><span class="rating">⭐ 4.92</span></td>
-                            <td>$789.25</td>
-                            <td>2024-01-10 09:15:00</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-edit" onclick="openEditModal(2)">Edit</button>
-                                    <button class="btn btn-delete" onclick="openDeleteModal(2)">Delete</button>
-                                    <button class="btn btn-toggle" onclick="openToggleModal(2)">Toggle</button>
-                                </div>
-                            </td>
-                        </tr>
+                            $driver = new Driver();
+                            $result = $driver->getAllDrivers();
 
-                        <!-- Dummy Data Row 3 -->
-                        <tr>
-                            <td>3</td>
-                            <td><img src="../assets/img/avatar.png" alt="Profile" class="profile-img"></td>
-                            <td>Michael Brown</td>
-                            <td>555-9012</td>
-                            <td><span class="status-badge status-offline">Offline</span></td>
-                            <td>87</td>
-                            <td><span class="rating">⭐ 4.65</span></td>
-                            <td>$342.00</td>
-                            <td>2024-02-01 14:20:00</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-edit" onclick="openEditModal(3)">Edit</button>
-                                    <button class="btn btn-delete" onclick="openDeleteModal(3)">Delete</button>
-                                    <button class="btn btn-toggle" onclick="openToggleModal(3)">Toggle</button>
-                                </div>
-                            </td>
-                        </tr>
+                            if($result['success']){
+                                foreach($result['data'] as $row){
 
-                        <!-- Dummy Data Row 4 -->
-                        <tr>
-                            <td>4</td>
-                            <td><img src="../assets/img/avatar.png" alt="Profile" class="profile-img"></td>
-                            <td>Emily Davis</td>
-                            <td>555-3456</td>
-                            <td><span class="status-badge status-online">Online</span></td>
-                            <td>298</td>
-                            <td><span class="rating">⭐ 4.98</span></td>
-                            <td>$1,245.75</td>
-                            <td>2023-12-05 08:00:00</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-edit" onclick="openEditModal(4)">Edit</button>
-                                    <button class="btn btn-delete" onclick="openDeleteModal(4)">Delete</button>
-                                    <button class="btn btn-toggle" onclick="openToggleModal(4)">Toggle</button>
-                                </div>
-                            </td>
-                        </tr>
+                                    if($row['is_online'] == 1) {
+                                        $statusBadge = 'status-badge status-online';
+                                    } else {
+                                        $statusBadge = 'status-badge status-offline';
+                                    }
+                                    echo "<tr>
+                                                <td>{$row['id']}</td>
+                                                <td><img src='../assets/img/avatar.png' alt='Profile' class='profile-img'></td>
+                                                <td>{$row['first_name']}</td>
+                                                <td>{$row['phone']}</td>
+                                                <td><span class='$statusBadge'>Online</span></td>
+                                                <td>{$row['total_deliveries']}</td>
+                                                <td><span class='rating'>⭐ {$row['rating_average']}</span></td>
+                                                <td>{$row['account_balance']}</td>
+                                                <td>{$row['created_at']}</td>
+                                                <td>
+                                                    <div class='action-buttons'>
+                                                        <button class='btn btn-edit' onclick='openEditModal(1)'>Edit</button>
+                                                        <button class='btn btn-delete' onclick='openDeleteModal(1)'>Delete</button>
+                                                    </div>
+                                                </td>
+                                        </tr>";
+                                }
+                            }
 
-                        <!-- Dummy Data Row 5 -->
-                        <tr>
-                            <td>5</td>
-                            <td><img src="../assets/img/avatar.png" alt="Profile" class="profile-img"></td>
-                            <td>David Wilson</td>
-                            <td>555-7890</td>
-                            <td><span class="status-badge status-offline">Offline</span></td>
-                            <td>56</td>
-                            <td><span class="rating">⭐ 4.50</span></td>
-                            <td>$198.50</td>
-                            <td>2024-02-10 16:45:00</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-edit" onclick="openEditModal(5)">Edit</button>
-                                    <button class="btn btn-delete" onclick="openDeleteModal(5)">Delete</button>
-                                    <button class="btn btn-toggle" onclick="openToggleModal(5)">Toggle</button>
-                                </div>
-                            </td>
-                        </tr>
 
-                        <!-- Dummy Data Row 6 -->
-                        <tr>
-                            <td>6</td>
-                            <td><img src="../assets/img/avatar.png" alt="Profile" class="profile-img"></td>
-                            <td>Jessica Martinez</td>
-                            <td>555-2468</td>
-                            <td><span class="status-badge status-online">Online</span></td>
-                            <td>174</td>
-                            <td><span class="rating">⭐ 4.78</span></td>
-                            <td>$645.30</td>
-                            <td>2024-01-20 11:30:00</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-edit" onclick="openEditModal(6)">Edit</button>
-                                    <button class="btn btn-delete" onclick="openDeleteModal(6)">Delete</button>
-                                    <button class="btn btn-toggle" onclick="openToggleModal(6)">Toggle</button>
-                                </div>
-                            </td>
-                        </tr>
+                        ?>   
                     </tbody>
                 </table>
             </div>
@@ -287,7 +205,7 @@
         </div>
     </div>
 
-    <!-- Toggle Status Modal -->
+   <!--   Toggle Status Modal 
     <div class="modal" id="toggleModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -303,7 +221,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> -->
 
     <script>
         // Open Add Modal

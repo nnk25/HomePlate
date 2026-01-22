@@ -24,4 +24,10 @@ class Driver {
             'license_plate' => $vehicleData['license_plate']
         ]);
     }
+
+    public function getAllDrivers() {
+       
+        $result = $this->conn->runQuery( "SELECT * FROM delivery_profiles INNER JOIN users ON delivery_profiles.user_id = users.id", []);
+        return $result;
+    }
 }

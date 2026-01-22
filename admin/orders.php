@@ -82,158 +82,51 @@
                             <th>Type</th>
                             <th>Payment Method</th>
                             <th>Payment Status</th>
-                            <th>Order Status</th>
                             <th>Total Amount</th>
                             <th>Created At</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>#ORD-001</td>
-                            <td>John Smith</td>
-                            <td>Maria's Kitchen</td>
-                            <td>Mike Johnson</td>
-                            <td>One-time</td>
-                            <td>Credit Card</td>
-                            <td><span class="status-badge payment-paid">Paid</span></td>
-                            <td>
-                                <select class="status-dropdown">
-                                    <option value="pending">Pending</option>
-                                    <option value="confirmed">Confirmed</option>
-                                    <option value="preparing" selected>Preparing</option>
-                                    <option value="ready">Ready</option>
-                                    <option value="picked-up">Picked Up</option>
-                                    <option value="delivered">Delivered</option>
-                                    <option value="cancelled">Cancelled</option>
-                                </select>
-                            </td>
-                            <td>$45.99</td>
-                            <td>2024-01-15 10:30 AM</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-secondary" onclick="viewOrderDetails('ORD-001')">View Details</button>
-                                    <button class="btn btn-primary">Modify</button>
-                                    <button class="btn btn-danger">Cancel</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>#ORD-002</td>
-                            <td>Sarah Davis</td>
-                            <td>Tony's Grill</td>
-                            <td>Unassigned</td>
-                            <td>Scheduled</td>
-                            <td>PayPal</td>
-                            <td><span class="status-badge payment-paid">Paid</span></td>
-                            <td>
-                                <select class="status-dropdown">
-                                    <option value="pending">Pending</option>
-                                    <option value="confirmed" selected>Confirmed</option>
-                                    <option value="preparing">Preparing</option>
-                                    <option value="ready">Ready</option>
-                                    <option value="picked-up">Picked Up</option>
-                                    <option value="delivered">Delivered</option>
-                                    <option value="cancelled">Cancelled</option>
-                                </select>
-                            </td>
-                            <td>$32.50</td>
-                            <td>2024-01-15 11:45 AM</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-secondary" onclick="viewOrderDetails('ORD-002')">View Details</button>
-                                    <button class="btn btn-primary">Modify</button>
-                                    <button class="btn btn-danger">Cancel</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>#ORD-003</td>
-                            <td>Robert Wilson</td>
-                            <td>Healthy Bites</td>
-                            <td>Lisa Brown</td>
-                            <td>Subscription</td>
-                            <td>Bank Transfer</td>
-                            <td><span class="status-badge payment-unpaid">Unpaid</span></td>
-                            <td>
-                                <select class="status-dropdown">
-                                    <option value="pending" selected>Pending</option>
-                                    <option value="confirmed">Confirmed</option>
-                                    <option value="preparing">Preparing</option>
-                                    <option value="ready">Ready</option>
-                                    <option value="picked-up">Picked Up</option>
-                                    <option value="delivered">Delivered</option>
-                                    <option value="cancelled">Cancelled</option>
-                                </select>
-                            </td>
-                            <td>$28.75</td>
-                            <td>2024-01-15 12:15 PM</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-secondary" onclick="viewOrderDetails('ORD-003')">View Details</button>
-                                    <button class="btn btn-primary">Modify</button>
-                                    <button class="btn btn-danger">Cancel</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>#ORD-004</td>
-                            <td>Emily Johnson</td>
-                            <td>Spice Garden</td>
-                            <td>David Lee</td>
-                            <td>One-time</td>
-                            <td>Credit Card</td>
-                            <td><span class="status-badge payment-paid">Paid</span></td>
-                            <td>
-                                <select class="status-dropdown">
-                                    <option value="pending">Pending</option>
-                                    <option value="confirmed">Confirmed</option>
-                                    <option value="preparing">Preparing</option>
-                                    <option value="ready">Ready</option>
-                                    <option value="picked-up">Picked Up</option>
-                                    <option value="delivered" selected>Delivered</option>
-                                    <option value="cancelled">Cancelled</option>
-                                </select>
-                            </td>
-                            <td>$52.25</td>
-                            <td>2024-01-14 2:30 PM</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-secondary" onclick="viewOrderDetails('ORD-004')">View Details</button>
-                                    <button class="btn btn-primary">Modify</button>
-                                    <button class="btn btn-secondary">Delete</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>#ORD-005</td>
-                            <td>Michael Brown</td>
-                            <td>Pizza Corner</td>
-                            <td>Anna Garcia</td>
-                            <td>One-time</td>
-                            <td>Cash on Delivery</td>
-                            <td><span class="status-badge payment-unpaid">Unpaid</span></td>
-                            <td>
-                                <select class="status-dropdown">
-                                    <option value="pending">Pending</option>
-                                    <option value="confirmed">Confirmed</option>
-                                    <option value="preparing">Preparing</option>
-                                    <option value="ready" selected>Ready</option>
-                                    <option value="picked-up">Picked Up</option>
-                                    <option value="delivered">Delivered</option>
-                                    <option value="cancelled">Cancelled</option>
-                                </select>
-                            </td>
-                            <td>$38.90</td>
-                            <td>2024-01-15 1:00 PM</td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn btn-secondary" onclick="viewOrderDetails('ORD-005')">View Details</button>
-                                    <button class="btn btn-primary">Modify</button>
-                                    <button class="btn btn-danger">Cancel</button>
-                                </div>
-                            </td>
-                        </tr>
+
+                    <?php
+                        require_once __DIR__.'/../config.php'; 
+                        require_once __DIR__.'/../includes/Order.php';
+                            $order = new Order();
+                            $orders = $order->getAllOrders();
+
+                            if($orders['success']){
+                                foreach($orders['data'] as $row){
+
+                                    if($row['is_paid'] == 1) {
+                                        $statusBadge = 'status-badge payment-paid';
+                                    } 
+                                    else {
+                                        $statusBadge = 'status-badge payment-unpaid';
+                                    }
+                                        echo  "  <tr>
+                                                        <td>{$row['order_number']}</td>
+                                                        <td>{$row['customer_name']}</td>
+                                                        <td>{$row['cook_name']}</td>
+                                                        <td>{$row['delivery_agent_name']}</td>
+                                                        <td>{$row['order_type']}</td>
+                                                        <td>{$row['payment_method']}</td>
+                                                        <td><span class='$statusBadge'>Paid</span></td>
+                                                        <td>{$row['total_amount']}</td>
+                                                        <td>{$row['created_at']}</td>
+                                                        <td>
+                                                            <div class='action-buttons'>
+                                                                <button class='btn btn-secondary' onclick= 'viewOrderDetails('ORD-001')'>View Details</button>
+                                                                <button class='btn btn-danger'>Cancel</button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>";
+                                }
+                            }
+
+                    ?>
+                       
+                        
                     </tbody>
                 </table>
 
