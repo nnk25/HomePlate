@@ -22,7 +22,7 @@
             <div class="hero-desc">Discover homemade meals from talented cooks in your neighborhood. 
                 Order authentic home-   cooked food delivered to your door </div>
             <form class="hero-search" method="get" action="meals/explore">
-                <input type="text" class="hero-input" placeholder="Enter your delivery location" name="location">
+                <input type="text" class="hero-input" placeholder="Search by meal, chef or location" name="search">
                 <input type="submit" class="hero-btn" value="Browse Meals"/>
             </form>
         </div>

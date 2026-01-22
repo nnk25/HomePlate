@@ -33,7 +33,7 @@
         </div>
 
         <div class="orders-container" id="ordersContainer">
-        <?php
+            <?php
 require_once '../../includes/Database.php';
 require_once '../../includes/Order.php';
 require_once '../../includes/Meal.php';
@@ -81,7 +81,7 @@ if ($orders['success'] && count($orders['data']) > 0) {
                     $totalPrice += $item['subtotal'];
                     $chefName = $meal['cook_id']; // Assuming `chef_name` is part of the meal details
                     $mealName = $meal['name'];
-                    // $mealImage = $meal['image']; // Assuming `image` is part of the meal details
+                    $mealImage = "../../uploads/meals/default-meal.png"; // Assuming `image` is part of the meal details
                 }
             }
 
@@ -125,17 +125,17 @@ if ($orders['success'] && count($orders['data']) > 0) {
     echo '<p>No orders found.</p>';
 }
 ?>
-            </div>
-
-
         </div>
 
-        <div class="empty-state" id="emptyState" style="display: none;">
-            <div class="empty-icon">📦</div>
-            <h2>No Orders Yet</h2>
-            <p>You haven't placed any orders yet. Start exploring delicious meals!</p>
-            <button class="btn-primary" onclick="window.location.href='browse-meals.html'">Browse Meals</button>
-        </div>
+
+    </div>
+
+    <div class="empty-state" id="emptyState" style="display: none;">
+        <div class="empty-icon">📦</div>
+        <h2>No Orders Yet</h2>
+        <p>You haven't placed any orders yet. Start exploring delicious meals!</p>
+        <button class="btn-primary" onclick="window.location.href='browse-meals.html'">Browse Meals</button>
+    </div>
     </div>
 
     <!-- Order Details Modal -->

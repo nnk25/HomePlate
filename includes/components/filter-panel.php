@@ -27,20 +27,20 @@
             <h3>Sort By</h3>
             <div class="checkbox-group">
                 <label class="checkbox-item">
-                    <input type="radio" name="sortBy" value="30">
+                    <input type="radio" name="sortBy" value="price_asc">
                     Price: Low to High
                 </label>
                 <label class="checkbox-item">
-                    <input type="radio" name="sortBy" value="45">
+                    <input type="radio" name="sortBy" value="price_desc">
                     Price: High to Low
                 </label>
                 <label class="checkbox-item">
-                    <input type="radio" name="sortBy" value="60">
-                    By Rating: High to Low
+                    <input type="radio" name="sortBy" value="popularity">
+                    By Popularity
                 </label>
                 <label class="checkbox-item">
-                    <input type="radio" name="sortBy" value="60">
-                    By Popularity
+                    <input type="radio" name="sortBy" value="newest">
+                    By Newest
                 </label>
             </div>
         </div>

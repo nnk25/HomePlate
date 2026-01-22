@@ -27,7 +27,6 @@
     <title>Chef <?= $chefData["first_name"]." ".$chefData["last_name"] ?> - HomePlate</title>
     <link rel="stylesheet" href="../assets/css/browse-meals.css"/>
     <link rel="stylesheet" href="../assets/css/customer/kitchen.css"/>
-    
 </head>
 <body>
     <?php include '../includes/components/searchnav.php'; ?>
@@ -186,45 +185,13 @@
                         <p class="review-text">Absolutely incredible! The tacos al pastor were authentic and flavorful. Maria's attention to detail and traditional cooking methods really shine through. Will definitely order again!</p>
                     </div>
 
-                    <div class="review-item">
-                        <div class="review-header">
-                            <div>
-                                <div class="reviewer-name">Mike Chen</div>
-                                <div class="stars">
-                                    <span class="star">★</span>
-                                    <span class="star">★</span>
-                                    <span class="star">★</span>
-                                    <span class="star">★</span>
-                                    <span class="star">★</span>
-                                </div>
-                            </div>
-                            <div class="review-date">1 week ago</div>
-                        </div>
-                        <p class="review-text">The mole poblano was outstanding - complex flavors and perfectly balanced. You can taste the love and tradition in every bite. Highly recommend!</p>
-                    </div>
-
-                    <div class="review-item">
-                        <div class="review-header">
-                            <div>
-                                <div class="reviewer-name">Lisa Rodriguez</div>
-                                <div class="stars">
-                                    <span class="star">★</span>
-                                    <span class="star">★</span>
-                                    <span class="star">★</span>
-                                    <span class="star">★</span>
-                                    <span class="star">★</span>
-                                </div>
-                            </div>
-                            <div class="review-date">2 weeks ago</div>
-                        </div>
-                        <p class="review-text">Fresh, authentic, and delicious! The ceviche was perfectly prepared and the enchiladas verdes reminded me of my grandmother's cooking. Five stars!</p>
-                    </div>
                 </div>
             </div>
             
             <a href="#top"  class="scroll-to-top"><img height="30" width="30" src="../assets/images/icons/up-arrow.png"/></a>
          
     </div>
+    <?php include '../includes/components/meal-modal.php'; ?>
 
     <script>
         // Filter tabs functionality
