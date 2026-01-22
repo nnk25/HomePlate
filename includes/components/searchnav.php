@@ -19,7 +19,7 @@
             <option value="">Schedule later</option>
         </select>
         <form action="/homeplate/meals/explore/index.php">
-            <input type="text" class="search-input" placeholder="Search meals" name="search" value="<?php 
+            <input type="text" class="search-input" placeholder="Search by meal, chef or location" name="search" value="<?php 
                     if(isset($_GET["search"])) {
                         echo $_GET["search"];
                     }

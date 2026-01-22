@@ -13,6 +13,8 @@
             return $result;
         }
 
+        
+
         public function getChefById($id) {
             $result = $this->conn->runQuery("SELECT * FROM cook_profiles WHERE user_id = ?", [$id]);
             return $result;

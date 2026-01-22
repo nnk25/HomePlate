@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,34 +9,33 @@
     <!--<link rel="stylesheet" href="../assets/css/styles3.css">-->
     <link rel="stylesheet" href="../../assets/css/browse-meals.css">
     <link rel="stylesheet" href="../../assets/css/customer/filter-panel.css">
-
+    <script src="../../assets/js/customer-cart.js"></script>
     <style>
-      
-        
-        .cart-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            min-width: 100%;
-            min-height: 100%;
-            background: black;
-            opacity: 0.7;
-            z-index: 1;
-            display: none;
-        }
-
+    .cart-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        min-width: 100%;
+        min-height: 100%;
+        background: black;
+        opacity: 0.7;
+        z-index: 1;
+        display: none;
+    }
     </style>
 </head>
+
 <body>
 
     <div class="cart-overlay" onclick="toggleCartPopup()"></div>
-        <?php include '../../includes/components/searchnav.php' ?>
+    <?php include '../../includes/components/searchnav.php' ?>
 
     <div class="meal-browse-body">
-   
+
         <div class="meal-categories">
-            <div class="navigate"><img src="../../assets/img/Customer/index page/arrow-back.png" alt="navigate-left" class="navigate-icon"></div>
+            <div class="navigate"><img src="../../assets/img/Customer/index page/arrow-back.png" alt="navigate-left"
+                    class="navigate-icon"></div>
             <div class="category">
                 <?php
                     require_once '../../includes/Category.php';
@@ -48,77 +48,93 @@
                     $categories = $categories["data"];
                         foreach ($categories as $cat) {
                             echo '<div class="meal-category">
+                                <a href="index.php?category='.$cat['id'].'" style="text-decoration: none; color: inherit;">
                                     <div class="meal-icon">
                                         <img src="../../uploads/categories/'.$cat['image'].'" alt="" class="meal-icon-icon">
                                     </div>
                                     <div class="category-name">
                                         <p class="category-name--">'.$cat['name'].'</p>
                                     </div>
+                                </a>
                                 </div>';
                         }
                     }
                 ?>
             </div>
-            <div class="navigate"><img src="../../assets/img/Customer/index page/forward-arrow.png" alt="navigate-right" class="navigate-icon"></div>
+            <div class="navigate"><img src="../../assets/img/Customer/index page/forward-arrow.png" alt="navigate-right"
+                    class="navigate-icon"></div>
         </div>
-        
+
         <?php include '../../includes/components/filter-panel.php'; ?>
         <div class="meal-card-body">
-        
-        <div class="filters">
-            <div class="delivery-filter">
-                <button type="button" class="delivery">Delivery</button>
-                <button type="button" class="pickup">Pick up</button>
-                <button class="pickup filter-trigger" onclick="showFilterPanel(this)">
-                    <img src="/homeplate/assets/img/filter-icon.png" alt="">
-                    Filter
-                </button>
-            </div>
-        </div>
-        <div class="notice-board">
-            <div class="note">
-                <div class="note-title"><p class="note-title-title">Taste Home <br>Today</p></div>
-                <div class="note-subnote"><p class="note-subnote-subnote">Bringing the flavors of your best neighborhood's best home cooks, fresh and full of love.</p></div>
-            </div>
-            <div class="offers">
-                <div class="offer-1">
-                    <h3 class="offer-1-note">Flat 10% off every Friday to Sunday</h3>
-                    <img src="../../assets/img/Customer/index page/discount.png" alt="Discount-image">
-                </div>
-                <div class="offer-2">
-                    <h3 class="offer-2-note">Get 40% offer for your first 2 orders above Rs.1000</h3>
-                    <button type="button" class="offer-code">Use code #34jj53lls</button>
-                    <img src="../../assets/img/Customer/index page/offer-giftbox.png" alt="gift-box">
-                </div>
-            </div>
-        </div>
 
-        <div class="meals-feed">
-            <div class="feed">
-                <div class="feed-titile">
-                    <h4 class="feed-title-title">Today's pick</h4>
+            <div class="filters">
+                <div class="delivery-filter">
+                    <button type="button" class="delivery">Delivery</button>
+                    <button type="button" class="pickup">Pick up</button>
+                    <button class="pickup filter-trigger" onclick="showFilterPanel(this)">
+                        <img src="/homeplate/assets/img/filter-icon.png" alt="">
+                        Filter
+                    </button>
                 </div>
-                <div class="meal-cards">
-                    <?php
+            </div>
+            <div class="notice-board">
+                <div class="note">
+                    <div class="note-title">
+                        <p class="note-title-title">Taste Home <br>Today</p>
+                    </div>
+                    <div class="note-subnote">
+                        <p class="note-subnote-subnote">Bringing the flavors of your best neighborhood's best home
+                            cooks, fresh and full of love.</p>
+                    </div>
+                </div>
+                <div class="offers">
+                    <div class="offer-1">
+                        <h3 class="offer-1-note">Flat 10% off every Friday to Sunday</h3>
+                        <img src="../../assets/img/Customer/index page/discount.png" alt="Discount-image">
+                    </div>
+                    <div class="offer-2">
+                        <h3 class="offer-2-note">Get 40% offer for your first 2 orders above Rs.1000</h3>
+                        <button type="button" class="offer-code">Use code #34jj53lls</button>
+                        <img src="../../assets/img/Customer/index page/offer-giftbox.png" alt="gift-box">
+                    </div>
+                </div>
+            </div>
+
+            <div class="meals-feed">
+                <div class="feed">
+                    <div class="feed-titile">
+                        <?php
+                        $searchQuery = $_GET["search"] ?? null;
+                        if($searchQuery) {
+                            echo '<h4 class="feed-title-title">Meals results for "'.$searchQuery.'"</h4>';
+                        } else {
+                            echo '<h4 class="feed-title-title">Our Top Meals</h4>';
+                        }
+                    ?>
+                    </div>
+                    <div class="meal-cards">
+                        <?php
                         require_once '../../includes/Meal.php';
                         require_once '../../includes/Users/Chef.php';   
-
+                        require_once '../../includes/Search.php';
                         $filters["is_active"] = 1;
                         $filters["min_price"] = $_GET["minPrice"] ?? null;
                         $filters["max_price"] = $_GET["maxPrice"] ?? null;
                         $filters["min_rating"] = $_GET["minRating"] ?? null;
                         $filters["max_prep_time"] = $_GET["maxPrepTime"] ?? null;
-                        $filters["sortBy"] = "popularity";
-                        $filters["search"] = $_GET["search"] ?? "";
-                        // $filters["maxDeliveryTime"] = $_GET["maxDeliveryTime"] ?? PHP_INT_MAX;
+                        $filters["sortBy"] = $_GET["sortBy"] ?? null;
+                        $filters["search"] = $_GET["search"] ?? null;
                         $mealObj = new Meal();
                         $chefObj = new Chef();
-                        $meals = $mealObj->getMealsByFilter($filters);
-                        // print_r($filters);
-                        if(!$meals["rowCount"]) {
-                            echo "<p> No meals.</p>"; return;
+                        $searchObj = new Search();
+                        $query = ["mealsQuery" => $filters, "chefsQuery" => $filters["search"], "categoriesQuery" => $filters["search"]];
+                        $results = $searchObj->searchAll($query);
+
+                        $meals = $results["meals"] ?: [];
+                        if(empty($meals)) {
+                            echo "<p style='text-align: center;'> No results.</p>";
                         }
-                        $meals = $meals["data"];
                         foreach($meals as $meal) {
                             $mealPImg =  $mealObj->getPrimaryImage($meal["id"]);
                             $chef = $chefObj->getChefById($meal["cook_id"]);
@@ -154,81 +170,40 @@
                                 </div>';
                         }
                     ?>
+                    </div>
+
                 </div>
+
+
 
             </div>
-            <script>
-                    document.addEventListener('DOMContentLoaded', () => {
-                    if (localStorage.getItem('showCartPopup') === 'true') {
-                            toggleCartPopup(); 
-                            console.log("localsto")
-                            localStorage.removeItem('showCartPopup');
-                        toggleCartPopup(); 
-                        console.log("localsto")
-                        localStorage.removeItem('showCartPopup');
-                    } 
-                    });
-
-                   function addToCartBtn(mealId) {
-                        event.stopPropagation();
-                        fetch('handleMealRequest.php', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/x-www-form-urlencoded',
-                            },
-                            body: new URLSearchParams({
-                                'add_to_cart': '1',
-                                'meal_id': mealId
-                            })
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if(!data.success) {
-                                console.error('Error: ' + data.message);
-                            }
-                            // localStorage.setItem('showCartPopup', 'true');
-                            // window.scrollTo({ top: 0, behavior: 'smooth' });
-                            location.reload()
-                            toggleCartPopup()
-                        })
-                        .catch(error => {
-                            console.error('Error:', error);
-                        });
-                    }
-
-
-                    function toggleCartPopup() {
-                    const popup = document.querySelector('.cart-popup');
-                    const overlay = document.querySelector('.cart-overlay');
-                    // console.log(overlay)
-                    popup.classList.toggle('active');
-                    overlay.classList.toggle('active');
-                    }
-                    </script>
-
-            <div class="feed">
-                <div class="feed-titile">
-                    <h4 class="feed-title-title">Today's pick</h4>
-                </div>
-
-                <div class="meal-cards">
-                </div>
-
-            </div>
-        </div>
-        <div class="chefs-feed">
-            <div class="chefs-profiles">
-                <div class="profiles-title"><h3 class="profiles-title-title">Top Chefs Near Me</h3></div>
-                <div class="profiles-feed">
-                    <div class="nav-profiles"></div>
-                    <div class="chefs-profiles-profiles">
-
+            <div class="meals-feed">
+                <div class="feed">
+                    <div class="profiles-title">
                         <?php
+                        if(!empty($_GET["search"])) {
+                            echo '<h4 class="feed-title-title">Chefs results for "'.htmlspecialchars($_GET["search"] ?: "").'"</h4>';
+                            $chefs = $results["chefs"];
+                            if(empty($chefs)) {
+                                echo "<p style='text-align: center;'> No results.</p>";
+                            }
+                            $chefs = $chefs ?: [];
+                        } else {
+                            echo '<h4 class="feed-title-title">Our Top Chefs</h4>';
                             $chefs = $chefObj->getChefs();
-                            if(!$chefs["success"]) {
-                                echo "<p>Error getting chefs.</p>"; return;
+                            if(!$chefs["rowCount"]) {
+                                echo "<p>No chefs.</p>"; 
                             }
                             $chefs = $chefs["data"];
+                        }
+                    ?>
+                    </div>
+                    <?php
+                    if(!empty($chefs)) {
+                        echo '
+                         <div class="profiles-feed">
+                    <div class="chefs-profiles-profiles">';
+
                             foreach($chefs as $chef) {
                                 echo '
                                 <div class="chef-profile">
@@ -241,22 +216,24 @@
                                 </div>
                                 ';
                             }
-                        ?>
-                   
-                    </div>
-                    <div class="nav-profiles"></div>
+                    echo "
                 </div>
-            </div>
-        </div>
+            </div>";
+            }
+            ?>
 
-        
+        </div>
     </div>
 
-  
-        </div>
-        <?php include '../../includes/components/meal-modal.php'; ?>
-      
-        <?php include '../../includes/components/footer.php' ?>
+
+    </div>
+
+
+    </div>
+    <?php include '../../includes/components/meal-modal.php'; ?>
+
+    <?php include '../../includes/components/footer.php' ?>
     </div>
 </body>
+
 </html>
