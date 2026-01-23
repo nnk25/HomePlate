@@ -127,7 +127,7 @@
 
         public function updateOrderStatus($orderId, $status) {
             try {
-                $this->conn->runQuery("UPDATE orders SET status = :status WHERE id = :order_id", ['status' => $status, 'order_id' => $orderId]);
+                return $this->conn->runQuery("UPDATE orders SET order_status = :order_status WHERE id = :order_id", ['order_status' => $status, 'order_id' => $orderId]);
             } catch(Exception $e) {
                 return ["success" => false, "message" => "Error updating order status: " . $e->getMessage()];
             }

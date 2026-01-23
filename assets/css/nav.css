@@ -8,14 +8,18 @@
     justify-content: space-between;
     align-items: center;
     object-position: center;
-    padding: 1rem 2rem;
     background-color: black;
+    padding: 2px;
     top: 0;
     left: 0;
     right: 0;
     z-index: 100;
 }
 
+.navbar.show {
+    pointer-events: none;
+    z-index: 10;
+}
 
 .navbar-logo-section {
     display: flex;

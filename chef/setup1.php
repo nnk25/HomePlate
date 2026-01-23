@@ -1,3 +1,35 @@
+<?php
+    session_start();
+    require_once '../includes/Meal.php';
+    require_once '../includes/Database.php';
+
+    $db = new Database();
+    $cookId = $_SESSION['user_id'] ?? null;
+
+    try{
+        $meals = new Meal($db);
+        $mealCategories = $meals->getMealCategories();
+    } catch (Exception $e){
+        throw new Error('Error fetching meal categories: ' . $e->getMessage());
+    }
+
+    if($_SERVER['REQUEST_METHOD'] === 'POST'){
+        $_SESSION['firstName'] = $_POST['firstName'] ?? '';
+        $_SESSION['lastName'] = $_POST['lastName'] ?? '';
+        $_SESSION['bio'] = $_POST['bio'] ?? '';
+        $_SESSION['experience'] = $_POST['experience'] ?? '';
+
+        header('Location: setup2.php');
+        exit;
+
+        // echo $_SESSION['firstName'];
+        // echo $_SESSION['lastName'];
+        // echo $_SESSION['bio'];
+        // echo $_SESSION['experience'];
+    }
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,7 +45,7 @@
             <p>Tell us about yourself</p>
         </div>
 
-        <form id="chefProfileForm1">
+        <form id="chefProfileForm1" action="setup1.php" method="POST">
             <!-- Basic Information + About You Combined -->
             <div class="form-section">
                 <h2 class="section-title">About You</h2>
@@ -51,22 +83,14 @@
                     <label for="specialty">Specialty Cuisine Type(s)</label>
                     <select id="specialty" name="specialty" required>
                         <option value="">Select your specialty</option>
-                        <option value="italian">Italian</option>
-                        <option value="mexican">Mexican</option>
-                        <option value="indian">Indian</option>
-                        <option value="chinese">Chinese</option>
-                        <option value="american">American</option>
-                        <option value="mediterranean">Mediterranean</option>
-                        <option value="thai">Thai</option>
-                        <option value="french">French</option>
-                        <option value="japanese">Japanese</option>
-                        <option value="fusion">Fusion</option>
-                        <option value="other">Other</option>
+                        <?php foreach($mealCategories['data'] as $category):?>
+                            <option value="<?php echo htmlspecialchars($category['id']); ?>"><?php echo htmlspecialchars($category['name']); ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
             </div>
 
-            <button type="submit" class="save-button"><a href="setup2.php">Save and Continue</a></button>
+            <button type="submit" class="save-button"><a>Save and Continue</a></button>
         </form>
     </div>
 
