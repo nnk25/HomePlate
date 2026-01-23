@@ -8,6 +8,11 @@
     require_once '../includes/Users/Customer.php';
     require_once '../includes/Meal.php';
 
+    $user = Auth::isLoggedIn('chef');
+    if(!$user) {
+        header("Location: ../login/index.php");
+    }
+
     $user_id = $_SESSION['user_id'];
 
     $db = new Database();
@@ -19,6 +24,22 @@
     $meal = new Meal($db);
 
     $ordersData = $orders->getOrdersByChefId($chef_id);
+
+    function getTimeElapsed($createdAt) {
+        $created = new DateTime($createdAt, new DateTimeZone('Asia/Colombo'));
+        $now = new DateTime('now', new DateTimeZone('Asia/Colombo'));
+        $interval = $now->diff($created);
+
+        if ($interval->days > 0) {
+            return $interval->days . ' day' . ($interval->days > 1 ? 's' : '') . ' ago';
+        } elseif ($interval->h > 0) {
+            return $interval->h . ' hour' . ($interval->h > 1 ? 's' : '') . ' ago';
+        } elseif ($interval->i > 0) {
+            return $interval->i . ' minute' . ($interval->i > 1 ? 's' : '') . ' ago';
+        } else {
+            return 'Just now';
+        }
+    }
 
     function renderOrder($order, $orders, $customer, $meal) {
         $customer_id = htmlspecialchars($order['customer_id'] ?? '');
@@ -73,10 +94,49 @@
                     </div>
                 </div>
             </div>
+            <div class="time"><?php echo getTimeElapsed($order['created_at']); ?></div>
             <div class="order-item-quantity">Qty: <?php echo  $sub_quantity;?></div>
             <div class="order-total">Rs. <?php echo $sub_total;?></div>
         </div>
         <?php
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        
+        $orderId = $_POST['orderId'] ?? null;
+        $action = $_POST['action'] ?? null;
+    
+        if(!$orderId || !$action) {
+            echo json_encode(['success' => false, 'message' => 'Missing parameters']);
+            exit();
+        }
+    
+        $statusMap = [
+            'accept' => 'confirmed',
+            'reject' => 'cancelled',
+            'prepare' => 'preparing',
+            'finish' => 'ready',
+            'deliver' => 'picked_up'
+        ];
+    
+        $newStatus = $statusMap[$action] ?? null;
+    
+        if(!$newStatus) {
+            echo json_encode(['success' => false, 'message' => 'Invalid action']);
+            exit();
+        }
+    
+        $result = $orders->updateOrderStatus($orderId, $newStatus);
+    
+        if($result|| (is_array($result) && !isset($result['success']))) {
+            echo json_encode(['success' => true, 'message' => 'Order updated successfully', 'status' => $newStatus]);
+    
+        }else {
+            echo json_encode(['success' => false, 'message' => 'Failed to update order status']);
+        }
+
+        exit();
+
     }
 
 ?>
@@ -90,8 +150,8 @@
     <link rel="stylesheet" href="../assets/css/chef/orders/order_management2.css">
 </head>
 <body>
-    <?php include '../includes/components/navbar.php' ?>
     <div class="main-container">
+        <?php include '../includes/components/navbar.php' ?>
         <div class="side-bar">
             <?php include '../includes/components/chef_sidebar.php' ?>
         </div>
@@ -109,9 +169,11 @@
     
             <div class="tab-box">
                 <button class="tab-button active">Pending</button>
+                <button class="tab-button">Confirmed</button>
                 <button class="tab-button">Preparing</button>
                 <button class="tab-button">Finished</button>
                 <button class="tab-button">Delivered</button>
+                <button class="tab-button">Rejected</button>
             </div>
     
             <div class="content-box">
@@ -133,6 +195,24 @@
                     ?>
                 </div>
 
+                <!--Confirmed orders-->
+                <div class="content">
+                    <?php
+                        $hasOrders = false;
+                        if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
+                            foreach ($ordersData['data'] as $order) {
+                                if ($order['order_status'] == 'confirmed') {
+                                    renderOrder($order, $orders, $customer, $meal);
+                                    $hasOrders = true;
+                                }
+                            }
+                        }
+                        if (!$hasOrders) {
+                            echo '<span class="no-pending-orders"> No confirmed orders</span>';
+                        }
+                    ?>
+                </div>
+
                 <!--Preparing-->
                 <div class="content">
                     <?php
@@ -150,13 +230,14 @@
                         }
                     ?>
                 </div>
+
                 <!--Finished-->
                 <div class="content">
                     <?php
                         $hasOrders = false;
                         if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
                             foreach ($ordersData['data'] as $order) {
-                                if ($order['order_status'] == 'finished') {
+                                if ($order['order_status'] == 'ready') {
                                     renderOrder($order, $orders, $customer, $meal);
                                     $hasOrders = true;
                                 }
@@ -174,7 +255,7 @@
                         $hasOrders = false;
                         if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
                             foreach ($ordersData['data'] as $order) {
-                                if ($order['order_status'] == 'delivered') {
+                                if ($order['order_status'] == 'picked_up') {
                                     renderOrder($order, $orders, $customer, $meal);
                                     $hasOrders = true;
                                 }
@@ -186,26 +267,34 @@
                     ?>
                 </div>
 
+                <!--Rejected-->
+                <div class="content">
+                    <?php
+                        $hasOrders = false;
+                        if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
+                            foreach ($ordersData['data'] as $order) {
+                                if ($order['order_status'] == 'cancelled') {
+                                    renderOrder($order, $orders, $customer, $meal);
+                                    $hasOrders = true;
+                                }
+                            }
+                        }
+                        if (!$hasOrders) {
+                            echo '<span class="no-pending-orders"> No cancelled orders</span>';
+                        }
+                    ?>
+                </div>
+
             </div>
         </div>        
     </div>
+    <div id="order-popup" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeOrderPopup()">&times;</span>
+            <div id="popup-content"></div>
+        </div>
+    </div>
+    <?php include '../includes/components/footer.php'; ?>
+    <script src="../assets/js/chef/handle-orders.js"></script>
 </body>
 </html>
-
-<script>
-    const tabs = document.querySelectorAll('.tab-button');
-    const all_content = document.querySelectorAll('.content');    
-
-    tabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => {
-            tabs.forEach(tab=>{tab.classList.remove('active')});
-            tab.classList.add('active');
-
-            all_content.forEach(content=>{content.classList.remove('active')});
-            all_content[index].classList.add('active');
-        })
-        
-    })
-
-
-</script>

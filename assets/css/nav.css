@@ -16,6 +16,10 @@
     z-index: 100;
 }
 
+.navbar.show {
+    pointer-events: none;
+    z-index: 10;
+}
 
 .navbar-logo-section {
     display: flex;

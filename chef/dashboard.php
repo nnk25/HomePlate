@@ -8,6 +8,12 @@
     require_once '../includes/Review.php';
     require_once '../includes/Users/Customer.php';
 
+    $user = Auth::isLoggedIn('chef');
+    if(!$user){
+        header("Location: ../login/index.php");
+        exit();
+    }
+
     $user_id = $_SESSION['user_id'];
     $db = new Database();
     $chef = new Chef();
@@ -17,12 +23,10 @@
     $chefData= $chef->getChefById($user_id);
     $chefId = $chefData['data'][0]['id'];
     $reviewsData = $reviews->getReviewsByRevieweeId($user_id);
-    $today = date('Y-m-d');
-    $oneMonthAgo = date('Y-m-d', strtotime('-1 month'));
-    $startDate = $oneMonthAgo;
-    $endDate = $today;
-    $startDateTime = new DateTime($oneMonthAgo);
-    $endDateTime = new DateTime($today);
+    $startDate = date('Y-m-d', strtotime('-1 month'));
+    $endDate = date('Y-m-d');
+    $startDateTime = new DateTime($startDate . ' 00:00:00');
+    $endDateTime = new DateTime($endDate . ' 23:59:59');
 
     $acceptedOrderCount;
     $cancelledOrderCount;
@@ -32,8 +36,8 @@
         if(!empty($_POST['startDate']) && !empty($_POST['endDate'])){
             $startDate = $_POST['startDate'];
             $endDate = $_POST['endDate'];
-            $startDateTime = new DateTime($_POST['startDate']);
-            $endDateTime = new DateTime($_POST['endDate']);
+            $startDateTime = new DateTime($_POST['startDate'] . ' 00:00:00');
+            $endDateTime = new DateTime($_POST['endDate'] . ' 23:59:59');
 
             header("Location: dashboard.php?startDate=$startDate&endDate=$endDate");
             exit();
@@ -43,8 +47,8 @@
     if(isset($_GET['startDate']) && isset($_GET['endDate'])) {
         $startDate = $_GET['startDate'];
         $endDate = $_GET['endDate'];
-        $startDateTime = new DateTime($_GET['startDate']);
-        $endDateTime = new DateTime($_GET['endDate']);
+        $startDateTime = new DateTime($_GET['startDate'] . ' 00:00:00');
+        $endDateTime = new DateTime($_GET['endDate'] . ' 23:59:59');
     }
 
 
@@ -115,7 +119,7 @@
                             $acceptenceRate = $acceptedOrderCount['data'][0]['sold_orders'] * 100 / max(1, ($acceptedOrderCount['data'][0]['sold_orders'] + $cancelledOrderCount['data'][0]['cancelled_orders']));
                         ?>
                         <span class="acceptence-icon">Acceptance Rate</span>
-                        <span class="stat-number acceptence-rate-number"><?php echo $acceptenceRate ?? 0; ?>%</span>
+                        <span class="stat-number acceptence-rate-number"><?php echo round($acceptenceRate, 2) ?? 0; ?>%</span>
                     </div>
                 </div> 
             </div>
@@ -139,11 +143,11 @@
                             $customerName = $customerData['data'][0]['first_name'] . ' ' . $customerData['data'][0]['last_name'];
                             $reviewText = $review['review_text'];
                             $rating = $review['rating'];
-                            $reviewDate = date('d/m/Y', strtotime($review['created_at']));
+                            $reviewDate = date('Y-m-d', strtotime($review['created_at']));
                             $reviewDateTime = new DateTime($review['created_at']);
 
                             if($startDateTime && $endDateTime) {
-                                if ($reviewDateTime < $startDateTime || $reviewDateTime > $endDateTime) {
+                                if ($reviewDateTime  < $startDateTime || $reviewDateTime > $endDateTime) {
                                     continue;
                                 }
                             }

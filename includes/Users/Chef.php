@@ -29,22 +29,22 @@
         }
 
         public function getChefNetEarnings($cook_id, $fromDate, $toDate){
-            $result = $this->conn->runQuery("SELECT SUM(net_earnings) as total_earnings FROM cook_earnings WHERE cook_id = ? AND created_at BETWEEN ? AND ?", [$cook_id, $fromDate, $toDate]);
+            $result = $this->conn->runQuery("SELECT SUM(net_earnings) as total_earnings FROM cook_earnings WHERE cook_id = ? AND created_at BETWEEN ? AND ?", [$cook_id, $fromDate . ' 00:00:00', $toDate . ' 23:59:59']);
             return $result;
         }
 
         public function getSoldOrdersCount($cook_id, $fromDate, $toDate) {
-            $result = $this->conn->runQuery("SELECT COUNT(*) as sold_orders FROM cook_earnings WHERE cook_id = ? AND created_at BETWEEN ? AND ?", [$cook_id, $fromDate, $toDate]);
+            $result = $this->conn->runQuery("SELECT COUNT(*) as sold_orders FROM cook_earnings WHERE cook_id = ? AND created_at BETWEEN ? AND ?", [$cook_id, $fromDate . ' 00:00:00', $toDate . ' 23:59:59']);
             return $result;
         }
 
         public function getCancelledOrdersCount($cook_id, $fromDate, $toDate) {
-            $result = $this->conn->runQuery("SELECT COUNT(*) as cancelled_orders FROM orders WHERE cook_id = ? AND order_status = 'cancelled' AND created_at BETWEEN ? AND ?", [$cook_id, $fromDate, $toDate]);
+            $result = $this->conn->runQuery("SELECT COUNT(*) as cancelled_orders FROM orders WHERE cook_id = ? AND order_status = 'cancelled' AND created_at BETWEEN ? AND ?", [$cook_id, $fromDate . ' 00:00:00', $toDate . ' 23:59:59']);
             return $result;
         }
 
         public function getCancelledOrdersLostEarnings($cook_id, $fromDate, $toDate) {
-            $result = $this->conn->runQuery("SELECT SUM(subtotal) as lost_earnings FROM orders WHERE cook_id = ? AND order_status = 'cancelled' AND created_at BETWEEN ? AND ?", [$cook_id, $fromDate, $toDate]);
+            $result = $this->conn->runQuery("SELECT SUM(subtotal) as lost_earnings FROM orders WHERE cook_id = ? AND order_status = 'cancelled' AND created_at BETWEEN ? AND ?", [$cook_id, $fromDate . ' 00:00:00', $toDate . ' 23:59:59']);
             return $result;
         }
 

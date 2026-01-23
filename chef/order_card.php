@@ -7,54 +7,55 @@
     <link rel="stylesheet" href="../assets/css/chef/orders/order2.css">
 </head>
 <body>
-    <div class="main-container">
-        <div class="order-card">
-            <div class="status">Pending</div>
-            <div class="customer-info">
-                <img class="customer-profile-image" src="" alt="dp">
-                <span class="customer-username">Shenal Fernando</span>
+    <div class="order-card-main-container">
+
+        <div class="order-card-content">
+            <div class="card-title-close-card">
+                <span class="card-title">Order Summary</span>
+                <button class="close-order-card">x</button>
             </div>
-            <div class="order-items"> 
-                <div class="order-item">
-                    <div class="item-image">
-                        <img class="item-image" src="" alt="order-item">
+            <div class="order-id-customer-address">
+                <div class="order-id-customer">
+                    <div class="customer-name-container">Customer
+                        <div class="customer-name">Kalmith</div>
                     </div>
-                    <div class="item-name">Grilled Chicken</div>
-                    <div class="item-quantity">x 2 <span class="quantity">(Qty)</span></div>
-                    <div class="item-price">Rs. 230</div>
-                </div>
-                <div class="order-item">
-                    <div class="item-image">
-                        <img class="item-image" src="" alt="order-item">
+                    <div class="order-id-container">Order ID
+                        <div class="order-id">#ORD34</div>
                     </div>
-                    <div class="item-name">Grilled Chicken</div>
-                    <div class="item-quantity">x 2 <span class="quantity">(Qty)</span></div>
-                    <div class="item-price">Rs. 230</div>
                 </div>
-                <div class="order-item">
-                    <div class="item-image">
-                        <img class="item-image" src="" alt="order-item">
-                    </div>
-                    <div class="item-name">Grilled Chicken</div>
-                    <div class="item-quantity">x 2 <span class="quantity">(Qty)</span></div>
-                    <div class="item-price">Rs. 230</div>
+                <div class="delivery-address-container">Delivery Address
+                    <div class="delivery-address">134/A, 2nd lane, Kurunegala</div>
                 </div>
             </div>
-            <div class="sub-count">
-                <div class="sub">
-                    Sub Quantity:
-                    <div class="sub-quantity">4</div>
+    
+            <div class="order-items-container">
+                <span class="order-items">Order items</span>
+                <div class="order-item-quantity-price">
+                    <img class="order-item-image" src="../uploads/meals/mashed-potatoes.jpg" alt="">
+                    <div class="order-item">Smashed potatoes</div>
+                    <div class="quantity">x 2</div>
+                    <div class="price">Rs. 800</div>
                 </div>
-                <div class="sub">
-                    Sub Total:
-                    <div class="sub-total">Rs. 460</div>
+                <div class="order-item-quantity-price">
+                    <img src="../uploads/meals/Grilled-Chicken.jpg" alt="" class="order-item-image">
+                    <div class="order-item">Grilled chicken</div>
+                    <div class="quantity">x 2</div>
+                    <div class="price">Rs. 800</div>
                 </div>
             </div>
-            <div class="acceptence">
-                <button class="button reject-button">Reject</button>
-                <button class="button accept-button">Accept</button>
+    
+            <div class="order-total-values">
+                <div class="subquantity">
+                    <div class="total-items">Total items</div>
+                    <div class="total-items-value">2</div>
+                </div>
+                <div class="order-subtotal">
+                    <div class="subtotal">Subtotal</div>
+                    <div class="subtotal-value">Rs. 800 </div>
+                </div>
             </div>
-            
+            <button type="button" class="order-btn accept-btn">Accept Order</button>
+            <button type="button" class="order-btn reject-btn">Reject Order</button>
         </div>
     </div>
 </body>

@@ -18,9 +18,11 @@
     justify-content: center;
     background-color: rgba(0, 0, 0, 0.6);
     transition: opacity 0.3s ease;
+    z-index: 1000;
 }
 
 .edit-profile-container.show{
+    z-index: 1000;
     opacity: 1;
     pointer-events: auto;
 }
