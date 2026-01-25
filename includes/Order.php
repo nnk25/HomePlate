@@ -11,30 +11,55 @@
             try {
                 return $this->conn->runQuery("SELECT * FROM orders WHERE customer_id = :customer_id", ['customer_id' => $customerId]);
             } catch(Exception $e) {
-                return ["success" => false, "message" => "Error fetching orders: " . $e->getMessage()];
+                throw new Exception("Error fetching orders: " . $e->getMessage());
             }
         }
 
+        public function getAllOrderDetailsByCustomerId($customerId, $status = null) {
+            try {
+                return $this->conn->runQuery("SELECT orders.*, 
+                customer_profiles.first_name AS customer_name, 
+                cook_profiles.first_name AS cook_name, 
+                delivery_profiles.first_name AS delivery_agent_name FROM orders
+                INNER JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id 
+                INNER JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id 
+                INNER JOIN delivery_profiles ON orders.delivery_agent_id IS NULL OR orders.delivery_agent_id = delivery_profiles.user_id
+                WHERE customer_id = :customer_id AND (:status IS NULL OR orders.order_status = :status)",
+                ['customer_id' => $customerId, 'status' => $status]);
+            } catch(Exception $e) {
+                throw new Exception("Error fetching orders: " . $e->getMessage());
+            }
+        }
 
         public function getAllOrders() {
             try {
                 return $this->conn->runQuery("SELECT orders.*, 
                 customer_profiles.first_name AS customer_name, 
                 cook_profiles.first_name AS cook_name, 
-                delivery_profiles.first_name AS delivery_agent_name FROM orders 
+                delivery_profiles.first_name AS delivery_agent_name FROM orders
+                WHERE 1=1 AND (:status IS NULL OR orders.order_status = :status)
                 INNER JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id 
                 INNER JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id 
                 INNER JOIN delivery_profiles ON orders.delivery_agent_id = delivery_profiles.user_id", []);
             } catch(Exception $e) {
-                return ["success" => false, "message" => "Error fetching orders: " . $e->getMessage()];
+                throw new Exception("Error fetching orders: " . $e->getMessage());
             }
         }
+        
 
         public function getOrdersByChefId($chefId) {
             try {
                 return $this->conn->runQuery("SELECT * FROM orders WHERE cook_id = :chef_id", ['chef_id' => $chefId]);
             } catch(Exception $e) {
-                return ["success" => false, "message" => "Error fetching orders: " . $e->getMessage()];
+                throw new Exception("Error fetching orders: " . $e->getMessage());
+            }
+        }
+
+        public function getOrderByOrderId($orderId) {
+            try {
+                return $this->conn->runQuery("SELECT * FROM orders WHERE order_number = :order_id", ['order_id' => $orderId]);
+            } catch(Exception $e) {
+                throw new Exception("Error fetching order: " . $e->getMessage());
             }
         }
 
@@ -80,8 +105,11 @@
             if(isset($filters["limit"])) {
                 $query .= " LIMIT ".$filters["limit"];
             }
-            $result = $this->conn->runQuery($query, $params);
-            return $result;
+            try {
+                return $this->conn->runQuery($query, $params);
+            } catch(Exception $e) {
+                throw new Exception("Error fetching orders by filter: " . $e->getMessage());
+            }
         }
 
         public function createOrder($orderData) {
@@ -95,7 +123,7 @@
 
         public function getLastId() {
             try {
-                $this->conn->lastInsertId();
+                return $this->conn->lastInsertId();
             } catch(Exception $e) {
                 throw new Exception("Error getting last insert ID: " . $e->getMessage());
             }
@@ -109,11 +137,19 @@
             }
         }
 
-        public function getOrderItemsByOrderId(int $orderId) {
+        public function getOrderItemsByOrderId($orderId) {
             try {
-                return $this->conn->runQuery("SELECT * FROM order_items WHERE order_id=?", [$orderId]);
+                return $this->conn->runQuery("SELECT order_items.*, meals.name AS meal_name, meals.price AS meal_price FROM order_items INNER JOIN meals ON meals.id=order_items.meal_id WHERE order_id=?", [$orderId]);
             } catch(Exception $e) {
                 throw new Exception("Error selecting order items: ". $e->getMessage());
+            }
+        }
+
+        public function getOrderIdByOrderNumber($orderNumber) {
+            try {
+                return $this->conn->runQuery("SELECT id FROM orders WHERE order_number=?", [$orderNumber]);
+            } catch(Exception $e) {
+                throw new Exception("Error selecting order ID: ". $e->getMessage());
             }
         }
 
@@ -125,11 +161,19 @@
             }
         }
 
+        public function logOrderStatus($orderId, $status) {
+            try {
+                $this->conn->runQuery("INSERT INTO order_status_history (order_id, status) VALUES (:order_id, :status)", ['order_id' => $orderId, 'status' => $status]);
+            } catch(Exception $e) {
+                throw new Exception("Error logging order status: " . $e->getMessage());
+            }
+        }
+
         public function updateOrderStatus($orderId, $status) {
             try {
                 return $this->conn->runQuery("UPDATE orders SET order_status = :order_status WHERE id = :order_id", ['order_status' => $status, 'order_id' => $orderId]);
             } catch(Exception $e) {
-                return ["success" => false, "message" => "Error updating order status: " . $e->getMessage()];
+                throw new Exception("Error updating order status: " . $e->getMessage());
             }
         }
 
@@ -137,7 +181,7 @@
             try {
                 return $this->conn->runQuery("SELECT * FROM orders WHERE id = :order_id", ['order_id' => $orderId]);
             } catch(Exception $e) {
-                return ["success" => false, "message" => "Error fetching order: " . $e->getMessage()];
+                throw new Exception("Error fetching order: " . $e->getMessage());
             }
         }
 
@@ -145,7 +189,7 @@
             try {
                 $this->conn->runQuery("DELETE FROM orders WHERE id = :order_id", ['order_id' => $orderId]);
             } catch(Exception $e) {
-                return ["success" => false, "message" => "Error deleting order: " . $e->getMessage()];
+                throw new Exception("Error deleting order: " . $e->getMessage());
             }
         }
     }

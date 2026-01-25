@@ -77,7 +77,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         function createOrder(Order $orderObj, array $orderData, array $meals) {
             try {
                 $orderId = $orderObj->createOrder($orderData);
-
+                $orderObj->logOrderStatus($orderId, 'pending');
+                // print_r($meals);
                 foreach ($meals as $meal) {
                     $orderObj->createOrderItem([
                         'order_id'   => $orderId,
@@ -87,6 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         'subtotal' => $meal['price'] * $meal['quantity']
                     ]);
                 }
+
                 return true;
         } catch (Exception $e) {
             throw new Exception("Error placing order: ".$e->getMessage());
@@ -101,13 +103,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
             $customerCartObj = new CustomerCart();
             $cart = $customerCartObj->getCart($_POST['cartId']);
+            print_r($cart);
             $mealGroups = [];
 
             if ($cart['success']) {
                 foreach ($cart['data'] as $item) {
 
                     $mealData = $mealObj->getMealById($item['meal_id']);
-                    if (!$mealData['success']) {
+                    if (!$mealData['rowCount']) {
                         continue;
                     }
 
@@ -116,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $mealGroups[$meal['cook_id']][] = $meal;
                 }
             }
-
+            print_r($mealGroups);
             foreach ($mealGroups as $chefId => $meals) {
 
                 $subtotal = array_reduce($meals, function ($sum, $m) {
@@ -126,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $orderData = [
                     'customer_id'          => $_SESSION['user_id'],
                     'cook_id'              => $chefId,
-                    'order_number'         => uniqid("ORD-"),
+                    'order_number'         => "ORD-".strtoupper(substr(uniqid(""),-4)),
                     'subtotal'             => $subtotal,
                     'total_amount'         => $subtotal,
                     'special_instructions' => $_POST['delivery_instructions'] ?? '',
@@ -138,9 +141,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                 try {
                     createOrder($orderObj, $orderData, $meals);
-                    $customerCartObj->clearCart($orderData["customer_id"]);
-                    header("Location: complete.php?orderNumber=".$orderData["order_number"]);
-                    exit;
+                    // $customerCartObj->clearCart($orderData["customer_id"]);
+                    // header("Location: complete.php?orderNumber=".$orderData["order_number"]);
+                    
                 } catch (Exception $e) {
                     $error['order_error'] = 'Error placing order: ' . $e->getMessage();
                 }
@@ -159,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $orderData = [
                     'customer_id'          => $_SESSION['user_id'],
                     'cook_id'              => $meal['cook_id'],
-                    'order_number'         => uniqid("ORD-"),
+                    'order_number'         => "ORD-".strtoupper(substr(uniqid(""),-4)),
                     'subtotal'             => $meal['price'] * $meal['quantity'],
                     'total_amount'         => $meal['price'] * $meal['quantity'],
                     'special_instructions' => $_POST['delivery_instructions'] ?? '',
@@ -171,8 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                 try {
                     createOrder($orderObj, $orderData, [$meal]);
-                    header("Location: complete.php?orderNumber=".$orderData["order_number"]);
-                    exit;
+                    // header("Location: complete.php?orderNumber=".$orderData["order_number"]);
                 } catch (Exception $e) {
                     $error['order_error'] = 'Error placing order: ' . $e->getMessage();
                     echo "Error". $e->getMessage();

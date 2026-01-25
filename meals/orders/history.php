@@ -13,6 +13,7 @@
 <body>
     <?php include('../../includes/components/searchnav.php'); ?>
     <div class="container">
+        
         <div class="header">
             <h1>Past Orders</h1>
             <p class="subtitle">View and reorder from your previous meals</p>

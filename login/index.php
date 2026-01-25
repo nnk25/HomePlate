@@ -60,7 +60,7 @@ ob_start();
         }
     }
 ?>
-    <div class="login-container" style="padding-top: 450px;">
+    <div class="login-container">
         <div class="login-card">
             <div class="login-header">
                 <h1>Welcome Back</h1>
