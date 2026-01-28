@@ -10,6 +10,17 @@ body {
   color: #333;
 }
 
+
+
+.item-list>div{
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 25px;
+  align-items: center;
+
+}
+
+
 .container {
   max-width: 1200px;
   margin: 0 auto;
@@ -534,4 +545,21 @@ body {
   .modal-content {
     max-width: 95%;
   }
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  font-size: 14px;
+  resize: vertical;
 }
