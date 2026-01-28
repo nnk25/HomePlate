@@ -503,7 +503,7 @@ ob_start();
         </div>
 
         <div class="action-buttons" style="justify-content:center; width:100%;">
-            <a href="status/?orderId=<?php echo $_GET["orderNumber"]; ?>">
+            <a href="status/?orderNumber=<?php echo $_GET["orderNumber"]; ?>">
                 <button class="btn btn-primary">Track Order</button>
             </a>
             <a href="../explore/index.php">

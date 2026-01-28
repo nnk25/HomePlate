@@ -17,14 +17,18 @@
 
         public function getAllOrderDetailsByCustomerId($customerId, $status = null) {
             try {
-                return $this->conn->runQuery("SELECT orders.*, 
-                customer_profiles.first_name AS customer_name, 
-                cook_profiles.first_name AS cook_name, 
-                delivery_profiles.first_name AS delivery_agent_name FROM orders
-                INNER JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id 
-                INNER JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id 
-                INNER JOIN delivery_profiles ON orders.delivery_agent_id IS NULL OR orders.delivery_agent_id = delivery_profiles.user_id
-                WHERE customer_id = :customer_id AND (:status IS NULL OR orders.order_status = :status)",
+                    return $this->conn->runQuery("SELECT orders.*, 
+                    customer_profiles.user_id AS customer_id,
+                    customer_profiles.first_name AS customer_name, 
+                    cook_profiles.user_id AS cook_id,
+                    cook_profiles.first_name AS cook_name,
+                    delivery_profiles.user_id AS delivery_agent_id,
+                    delivery_profiles.first_name AS delivery_agent_name
+                    FROM orders
+                    INNER JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id 
+                    INNER JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id 
+                    LEFT JOIN delivery_profiles ON orders.delivery_agent_id = delivery_profiles.user_id
+                    WHERE customer_id = :customer_id AND (:status IS NULL OR orders.order_status = :status)",
                 ['customer_id' => $customerId, 'status' => $status]);
             } catch(Exception $e) {
                 throw new Exception("Error fetching orders: " . $e->getMessage());
@@ -140,6 +144,14 @@
         public function getOrderItemsByOrderId($orderId) {
             try {
                 return $this->conn->runQuery("SELECT order_items.*, meals.name AS meal_name, meals.price AS meal_price FROM order_items INNER JOIN meals ON meals.id=order_items.meal_id WHERE order_id=?", [$orderId]);
+            } catch(Exception $e) {
+                throw new Exception("Error selecting order items: ". $e->getMessage());
+            }
+        }
+
+        public function getOrderItemsByOrderNumber($orderNumber) {
+            try {
+                return $this->conn->runQuery("SELECT order_items.*, meals.name AS name, meals.price AS price FROM order_items INNER JOIN meals ON meals.id=order_items.meal_id INNER JOIN orders ON orders.id=order_items.order_id WHERE orders.order_number=?", [$orderNumber]);
             } catch(Exception $e) {
                 throw new Exception("Error selecting order items: ". $e->getMessage());
             }

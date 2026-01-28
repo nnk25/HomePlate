@@ -8,10 +8,11 @@
             $this->conn = new Database();
         }
 
-        public function addRating($reviewerId, $reviewerType, $revieweeId, $revieweeType, $rating, $review_text) {
-            $sql = "INSERT INTO ratings (reviewer_id, reviewer_type, reviewee_id, reviewee_type, rating, review_text) 
-                    VALUES (:reviewer_id, :reviewer_type, :reviewee_id, :reviewee_type, :rating, :review_text)";
+        public function addRating($orderId, $reviewerId, $reviewerType, $revieweeId, $revieweeType, $rating, $review_text=null) {
+            $sql = "INSERT INTO ratings (order_number, reviewer_id, reviewer_type, reviewee_id, reviewee_type, rating, review_text) 
+                    VALUES (:order_number, :reviewer_id, :reviewer_type, :reviewee_id, :reviewee_type, :rating, :review_text) AS new ON DUPLICATE KEY UPDATE rating = :rating";
             $params = [
+                'order_number' => $orderId,
                 ':reviewer_id' => $reviewerId,
                 ':reviewer_type' => $reviewerType,
                 ':reviewee_id' => $revieweeId,
@@ -37,9 +38,13 @@
                     $sql = "UPDATE meals SET rating_average = (SELECT AVG(rating) FROM ratings WHERE reviewee_id=? AND reviewee_type=?), ratings_count = (SELECT count(*) FROM ratings WHERE reviewee_id=? AND reviewee_type=?) WHERE id=? ";
                     $params = [$revieweeId, $revieweeType, $revieweeId, $revieweeType, $revieweeId];
                     break;
+                case 'driver':
+                    $sql = "UPDATE delivery_profiles SET rating_average = (SELECT AVG(rating) FROM ratings WHERE reviewee_id=? AND reviewee_type=?), ratings_count = (SELECT count(*) FROM ratings WHERE reviewee_id=? AND reviewee_type=?) WHERE user_id=? ";
+                    $params = [$revieweeId, $revieweeType, $revieweeId, $revieweeType, $revieweeId];
+                    break;
             }
             try {
-                return $this->conn->runQuery($sql, $pararms);
+                return $this->conn->runQuery($sql, $params);
             } catch(Exception $e) {
                 return ["error" -> $e->getMessage()];
             }
