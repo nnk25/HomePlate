@@ -60,6 +60,7 @@
                     <thead>
                         <tr>
                             <th>ID</th>
+                            <th>Image</th>
                             <th>Name</th>
                             <th>Description</th>
                             <th>Status</th>
@@ -91,6 +92,7 @@
                                         echo "
                                         <tr>
                                             <td>{$row['id']}</td>
+                                            <td><img src='../uploads/categories/{$row['image']}' alt='{$row['name']}' class='category-image'/></td>
                                             <td>{$row['name']}</td>
                                             <td class='description-text'>{$row['description']}</td>
                                             <td><span class='status-badge $statusClass'>$statusText</span></td>
