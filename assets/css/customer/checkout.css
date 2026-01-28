@@ -4,6 +4,22 @@
     box-sizing: border-box;
   }
   
+  .customization-request {
+    margin: 8px 0;
+    font-size: 13px;
+    width: 100%;
+    color: var(--light-text);
+  }
+
+  #custom_request {
+    resize: vertical;
+    width: 100% ;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    outline: none;
+    border-radius: 6px;
+  }
+
   :root {
     --primary-green: #3bb44a;
     --light-green: #e8f5e9;
