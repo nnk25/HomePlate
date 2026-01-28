@@ -1,3 +1,35 @@
+<?php
+    session_start();
+    require_once '../includes/Users/Chef.php';
+    require_once '../includes/Database.php';
+
+    $firstName = $_SESSION['firstName'];
+    $lastName = $_SESSION['lastName'];
+    $bio = $_SESSION['bio'];
+    $experience_years = $_SESSION['experience'];
+
+    if($_SERVER['REQUEST_METHOD'] === 'POST'){
+        $kitchenName = $_POST['kitchenName'];
+        $addressLine1 = $_POST['addressLine1'];
+        $addressLine2 = $_POST['addressLine2'];
+        $address = $addressLine1 . ', ' . $addressLine2;
+        $city = $_POST['city'];
+        $postalCode = $_POST['postalCode'];
+        $delivery_radius = $_POST['deliveryRadius'];
+
+        $db = new Database();
+        $chef = new Chef();
+        $cookId = $_SESSION['user_id'];
+        
+        $chef->createProfile($cookId, $kitchenName, $firstName, $lastName, null, $bio, null, $experience_years, $address);
+        
+        header('Location: profile.php');
+        exit; 
+    }
+    
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,7 +45,7 @@
             <p>Complete your location and business details</p>
         </div>
 
-        <form id="chefProfileForm2">
+        <form id="chefProfileForm2" action="setup2.php" method="POST">
             <!-- Location + Business Details Combined -->
             <div class="form-section">
                 <h2 class="section-title">Location & Business Details</h2>
@@ -60,7 +92,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="save-button"><a href="chef_profile.php"> Save and Complete</a></button>
+            <button type="submit" class="save-button">Save and Complete</button>
         </form>
     </div>
 

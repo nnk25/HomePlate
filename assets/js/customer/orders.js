@@ -1,0 +1,283 @@
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  initTabs();
+  initModal();
+});
+
+function initTabs() {
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tabName = btn.getAttribute('data-tab');
+      switchTab(tabName);
+    });
+  });
+  const urlHash = window.location.hash.replace('#', '');
+  switchTab(urlHash)  
+}
+
+function switchTab(tabName) {
+  // Update active tab button
+  if(!tabName) return
+  window.location.hash = tabName
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+  // Update active tab content
+  document.querySelectorAll('.tab-content').forEach(content => {
+    content.classList.remove('active');
+  });
+  document.getElementById(tabName).classList.add('active');
+}
+
+// Modal Functions
+function initModal() {
+  const modal = document.getElementById('orderModal');
+  const closeBtn = document.getElementById('closeModal');
+  const complaintModal = document.getElementById('complaintModal');
+  const complaintCloseBtn = document.getElementById('closeComplaintModal');
+
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  complaintCloseBtn.addEventListener('click', closeComplaintModal);
+  complaintModal.addEventListener('click', (e) => {
+    if (e.target === complaintModal) closeComplaintModal();
+  });
+}
+
+function openModal(cardElement) {
+  const orderData = JSON.parse(cardElement.querySelector('.order-data').getAttribute('data-order'));
+  document.getElementById('modalTitle').textContent = `Order #${orderData.id}`;
+  const modalItems = document.getElementById('modalItems')
+  modalItems.innerHTML = '';
+  const meals = orderData.items.split(", ")
+  console.log(meals)
+  const mealIds = orderData.mealIds.split(",")
+  meals.forEach((meal, i) => {
+    const div = document.createElement('div');
+    div.textContent = meal;
+    const ratingSection = ` <div class="star-rating" id="mealRating" data-rating="meal" data-meal-id="${mealIds[i]}">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>`
+    const range = document.createRange();
+    const frag = range.createContextualFragment(ratingSection);
+    div.appendChild(frag);
+    modalItems.appendChild(div);
+  })
+  document.getElementById('modalChef').textContent = orderData.chef;
+  // document.getElementById('modalAddress').textContent = orderData.address;
+  document.getElementById('modalSubtotal').textContent = `$${orderData.subtotal.toFixed(2)}`;
+  document.getElementById('modalDelivery').textContent = `$${orderData.delivery.toFixed(2)}`;
+  document.getElementById('modalTotal').textContent = `$${orderData.total.toFixed(2)}`;
+
+  // Show rating section only for completed orders
+  const ratingSection = document.getElementById('ratingSection');
+  if (orderData.status === 'Completed') {
+    document.getElementById('chefRating').setAttribute('data-chef-id', `${orderData.chefId}`);
+    document.getElementById('driverRating').setAttribute('data-driver-id', `${orderData.driverId}`);
+    ratingSection.style.display = 'block';
+    starRatings(); // Placeholder for initStarRatings function
+  } else {
+    ratingSection.style.display = 'none';
+  }
+
+  document.getElementById('orderModal').classList.add('active');
+}
+
+function openComplaintModal(orderId, event) {
+  event.stopPropagation()
+  const orderData = JSON.parse(document.querySelector(`[data-order-id="${orderId}"].order-data`).getAttribute('data-order'));
+  document.getElementById('complaintOrderId').textContent = `Order #${orderId}`;
+  document.getElementById('complaintAgainstId').value = orderData.chefId;
+  const mealIds = orderData.mealIds.split(',');
+  const mealNames = orderData.items.split(', ');
+  const mealSelect = document.getElementById('complaintMealSection').querySelector('select');
+  mealIds.forEach((mealId,i) => {
+    const option = document.createElement('option');
+    option.value = mealId;
+    option.textContent = mealNames[i];
+    mealSelect.appendChild(option);
+  });
+
+  document.getElementById('complaintModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('orderModal').classList.remove('active');
+}
+
+function closeComplaintModal() {
+  document.getElementById('complaintModal').classList.remove('active');
+  document.getElementById('complaintMealSection').querySelector('select').innerHTML = ''
+}
+
+function makeComplaint() {
+  const orderId = document.getElementById('complaintOrderId').textContent.replace('Order #', '');
+  const complaintType = document.getElementById('complaintAgainst').value;
+  const complaintAgainstId = complaintType === 'meal' ?  document.getElementById('complaintMealSection').querySelector('select').value : document.getElementById('complaintAgainstId').value;;
+  const complaintText = document.getElementById('complaintText').value;
+  
+  fetch('../../api/customer/handleReOrder.php', 
+  {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      orderId: orderId,
+      complaintType: complaintType,
+      complaintAgainstId: complaintAgainstId,
+      complaintText: complaintText
+    })
+  }).then(response => response.json())
+  .then(data => {
+    if(data.success) {
+      closeComplaintModal();
+    } else {
+      document.getElementById('complaintError').textContent = 'Error submitting complaint. ';
+      console.log(data.error)
+    }
+  })
+}
+
+function handleComplaintSelectChange(event) {
+  if(event.target.value === 'meal') {
+    document.getElementById("complaintMealSection").classList.remove('tab-content')
+  } else {
+    document.getElementById("complaintMealSection").classList.add('tab-content')
+    const orderId = document.getElementById("complaintOrderId").textContent.replace('Order #', '');
+
+    const orderData = JSON.parse(document.querySelector(`[data-order-id="${orderId}"].order-data`).getAttribute('data-order'));
+    console.log(orderData)
+      if(event.target.value === "driver" && orderData.driverId) {
+        document.getElementById("complaintAgainstId").value = orderData.driverId
+      }
+      if(event.target.value === "chef" && orderData.chefId) {
+        document.getElementById("complaintAgainstId").value = orderData.chefId
+
+  }
+}
+}
+
+// Action Functions
+function trackOrder(orderId, event) {
+  event.stopPropagation();
+  window.location.href = `status/index.php?orderNumber=${orderId}`;
+}
+
+function reOrder(orderNumber, event) {
+    event.stopPropagation(); // Prevent the click event from bubbling up
+    fetch('../../api/customer/handleReOrder.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ order_number: orderNumber }),
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.href=`checkout.php?cartId=${data.cartId}`
+        } else {
+            alert('Failed to reorder the order. Please try again.');
+        }
+    })
+    .catch((error) => {
+        console.error('Error:', error);
+    });
+}
+// Star Rating System
+function initStarRatings() {
+  const starRatings = document.querySelectorAll('.star-rating');
+  starRatings.forEach(rating => {
+    const stars = rating.querySelectorAll('.star');
+    stars.forEach(star => {
+      star.addEventListener('click', () => {
+        const value = star.getAttribute('data-value');
+        const ratingType = rating.getAttribute('data-rating');
+        setStarRating(rating, value);
+        console.log(`[v0] ${ratingType} rated: ${value} stars`);
+      });
+      
+      star.addEventListener('mouseover', () => {
+        const value = star.getAttribute('data-value');
+        highlightStars(rating, value);
+      });
+    });
+    
+    rating.addEventListener('mouseout', () => {
+      resetStarHighlight(rating);
+    });
+  });
+}
+
+function setStarRating(ratingElement, value) {
+  const stars = ratingElement.querySelectorAll('.star');
+  stars.forEach((star, index) => {
+    if (index < value) {
+      star.classList.add('active');
+    } else {
+      star.classList.remove('active');
+    }
+  });
+  fetch('../../api/customer/handleRatings.php', 
+  {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      orderId: document.getElementById('modalTitle').textContent.replace('Order #', ''),
+      ratingType: ratingElement.getAttribute('data-rating'),
+      ratedId: parseInt(ratingElement.getAttribute(`data-${ratingElement.getAttribute('data-rating')}-id`)),
+      ratingValue: parseInt(value)
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if(data.success) {
+      document.getElementById(`${ratingElement.getAttribute('data-rating')}-rating-notifier`).textContent = 'Rating submitted successfully!';
+    } else {
+      document.getElementById(`${ratingElement.getAttribute('data-rating')}-rating-notifier`).style.color = 'red';
+      document.getElementById(`${ratingElement.getAttribute('data-rating')}-rating-notifier`).textContent = 'Error submitting rating. Please try again.';
+    }
+  })
+}
+
+function highlightStars(ratingElement, value) {
+  const stars = ratingElement.querySelectorAll('.star');
+  stars.forEach((star, index) => {
+    if (index < value) {
+      star.style.color = '#3bb44a';
+    } else {
+      star.style.color = '#ddd';
+    }
+  });
+}
+
+function resetStarHighlight(ratingElement) {
+  const stars = ratingElement.querySelectorAll('.star');
+  stars.forEach(star => {
+    if (star.classList.contains('active')) {
+      star.style.color = '#3bb44a';
+    } else {
+      star.style.color = '#ddd';
+    }
+  });
+}
+
+// Placeholder function for initStarRatings
+function starRatings() {
+  console.log('Star ratings functionality needs to be implemented.');
+  initStarRatings()
+  
+}

@@ -90,9 +90,9 @@
                         break;
 
                     case 'chef':
-                        include_once __DIR__.'/Users/Chef.php';
-                        $chef = new Chef();
-                        $chef->createChef($userId, $additionalData['kitchenName'] ? $additionalData['kitchenName'] : "");
+                        // include_once __DIR__.'/Users/Chef.php';
+                        // $chef = new Chef();
+                        // $chef->createChef($userId, $additionalData['kitchenName'] ? $additionalData['kitchenName'] : "");
                         break;
 
                     case 'driver':

@@ -8,7 +8,7 @@
 
 
         public function getById($id) {
-            $result = $this->conn->runQuery("SELECT * FROM users WHERE id = ?", [$id]);
+            $result = $this->conn->runQuery("SELECT * FROM users WHERE id = ? LIMIT 1", [$id]);
             return $result;
         }
 

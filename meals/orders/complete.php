@@ -10,7 +10,7 @@ ob_start();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order Delivered - HomeMade Eats</title>
+    <title>Order Pending - HomeMade Eats</title>
     <style>
         * {
             margin: 0;
@@ -420,7 +420,7 @@ ob_start();
                 </svg>
             </div>
             <h1 class="success-title">Order Placed</h1>
-            <!-- <p class="success-subtitle">Enjoy your meal! Here's your receipt.</p> -->
+            <p class="success-subtitle">Wait till the chef accepts your order.</p>
         </div>
 
         <!-- Receipt Card -->
@@ -489,11 +489,11 @@ ob_start();
                 </div>
                 <div class="summary-row">
                     <span class="summary-label">Delivery Fee</span>
-                    <span class="summary-value">Rs. 0.00</span>
+                    <span class="summary-value">Rs. <?= $orderData["delivery_fee"] ?></span>
                 </div>
                 <div class="summary-row total-row">
                     <span class="summary-label">Total</span>
-                    <span class="summary-value">Rs. <?= $orderData["subtotal"] ?></span>
+                    <span class="summary-value">Rs. <?= $orderData["total_amount"] ?></span>
                 </div>
             </div>
 
@@ -503,8 +503,8 @@ ob_start();
         </div>
 
         <div class="action-buttons" style="justify-content:center; width:100%;">
-            <a href="history.php">
-                <button class="btn btn-primary">View Order History</button>
+            <a href="status/?orderNumber=<?php echo $_GET["orderNumber"]; ?>">
+                <button class="btn btn-primary">Track Order</button>
             </a>
             <a href="../explore/index.php">
                 <button class="btn btn-secondary">Browse More Meals</button>

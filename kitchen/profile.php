@@ -21,13 +21,15 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chef <?= $chefData["first_name"]." ".$chefData["last_name"] ?> - HomePlate</title>
-    <link rel="stylesheet" href="../assets/css/browse-meals.css"/>
-    <link rel="stylesheet" href="../assets/css/customer/kitchen.css"/>
+    <link rel="stylesheet" href="../assets/css/browse-meals.css" />
+    <link rel="stylesheet" href="../assets/css/customer/kitchen.css" />
 </head>
+
 <body>
     <?php include '../includes/components/searchnav.php'; ?>
     <div class="chef-header">
@@ -50,7 +52,9 @@
                                 <span class="star">★</span>
                                 <span class="star">★</span>
                             </div>
-                            <span class="rating-text"><?= $chefData["rating_average"]; ?>(<?= $chefData["ratings_count"]; ?> reviews)</span>
+                            <span
+                                class="rating-text"><?= $chefData["rating_average"]; ?>(<?= $chefData["ratings_count"]; ?>
+                                reviews)</span>
                         </div>
                     </a>
                 </div>
@@ -74,7 +78,7 @@
                     <div class="stat-label">Average Rating</div>
                 </a>
             </div>
-          
+
             <div class="stat-card">
                 <div class="stat-number"><?php
                     $since = new DateTime($chefData["created_at"]);
@@ -87,19 +91,19 @@
         <!-- Main Content -->
         <div class="main-content">
             <!-- Left Column -->
-                <!-- Meals Gallery -->
-                <div class="content-section">
-                    <h2 class="section-title">Meals Gallery</h2>
-                    
-                    <div class="filter-tabs">
-                        <div class="filter-tab active">All</div>
-                        <div class="filter-tab">Popular</div>
-                        <div class="filter-tab">New</div>
-                        <div class="filter-tab">Vegetarian</div>
-                        <div class="filter-tab">Spicy</div>
-                    </div>
+            <!-- Meals Gallery -->
+            <div class="content-section">
+                <h2 class="section-title">Meals Gallery</h2>
 
-                    <div class="meals-grid">
+                <div class="filter-tabs">
+                    <div class="filter-tab active">All</div>
+                    <div class="filter-tab">Popular</div>
+                    <div class="filter-tab">New</div>
+                    <div class="filter-tab">Vegetarian</div>
+                    <div class="filter-tab">Spicy</div>
+                </div>
+
+                <div class="meals-grid">
                     <?php
                         require_once '../includes/Meal.php';
                         require_once '../includes/Users/Chef.php';   
@@ -154,83 +158,140 @@
                                 </div>';
                         }
                     ?>
-                    </div>
-                </div>
-
-                <!-- Ratings & Reviews -->
-                <div class="content-section">
-                    <div class="reviews-header" id="reviews-header">
-                        <h2 class="section-title"> Ratings & Reviews</h2>
-                        <select class="sort-dropdown">
-                            <option>Newest First</option>
-                            <option>Highest Rated</option>
-                            <option>Lowest Rated</option>
-                        </select>
-                    </div>
-
-                    <div class="review-item">
-                        <div class="review-header">
-                            <div>
-                                <div class="reviewer-name">Sarah Johnson</div>
-                                <div class="stars">
-                                    <span class="star">★</span>
-                                    <span class="star">★</span>
-                                    <span class="star">★</span>
-                                    <span class="star">★</span>
-                                    <span class="star">★</span>
-                                </div>
-                            </div>
-                            <div class="review-date">2 days ago</div>
-                        </div>
-                        <p class="review-text">Absolutely incredible! The tacos al pastor were authentic and flavorful. Maria's attention to detail and traditional cooking methods really shine through. Will definitely order again!</p>
-                    </div>
-
                 </div>
             </div>
-            
-            <a href="#top"  class="scroll-to-top"><img height="30" width="30" src="../assets/images/icons/up-arrow.png"/></a>
-         
+
+            <!-- Ratings & Reviews -->
+            <div class="content-section">
+                <div class="reviews-header" id="reviews-header">
+                    <h2 class="section-title"> Ratings & Reviews</h2>
+                    <select class="sort-dropdown" onchange="handleRateFilterChange(this)">
+                        <?php
+                            $currentSort = $_GET["sortBy"] ?? "newest";
+                            $optionList = [
+                                "newest" => "Newest First",
+                                "rating_desc" => "Highest Rated",
+                                "rating_asc" => "Lowest Rated"
+                            ];
+                            foreach($optionList as $value => $label) {
+                                $selected = $currentSort === $value ? "selected" : "";
+                                echo "<option value='{$value}' {$selected}>{$label}</option>";
+                            }
+                        ?>
+             
+                    </select>
+                </div>
+
+                <?php
+                        require_once '../includes/Rate.php';
+                        $rateObj = new Rating();
+                        $filters = [];
+                        $filters["reviewee_id"] = $chefId;
+                        $filters["reviewee_type"] = "cook";
+                        $filters["with_text"] = true;
+                        $filters["sort_by"] = $_GET["sortBy"] ?? "newest";
+                        $results = $rateObj->getRatingsByFilter($filters);
+                        require_once '../includes/Users/User.php';
+                        $userObj = new User();
+                        if(!$results["rowCount"]) {
+                            echo "<p style='text-align:center;'>No reviews yet.</p>";
+                        } else {
+                            forEach($results["data"] as $rating) {
+                                $userData = $userObj->getById($rating["reviewer_id"]);
+                                if(!$userData["success"] || !$userData["rowCount"]) {
+                                    continue;
+                                }
+                                $userData = $userData["data"][0];
+                                $dateObj = new DateTime($rating["created_at"]);
+                                $now = new DateTime();
+                                $interval = $now->diff($dateObj);
+                                $weeksElapsed = floor($interval->d/7);
+                                $interval->d -= $weeksElapsed * 7;
+                                $keyList = array("y" => "year", "m" => "month", "d" => "day", "h" => "hour", "i" => "minute", "s" => "second");
+                                foreach($keyList as $key=>$val) {
+                                    if($interval->$key > 0) {
+                                        $timeAgo = $interval->$key . " " . ($interval->$key > 1 ? $keyList[$key]."s" : $keyList[$key]) . " ago";
+                                        break;
+                                    }
+                                }
+                                echo "             
+                    <div class='review-item'>
+                        <div class='review-header'>
+                            <div>
+                                <div class='reviewer-name'>{$userData['username']}</div>
+                                <div class='stars'>";
+                                for($i = 0; $i < intval($rating["rating"]); $i++) {
+                                    echo "<span class='star'>★</span>";
+                                }
+                                echo "
+                                </div>
+                            </div>
+                            <div class='review-date'>{$timeAgo}</div>
+                        </div>
+                        <p class='review-text'>{$rating["review_text"]}</p>
+                    </div>
+                                ";
+                            }
+                        }
+                    ?>
+
+
+            </div>
+        </div>
+
+        <a href="#top" class="scroll-to-top"><img height="30" width="30"
+                src="../assets/images/icons/up-arrow.png" /></a>
+
     </div>
     <?php include '../includes/components/meal-modal.php'; ?>
 
     <script>
-        // Filter tabs functionality
-        document.querySelectorAll('.filter-tab').forEach(tab => {
-            tab.addEventListener('click', function() {
-                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-                this.classList.add('active');
-            });
+    // Filter tabs functionality
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
         });
+    });
 
-        // Add to cart functionality
-        document.querySelectorAll('.add-to-cart').forEach(button => {
-            button.addEventListener('click', function() {
-                this.textContent = 'Added!';
-                this.style.background = '#2a8f37';
-                setTimeout(() => {
-                    this.textContent = 'Add to Cart';
-                    this.style.background = '#3BB44A';
-                }, 2000);
-            });
-        });
-
-        // Message Chef functionality
-        document.querySelector('.btn-primary').addEventListener('click', function() {
-            alert('Opening chat with Chef Maria Rodriguez...');
-        });
-
-        // Follow functionality
-        document.querySelector('.btn-secondary').addEventListener('click', function() {
-            if (this.textContent.includes('Follow')) {
-                this.innerHTML = '✓ Following';
+    // Add to cart functionality
+    document.querySelectorAll('.add-to-cart').forEach(button => {
+        button.addEventListener('click', function() {
+            this.textContent = 'Added!';
+            this.style.background = '#2a8f37';
+            setTimeout(() => {
+                this.textContent = 'Add to Cart';
                 this.style.background = '#3BB44A';
-                this.style.color = 'white';
-            } else {
-                this.innerHTML = '❤️ Follow';
-                this.style.background = 'white';
-                this.style.color = '#3BB44A';
-            }
+            }, 2000);
         });
+    });
+
+    // Message Chef functionality
+    document.querySelector('.btn-primary').addEventListener('click', function() {
+        alert('Opening chat with Chef Maria Rodriguez...');
+    });
+
+    // Follow functionality
+    document.querySelector('.btn-secondary').addEventListener('click', function() {
+        if (this.textContent.includes('Follow')) {
+            this.innerHTML = '✓ Following';
+            this.style.background = '#3BB44A';
+            this.style.color = 'white';
+        } else {
+            this.innerHTML = '❤️ Follow';
+            this.style.background = 'white';
+            this.style.color = '#3BB44A';
+        }
+    });
+
+
+    function handleRateFilterChange(selectElement) {
+        const selectedValue = selectElement.value;
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('sortBy', selectedValue);
+        window.location.search = urlParams.toString();
+    }
     </script>
 </body>
+
 </html>

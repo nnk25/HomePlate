@@ -85,7 +85,7 @@
                     </div>
                 </div>
                 <button class="meal-modal__place-order-btn" style="background:black; margin-bottom: 10px;" data-id="" data-quantity="1" onclick="addToCart(this)">Add to Cart</button>
-                <a href="#" id="orderButton" onclick="placeOrder(this)">
+                <a href="#" id="orderButton">
                     <button class="meal-modal__place-order-btn">Place Order</button>
                 </a>
             </div>

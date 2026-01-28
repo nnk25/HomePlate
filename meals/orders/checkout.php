@@ -77,7 +77,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         function createOrder(Order $orderObj, array $orderData, array $meals) {
             try {
                 $orderId = $orderObj->createOrder($orderData);
-
+                $orderObj->logOrderStatus($orderId, 'pending');
+                // print_r($meals);
                 foreach ($meals as $meal) {
                     $orderObj->createOrderItem([
                         'order_id'   => $orderId,
@@ -87,6 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         'subtotal' => $meal['price'] * $meal['quantity']
                     ]);
                 }
+
                 return true;
         } catch (Exception $e) {
             throw new Exception("Error placing order: ".$e->getMessage());
@@ -107,7 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 foreach ($cart['data'] as $item) {
 
                     $mealData = $mealObj->getMealById($item['meal_id']);
-                    if (!$mealData['success']) {
+                    if (!$mealData['rowCount']) {
                         continue;
                     }
 
@@ -116,7 +118,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $mealGroups[$meal['cook_id']][] = $meal;
                 }
             }
-
             foreach ($mealGroups as $chefId => $meals) {
 
                 $subtotal = array_reduce($meals, function ($sum, $m) {
@@ -126,10 +127,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $orderData = [
                     'customer_id'          => $_SESSION['user_id'],
                     'cook_id'              => $chefId,
-                    'order_number'         => uniqid("ORD-"),
+                    'order_number'         => "ORD-".strtoupper(substr(uniqid(""),-4)),
                     'subtotal'             => $subtotal,
                     'total_amount'         => $subtotal,
-                    'special_instructions' => $_POST['delivery_instructions'] ?? '',
+                    'special_instructions' => $_POST['custom_request'] ?? '',
                     'delivery_address_id'  => $customerAddressId,
                     'order_type'           => 'one_time',
                     'delivery_method'      => $_POST['delivery'] ?? 'pickup',
@@ -138,13 +139,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                 try {
                     createOrder($orderObj, $orderData, $meals);
-                    $customerCartObj->clearCart($orderData["customer_id"]);
-                    header("Location: complete.php?orderNumber=".$orderData["order_number"]);
-                    exit;
+                    
                 } catch (Exception $e) {
                     $error['order_error'] = 'Error placing order: ' . $e->getMessage();
                 }
             }
+            $customerCartObj->clearCart($orderData["customer_id"]);
+            header("Location: complete.php?orderNumber=".$orderData["order_number"]);
+            exit;
         }
 
 
@@ -159,10 +161,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $orderData = [
                     'customer_id'          => $_SESSION['user_id'],
                     'cook_id'              => $meal['cook_id'],
-                    'order_number'         => uniqid("ORD-"),
+                    'order_number'         => "ORD-".strtoupper(substr(uniqid(""),-4)),
                     'subtotal'             => $meal['price'] * $meal['quantity'],
                     'total_amount'         => $meal['price'] * $meal['quantity'],
-                    'special_instructions' => $_POST['delivery_instructions'] ?? '',
+                    'special_instructions' => $_POST['custom_request'] ?? '',
                     'delivery_address_id'  => $customerAddressId,
                     'order_type'           => 'one_time',
                     'delivery_method'      => $_POST['delivery'] ?? 'pickup',
@@ -171,14 +173,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                 try {
                     createOrder($orderObj, $orderData, [$meal]);
-                    header("Location: complete.php?orderNumber=".$orderData["order_number"]);
-                    exit;
                 } catch (Exception $e) {
                     $error['order_error'] = 'Error placing order: ' . $e->getMessage();
                     echo "Error". $e->getMessage();
                 }            
             }
         }
+        header("Location: complete.php?orderNumber=".$orderData["order_number"]);
+        exit;
     }
 }
 
@@ -314,19 +316,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     </div>
                     <div class="payment-methods">
                         <label class="payment-option">
-                            <input type="radio" name="payment" value="card" checked>
+                            <input type="radio" name="payment" value="card">
                             <span>Credit/Debit Card</span>
                         </label>
                   
                         <label class="payment-option">
-                            <input type="radio" name="payment" value="cash">
+                            <input type="radio" name="payment" value="cash" checked>
                             <span>Cash on Delivery</span>
                         </label>
                     </div>
 
                     <!-- Card Details (shown when card is selected) -->
                     <div id="card-details" class="card-details active">
-                        <input type="hidden" name="card_payment" value="1">
+                        <input type="hidden" name="card_payment" value="0">
                         <div class="form-group">
                             <label for="card-name">Cardholder Name</label>
                             <input type="text" id="card-name" name="card_name" placeholder="Enter cardholder name">
@@ -365,7 +367,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                             exit();
                         }
                         $quantity = (isset($_GET['quantity'])) ? intval($_GET['quantity']) : 1;
-                        if(isset($_GET['cartId'])) {
+                        if(!empty($_GET['cartId'])) {
                             $cart = $customerCartObj->getCart($_GET['cartId']);
                             if(!$cart['success'] || count($cart['data']) == 0) {
                                 echo "<p>Your cart is empty.</p>";
@@ -383,7 +385,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                 $price += $meal['price'] * $meal['quantity'];
                             } 
                         }
-                        else if($_GET['mealId']) {
+                        else if(!empty($_GET['mealId'])) {
                             $meals = $mealObj->getMealById($_GET['mealId']);
                             if(!$meals['success']) {
                                 echo "<p>Error getting meal info.</p>";
@@ -393,6 +395,17 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                             $price = $meals[0]['price'] * $quantity;
                             $meals[0]['quantity'] = $quantity;
                         }
+                        // } else if(!empty($_GET["reOrderNumber"])) {
+                        //     $orderObj = new Order();
+                        //     $meals = $orderObj->getOrderItemsByOrderNumber($_GET["reOrderNumber"]);
+                        //     if(!$meals['success']) {
+                        //         $error['order_error'] = 'Error fetching previous order meals.';
+                        //     }
+                        //     $meals = $meals['data'];
+                        //     foreach($meals as $meal) {
+                        //         $price += $meal['price'] * $meal['quantity'];
+                        //     } 
+                        // }
                         foreach($meals as $meal) {
                             echo '
                            <div class="summary-items">
@@ -432,9 +445,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <input type="hidden" name="total_amount" value="0.00">
                         <span id="total-amount">Rs. <?php echo $price; ?></span>
                     </div>
+                    
+                    <div class="customization-request">
+                        <textarea id="custom_request" name="custom_request" rows="4" placeholder="Enter your customization request here..."></textarea>
+                    </div>
 
-
-                        <input type="submit" class="place-order-btn" name="place_order" value="Place Order">
+                    <input type="submit" class="place-order-btn" name="place_order" value="Place Order">
                     
                   
                 </div>

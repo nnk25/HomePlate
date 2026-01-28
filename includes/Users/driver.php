@@ -27,7 +27,7 @@ class Driver {
 
     public function getAllDrivers() {
        
-        $result = $this->conn->runQuery( "SELECT * FROM delivery_profiles INNER JOIN users ON delivery_profiles.user_id = users.id INNER JOIN delivery_vehicles ON delivery_profiles.id = delivery_vehicles.delivery_agent_id", []);
+        $result = $this->conn->runQuery( "SELECT * FROM delivery_profiles INNER JOIN users ON delivery_profiles.user_id = users.id", []);
         return $result;
     }
 }

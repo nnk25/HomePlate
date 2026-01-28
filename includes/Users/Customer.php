@@ -16,6 +16,15 @@ class Customer {
         }
     }
 
+    public function getByCustomerId($id) {
+        try {
+            $result = $this->conn->runQuery("SELECT * FROM customer_profiles WHERE id = ?" , [$id]);
+            return $result;
+        } catch (Exception $e) {
+            throw new Exception("Error fetching customer by customer_id: " . $e->getMessage());
+        }
+    }
+
 
     public function getById($id) {
         try {

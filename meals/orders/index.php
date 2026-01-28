@@ -1,0 +1,341 @@
+<?php 
+    require_once '../../includes/Auth.php'; 
+    $auth = new Auth();
+    $userSession = $auth->isLoggedIn("customer");
+    if(!$userSession) {
+        header("Location: ../../../login");
+        exit();
+    }
+    
+    ?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomePlate - My Orders</title>
+    <link rel="stylesheet" href="../../assets/css/customer/orders.css">
+</head>
+
+<body>
+    <?php include '../../includes/components/searchnav.php'; ?>
+    <div class="container">
+        <div class="header">
+            <h1>My Orders</h1>
+            <p class="subtitle">Track and manage all your orders</p>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tabs-container">
+            <button class="tab-btn active" data-tab="pending">Pending</button>
+            <button class="tab-btn" data-tab="active">Active</button>
+            <button class="tab-btn" data-tab="completed">Completed</button>
+            <button class="tab-btn" data-tab="cancelled">Cancelled</button>
+        </div>
+
+        <!-- Orders List -->
+        <div class="orders-wrapper">
+
+            <?php
+                require_once '../../includes/Order.php';;
+                $orderObj = new Order();
+                $customerId = $userSession['user_id'];
+                try {
+                    $pendingOrders = $orderObj->getAllOrderDetailsByCustomerId($customerId, "pending")["data"];
+                    $confirmedOrders = $orderObj->getAllOrderDetailsByCustomerId($customerId, "confirmed")["data"];
+                    $preparingOrders = $orderObj->getAllOrderDetailsByCustomerId($customerId, "preparing")["data"];
+                    $readyOrders = $orderObj->getAllOrderDetailsByCustomerId($customerId, "ready")["data"];
+                    $pickedupOrders = $orderObj->getAllOrderDetailsByCustomerId($customerId, "picked_up")["data"];
+                    $activeOrders = array_merge($confirmedOrders, $preparingOrders, $readyOrders, $pickedupOrders);
+                    $deliveredOrders = $orderObj->getAllOrderDetailsByCustomerId($customerId, "delivered")["data"];
+                    $cancelledOrders = $orderObj->getAllOrderDetailsByCustomerId($customerId, "cancelled")["data"];
+                } catch(Exception $e) {
+                    echo "<p class='error-message'>Error fetching orders: " . $e->getMessage() . "</p>";
+                }
+
+            ?>
+
+            <!-- Pending Orders -->
+            <div id="pending" class="tab-content active">
+                <div class="orders-container">
+
+                    <?php
+                    foreach($pendingOrders as $pendingOrder) {
+                        $date = new DateTime($pendingOrder['created_at']);
+                        $orderItems = $orderObj->getOrderItemsByOrderId($pendingOrder['id'])["data"];
+                        $itemNames = [];
+                        foreach($orderItems as $orderItem) {
+                            $itemNames[] = $orderItem['meal_name'];
+                        }
+                        echo "
+                        <div class='order-card' onclick='openModal(this)'>
+                        <img src='../../uploads/meals/default-meal.png' alt=''>
+                        <div class='order-info'>
+                            <span class='order-date'>{$date->format("M j, Y")}</span>
+                            <div class='order-header'>
+                                <span class='order-number'>#{$pendingOrder["order_number"]}</span>
+                                <span class='order-status-badge status-pending'>Pending</span>
+                            </div>
+                            <p class='order-chef'>Chef {$pendingOrder["cook_name"]}</p>
+                            <p class='order-items'>".implode(", ", $itemNames)."</p>
+                            <div class='order-footer'>
+                                <span class='order-price'>Rs.{$pendingOrder["total_amount"]}</span>
+                            </div>
+                        </div>
+                        <div class='order-data' style='display:none;' data-order='{\"id\":\"{$pendingOrder['order_number']}\",\"items\":\"".implode(", ", $itemNames)."\",\"chef\":\"{$pendingOrder['cook_name']}\",\"status\":\"Pending\",\"subtotal\":{$pendingOrder['subtotal']},\"delivery\": {$pendingOrder['delivery_fee']},\"total\":{$pendingOrder['total_amount']}}'></div>
+                    </div>
+                        ";
+                    }
+
+                ?>
+
+
+                </div>
+                <div class="pagination">
+                    <button class="pagination-btn" onclick="changePagePending(0)" disabled>← Previous</button>
+                    <button class="pagination-btn active">1</button>
+                    <button class="pagination-btn" onclick="changePagePending(1)">Next →</button>
+                </div>
+            </div>
+
+            <!-- Active Orders -->
+            <div id="active" class="tab-content">
+                <div class="orders-container">
+
+
+                    <?php
+                    foreach($activeOrders as $confirmedOrder) {
+                        
+                        $date = new DateTime($confirmedOrder['created_at']);
+                        $orderItems = $orderObj->getOrderItemsByOrderId($confirmedOrder['id'])["data"];
+                        $itemNames = [];
+                        foreach($orderItems as $orderItem) {
+                            $itemNames[] = $orderItem['meal_name'];
+                        }
+                        echo "
+                        <div class='order-card' onclick='openModal(this)'>
+                        <img src='../../uploads/meals/default-meal.png' alt=''>
+                        <div class='order-info'>
+                            <span class='order-date'>{$date->format("M j, Y")}</span>
+                            <div class='order-header'>
+                                <span class='order-number'>#{$confirmedOrder["order_number"]}</span>
+                                <span class='order-status-badge status-{$confirmedOrder['order_status']}'>{$confirmedOrder['order_status']}</span>
+                            </div>
+                            <p class='order-chef'>Chef {$confirmedOrder["cook_name"]}</p>
+                            <p class='order-items'>".implode(", ", $itemNames)."</p>
+                            <div class='order-footer'>
+                                <span class='order-price'>Rs.{$confirmedOrder["total_amount"]}</span>
+                                <button class='btn-action-small' onclick=\"trackOrder('{$confirmedOrder["order_number"]}', event)\">Track</button>
+                            </div>
+                        </div>
+                        <div class='order-data' style='display:none;' data-order='{\"id\":\"{$confirmedOrder['order_number']}\",\"items\":\"".implode(", ", $itemNames)."\",\"chef\":\"{$confirmedOrder['cook_name']}\",\"status\":\"Confirmed\",\"subtotal\":{$confirmedOrder['subtotal']},\"delivery\": {$confirmedOrder['delivery_fee']},\"total\":{$confirmedOrder['total_amount']}}'></div>
+                    </div>
+                        ";
+                    }
+                    ?>
+                </div>
+                <div class="pagination">
+                    <button class="pagination-btn" disabled>← Previous</button>
+                    <button class="pagination-btn active">1</button>
+                    <button class="pagination-btn">Next →</button>
+                </div>
+            </div>
+
+            <!-- Completed Orders -->
+            <div id="completed" class="tab-content">
+                <div class="orders-container">
+                    <?php
+                    foreach($deliveredOrders as $deliveredOrder) {
+                        $date = new DateTime($deliveredOrder['created_at']);
+                        $orderItems = $orderObj->getOrderItemsByOrderId($deliveredOrder['id'])["data"];
+                        $itemNames = [];
+                        $mealIds = [];
+                        foreach($orderItems as $orderItem) {
+                            $itemNames[] = $orderItem['meal_name'];
+                            $mealIds[] = $orderItem['meal_id'];
+                        }
+                        echo "
+                        <div class='order-card' onclick='openModal(this)'>
+                            <img src='../../uploads/meals/default-meal.png' alt=''>
+                            <div class='order-info'>
+                                <div class='order-header'>
+                                    <span class='order-number'>#{$deliveredOrder["order_number"]}</span>
+                                    <span class='order-date'>{$date->format("M j, Y")}</span>
+                                    <span class='order-status-badge status-completed'>Completed</span>
+                                </div>
+                                <p class='order-chef'>Chef {$deliveredOrder["cook_name"]}</p>
+                                <p class='order-items'>".implode(", ", $itemNames)."</p>
+                                <div class='order-footer'>
+                                    <span class='order-price'>Rs.{$deliveredOrder["total_amount"]}</span>
+                                    <div>
+                                        <button class='btn-action-small' onclick=\"openComplaintModal('{$deliveredOrder["order_number"]}', event)\">Make a complaint</button>
+                                        <button class='btn-action-small' onclick=\"reOrder('{$deliveredOrder["order_number"]}', event)\">Reorder</button>
+                                    </div>
+                                   
+                                </div>
+                            </div>
+                            <div class='order-data' data-order-id=\"{$deliveredOrder['order_number']}\" style='display:none;' data-order='{\"id\":\"{$deliveredOrder['order_number']}\",\"items\":\"".implode(", ", $itemNames)."\",
+                            \"mealIds\":\"".implode(",", $mealIds)."\",\"chef\":\"{$deliveredOrder['cook_name']}\",\"chefId\":\"{$deliveredOrder['cook_id']}\",\"driver\":\"{$deliveredOrder['delivery_agent_name']}\",\"driverId\":\"{$deliveredOrder['delivery_agent_id']}\",\"status\":\"Completed\",\"subtotal\":{$deliveredOrder['subtotal']},\"delivery\": {$deliveredOrder['delivery_fee']},\"total\":{$deliveredOrder['total_amount']}}'></div>
+                        </div>
+                        ";
+                    }
+                    ?>
+
+                </div>
+                <div class="pagination">
+                    <button class="pagination-btn" disabled>← Previous</button>
+                    <button class="pagination-btn active">1</button>
+                    <button class="pagination-btn">Next →</button>
+                </div>
+            </div>
+
+            <!-- Cancelled Orders -->
+            <div id="cancelled" class="tab-content">
+                <div class="orders-container">
+                    <?php
+                    foreach($cancelledOrders as $cancelledOrder) {
+                        $date = new DateTime($cancelledOrder['created_at']);
+                        $orderItems = $orderObj->getOrderItemsByOrderId($cancelledOrder['id'])["data"];
+                        $itemNames = [];
+                        foreach($orderItems as $orderItem) {
+                            $itemNames[] = $orderItem['meal_name'];
+                        }
+                        echo "
+                        <div class='order-card' onclick='openModal(this)'>
+                            <img src='../../uploads/meals/default-meal.png' alt=''>
+                            <div class='order-info'>
+                                <div class='order-header'>
+                                    <span class='order-number'>#{$cancelledOrder["order_number"]}</span>
+                                    <span class='order-date'>{$date->format("M j, Y")}</span>
+                                    <span class='order-status-badge status-cancelled'>Cancelled</span>
+                                </div>
+                                <p class='order-chef'>Chef {$cancelledOrder["cook_name"]}</p>
+                                <p class='order-items'>".implode(", ", $itemNames)."</p>
+                                <div class='order-footer'>
+                                    <span class='order-price'>Rs.{$cancelledOrder["total_amount"]}</span>
+                                </div>
+                            </div>
+                            <div class='order-data' style='display:none;' data-order='{\"id\":\"{$cancelledOrder['order_number']}\",\"items\":\"".implode(", ", $itemNames)."\",\"chef\":\"{$cancelledOrder['cook_name']}\",\"status\":\"Cancelled\",\"subtotal\":{$cancelledOrder['subtotal']},\"delivery\": {$cancelledOrder['delivery_fee']},\"total\":{$cancelledOrder['total_amount']}}'></div>
+                        </div>
+                        ";
+                    }
+                    ?>
+                </div>
+                <div class="pagination">
+                    <button class="pagination-btn" disabled>← Previous</button>
+                    <button class="pagination-btn active">1</button>
+                    <button class="pagination-btn">Next →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complaint Modal -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal">&times;</button>
+            <div class="modal-header">
+                <h2 id="modalTitle">Order Details</h2>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h3>Order Items</h3>
+                    <div id="modalItems" class="item-list"></div>
+                </div>
+                <div class="detail-section">
+                    <h3>Chef Information</h3>
+                    <p id="modalChef" class="detail-text"></p>
+                </div>
+                <!-- <div class="detail-section">
+                    <h3>Delivery Address</h3>
+                    <p id="modalAddress" class="detail-text"></p>
+                </div> -->
+                <div class="detail-section">
+                    <h3>Price</h3>
+                    <div class="detail-item">
+                        <span>Subtotal</span>
+                        <span id="modalSubtotal">$0.00</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Delivery Fee</span>
+                        <span id="modalDelivery">$0.00</span>
+                    </div>
+                    <div class="detail-item total">
+                        <span>Total</span>
+                        <span id="modalTotal">$0.00</span>
+                    </div>
+                </div>
+                <div class="detail-section" id="ratingSection" style="display:none;">
+                    <h3>Rate Your Experience</h3>
+                  
+                    <div class="rating-group">
+                        <span class="rating-label">Chef</span>
+                        <div class="star-rating" id="chefRating" data-rating="chef" data-chef-id="">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                        <p style="text-align:center; color: #3BB44A; font-size: 12px;" id="chef-rating-notifier"></p>
+                    </div>
+                    <div class="rating-group">
+                        <span class="rating-label">Delivery Driver</span>
+                        <div class="star-rating" id="driverRating" data-rating="driver" data-driver-id="">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                        <p style="text-align:center; color: #3BB44A; font-size: 12px;" id="driver-rating-notifier"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="complaintModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeComplaintModal">&times;</button>
+            <div class="modal-header">
+                <h2 id="modalTitle">Make a complaint</h2>
+                <h3 id="complaintOrderId"></h3>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h3>Complaint against</h3>
+                    <select name="" id="complaintAgainst" onchange="handleComplaintSelectChange(event)">
+                        <option value="cook">Chef</option>
+                        <option value="driver">Delivery Driver</option>
+                        <option value="meal">Meal</option>
+                    </select>
+                    <input type="hidden" id="complaintAgainstId" value="">
+                </div>
+                <div class="detail-section tab-content" id="complaintMealSection">
+                    <h3>Meal</h3>
+                    <select name="" >
+                        
+                    </select>
+                </div>
+                <div class="detail-section">
+                    <h3>Complaint</h3>
+                    <textarea id="complaintText" rows="4" placeholder="Describe your complaint here..."></textarea>
+                </div>
+                <p id="complaintError"></p>
+             
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="makeComplaint(this)">Make Complaint</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../../assets/js/customer/orders.js"></script>
+</body>
+
+</html>

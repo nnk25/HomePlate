@@ -42,7 +42,7 @@ session_start();
             $meal->setMealAvailabilityDays($mealId, $mealData['available_days']);
             $meal->addMealImages($mealId, $mealData['photos']);
             echo "<script>alert('Meal created successfully!');</script>";
-            header('Location: ../meal_management.php');
+            header('Location: ../meal_management2.php');
         } catch (Exception $e) {
             echo "<script>alert('Error creating meal: " . $e->getMessage() . "');</script>";
         }
