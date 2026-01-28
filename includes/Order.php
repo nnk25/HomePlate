@@ -204,4 +204,18 @@
                 throw new Exception("Error deleting order: " . $e->getMessage());
             }
         }
+
+        public function fileComplaint($orderNumber, $complaineeId, $complaintAgainst,$complaintAgainstId, $complaintText) {
+            try {
+                $this->conn->runQuery("INSERT INTO complaints (complainant_id, complaint_against_type, complaint_against_id,order_id,description) VALUES (:complainant_id, :complaint_against_type, :complaint_against_id, :order_id, :description)", [
+                    'complainant_id' => $complaineeId,
+                    'complaint_against_type' => $complaintAgainst,
+                    'complaint_against_id' => $complaintAgainstId,
+                    'order_id' => $orderNumber,
+                    'description' => $complaintText
+                ]);
+            } catch(Exception $e) {
+                throw new Exception("Error filing complaint: " . $e->getMessage());
+            }
+        }   
     }

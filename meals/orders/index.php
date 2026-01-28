@@ -151,8 +151,10 @@
                         $date = new DateTime($deliveredOrder['created_at']);
                         $orderItems = $orderObj->getOrderItemsByOrderId($deliveredOrder['id'])["data"];
                         $itemNames = [];
+                        $mealIds = [];
                         foreach($orderItems as $orderItem) {
                             $itemNames[] = $orderItem['meal_name'];
+                            $mealIds[] = $orderItem['meal_id'];
                         }
                         echo "
                         <div class='order-card' onclick='openModal(this)'>
@@ -174,7 +176,8 @@
                                    
                                 </div>
                             </div>
-                            <div class='order-data' style='display:none;' data-order='{\"id\":\"{$deliveredOrder['order_number']}\",\"items\":\"".implode(", ", $itemNames)."\",\"chef\":\"{$deliveredOrder['cook_name']}\",\"chefId\":\"{$deliveredOrder['cook_id']}\",\"driver\":\"{$deliveredOrder['delivery_agent_name']}\",\"driverId\":\"{$deliveredOrder['delivery_agent_id']}\",\"status\":\"Completed\",\"subtotal\":{$deliveredOrder['subtotal']},\"delivery\": {$deliveredOrder['delivery_fee']},\"total\":{$deliveredOrder['total_amount']}}'></div>
+                            <div class='order-data' data-order-id=\"{$deliveredOrder['order_number']}\" style='display:none;' data-order='{\"id\":\"{$deliveredOrder['order_number']}\",\"items\":\"".implode(", ", $itemNames)."\",
+                            \"mealIds\":\"".implode(",", $mealIds)."\",\"chef\":\"{$deliveredOrder['cook_name']}\",\"chefId\":\"{$deliveredOrder['cook_id']}\",\"driver\":\"{$deliveredOrder['delivery_agent_name']}\",\"driverId\":\"{$deliveredOrder['delivery_agent_id']}\",\"status\":\"Completed\",\"subtotal\":{$deliveredOrder['subtotal']},\"delivery\": {$deliveredOrder['delivery_fee']},\"total\":{$deliveredOrder['total_amount']}}'></div>
                         </div>
                         ";
                     }
@@ -229,7 +232,7 @@
         </div>
     </div>
 
-    <!-- Order Detail Modal -->
+    <!-- Complaint Modal -->
     <div class="modal" id="orderModal">
         <div class="modal-content">
             <button class="modal-close" id="closeModal">&times;</button>
@@ -307,19 +310,27 @@
             <div class="modal-body">
                 <div class="detail-section">
                     <h3>Complaint against</h3>
-                    <select name="" id="complaintAgainst">
-                        <option value="chef">Chef</option>
+                    <select name="" id="complaintAgainst" onchange="handleComplaintSelectChange(event)">
+                        <option value="cook">Chef</option>
                         <option value="driver">Delivery Driver</option>
                         <option value="meal">Meal</option>
+                    </select>
+                    <input type="hidden" id="complaintAgainstId" value="">
+                </div>
+                <div class="detail-section tab-content" id="complaintMealSection">
+                    <h3>Meal</h3>
+                    <select name="" >
+                        
                     </select>
                 </div>
                 <div class="detail-section">
                     <h3>Complaint</h3>
                     <textarea id="complaintText" rows="4" placeholder="Describe your complaint here..."></textarea>
                 </div>
+                <p id="complaintError"></p>
              
             <div class="modal-footer">
-                <button class="btn-secondary" onclick="closeModal()">Close</button>
+                <button class="btn-secondary" onclick="makeComplaint(this)">Make Complaint</button>
             </div>
         </div>
     </div>

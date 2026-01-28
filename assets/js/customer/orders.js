@@ -43,16 +43,36 @@ function initModal() {
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
   });
-  complaintCloseBtn.addEventListener('click', closeComplainteModal);
+
+  complaintCloseBtn.addEventListener('click', closeComplaintModal);
   complaintModal.addEventListener('click', (e) => {
-    if (e.target === modal) closeComplaintMoal();
+    if (e.target === complaintModal) closeComplaintModal();
   });
 }
 
 function openModal(cardElement) {
   const orderData = JSON.parse(cardElement.querySelector('.order-data').getAttribute('data-order'));
   document.getElementById('modalTitle').textContent = `Order #${orderData.id}`;
-  document.getElementById('modalItems').textContent = orderData.items;
+  const modalItems = document.getElementById('modalItems')
+  modalItems.innerHTML = '';
+  const meals = orderData.items.split(", ")
+  console.log(meals)
+  const mealIds = orderData.mealIds.split(",")
+  meals.forEach((meal, i) => {
+    const div = document.createElement('div');
+    div.textContent = meal;
+    const ratingSection = ` <div class="star-rating" id="mealRating" data-rating="meal" data-meal-id="${mealIds[i]}">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>`
+    const range = document.createRange();
+    const frag = range.createContextualFragment(ratingSection);
+    div.appendChild(frag);
+    modalItems.appendChild(div);
+  })
   document.getElementById('modalChef').textContent = orderData.chef;
   // document.getElementById('modalAddress').textContent = orderData.address;
   document.getElementById('modalSubtotal').textContent = `$${orderData.subtotal.toFixed(2)}`;
@@ -73,8 +93,20 @@ function openModal(cardElement) {
   document.getElementById('orderModal').classList.add('active');
 }
 
-function openComplaintModal(orderId) {
-  document.getElementById('complaintOrderId').textContent = `Order #${orderData.id}`;
+function openComplaintModal(orderId, event) {
+  event.stopPropagation()
+  const orderData = JSON.parse(document.querySelector(`[data-order-id="${orderId}"].order-data`).getAttribute('data-order'));
+  document.getElementById('complaintOrderId').textContent = `Order #${orderId}`;
+  document.getElementById('complaintAgainstId').value = orderData.chefId;
+  const mealIds = orderData.mealIds.split(',');
+  const mealNames = orderData.items.split(', ');
+  const mealSelect = document.getElementById('complaintMealSection').querySelector('select');
+  mealIds.forEach((mealId,i) => {
+    const option = document.createElement('option');
+    option.value = mealId;
+    option.textContent = mealNames[i];
+    mealSelect.appendChild(option);
+  });
 
   document.getElementById('complaintModal').classList.add('active');
 }
@@ -85,6 +117,55 @@ function closeModal() {
 
 function closeComplaintModal() {
   document.getElementById('complaintModal').classList.remove('active');
+  document.getElementById('complaintMealSection').querySelector('select').innerHTML = ''
+}
+
+function makeComplaint() {
+  const orderId = document.getElementById('complaintOrderId').textContent.replace('Order #', '');
+  const complaintType = document.getElementById('complaintAgainst').value;
+  const complaintAgainstId = complaintType === 'meal' ?  document.getElementById('complaintMealSection').querySelector('select').value : document.getElementById('complaintAgainstId').value;;
+  const complaintText = document.getElementById('complaintText').value;
+  
+  fetch('../../api/customer/handleReOrder.php', 
+  {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      orderId: orderId,
+      complaintType: complaintType,
+      complaintAgainstId: complaintAgainstId,
+      complaintText: complaintText
+    })
+  }).then(response => response.json())
+  .then(data => {
+    if(data.success) {
+      closeComplaintModal();
+    } else {
+      document.getElementById('complaintError').textContent = 'Error submitting complaint. ';
+      console.log(data.error)
+    }
+  })
+}
+
+function handleComplaintSelectChange(event) {
+  if(event.target.value === 'meal') {
+    document.getElementById("complaintMealSection").classList.remove('tab-content')
+  } else {
+    document.getElementById("complaintMealSection").classList.add('tab-content')
+    const orderId = document.getElementById("complaintOrderId").textContent.replace('Order #', '');
+
+    const orderData = JSON.parse(document.querySelector(`[data-order-id="${orderId}"].order-data`).getAttribute('data-order'));
+    console.log(orderData)
+      if(event.target.value === "driver" && orderData.driverId) {
+        document.getElementById("complaintAgainstId").value = orderData.driverId
+      }
+      if(event.target.value === "chef" && orderData.chefId) {
+        document.getElementById("complaintAgainstId").value = orderData.chefId
+
+  }
+}
 }
 
 // Action Functions
