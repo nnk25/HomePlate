@@ -191,10 +191,10 @@
                         <tr>
                             <th>ID</th>
                             <th>Profile</th>
-                            <th>First Name</th>
-                            <th>Last Name</th>
+                            <th>Name</th>
                             <th>Email</th>
                             <th>Phone</th>
+                            <th>Total Deliveries</th>
                             <th>Balance</th>
                             <th>Rating</th>
                             <th>Vehicle Info</th>
@@ -203,27 +203,45 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>D001</td>
-                            <td><img src="/placeholder.svg?height=40&width=40" alt="Profile" class="profile-img"></td>
-                            <td>Alex</td>
-                            <td>Johnson</td>
-                            <td>alex.j@delivery.com</td>
-                            <td>(555) 333-4444</td>
-                            <td>$850.00</td>
-                            <td><span class="rating">★★★★★ 4.8</span></td>
-                            <td>Motorcycle - ABC123</td>
-                            <td><span class="status-badge status-active">Active</span></td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn-action btn-edit">Edit</button>
-                                    <button class="btn-action btn-delete">Delete</button>
-                                    <button class="btn-action btn-secondary">Ban</button>
-                                    <button class="btn-action btn-secondary">Change Password</button>
-                                    <button class="btn-action btn-edit">View Vehicles</button>
-                                </div>
-                            </td>
-                        </tr>
+                        <?php 
+                            include_once __DIR__ . '/../config.php';
+                            include_once __DIR__ . '/../includes/Users/driver.php';
+
+                            $driver = new Driver();
+                            $result = $driver->getAllDrivers();
+
+                            if($result['success']){
+                                foreach($result['data'] as $row){
+
+                                    if($row['is_online'] == 1) {
+                                        $statusBadge = 'status-badge status-online';
+                                    } else {
+                                        $statusBadge = 'status-badge status-offline';
+                                    }
+                                    echo "<tr>
+                                                <td>{$row['id']}</td>
+                                                <td><img src='../assets/img/avatar.png' alt='Profile' class='profile-img'></td>
+                                                <td>{$row['first_name']}</td>
+                                                <td>{$row['email']}</td>
+                                                <td>{$row['phone']}</td>
+                                                <td>{$row['total_deliveries']}</td>
+                                                <td>{$row['account_balance']}</td>
+                                                <td><span class='rating'>⭐ {$row['rating_average']}</span></td>
+                                                <td>{$row['vehicle_type']}</td>
+                                                <td><span class='$statusBadge'>Online</span></td>
+                                                
+                                                <td>
+                                                    <div class='action-buttons'>
+                                                        <button class='btn-action btn-edit' onclick='openEditModal(1)'>Edit</button>
+                                                        <button class='btn-action btn-delete' onclick='openDeleteModal(1)'>Delete</button>
+                                                    </div>
+                                                </td>
+                                        </tr>";
+                                }
+                            }
+
+
+                        ?>   
                     </tbody>
                 </table>
 

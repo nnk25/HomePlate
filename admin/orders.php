@@ -116,7 +116,7 @@
                                                         <td>{$row['created_at']}</td>
                                                         <td>
                                                             <div class='action-buttons'>
-                                                                <button class='btn btn-secondary' onclick= 'viewOrderDetails('ORD-001')'>View Details</button>
+                                                                <button class='btn btn-secondary' onclick= 'viewOrderDetails('ORD-001')'>Details</button>
                                                                 <button class='btn btn-danger'>Cancel</button>
                                                             </div>
                                                         </td>
@@ -312,7 +312,7 @@
         </div>
     </div>
 
-<!--     <script>
+    <script>
         function viewOrderDetails(orderId) {
             document.getElementById('orderDetailsModal').style.display = 'block';
         }
@@ -328,6 +328,6 @@
                 modal.style.display = 'none';
             }
         }
-    </script> -->
+    </script>
 </body>
 </html>

@@ -87,166 +87,56 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td>#001</td>
-                                <td>Food quality issue</td>
-                                <td>
-                                    <div class="complainant-info">
-                                        <span class="complainant-name">John Smith</span>
-                                        <span class="complainant-role">customer</span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="against-info">Cook #45</div>
-                                </td>
-                                <td><a href="#" class="order-link">#ORD-2024-001</a></td>
-                                <td><span class="priority-badge priority-high">High</span></td>
-                                <td>
-                                    <select class="status-dropdown status-open">
-                                        <option value="open">Open</option>
-                                        <option value="investigating">Investigating</option>
-                                        <option value="resolved">Resolved</option>
-                                        <option value="closed">Closed</option>
-                                    </select>
-                                </td>
-                                <td>2024-01-15 10:30</td>
-                                <td>2024-01-15 10:30</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-outline" onclick="viewComplaint(1)">View</button>
-                                        <button class="btn btn-primary" onclick="resolveComplaint(1)">Resolve</button>
-                                        <button class="btn btn-danger" onclick="deleteComplaint(1)">Delete</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>#002</td>
-                                <td>Late delivery</td>
-                                <td>
-                                    <div class="complainant-info">
-                                        <span class="complainant-name">Sarah Johnson</span>
-                                        <span class="complainant-role">customer</span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="against-info">Delivery Agent #23</div>
-                                </td>
-                                <td><a href="#" class="order-link">#ORD-2024-002</a></td>
-                                <td><span class="priority-badge priority-medium">Medium</span></td>
-                                <td>
-                                    <select class="status-dropdown status-investigating">
-                                        <option value="open">Open</option>
-                                        <option value="investigating" selected>Investigating</option>
-                                        <option value="resolved">Resolved</option>
-                                        <option value="closed">Closed</option>
-                                    </select>
-                                </td>
-                                <td>2024-01-14 15:45</td>
-                                <td>2024-01-15 09:20</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-outline" onclick="viewComplaint(2)">View</button>
-                                        <button class="btn btn-primary" onclick="resolveComplaint(2)">Resolve</button>
-                                        <button class="btn btn-danger" onclick="deleteComplaint(2)">Delete</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>#003</td>
-                                <td>Wrong order received</td>
-                                <td>
-                                    <div class="complainant-info">
-                                        <span class="complainant-name">Mike Davis</span>
-                                        <span class="complainant-role">customer</span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="against-info">Restaurant #12</div>
-                                </td>
-                                <td><a href="#" class="order-link">#ORD-2024-003</a></td>
-                                <td><span class="priority-badge priority-urgent">Urgent</span></td>
-                                <td>
-                                    <select class="status-dropdown status-resolved">
-                                        <option value="open">Open</option>
-                                        <option value="investigating">Investigating</option>
-                                        <option value="resolved" selected>Resolved</option>
-                                        <option value="closed">Closed</option>
-                                    </select>
-                                </td>
-                                <td>2024-01-13 12:20</td>
-                                <td>2024-01-14 16:30</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-outline" onclick="viewComplaint(3)">View</button>
-                                        <button class="btn btn-primary" onclick="resolveComplaint(3)">Resolve</button>
-                                        <button class="btn btn-danger" onclick="deleteComplaint(3)">Delete</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>#004</td>
-                                <td>Rude behavior from cook</td>
-                                <td>
-                                    <div class="complainant-info">
-                                        <span class="complainant-name">Lisa Wilson</span>
-                                        <span class="complainant-role">customer</span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="against-info">Cook #78</div>
-                                </td>
-                                <td><a href="#" class="order-link">#ORD-2024-004</a></td>
-                                <td><span class="priority-badge priority-low">Low</span></td>
-                                <td>
-                                    <select class="status-dropdown status-closed">
-                                        <option value="open">Open</option>
-                                        <option value="investigating">Investigating</option>
-                                        <option value="resolved">Resolved</option>
-                                        <option value="closed" selected>Closed</option>
-                                    </select>
-                                </td>
-                                <td>2024-01-12 09:15</td>
-                                <td>2024-01-13 14:45</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-outline" onclick="viewComplaint(4)">View</button>
-                                        <button class="btn btn-primary" onclick="resolveComplaint(4)">Resolve</button>
-                                        <button class="btn btn-danger" onclick="deleteComplaint(4)">Delete</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>#005</td>
-                                <td>Payment issue</td>
-                                <td>
-                                    <div class="complainant-info">
-                                        <span class="complainant-name">Tom Brown</span>
-                                        <span class="complainant-role">customer</span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="against-info">System</div>
-                                </td>
-                                <td><a href="#" class="order-link">#ORD-2024-005</a></td>
-                                <td><span class="priority-badge priority-high">High</span></td>
-                                <td>
-                                    <select class="status-dropdown status-open">
-                                        <option value="open" selected>Open</option>
-                                        <option value="investigating">Investigating</option>
-                                        <option value="resolved">Resolved</option>
-                                        <option value="closed">Closed</option>
-                                    </select>
-                                </td>
-                                <td>2024-01-15 14:20</td>
-                                <td>2024-01-15 14:20</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn btn-outline" onclick="viewComplaint(5)">View</button>
-                                        <button class="btn btn-primary" onclick="resolveComplaint(5)">Resolve</button>
-                                        <button class="btn btn-danger" onclick="deleteComplaint(5)">Delete</button>
-                                    </div>
-                                </td>
-                            </tr>
+                            
+                                <?php
+                                require_once __DIR__ . '/../config.php';
+                                require_once __DIR__ . '/../includes/complaints.php';
+
+                                $complaint = new Complaint();
+                                $complains = $complaint->getAll();
+
+                                if($complains['success']) {
+                                    $result = $complains['data'];
+                                    foreach($result as $row) {
+                                        echo "
+                                        <tr>
+                                            <td>{$row['complainant_id']}</td>
+                                            <td>{$row['subject']}</td>
+                                            <td>
+                                                <div class='complainant-info'>
+                                                    <span class='complainant-name'>{$row['complainant_type']}</span>
+                                                    <span class='complainant-role'>{$row['complainant_type']}</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class='against-info'>Cook #45</div>
+                                            </td>
+                                            <td><a href='#' class='order-link'>#ORD-2024-001</a></td>
+                                            <td><span class='priority-badge priority-high'  >High</span></td>
+                                            <td>
+                                                <select class='status-dropdown status-open'>
+                                                    <option value='open'>Open</option>
+                                                    <option value='investigating'>Investigating</option>
+                                                    <option value='resolved'>Resolved</option>
+                                                    <option value='closed'>Closed</option>
+                                                </select>
+                                            </td>
+                                            <td>2024-01-15 10:30</td>
+                                            <td>2024-01-15 10:30</td>
+                                            <td>
+                                                <div class='action-buttons'>
+                                                    <button class='btn btn-outline' onclick='viewComplaint(1)'>View</button>
+                                                    <button class='btn btn-primary' onclick='resolveComplaint(1)'>Resolve</button>
+                                                    <button class='btn btn-danger' onclick='deleteComplaint(1)'>Delete</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        ";
+                                    };
+                                }
+
+                                ?>
+                                
                         </tbody>
                     </table>
                 </div>
