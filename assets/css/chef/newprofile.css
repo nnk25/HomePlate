@@ -107,7 +107,7 @@
 }
 
 .bio-section{
-    width: 100%;
+    width: 60%;
 }
 
 .bio{
@@ -160,6 +160,18 @@
 
 .setting-title:hover {
     text-decoration: underline;
+    cursor: pointer;
+}
+
+.set-online {
+    display: none;
+}
+
+.set-online.show {
+    display:block;
+}
+
+.cancel-setting {
     cursor: pointer;
 }
 

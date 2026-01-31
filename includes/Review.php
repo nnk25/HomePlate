@@ -16,5 +16,13 @@
             }
         }
 
+        public function getReviewsByMealId($mealId) {
+            try {
+                return $this->conn->runQuery("SELECT * FROM ratings WHERE meal_id = ?", [$mealId]);
+            } catch(Exception $e) {
+                throw new Exception("Error fetching reviews: " . $e->getMessage());
+            }
+        }
+
     }
 ?>

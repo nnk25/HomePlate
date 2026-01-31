@@ -67,9 +67,16 @@
             <div class="profile-settings-container">
                 <div class="setting-box-container">
                     <div class="setting-box">
-                        <div class="set-online-status">
+                        <div class="set-online-status" id="set-online-status">
                             <div class="setting-title">Set Online Status</div>
                             <div class="setting-description">Choose if you want others to see when you’re online and available.</div>
+                            <div class="set-online" id="set-online">
+                                <label class="toggle" id="online-status">
+                                    <input type="checkbox" id="onlineToggle">
+                                    <span class="slider"></span>
+                                </label>
+                                <div class="cancel-setting" id="cancel-setting">Cancel</div>
+                            </div>
                         </div>
                     </div>
                     <div class="setting-box">
@@ -78,6 +85,7 @@
                             <div class="setting-description">Set a daily meal limit to control how many orders you accept. Once the limit is reached, 
                                 your status will automatically switch to offline.
                             </div>
+
                         </div>
                     </div>                    
                 </div>
@@ -111,6 +119,9 @@
     const sidebar = document.getElementById('sidebar');
     const navbar = document.getElementById('navbar');
     const save_edit = document.getElementById('save-changes');
+    const set_online_status_box = document.getElementById('set-online-status');
+    const set_online_status = document.getElementById('set-online');
+    const cancel_setting = document.getElementById('cancel-setting');
 
     edit.addEventListener('click', () => {
         edit_page.classList.add('show');
@@ -122,6 +133,14 @@
         edit_page.classList.remove('show');
         sidebar.classList.remove('show');
         navbar.classList.remove('show');
+    });
+
+    set_online_status_box.addEventListener('click', () => {
+        set_online_status.classList.add('show');
+    });
+
+    cancel_setting.addEventListener('click', () => {
+        set_online_status.classList.remove('show');
     });
 
 </script>

@@ -119,6 +119,22 @@
             }
         }
 
+        public function updateMealName($id, $mealName) {
+            try {
+                $this->conn->runQuery("UPDATE meals SET name = ? WHERE id = ?", [$mealName, $id]);
+            } catch(Exception $e) {
+                throw new Exception("Error updating meal name: " . $e->getMessage());
+            }
+        }
+
+        public function updateMealDescription($id, $mealDescription) {
+            try {
+                $this->conn->runQuery("UPDATE meals SET description = ? WHERE id = ?", [$mealDescription, $id]);
+            }catch(Exception $e) {
+                throw new Exception("Error updating meal description: " . $e->getMessage());
+            }
+        }
+
         public function deleteMeal($id) {
             try {
                 $this->conn->runQuery("DELETE FROM meals WHERE id = ?", [$id]);
