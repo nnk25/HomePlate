@@ -83,6 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $orderObj->createOrderItem([
                         'order_id'   => $orderId,
                         'meal_id'    => $meal['id'],
+                        'customization_requests' => $_POST['custom-request-'.$meal['id']] ?? '',
                         'quantity'   => $meal['quantity'],
                         'unit_price' => $meal['price'],
                         'subtotal' => $meal['price'] * $meal['quantity']
@@ -130,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     'order_number'         => "ORD-".strtoupper(substr(uniqid(""),-4)),
                     'subtotal'             => $subtotal,
                     'total_amount'         => $subtotal,
-                    'special_instructions' => $_POST['custom_request'] ?? '',
+                    'delivery_instructions' => $_POST['delivery_request'] ?? '',
                     'delivery_address_id'  => $customerAddressId,
                     'order_type'           => 'one_time',
                     'delivery_method'      => $_POST['delivery'] ?? 'pickup',
@@ -164,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     'order_number'         => "ORD-".strtoupper(substr(uniqid(""),-4)),
                     'subtotal'             => $meal['price'] * $meal['quantity'],
                     'total_amount'         => $meal['price'] * $meal['quantity'],
-                    'special_instructions' => $_POST['custom_request'] ?? '',
+                    'delivery_instructions' => $_POST['delivery_request'] ?? '',
                     'delivery_address_id'  => $customerAddressId,
                     'order_type'           => 'one_time',
                     'delivery_method'      => $_POST['delivery'] ?? 'pickup',
@@ -306,6 +307,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                             <span class="option-price">+$2.99</span>
                         </label> -->
                     </div>
+                    <div class="customization-request">
+                        <textarea id="custom_request" name="delivery_request" rows="4" placeholder="Enter your delivery request here..."></textarea>
+                    </div>
                 </div>
 
                 <!-- Payment Method Section -->
@@ -395,17 +399,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                             $price = $meals[0]['price'] * $quantity;
                             $meals[0]['quantity'] = $quantity;
                         }
-                        // } else if(!empty($_GET["reOrderNumber"])) {
-                        //     $orderObj = new Order();
-                        //     $meals = $orderObj->getOrderItemsByOrderNumber($_GET["reOrderNumber"]);
-                        //     if(!$meals['success']) {
-                        //         $error['order_error'] = 'Error fetching previous order meals.';
-                        //     }
-                        //     $meals = $meals['data'];
-                        //     foreach($meals as $meal) {
-                        //         $price += $meal['price'] * $meal['quantity'];
-                        //     } 
-                        // }
+                        
                         foreach($meals as $meal) {
                             echo '
                            <div class="summary-items">
@@ -413,9 +407,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                    <div class="item-info">
                                        <span class="item-name">'.$meal['name'].'</span>
                                        <span class="item-qty">x '.$meal['quantity'].'</span>
-                                   </div>
-                                   <span class="item-price">Rs. '.$meal['price'] * $meal['quantity'].'</span>
-                               </div>
+                                       <div class="item-edit" onclick="showRequestEditBox('.$meal['id'].')">
+                                            <img src="../../assets/images/icons/pencil.png" class="item-edit-icon" title="Edit customization request"> <br/>
+                                        </div>
+                                    </div>
+                                    <span class="item-price">Rs. '.$meal['price'] * $meal['quantity'].'</span>
+                                </div>
+                                <textarea rows="6" class="item-customization" placeholder="Add customization request" name="custom-request-'.$meal['id'].'" data-meal-id='.$meal['id'].' value=""></textarea>
                            </div>
                                ';
                         }
@@ -446,9 +444,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <span id="total-amount">Rs. <?php echo $price; ?></span>
                     </div>
                     
-                    <div class="customization-request">
-                        <textarea id="custom_request" name="custom_request" rows="4" placeholder="Enter your customization request here..."></textarea>
-                    </div>
+                   
 
                     <input type="submit" class="place-order-btn" name="place_order" value="Place Order">
                     
@@ -460,7 +456,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     </div>
 
     <script>
-        // Payment method toggle
+        
+        function showRequestEditBox(mealId) {
+            const editBox = document.querySelector(`.item-customization[data-meal-id='${mealId}']`);
+            if (editBox.style.display !== "block") {
+                editBox.style.display = 'block';       
+            } else {
+                editBox.style.display = 'none';
+            }
+        }
+
         const paymentRadios = document.querySelectorAll('input[name="payment"]')
         const cardDetails = document.getElementById("card-details")
 

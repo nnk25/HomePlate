@@ -118,6 +118,7 @@
                         require_once '../../includes/Meal.php';
                         require_once '../../includes/Users/Chef.php';   
                         require_once '../../includes/Search.php';
+                        $filters['available'] = date("N");
                         $filters["is_active"] = 1;
                         $filters["min_price"] = $_GET["minPrice"] ?? null;
                         $filters["max_price"] = $_GET["maxPrice"] ?? null;
