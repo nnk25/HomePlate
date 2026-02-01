@@ -374,6 +374,7 @@
     max-height: 300px;
     overflow-y: auto;
     padding-right: 8px;
+    position: relative;
   }
   
   .summary-item {
@@ -392,6 +393,31 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+    position: relative;
+  }
+
+  .item-edit {
+    position: absolute;
+    top: 0;
+    right: -20px;
+  }
+
+  .item-edit-icon {
+    height: 15px;
+    width: 15px;
+  }
+
+  .item-edit-icon:hover {
+    filter: drop-shadow(0 0 2px gray);
+    cursor:pointer;
+  }
+
+  .item-customization {
+    width: 100%;
+    resize: vertical;
+    font-size: 12px;
+    padding: 5px;
+    display:  none;
   }
   
   .item-name {

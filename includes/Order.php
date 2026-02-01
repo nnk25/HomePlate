@@ -118,7 +118,7 @@
 
         public function createOrder($orderData) {
             try {
-                $this->conn->runQuery("INSERT INTO orders (customer_id, cook_id, order_number, subtotal, total_amount, special_instructions, delivery_address_id, order_type, delivery_method, payment_method) VALUES (:customer_id, :cook_id, :order_number, :subtotal, :total_amount, :special_instructions, :delivery_address_id, :order_type, :delivery_method, :payment_method)", $orderData);
+                $this->conn->runQuery("INSERT INTO orders (customer_id, cook_id, order_number, subtotal, total_amount, delivery_instructions, delivery_address_id, order_type, delivery_method, payment_method) VALUES (:customer_id, :cook_id, :order_number, :subtotal, :total_amount, :delivery_instructions, :delivery_address_id, :order_type, :delivery_method, :payment_method)", $orderData);
                 return $this->conn->lastInsertId();
             } catch(Exception $e) {
                 throw new Exception("Error creating order: " . $e->getMessage());
@@ -135,7 +135,7 @@
 
         public function createOrderItem($orderItemData) {
             try {
-                $this->conn->runQuery("INSERT INTO order_items (order_id, meal_id, quantity, unit_price, subtotal) VALUES (:order_id, :meal_id, :quantity, :unit_price, :subtotal)", $orderItemData);
+                $this->conn->runQuery("INSERT INTO order_items (order_id, meal_id, quantity, unit_price, subtotal, customization_requests) VALUES (:order_id, :meal_id, :quantity, :unit_price, :subtotal, :customization_requests)", $orderItemData);
             } catch(Exception $e) {
                 throw new Exception("Error creating order item: " . $e->getMessage());
             }

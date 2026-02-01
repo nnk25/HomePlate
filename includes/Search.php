@@ -33,7 +33,7 @@
         }
 
         public function getMealsByFilter($filters) {
-            $query = "SELECT * FROM meals WHERE 1=1";
+            $query = "SELECT * FROM meals INNER JOIN cook_profiles AS c WHERE meals.cook_id = c.user_id AND c.is_online = 1 ";
             $params = [];
 
             if(!empty($filters['search'])) {
@@ -43,6 +43,14 @@
                 $params[] = $searchTerm;
             }
 
+            if(!empty($filters['available'])) {
+                $pattern = '';
+                for ($i = 1; $i <= 7; $i++) {
+                    $pattern .= intval($filters['available']) == $i ? '1' : '_';
+                }
+                $query .= " AND available_days LIKE '$pattern'";
+            }
+                
             if (!empty($filters['is_active'])) {
                 $query .= " AND is_active = ?";
                 $params[] = $filters['is_active'];
