@@ -40,6 +40,15 @@
                 $params[] = $searchTerm;
             }
 
+            if(!empty($filters['available'])) {
+                $pattern = '';
+                for ($i = 1; $i <= 7; $i++) {
+                    $pattern .= intval($filters['available']) == $i ? '1' : '_';
+                }
+                echo $pattern;
+                $query .= " AND available_days LIKE $pattern";
+            }
+
             if (!empty($filters['is_active'])) {
                 $query .= " AND is_active = ?";
                 $params[] = $filters['is_active'];
@@ -89,6 +98,7 @@
             if(!empty($filters["limit"])) {
                 $query .= " LIMIT ".$filters["limit"];
             }
+            print_r($query);
             $result = $this->conn->runQuery($query, $params);
             return $result;
         }
