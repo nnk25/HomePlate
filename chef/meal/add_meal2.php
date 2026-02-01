@@ -1,3 +1,38 @@
+<?php
+    session_start();
+    require_once '../../includes/Database.php';
+    require_once '../../includes/Meal.php';
+
+    $db = new Database();
+    $mealObj = new Meal($db);
+    $mealCategories = $mealObj->getMealCategories();
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $mealData = [
+            'cook_id' => $_SESSION['user_id'],
+            'name' => trim($_POST['meal-name']),
+            'description' => trim($_POST['meal-description']),
+            'price' => floatval($_POST['meal-price']),
+            'category_id' => intval($_POST['meal-category']),
+            'available_days' => isset($_POST['available_days']) ? $_POST['available_days'] : [],
+            // 'daily_limit' => intval($_POST['meal-daily-limit']) ?? null,
+            'image' => $_FILES['image']
+        ];
+
+        var_dump($mealData);
+
+        try {
+            $mealObj->createMeal($mealData); 
+            $mealId = $db->lastInsertId();
+            $mealObj->addMealImage($mealId, $mealData['image']);
+            $mealObj->setMealAvailabilityDays($mealId, $mealData['available_days']); 
+        } catch (Exception $e) {
+            echo "Error: " . $e->getMessage();
+        }     
+        
+    }
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -35,11 +70,13 @@
                     <label for="category">Category</label>
                     <select class="dropdown" name="meal-category" id="category">
                         <option value=""><span class="dropdown-placeholder">Select Category</span></option>
-                        <option name="category" value="">hel</option>
-                        <option name="category" value="">hel</option>
-                        <option name="category" value="">hel</option>
-                        <option name="category" value="">hel</option>
-                        <option name="category" value="">hel</option>
+                        <?php
+                            foreach($mealCategories['data'] as $category) {
+                                $category_id = htmlspecialchars($category['id'] ?? '');
+                                $category_name = htmlspecialchars($category['name'] ?? '');
+                                echo "<option value=\"$category_id\">$category_name</option>";
+                            }
+                        ?>
                     </select>
                 </div>
                 <div class="available-days input-section">
@@ -75,10 +112,10 @@
                         </label>
                     </div>
                 </div>
-                <div class="daily-limit input-section">
+                <!-- <div class="daily-limit input-section">
                     <label for="daily-limit">Daily Limit</label>
                     <input type="text" id="daily-limit" name="meal-daily-limit">
-                </div>
+                </div> -->
                 <div class="submit-meal input-section">
                     <button type="submit" class="button">Add Meal</button>
                 </div>

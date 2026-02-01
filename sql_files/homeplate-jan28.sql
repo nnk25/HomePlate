@@ -564,7 +564,6 @@ INSERT INTO `orders` (`id`, `order_number`, `customer_id`, `cook_id`, `delivery_
 
 --
 -- Table structure for table `orders_customer`
---
 
 CREATE TABLE `orders_customer` (
   `id` varchar(50) NOT NULL,
@@ -580,7 +579,7 @@ CREATE TABLE `orders_customer` (
   `special_instructions` text,
   `is_paid` int NOT NULL DEFAULT '0',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -673,7 +672,7 @@ CREATE TABLE `ratings` (
   `rating` int NOT NULL,
   `review_text` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `ratings`

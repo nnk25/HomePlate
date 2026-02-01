@@ -7,6 +7,7 @@
     require_once '../includes/Review.php';
 
     $cook_id = $_SESSION['user_id'];
+    echo $cook_id;
     $db = new Database();
     $mealObj = new Meal($db);
     $meals = $mealObj->getMealsByFilter(['cook_id' => $cook_id]);
@@ -103,12 +104,22 @@
             </div>
         </div>
         <div class="add-meal">
-            <a href="meal/add_meal.php">
+            <a href="">
                 <button class="add-meal-button">+</button>
             </a>
         </div>
-        <?php include 'meal/view&edit_meal_modal.php'?>
-        <?php include '../includes/components/footer.php'?>
+        <?php include 'meal/view&edit_meal_modal.php'; ?>
+        <?php include 'meal/add_meal2.php'; ?>
+        <?php include '../includes/components/footer.php'; ?>
     </div>
 </body>
 </html>
+
+<script>
+    document.addEventListener('click', function(event) {
+        const addMeal = document.querySelector('add-meal');
+        if (event.target === addMeal) {
+            addMeal.classList.add('show');
+        }
+    })
+</script>

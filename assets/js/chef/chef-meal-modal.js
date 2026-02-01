@@ -152,3 +152,32 @@ function cancelEdit(inputElement, textElement) {
     textElement.style.display = '';
     inputElement.remove();
 }
+
+document.addEventListener('click', function (e) {
+    if (e.target.classList.contains('delete-meal')) {
+        const confirmDelete = confirm('Are you sure you want to delete this meal? This action cannot be undone.');
+        if (!confirmDelete) return;
+
+        fetch('/homeplate/api/chef/handleMealDelete.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                meal_id: current_meal_id
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                alert('Meal deleted successfully.');
+                closeChefMealModal();
+                location.reload();
+            }
+        })
+        .catch(error => {
+            alert('Error deleting meal: ' + error);
+            console.error('Error:', error);
+        })
+    }
+});
