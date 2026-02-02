@@ -26,7 +26,7 @@ SET time_zone = "+00:00";
 --
 -- Table structure for table `admin_activity_logs`
 --
-
+drop database if exists homeplate;
 create database homeplate;
 USE homeplate;
 
@@ -710,6 +710,7 @@ CREATE TABLE `users` (
   `is_active` tinyint(1) DEFAULT 1,
   `is_banned` tinyint(1) DEFAULT 0,
   `is_setup` tinyint(1) DEFAULT 0,
+  --`email_verified` tinyint(1) DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -1209,7 +1210,7 @@ ALTER TABLE `delivery_vehicles`
 
 --
 -- Constraints for table `meals`
---
+--chathura
 ALTER TABLE `meals`
   ADD CONSTRAINT `meals_ibfk_1` FOREIGN KEY (`cook_id`) REFERENCES `cook_profiles` (`user_id`) ON DELETE CASCADE,
   ADD CONSTRAINT `meals_ibfk_2` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`);

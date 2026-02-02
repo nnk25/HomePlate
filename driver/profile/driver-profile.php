@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+// require_once '../../includes/Database.php';
+?>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -23,18 +28,73 @@
         <div class="profile-header">
             <h1 class="profile-title">Driver Profile</h1>
         </div>
+            
+
+
+<?php
+
+require_once '../../includes/Database.php';
+
+// Fetch driver profile data with email from users table
+$sql = "SELECT 
+    dp.first_name, 
+    dp.last_name, 
+    dp.phone,
+    dp.total_deliveries,
+    dp.account_balance,
+    dp.rating_average,
+    dp.address_no,
+    dp.street,
+    dp.town,
+    u.email
+FROM delivery_profiles dp
+INNER JOIN users u ON dp.user_id = u.id
+LIMIT 1";
+
+$database = new Database();
+$conn = $database->getConnection();
+$stmt = $conn->prepare($sql);
+$stmt->execute();
+$row = $stmt->fetch();
+
+if ($row) {
+    $first_name = $row['first_name'];
+    $last_name  = $row['last_name'];
+    $phone      = $row['phone'];
+    $email      = $row['email'];
+    $total_deliveries = $row['total_deliveries'];
+    $account_balance = $row['account_balance'];
+    $rating_average = $row['rating_average'];
+    $address_no = $row['address_no'] ?? '';
+    $street = $row['street'] ?? '';
+    $town = $row['town'] ?? '';
+    
+    // Format address
+    $address_parts = array_filter([$address_no, $street, $town]);
+    $full_address = !empty($address_parts) ? implode(', ', $address_parts) : 'Not Available';
+} else {
+    $first_name = "No";
+    $last_name  = "User";
+    $phone      = "Not Available";
+    $email      = "Not Available";
+    $total_deliveries = 0;
+    $account_balance = 0.00;
+    $rating_average = 0.00;
+    $full_address = "Not Available";
+}
+?>
 
         <!-- Profile Card -->
         <div class="profile-card">
             <div class="profile-header-content">
                 <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop" alt="Deliverer Avatar" class="profile-avatar">
                 <div class="profile-info">
-                    <h2>Radeesh Migara</h2>
-                    <p>Professional Delivery Partner</p>
-                    <p>📍 Kaluthara</p>
-                    <p>📧 radeeshmigara@homeplate.com</p>
-                    <p>📱 071-6196816</p>
-                </div>
+                <h2><?php echo htmlspecialchars($first_name . ' ' . $last_name); ?></h2>
+                <p>Professional Delivery Partner</p>
+                <p>📍 No:<?php echo htmlspecialchars($full_address); ?></p>
+                <p>📧 <?php echo htmlspecialchars($email); ?></p>
+                <p>📱 <?php echo htmlspecialchars($phone); ?></p>
+        </div>
             </div>
             <div class="action-buttons">
             <a href="../orders/view-deliveries.php" class="action-btn action-btn-primary">📦 View Deliveries</a>
@@ -52,22 +112,22 @@
             <div class="stat-card">
                 <div class="stat-card-icon">📦</div>
                 <div class="stat-card-label">Total Deliveries</div>
-                <div class="stat-card-value">342</div>
+                <div class="stat-card-value"><?php echo htmlspecialchars($total_deliveries); ?></div>
                 <div class="stat-card-subtext">Completed deliveries</div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-card-icon">💳</div>
                 <div class="stat-card-label">Account Balance</div>
-                <div class="stat-card-value">$2,450</div>
+                <div class="stat-card-value">$<?php echo number_format($account_balance, 2); ?></div>
                 <div class="stat-card-subtext">Available for withdrawal</div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-card-icon">⭐</div>
                 <div class="stat-card-label">Profile Rating</div>
-                <div class="stat-card-value">4.9</div>
-                <div class="stat-card-subtext">Based on 342 reviews</div>
+                <div class="stat-card-value"><?php echo number_format($rating_average, 1); ?></div>
+                <div class="stat-card-subtext">Based on <?php echo htmlspecialchars($total_deliveries); ?> reviews</div>
             </div>
         </div>
 

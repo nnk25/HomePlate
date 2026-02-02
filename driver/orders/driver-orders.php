@@ -1,3 +1,8 @@
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -18,7 +23,7 @@
     <div style="display: flex;">
         <?php include '../../includes/components/driver_sidebar.php'; ?>
 
-        <div class="">
+        <div style="flex-grow:1;">
             <div class="main-container" style="display: flex;width:100%;">
                 <div style="width:100%">
                     <header class="header">
@@ -32,177 +37,270 @@
                             </div>
                         </div>
                     </header>
+
+                    <!-- Active Delivery Notice -->
+                    <div id="activeDeliveryNotice" class="active-delivery-notice" style="display: none;">
+                        <div class="container">
+                            <div class="notice-content">
+                                <svg class="notice-icon" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                                </svg>
+                                <div class="notice-text">
+                                    <strong>Active Delivery in Progress</strong>
+                                    <p>You can only handle one order at a time. Complete your current delivery to accept new orders.</p>
+                                </div>
+                                <button class="notice-btn" onclick="window.location.href='delivery-in-progress.php'">
+                                    View Active Delivery
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Main Content -->
                     <main class="main-content">
                         <div class="container">
                             <!-- Active Orders -->
                             <?php
-                         //include_once("../includes/Database.php");
-                         // $db = new Database();
-                         // $sql = "SELECT orders.*,customer_profiles.*,customer_addresses.* FROM orders 
-                           //     INNER JOIN customer_profiles ON orders.id = customer_profiles.user_id
-                             //   INNER JOIN customer_addresses ON customer_profiles.id = customer_addresses.customer_id";
-                               // $result = $db->runQuery($sql);
-                  ?>
-                            <div id="active-orders" style="display:flex;gap:40px; ">
-                                <div class="order-card">
-                                    <div class="order-header">
-                                        <div>
-                                            <div class="order-id">Order #1234</div>
-                                            <div class="order-time">Placed 15 minutes ago</div>
-                                        </div>
-                                        <span class="order-status status-pickup">Ready for Pickup</span>
+                            require_once("../../includes/Database.php");
+                            $db = new Database();
+                            
+                            // Query for active orders
+                            $activeSql = "SELECT 
+                                orders.id,
+                                orders.order_number,
+                                orders.order_status as status,
+                                orders.subtotal,
+                                orders.delivery_fee,
+                                orders.total_amount,
+                                orders.special_instructions,
+                                orders.created_at,
+                                cook_profiles.business_name,
+                                customer_profiles.first_name as customer_first_name,
+                                customer_profiles.last_name as customer_last_name,
+                                users.phone as customer_phone,
+                                customer_addresses.address_line1,
+                                customer_addresses.address_line2,
+                                customer_addresses.city,
+                                customer_addresses.state,
+                                GROUP_CONCAT(CONCAT(order_items.quantity, 'x ', meals.name) SEPARATOR '<br>') as items
+                            FROM orders 
+                            LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.id
+                            LEFT JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id
+                            LEFT JOIN users ON customer_profiles.user_id = users.id
+                            LEFT JOIN customer_addresses ON orders.delivery_address_id = customer_addresses.id
+                            LEFT JOIN order_items ON orders.id = order_items.order_id
+                            LEFT JOIN meals ON order_items.meal_id = meals.id
+                            WHERE orders.order_status IN ('pending', 'confirmed', 'preparing', 'ready', 'picked_up')
+                            GROUP BY orders.id
+                            ORDER BY orders.created_at DESC";
+                            
+                            try {
+                                $activeResult = $db->runQuery($activeSql, []);
+                                $activeOrders = [];
+                                if ($activeResult['success'] && isset($activeResult['data'])) {
+                                    $activeOrders = $activeResult['data'];
+                                }
+                                // Debug output
+                                echo "<!-- Active Orders Query Success: " . ($activeResult['success'] ? 'true' : 'false') . " -->";
+                                echo "<!-- Active Orders Count: " . count($activeOrders) . " -->";
+                                if (!empty($activeOrders)) {
+                                    echo "<!-- First Order: " . print_r($activeOrders[0], true) . " -->";
+                                }
+                            } catch (Exception $e) {
+                                $activeOrders = [];
+                                echo "<!-- Error fetching active orders: " . htmlspecialchars($e->getMessage()) . " -->";
+                            }
+                            
+                            // Query for completed orders
+                            $completedSql = "SELECT 
+                                orders.id,
+                                orders.order_number,
+                                orders.order_status as status,
+                                orders.subtotal,
+                                orders.delivery_fee,
+                                orders.total_amount,
+                                orders.created_at,
+                                orders.actual_delivery_time,
+                                cook_profiles.business_name,
+                                customer_profiles.first_name as customer_first_name,
+                                customer_profiles.last_name as customer_last_name,
+                                GROUP_CONCAT(CONCAT(order_items.quantity, 'x ', meals.name) SEPARATOR '<br>') as items
+                            FROM orders 
+                            LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.id
+                            LEFT JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id
+                            LEFT JOIN order_items ON orders.id = order_items.order_id
+                            LEFT JOIN meals ON order_items.meal_id = meals.id
+                            WHERE orders.order_status IN ('delivered', 'cancelled')
+                            GROUP BY orders.id
+                            ORDER BY orders.created_at DESC";
+                            
+                            try {
+                                $completedResult = $db->runQuery($completedSql, []);
+                                $completedOrders = [];
+                                if ($completedResult['success'] && isset($completedResult['data'])) {
+                                    $completedOrders = $completedResult['data'];
+                                }
+                            } catch (Exception $e) {
+                                $completedOrders = [];
+                            }
+                            
+                            // Helper function to get time ago
+                            function getTimeAgo($timestamp) {
+                                $time = strtotime($timestamp);
+                                $diff = time() - $time;
+                                
+                                if ($diff < 60) return $diff . ' seconds ago';
+                                if ($diff < 3600) return floor($diff / 60) . ' minutes ago';
+                                if ($diff < 86400) return floor($diff / 3600) . ' hours ago';
+                                return floor($diff / 86400) . ' days ago';
+                            }
+                            
+                            // Helper function to get status display
+                            function getStatusDisplay($status) {
+                                $statuses = [
+                                    'pending' => ['text' => 'Order Placed', 'class' => 'status-pickup'],
+                                    'confirmed' => ['text' => 'Confirmed', 'class' => 'status-pickup'],
+                                    'preparing' => ['text' => 'Preparing', 'class' => 'status-pickup'],
+                                    'ready' => ['text' => 'Ready for Pickup', 'class' => 'status-pickup'],
+                                    'picked_up' => ['text' => 'In Delivery', 'class' => 'status-delivery'],
+                                    'delivered' => ['text' => 'Delivered', 'class' => 'status-completed'],
+                                    'cancelled' => ['text' => 'Cancelled', 'class' => 'status-completed']
+                                ];
+                                return $statuses[$status] ?? ['text' => ucfirst($status), 'class' => 'status-pickup'];
+                            }
+                            ?>
+                            <div id="active-orders" class="orders-container">
+                                <?php if (empty($activeOrders)): ?>
+                                    <div style="text-align: center; padding: 40px; color: #666;">
+                                        <p style="font-size: 18px;">No active orders at the moment</p>
                                     </div>
-
-
-                                    <div class="order-details">
-                                        <div class="restaurant-info">
-                                            <img src="/placeholder.svg?height=40&width=40" alt="Restaurant"
-                                                class="restaurant-avatar">
-                                            <div class="restaurant-name">Radeesh's Kitchen</div>
+                                <?php else: ?>
+                                    <?php foreach ($activeOrders as $order): 
+                                        $statusInfo = getStatusDisplay($order['status']);
+                                        $customerName = trim(($order['customer_first_name'] ?? '') . ' ' . ($order['customer_last_name'] ?? ''));
+                                        $address = trim(($order['address_line1'] ?? '') . ' ' . ($order['address_line2'] ?? ''));
+                                        $fullAddress = $address . ', ' . ($order['city'] ?? '') . ', ' . ($order['state'] ?? '');
+                                    ?>
+                                    <div class="order-card">
+                                        <div class="order-header">
+                                            <div>
+                                                <div class="order-id">Order #<?php echo htmlspecialchars($order['order_number']); ?></div>
+                                                <div class="order-time">Placed <?php echo getTimeAgo($order['created_at']); ?></div>
+                                            </div>
+                                            <span class="order-status <?php echo $statusInfo['class']; ?>"><?php echo $statusInfo['text']; ?></span>
                                         </div>
 
-                                        <div class="customer-info">
-                                            <svg class="info-icon" fill="currentColor" viewBox="0 0 24 24">
-                                                <path
-                                                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                                            </svg>
-                                            <span class="info-text">Migara</span>
+                                        <div class="order-details">
+                                            <div class="restaurant-info">
+                                                <img src="/placeholder.svg?height=40&width=40" alt="Restaurant"
+                                                    class="restaurant-avatar">
+                                                <div class="restaurant-name"><?php echo htmlspecialchars($order['business_name'] ?? 'Unknown Restaurant'); ?></div>
+                                            </div>
+
+                                            <div class="customer-info">
+                                                <svg class="info-icon" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path
+                                                        d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                                                </svg>
+                                                <span class="info-text"><?php echo htmlspecialchars($customerName ?: 'Unknown Customer'); ?></span>
+                                            </div>
+
+                                            <div class="customer-info">
+                                                <svg class="info-icon" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path
+                                                        d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                                                </svg>
+                                                <span class="info-text"><?php echo htmlspecialchars($fullAddress ?: 'Address not available'); ?></span>
+                                            </div>
+
+                                            <div class="customer-info">
+                                                <svg class="info-icon" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path
+                                                        d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+                                                </svg>
+                                                <span class="info-text"><?php echo htmlspecialchars($order['customer_phone'] ?? 'No phone'); ?></span>
+                                            </div>
                                         </div>
 
-                                        <div class="customer-info">
-                                            <svg class="info-icon" fill="currentColor" viewBox="0 0 24 24">
-                                                <path
-                                                    d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                                            </svg>
-                                            <span class="info-text">123 Kaluthara</span>
+                                        <div class="order-items">
+                                            <div class="item-list">
+                                                <?php echo $order['items'] ?? 'No items'; ?>
+                                            </div>
                                         </div>
 
-                                        <div class="customer-info">
-                                            <svg class="info-icon" fill="currentColor" viewBox="0 0 24 24">
-                                                <path
-                                                    d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
-                                            </svg>
-                                            <span class="info-text">0716195816</span>
-                                        </div>
-                                    </div>
-
-                                    <div class="order-items">
-                                        <div class="item-list">
-                                            2 x Homemade Lasagna<br>
-                                            1 x Caesar Salad<br>
-                                            1 x Garlic Bread
-                                        </div>
-                                    </div>
-
-                                    <div class="earnings-info">
-                                        <div class="earnings-amount">Rs/=120.50 + Tips</div>
-                                        <div class="distance-info">2.3 miles • 8 min drive</div>
-                                    </div>
-
-                                    <div class="order-actions">
-                                        <button class="action-btn btn-secondary">Call Customer</button>
-                                        <button class="action-btn btn-primary">Start Pickup</button>
-                                    </div>
-                                </div>
-
-
-
-                                <div class="order-card">
-                                    <div class="order-header">
-                                        <div>
-                                            <div class="order-id">Order #1235</div>
-                                            <div class="order-time">Picked up 5 minutes ago</div>
-                                        </div>
-                                        <span class="order-status status-delivery">In Delivery</span>
-                                    </div>
-
-                                    <div class="order-details">
-                                        <div class="restaurant-info">
-                                            <img src="/placeholder.svg?height=40&width=40" alt="Restaurant"
-                                                class="restaurant-avatar">
-                                            <div class="restaurant-name">Mom's Recipes</div>
+                                        <div class="earnings-info">
+                                            <div class="earnings-amount">Rs <?php echo number_format($order['delivery_fee'], 2); ?> + Tips</div>
+                                            <div class="time-info">Estimated: 8 mins</div>
                                         </div>
 
-                                        <div class="customer-info">
-                                            <svg class="info-icon" fill="currentColor" viewBox="0 0 24 24">
-                                                <path
-                                                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                                            </svg>
-                                            <span class="info-text">Kavindu</span>
-                                        </div>
-
-                                        <div class="customer-info">
-                                            <svg class="info-icon" fill="currentColor" viewBox="0 0 24 24">
-                                                <path
-                                                    d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                                            </svg>
-                                            <span class="info-text">45 Rathnapura</span>
+                                        <div class="order-actions">
+                                            <button class="action-btn btn-secondary" onclick="window.location.href='tel:<?php echo htmlspecialchars($order['customer_phone'] ?? ''); ?>'">Call Customer</button>
+                                            <?php if ($order['status'] === 'picked_up'): ?>
+                                                <button class="action-btn btn-primary" onclick="continueDelivery('<?php echo htmlspecialchars($order['order_number'] ?? ''); ?>')">Continue Delivery</button>
+                                            <?php else: ?>
+                                                <button class="action-btn btn-primary" onclick="startDelivery('<?php echo htmlspecialchars($order['order_number'] ?? ''); ?>')">Start Pickup</button>
+                                            <?php endif; ?>
                                         </div>
                                     </div>
-
-                                    <div class="order-items">
-                                        <div class="item-list">
-                                            1x Chicken Pot Pie<br>
-                                            1x Apple Pie Slice<br>
-                                            1x Iced Tea
-                                        </div>
-                                    </div>
-
-                                    <div class="earnings-info">
-                                        <div class="earnings-amount">Rs/= 800.75 + Tips</div>
-                                        <div class="distance-info">1.8 miles • 6 min drive</div>
-                                    </div>
-
-                                    <div class="order-actions">
-                                        <button class="action-btn btn-secondary">Call Customer</button>
-                                        <button class="action-btn btn-primary">Mark Delivered</button>
-                                    </div>
-                                </div>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
                             </div>
 
 
 
                             <!-- Completed Orders (Hidden by default) -->
-                            <div id="completed-orders" style="display: none;">
-                                <div class="order-card">
-                                    <div class="order-header">
-                                        <div>
-                                            <div class="order-id">Order #1233</div>
-                                            <div class="order-time">Completed 2 hours ago</div>
-                                        </div>
-                                        <span class="order-status status-completed">Delivered</span>
+                            <div id="completed-orders" class="orders-container" style="display: none;">
+                                <?php if (empty($completedOrders)): ?>
+                                    <div style="text-align: center; padding: 40px; color: #666;">
+                                        <p style="font-size: 18px;">No completed orders yet</p>
                                     </div>
-
-                                    <div class="order-details">
-                                        <div class="restaurant-info">
-                                            <img src="/placeholder.svg?height=40&width=40" alt="Restaurant"
-                                                class="restaurant-avatar">
-                                            <div class="restaurant-name">Grandma's Kitchen</div>
+                                <?php else: ?>
+                                    <?php foreach ($completedOrders as $order): 
+                                        $statusInfo = getStatusDisplay($order['status']);
+                                        $customerName = trim(($order['customer_first_name'] ?? '') . ' ' . ($order['customer_last_name'] ?? ''));
+                                    ?>
+                                    <div class="order-card">
+                                        <div class="order-header">
+                                            <div>
+                                                <div class="order-id">Order #<?php echo htmlspecialchars($order['order_number']); ?></div>
+                                                <div class="order-time">Completed <?php echo getTimeAgo($order['actual_delivery_time'] ?? $order['created_at']); ?></div>
+                                            </div>
+                                            <span class="order-status <?php echo $statusInfo['class']; ?>"><?php echo $statusInfo['text']; ?></span>
                                         </div>
 
-                                        <div class="customer-info">
-                                            <svg class="info-icon" fill="currentColor" viewBox="0 0 24 24">
-                                                <path
-                                                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                                            </svg>
-                                            <span class="info-text">Michael Johnson</span>
+                                        <div class="order-details">
+                                            <div class="restaurant-info">
+                                                <img src="/placeholder.svg?height=40&width=40" alt="Restaurant"
+                                                    class="restaurant-avatar">
+                                                <div class="restaurant-name"><?php echo htmlspecialchars($order['business_name'] ?? 'Unknown Restaurant'); ?></div>
+                                            </div>
+
+                                            <div class="customer-info">
+                                                <svg class="info-icon" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path
+                                                        d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                                                </svg>
+                                                <span class="info-text"><?php echo htmlspecialchars($customerName ?: 'Unknown Customer'); ?></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="order-items">
+                                            <div class="item-list">
+                                                <?php echo $order['items'] ?? 'No items'; ?>
+                                            </div>
+                                        </div>
+
+                                        <div class="earnings-info">
+                                            <div class="earnings-amount">Rs <?php echo number_format($order['delivery_fee'], 2); ?> (including tips)</div>
+                                            <div class="time-info">Delivered</div>
+                                        </div>
+
+                                        <div class="order-actions">
+                                            <button class="action-btn btn-secondary" onclick="window.location.href='view-details.php?order_id=<?php echo htmlspecialchars($order['order_number']); ?>'">View Details</button>
                                         </div>
                                     </div>
-
-                                    <div class="order-items">
-                                        <div class="item-list">
-                                            1x Beef Stew<br>
-                                            1x Cornbread<br>
-                                            1x Chocolate Cake
-                                        </div>
-                                    </div>
-
-                                    <div class="earnings-info">
-                                        <div class="earnings-amount">Rs/= 15.25 (including Rs/= 3.50 tip)</div>
-                                        <div class="distance-info">3.1 miles • Rating: ⭐⭐⭐⭐⭐</div>
-                                    </div>
-                                </div>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </main>
@@ -220,6 +318,68 @@
     <!-- Footer Navigation -->
     <?php include '../../includes/components/footer.php'; ?>
     <script>
+    // Check for active delivery on page load
+    window.addEventListener('DOMContentLoaded', function() {
+        checkActiveDelivery();
+    });
+
+    function checkActiveDelivery() {
+        const activeDelivery = sessionStorage.getItem('activeDelivery');
+        const activeDeliveryNotice = document.getElementById('activeDeliveryNotice');
+        const activeOrdersContainer = document.getElementById('active-orders');
+        
+        if (activeDelivery) {
+            // Show notice
+            activeDeliveryNotice.style.display = 'block';
+            
+            // Disable all Start Pickup buttons
+            const startButtons = document.querySelectorAll('.action-btn.btn-primary');
+            startButtons.forEach(button => {
+                if (button.textContent.includes('Start Pickup')) {
+                    button.disabled = true;
+                    button.style.opacity = '0.5';
+                    button.style.cursor = 'not-allowed';
+                    button.textContent = 'Delivery in Progress';
+                }
+            });
+            
+            // Add overlay to order cards
+            const orderCards = activeOrdersContainer.querySelectorAll('.order-card');
+            orderCards.forEach(card => {
+                card.style.opacity = '0.6';
+                card.style.pointerEvents = 'none';
+            });
+        }
+    }
+
+    function startDelivery(orderId) {
+        // Check if there's already an active delivery
+        const activeDelivery = sessionStorage.getItem('activeDelivery');
+        
+        if (activeDelivery) {
+            alert('You already have an active delivery. Please complete it before starting a new one.');
+            return;
+        }
+        
+        // Confirm starting delivery
+        if (confirm('Start delivery for Order #' + orderId + '?')) {
+            // Set active delivery in session storage
+            sessionStorage.setItem('activeDelivery', orderId);
+            sessionStorage.setItem('deliveryStartTime', new Date().toISOString());
+            
+            // Redirect to delivery in progress page
+            window.location.href = 'delivery-in-progress.php?order_id=' + orderId;
+        }
+    }
+
+    function continueDelivery(orderId) {
+        // Set active delivery in session storage
+        sessionStorage.setItem('activeDelivery', orderId);
+        
+        // Redirect to delivery in progress page
+        window.location.href = 'delivery-in-progress.php?order_id=' + orderId;
+    }
+
     function filterOrders(type) {
         const activeOrders = document.getElementById('active-orders');
         const completedOrders = document.getElementById('completed-orders');
@@ -228,12 +388,12 @@
         tabs.forEach(tab => tab.classList.remove('active'));
 
         if (type === 'active') {
-            activeOrders.style.display = 'block';
+            activeOrders.style.display = 'flex';
             completedOrders.style.display = 'none';
             tabs[0].classList.add('active');
         } else {
             activeOrders.style.display = 'none';
-            completedOrders.style.display = 'block';
+            completedOrders.style.display = 'flex';
             tabs[1].classList.add('active');
         }
     }

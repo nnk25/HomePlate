@@ -14,6 +14,7 @@ body {
 
 .container {
   max-width: 1000px;
+  width: 100%;
   margin: 0 auto;
   padding: 0 20px;
 }
@@ -23,8 +24,80 @@ body {
   background: white;
   border-bottom: 1px solid #e0e0e0;
   padding: 20px 0;
-  margin-bottom: 30px;
+  margin-bottom: 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Active Delivery Notice */
+.active-delivery-notice {
+  background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+  border-bottom: 3px solid #ffc107;
+  padding: 20px 0;
+  margin-bottom: 30px;
+  animation: slideDown 0.4s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.notice-content {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.notice-icon {
+  width: 32px;
+  height: 32px;
+  color: #856404;
+  flex-shrink: 0;
+}
+
+.notice-text {
+  flex: 1;
+  min-width: 250px;
+}
+
+.notice-text strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: #856404;
+  margin-bottom: 4px;
+}
+
+.notice-text p {
+  font-size: 14px;
+  color: #856404;
+  margin: 0;
+}
+
+.notice-btn {
+  padding: 10px 20px;
+  background: #856404;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.notice-btn:hover {
+  background: #664d03;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(133, 100, 4, 0.3);
 }
 
 .header-content {
@@ -33,6 +106,7 @@ body {
   align-items: center;
   flex-wrap: wrap;
   gap: 20px;
+  width: 100%;
 }
 
 .page-title {
@@ -71,6 +145,13 @@ body {
 /* Main Content */
 .main-content {
   padding: 20px 0;
+}
+
+/* Orders Container */
+.orders-container {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
 }
 
 /* Order Card Styles */
@@ -209,9 +290,10 @@ body {
   color: #3bb44a;
 }
 
-.distance-info {
+.time-info {
   font-size: 14px;
   color: #666;
+  font-weight: 500;
 }
 
 /* Order Actions */
