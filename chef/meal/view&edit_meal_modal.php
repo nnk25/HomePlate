@@ -7,7 +7,11 @@
         <div class="meal-modal-box">
             <div class="column">
                 <div class="meal-image-container">
-                    <img  class="modal-meal-image" src="/homeplate/uploads/meals/grilled-salmon.jpg" alt="meal image">
+                    <img  class="modal-meal-image" src="" alt="meal image">
+                    <label class="change-meal-image-button" for="edit-meal-image-input">
+                        <input type="file" id="edit-meal-image-input" accept="image/*" hidden>
+                        <span>Change Image</span>
+                    </label>
                 </div>
                 <div class="meal-name-container">
                     <span class="title">Meal Name </span>
@@ -36,6 +40,7 @@
             <div class="column">
                 <div class="online-offline-toggle">
                     <span class="title">Meal Status</span>
+                    
                     <label class="toggle">
                         <input type="checkbox" id="onlineToggle">
                         <span class="slider"></span>

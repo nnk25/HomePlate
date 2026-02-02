@@ -13,6 +13,14 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+$cook_id = $_SESSION['user_id'];
+
+// Handle image upload separately
+if (!empty($_FILES['image'])) {
+    handleImageUpload();
+    exit();
+}
+
 // Get JSON data from request
 $data = json_decode(file_get_contents('php://input'), true);
 
@@ -24,11 +32,10 @@ if (!isset($data['meal_id']) || !isset($data['field']) || !isset($data['value'])
 
 $meal_id = intval($data['meal_id']);
 $field = sanitizeField($data['field']);
-$value = trim($data['value']);
-$cook_id = $_SESSION['user_id'];
+$value = $data['value'];
 
 // Validate value is not empty
-if (empty($value)) {
+if ($field !== 'is_active' && empty($value)) {
     echo json_encode(['status' => 'error', 'message' => 'Value cannot be empty']);
     exit;
 }
@@ -54,6 +61,11 @@ try {
         case 'description':
             $mealObj->updateMealDescription($meal_id, $value);
             break;
+
+        case 'is_active':
+            $isActive = intval($value) === 1 ? true : false;
+            $mealObj->setMealActive($meal_id, $isActive);
+            break;
             
         // case 'price':
         //     // Validate price is a number
@@ -70,15 +82,60 @@ try {
     }
     
     echo json_encode(['status' => 'success', 'message' => 'Meal updated successfully']);
+    exit();
     
 } catch (Exception $e) {
     http_response_code(500);
     echo json_encode(['status' => 'error', 'message' => 'Database error: ' . $e->getMessage()]);
+    exit();
 }
 
 // Helper function to sanitize field names
 function sanitizeField($field) {
-    $allowed_fields = ['name', 'description', 'price'];
+    $allowed_fields = ['name', 'description', 'price', 'is_active'];
     return in_array($field, $allowed_fields) ? $field : '';
 }
+
+function handleImageUpload() {
+    global $cook_id;
+    
+    if (!isset($_POST['meal_id']) || !isset($_FILES['image'])) {
+        echo json_encode(['status' => 'error', 'message' => 'Missing required fields']);
+        return;
+    }
+    
+    $meal_id = intval($_POST['meal_id']);
+    
+    try {
+        $db = new Database();
+        $mealObj = new Meal($db);
+
+        // Verify ownership
+        $meal = $mealObj->getMealById($meal_id);
+        if (!$meal || $meal['data'][0]['cook_id'] != $cook_id) {
+            echo json_encode(['status' => 'error', 'message' => 'Unauthorized access']);
+            return;
+        }
+
+        $image = $_FILES['image'];
+        $allowed_types = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+        
+        if (!in_array($image['type'], $allowed_types)) {
+            echo json_encode(['status' => 'error', 'message' => 'Invalid image type']);
+            return;
+        }
+
+        $mealObj->updateMealImage($meal_id, $image);
+        echo json_encode(['status' => 'success', 'message' => 'Meal image updated successfully', 'newImageUrl' => $mealObj->getMealImageByMealId($meal_id)]);
+        return;
+
+    } catch (Exception $e) {
+        http_response_code(500);
+        echo json_encode(['status' => 'error', 'message' => 'Database error: ' . $e->getMessage()]);
+        return;
+    }
+
+}
+
+
 ?>

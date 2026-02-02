@@ -67,6 +67,7 @@
                                     $imageUrl = $mealObj->getMealImageByMealId($meal_id);
                                     $rating = htmlspecialchars($meal['rating_average']);
                                     $reviewsData = $reviewObj->getReviewsByRevieweeId($cook_id);
+                                    $is_active = htmlspecialchars($meal['is_active']);
 
                                     $meal_modal_data = json_encode([
                                         'meal_id' => $meal_id,
@@ -75,6 +76,7 @@
                                         'description' => $description,
                                         'price' => $price,
                                         'rating' => $rating,
+                                        'is_active' => $is_active,
                                         'reviews' => array_map(function($review) use ($meals) {
                                             return [
                                                 'reviewer_id' => htmlspecialchars($review['reviewer_id']),
@@ -97,6 +99,11 @@
                                                 <div class="meal-price">Rs. <?php echo number_format($price, 2);?></div>
                                             </div>
                                             <div class="meal-rating"><?php echo $rating ?> ⭐</div>
+                                            <?php if ($meal['is_active']): ?>
+                                                <div class="meal-active">Active</div>
+                                            <?php else: ?>
+                                                <div class="meal-inactive">Inactive</div>
+                                            <?php endif; ?>
                                             <div class="meal-caption"><?php echo $description;?></div>
                                         </div>
                                     </a>

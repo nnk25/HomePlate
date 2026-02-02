@@ -45,6 +45,22 @@
     height: 250px;
     border-radius: 20px;
     margin-bottom: 10px;
+    position: relative;
+}
+
+.change-meal-image-button {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background-color: #f1f1f1;
+    color: black;
+    padding: 5px 10px;
+    border-radius: 15px;
+}
+
+.change-meal-image-button:hover {
+    background-color: black;
+    color: white;
 }
 
 .modal-meal-image {

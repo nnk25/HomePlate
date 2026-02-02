@@ -9,10 +9,16 @@ function showChefMealModal (element) {
     mealModal.classList.add('show');
     current_meal_id = mealData.meal_id;
 
+    document.querySelector('.modal-meal-image').src = '/homeplate/uploads/meal_images/' + mealData.imageUrl;
     document.querySelector('.modal-meal-name').textContent = mealData.name;
     document.querySelector('.modal-meal-description').textContent = mealData.description;
     document.querySelector('.modal-meal-price').textContent= mealData.price;
     document.querySelector('.modal-meal-rating').textContent= mealData.rating;
+
+    const toggle = document.getElementById('onlineToggle');
+    if(toggle) {
+        toggle.checked = String(mealData.is_active) === '1';
+    }
 
 
 }
@@ -153,6 +159,40 @@ function cancelEdit(inputElement, textElement) {
     inputElement.remove();
 }
 
+//Acitve toggle
+
+document.addEventListener('change', function (e) {
+    if (e.target.id === 'onlineToggle') {
+        const isActive = e.target.checked ? 1 : 0;
+
+        fetch('/homeplate/api/chef/handleMealEdit.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type' : 'application/json'
+            },
+            body: JSON.stringify({
+                meal_id: current_meal_id,
+                field: 'is_active',
+                value: isActive
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status !== 'success') {
+                alert('Failed to update meal status: ' + (data.message || 'Unknown error'));
+                e.target.checked = !e.target.checked;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating meal status: ' + error);
+            e.target.checked = !e.target.checked;
+        });
+        
+    }
+});
+
+
 // Delete Meal
 
 document.addEventListener('click', function (e) {
@@ -209,6 +249,40 @@ input.addEventListener("change", function () {
         };
 
         reader.readAsDataURL(file);
+    }
+});
+
+//Change meal image
+document.addEventListener('change', function(e) {
+    if (e.target.id === 'edit-meal-image-input' && e.target.files[0]) {
+        const file = e.target.files[0];
+
+        if(!file.type.startsWith('image/')) {
+            alert('Please select a valid image file.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('meal_id', current_meal_id);
+        formData.append('image', file);
+
+        fetch('/homeplate/api/chef/handleMealEdit.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === 'success') {
+                alert('Meal image updated successfully.');
+                document.querySelector('.modal-meal-image').src = '/homeplate/uploads/meal_images/' + data.newImageUrl + '?t=' + new Date().getTime();
+                document.getElementById('edit-meal-image-input').value = '';
+            } else {
+                alert('Failed to update meal image: ' + (data.message || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            alert('Error: ' + error);
+        });
     }
 });
 
