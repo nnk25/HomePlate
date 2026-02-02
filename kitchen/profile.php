@@ -151,7 +151,7 @@
                                             </div>
                                             </a>
                                             <div class="add-meal">
-                                                <button type="button" onclick="addToCartBtn('.$meal["id"].')" class="add-meal-button"><img src="../assets/images/icons/cart.png" class="add-cart-img"/></button>
+                                                <button type="button" onclick="addToCartBtn('.$meal["id"].')" class="add-meal-button"><img src="../assets/img/icons/cart.png" class="add-cart-img"/></button>
                                             </div>
                                         </div>
                                     </div>
@@ -240,7 +240,7 @@
         </div>
 
         <a href="#top" class="scroll-to-top"><img height="30" width="30"
-                src="../assets/images/icons/up-arrow.png" /></a>
+                src="../assets/img/icons/up-arrow.png" /></a>
 
     </div>
     <?php include '../includes/components/meal-modal.php'; ?>
