@@ -5,13 +5,18 @@
     require_once '../includes/Meal.php';
     require_once '../includes/Database.php';
     require_once '../includes/Review.php';
+    require_once '../includes/Users/Chef.php';
 
-    $cook_id = $_SESSION['user_id'];
-    echo $cook_id;
     $db = new Database();
+    $cookObj = new Chef($db);
+    $cook_id = $_SESSION['user_id'];
     $mealObj = new Meal($db);
     $meals = $mealObj->getMealsByFilter(['cook_id' => $cook_id]);
     $reviewObj = new Review($db);
+    $mealCategories = $mealObj->getMealCategories();
+
+    
+
 ?>
 
 <!DOCTYPE html>
@@ -103,23 +108,14 @@
                 </div>
             </div>
         </div>
-        <div class="add-meal">
-            <a href="">
-                <button class="add-meal-button">+</button>
-            </a>
+        <div class="add-meal">           
+            <button class="add-meal-button">+</button>           
         </div>
-        <?php include 'meal/view&edit_meal_modal.php'; ?>
         <?php include 'meal/add_meal2.php'; ?>
+        <?php include 'meal/view&edit_meal_modal.php'; ?>
         <?php include '../includes/components/footer.php'; ?>
     </div>
+    <script src="/homeplate/assets/js/chef/chef-meal-modal.js"></script>
 </body>
 </html>
 
-<script>
-    document.addEventListener('click', function(event) {
-        const addMeal = document.querySelector('add-meal');
-        if (event.target === addMeal) {
-            addMeal.classList.add('show');
-        }
-    })
-</script>

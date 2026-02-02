@@ -1,13 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+
     <link rel="stylesheet" href="/homeplate/assets/css/chef/meal/view&edit_meal_modal.css">
-    <script src="/homeplate/assets/js/chef/chef-meal-modal.js"></script>
-</head>
-<body>
+    <!-- <script src="/homeplate/assets/js/chef/chef-meal-modal.js"></script> -->
+
     <div class="meal-modal-main-container">
         <button class="meal-modal-main-container-close-btn" onclick="closeChefMealModal()">&times;</button>
         <div class="meal-modal-box">
@@ -55,12 +49,10 @@
                     <div class="modal-meal-review-box"></div>
                 </div>
                 <div class="delete-meal-container">
-                    <a href="delete_meal.php">
+                    <a href="">
                         <div class="delete-meal"></div>
                     </a>
                 </div>
             </div>
         </div>
     </div>
-</body>
-</html>

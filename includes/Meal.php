@@ -98,7 +98,6 @@
             if(!empty($filters["limit"])) {
                 $query .= " LIMIT ".$filters["limit"];
             }
-            print_r($query);
             $result = $this->conn->runQuery($query, $params);
             return $result;
         }

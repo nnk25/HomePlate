@@ -153,8 +153,11 @@ function cancelEdit(inputElement, textElement) {
     inputElement.remove();
 }
 
+// Delete Meal
+
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains('delete-meal')) {
+        console.log('current_meal_id', current_meal_id);
         const confirmDelete = confirm('Are you sure you want to delete this meal? This action cannot be undone.');
         if (!confirmDelete) return;
 
@@ -173,6 +176,8 @@ document.addEventListener('click', function (e) {
                 alert('Meal deleted successfully.');
                 closeChefMealModal();
                 location.reload();
+            } else {
+                alert('Failed to delete meal: ' + (data.message || 'Unknown error'));
             }
         })
         .catch(error => {
@@ -181,3 +186,76 @@ document.addEventListener('click', function (e) {
         })
     }
 });
+
+
+// Create Meal
+
+//Show image preview
+
+const input = document.getElementById("image-input");
+const preview = document.getElementById("preview");
+const placeholder = document.getElementById("file-upload-placeholder");
+
+input.addEventListener("change", function () {
+    const file = this.files[0];
+
+    if (file) {
+        const reader = new FileReader();
+
+        reader.onload = function (e) {
+            preview.src = e.target.result;
+            preview.hidden = false;
+            placeholder.style.display = "none";
+        };
+
+        reader.readAsDataURL(file);
+    }
+});
+
+document.addEventListener('click', function (e) {
+    if(e.target.classList.contains('add-meal-button')) {
+        const addMealContainer = document.querySelector('.add-meal-main-container');
+        addMealContainer.classList.add('show');
+
+        // createMeal();
+    }
+});
+
+
+    const addMealForm = document.getElementById('add-meal-form');
+
+    if(addMealForm) {
+        
+        addMealForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+    
+            const formData = new FormData(addMealForm);
+    
+            fetch('/homeplate/api/chef/handleMealCreate.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert('Meal created successfully.');
+                    const addMealContainer = document.querySelector('.add-meal-main-container');
+                    addMealContainer.classList.remove('show');
+                    location.reload();
+                } else {
+                    alert('Failed to create meal: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error creating meal: ' + error);
+            });
+        });
+    }
+
+    window.addEventListener('click', function(event) {
+        const addMealContainer = this.document.querySelector(".add-meal-main-container");
+        if(event.target === addMealContainer) {
+            addMealContainer.classList.remove('show');
+        }
+    })
