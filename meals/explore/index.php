@@ -164,7 +164,7 @@
                                             </div>
                                             </a>
                                             <div class="add-meal">
-                                                <button type="button" onclick="addToCartBtn('.$meal["id"].')" class="add-meal-button"><img src="../../assets/images/icons/cart.png" class="add-cart-img"/></button>
+                                                <button type="button" onclick="addToCartBtn('.$meal["id"].')" class="add-meal-button"><img src="../../assets/img/icons/cart.png" class="add-cart-img"/></button>
                                             </div>
                                         </div>
                                     </div>

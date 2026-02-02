@@ -408,7 +408,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                        <span class="item-name">'.$meal['name'].'</span>
                                        <span class="item-qty">x '.$meal['quantity'].'</span>
                                        <div class="item-edit" onclick="showRequestEditBox('.$meal['id'].')">
-                                            <img src="../../assets/images/icons/pencil.png" class="item-edit-icon" title="Edit customization request"> <br/>
+                                            <img src="../../assets/img/icons/pencil.png" class="item-edit-icon" title="Edit customization request"> <br/>
                                         </div>
                                     </div>
                                     <span class="item-price">Rs. '.$meal['price'] * $meal['quantity'].'</span>

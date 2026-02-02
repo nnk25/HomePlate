@@ -45,7 +45,6 @@
 }
 </style>
 
-<link rel="stylesheet" href="/homeplate/assets/css/meal-modal.css" />
 
 <div class="cart-popup">
     <?php if(!isset($_SESSION)) session_start(); ?>

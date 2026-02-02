@@ -94,7 +94,7 @@
         </div>
         <div class="inbox-wrapper">
             <div class="inbox-icon">
-                <img src="../assets/images/icons/chat.png" alt="" class="icon">
+                <img src="../assets/img/icons/chat.png" alt="" class="icon">
             </div>
         </div>
         <div class="footer">

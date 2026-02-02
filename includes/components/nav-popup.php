@@ -15,6 +15,7 @@
             <a href="/homeplate/logout.php">Logout</a>
         <?php elseif($role === "customer"): ?>
             <a href="/homeplate/meals/orders/">Orders</a>
+            <a href="/homeplate/messages">Messages</a>
             <a href="/homeplate/profile/settings.php">Profile</a>
             <a href="/homeplate/logout.php">Logout</a>
         <?php else: ?>
