@@ -126,3 +126,44 @@
 </body>
 </html>
 
+<script>
+    const searchBar = document.getElementById('search-bar');
+    const resultDiv = document.getElementById('result');
+
+    searchBar.addEventListener('input', function() {
+        const query = this.value.trim();
+
+        if (query.length === 0) {
+            resultDiv.innerHTML = '';
+            return;
+        }
+
+        fetch(`search_meals.php?query=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.data.length === 0) {
+                    resultDiv.innerHTML = '<p>No meals found</p>';
+                    return;
+                }
+
+                let html = '<div class="search-results">';
+                data.data.forEach(meal => {
+                    html += `
+                        <div class="search-result-item" onclick="selectMeal(${meal.id})">
+                            <strong>${meal.name}</strong> - Rs. ${meal.price}
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                resultDiv.innerHTML = html;
+            })
+            .catch(error => console.error('Error:', error));
+    });
+
+    function selectMeal(mealId) {
+        const card = document.querySelector(`[meal-id="${mealId}"]`);
+        if (card) card.click();
+        document.getElementById('search-bar').value = '';
+        document.getElementById('result').innerHTML = '';
+    }
+</script>

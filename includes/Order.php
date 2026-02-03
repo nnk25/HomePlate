@@ -75,6 +75,16 @@
                 $query .= " AND delivery_agent_id = ?";
                 $params[] = $filters['delivery_agent_id'];
             }
+
+            if (isset($filters['cook_id'])) {
+                $query .= " AND cook_id = ?";
+                $params[] = $filters['cook_id'];
+            }
+
+            if (isset($filters['customer_id'])) {
+                $query .= " AND customer_id = ?";
+                $params[] = $filters['customer_id'];
+            }
             if (isset($filters['delivery_address_id'])) {
                 $query .= " AND delivery_address_id <= ?";
                 $params[] = $filters['delivery_address_id'];

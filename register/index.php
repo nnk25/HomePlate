@@ -12,8 +12,159 @@
 <body>
     <?php
         include "../includes/components/searchnav.php";
-    ?>
-    <div>
+        ?>
+
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-header">
+                <h1>Create Account</h1>
+                <p>Join HomePlate and start your journey</p>
+            </div>
+
+
+            <form id="registerForm" class="register-form" method="post" action="">
+                <div class="role-selection">
+                    <label class="role-option">
+                        <input type="radio" name="role" value="customer"
+                            <?php echo (!isset($_GET["role"]) || $_GET["role"] === "customer") ? "checked" : ""; ?>>
+                        <div class="role-content">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="9" cy="21" r="1"></circle>
+                                <circle cx="20" cy="21" r="1"></circle>
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                            </svg>
+                            <span>Customer</span>
+                        </div>
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="role" value="chef"
+                            <?php echo (isset($_GET["role"]) && $_GET["role"] === "chef") ? "checked" : ""; ?>>
+                        <div class="role-content">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+                                <path d="M12 6v6l4 2"></path>
+                            </svg>
+                            <span>Chef</span>
+                        </div>
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="role" value="driver"
+                            <?php echo (isset($_GET["role"]) && $_GET["role"] === "driver") ? "checked" : ""; ?>>
+                        <div class="role-content">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="13" r="9"></circle>
+                                <path d="M12 9v4m-4 0h8"></path>
+                            </svg>
+                            <span>Driver</span>
+                        </div>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label for="username">Email Address</label>
+                    <input type="email" id="username" name="username" placeholder="Enter your email" required value=""
+                        autofocus>
+                    <span class="error-message" id="usernameError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="password" name="password" placeholder="Create a password" required
+                            value="">
+                        <button type="button" class="toggle-password" id="togglePassword">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                    <span class="error-message" id="passwordError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="cpassword">Confirm Password</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="cpassword" name="cpassword" placeholder="Confirm your password"
+                            required value="">
+                        <button type="button" class="toggle-password" id="toggleCPassword">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                    <span class="error-message" id="cpasswordError"></span>
+                </div>
+
+                <?php if(isset($result["error"])): ?>
+                <div class="error-message show" style="display: block; margin-bottom: 15px; color: #dc3545;">
+                    <?php echo $result["error"]; ?>
+                </div>
+                <?php endif; ?>
+
+                <!-- Chef-specific fields -->
+                <div id="chefFields" class="role-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="kitchenName">Kitchen Name</label>
+                        <input type="text" id="kitchenName" name="kitchenName" placeholder="Enter your kitchen name">
+                    </div>
+                    <!-- <div class="form-group">
+                        <label for="cuisine">Specialty Cuisine</label>
+                        <select id="cuisine" name="cuisine">
+                            <option value="">Select cuisine type</option>
+                            <option value="indian">Indian</option>
+                            <option value="italian">Italian</option>
+                            <option value="mexican">Mexican</option>
+                            <option value="asian">Asian</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div> -->
+                </div>
+
+                <!-- Driver-specific fields -->
+                <div id="driverFields" class="role-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="vehicleType">Vehicle Type</label>
+                        <select id="vehicleType" name="vehicleType">
+                            <option value="">Select vehicle type</option>
+                            <option value="bike">Bike</option>
+                            <option value="scooter">Scooter</option>
+                            <option value="car">Car</option>
+                            <option value="van">Van</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="licensePlate">License Plate</label>
+                        <input type="text" id="licensePlate" name="licensePlate"
+                            placeholder="Enter license plate number">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input type="text" id="phone" name="phone" placeholder="Enter phone number">
+                    </div>
+                </div>
+
+                <label class="terms-checkbox">
+                    <!-- <input type="checkbox" name="terms" checked> -->
+                    <!-- <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span> -->
+                </label>
+
+                <button type="submit" class="register-button">Create Account</button>
+            </form>
+
+            <div class="register-footer">
+                <p>Already have an account? <a href="../login" class="login-link">Sign in here</a></p>
+            </div>
+        </div>
+    </div>
+    </div>
+
+
 
 
 <?php
@@ -65,163 +216,15 @@
     }
 ?>
 
-        <div class="register-container">
-            <div class="register-card">
-                <div class="register-header">
-                    <h1>Create Account</h1>
-                    <p>Join HomePlate and start your journey</p>
-                </div>
 
 
-                <form id="registerForm" class="register-form" method="post" action="">
-                    <div class="role-selection">
-                        <label class="role-option">
-                            <input type="radio" name="role" value="customer"
-                                <?php echo (!isset($_GET["role"]) || $_GET["role"] === "customer") ? "checked" : ""; ?>>
-                            <div class="role-content">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <circle cx="9" cy="21" r="1"></circle>
-                                    <circle cx="20" cy="21" r="1"></circle>
-                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                                </svg>
-                                <span>Customer</span>
-                            </div>
-                        </label>
-                        <label class="role-option">
-                            <input type="radio" name="role" value="chef"
-                                <?php echo (isset($_GET["role"]) && $_GET["role"] === "chef") ? "checked" : ""; ?>>
-                            <div class="role-content">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
-                                    <path d="M12 6v6l4 2"></path>
-                                </svg>
-                                <span>Chef</span>
-                            </div>
-                        </label>
-                        <label class="role-option">
-                            <input type="radio" name="role" value="driver"
-                                <?php echo (isset($_GET["role"]) && $_GET["role"] === "driver") ? "checked" : ""; ?>>
-                            <div class="role-content">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <circle cx="12" cy="13" r="9"></circle>
-                                    <path d="M12 9v4m-4 0h8"></path>
-                                </svg>
-                                <span>Driver</span>
-                            </div>
-                        </label>
-                    </div>
-                    <div class="form-group">
-                        <label for="username">Email Address</label>
-                        <input type="email" id="username" name="username" placeholder="Enter your email" required
-                            value="" autofocus>
-                        <span class="error-message" id="usernameError"></span>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="password">Password</label>
-                        <div class="password-input-wrapper">
-                            <input type="password" id="password" name="password" placeholder="Create a password"
-                                required value="">
-                            <button type="button" class="toggle-password" id="togglePassword">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                            </button>
-                        </div>
-                        <span class="error-message" id="passwordError"></span>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="cpassword">Confirm Password</label>
-                        <div class="password-input-wrapper">
-                            <input type="password" id="cpassword" name="cpassword" placeholder="Confirm your password"
-                                required value="">
-                            <button type="button" class="toggle-password" id="toggleCPassword">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                            </button>
-                        </div>
-                        <span class="error-message" id="cpasswordError"></span>
-                    </div>
-
-                    <?php if(isset($result["error"])): ?>
-                    <div class="error-message show" style="display: block; margin-bottom: 15px; color: #dc3545;">
-                        <?php echo $result["error"]; ?>
-                    </div>
-                    <?php endif; ?>
-
-                    <!-- Chef-specific fields -->
-                    <div id="chefFields" class="role-fields" style="display: none;">
-                        <div class="form-group">
-                            <label for="kitchenName">Kitchen Name</label>
-                            <input type="text" id="kitchenName" name="kitchenName"
-                                placeholder="Enter your kitchen name">
-                        </div>
-                        <!-- <div class="form-group">
-                        <label for="cuisine">Specialty Cuisine</label>
-                        <select id="cuisine" name="cuisine">
-                            <option value="">Select cuisine type</option>
-                            <option value="indian">Indian</option>
-                            <option value="italian">Italian</option>
-                            <option value="mexican">Mexican</option>
-                            <option value="asian">Asian</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div> -->
-                    </div>
-
-                    <!-- Driver-specific fields -->
-                    <div id="driverFields" class="role-fields" style="display: none;">
-                        <div class="form-group">
-                            <label for="vehicleType">Vehicle Type</label>
-                            <select id="vehicleType" name="vehicleType">
-                                <option value="">Select vehicle type</option>
-                                <option value="bike">Bike</option>
-                                <option value="scooter">Scooter</option>
-                                <option value="car">Car</option>
-                                <option value="van">Van</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="licensePlate">License Plate</label>
-                            <input type="text" id="licensePlate" name="licensePlate"
-                                placeholder="Enter license plate number">
-                        </div>
-                        <div class="form-group">
-                            <label for="phone">Phone</label>
-                            <input type="text" id="phone" name="phone" placeholder="Enter phone number">
-                        </div>
-                    </div>
-
-                    <label class="terms-checkbox">
-                        <!-- <input type="checkbox" name="terms" checked> -->
-                        <!-- <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span> -->
-                    </label>
-
-                    <button type="submit" class="register-button">Create Account</button>
-                </form>
-
-                <div class="register-footer">
-                    <p>Already have an account? <a href="../login" class="login-link">Sign in here</a></p>
-                </div>
-            </div>
-        </div>
-
-        <?php
+    <?php
     include "../includes/components/footer.php";
     ?>
     </div>
 
 
-    <script>
+<script>
     const registerForm = document.getElementById("registerForm")
     const roleRadios = document.querySelectorAll('input[name="role"]')
     const chefFields = document.getElementById("chefFields")
