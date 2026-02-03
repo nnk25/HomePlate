@@ -91,7 +91,7 @@
                                     ?>
                                         
                                     <a class="view-meal-card">
-                                        <div class="meal-card" meal-data = '<?php echo $meal_modal_data;?>' onclick="showChefMealModal(this)">                        
+                                        <div class="meal-card" meal-id="<?php echo $meal_id; ?>" meal-data = '<?php echo $meal_modal_data;?>' onclick="showChefMealModal(this)">                        
                                             <img class="meal-image" src="../uploads/meal_images/<?php echo htmlspecialchars($imageUrl); ?>" alt="<?php echo $meal['name']; ?>">
                                             
                                             <div class="meal-name-price"> 
@@ -128,42 +128,24 @@
 
 <script>
     const searchBar = document.getElementById('search-bar');
-    const resultDiv = document.getElementById('result');
 
-    searchBar.addEventListener('input', function() {
-        const query = this.value.trim();
+    function filterMealCards(query) {
+        const cards = document.querySelectorAll('.meal-card');
+        const q = query.trim().toLowerCase();
 
-        if (query.length === 0) {
-            resultDiv.innerHTML = '';
-            return;
-        }
+        cards.forEach(card => {
+            const nameEl = card.querySelector('.meal-name');
+            const name = (nameEl?.textContent || '').toLowerCase();
+            const match = q.length === 0 || name.includes(q);
 
-        fetch(`search_meals.php?query=${encodeURIComponent(query)}`)
-            .then(response => response.json())
-            .then(data => {
-                if (data.data.length === 0) {
-                    resultDiv.innerHTML = '<p>No meals found</p>';
-                    return;
-                }
-
-                let html = '<div class="search-results">';
-                data.data.forEach(meal => {
-                    html += `
-                        <div class="search-result-item" onclick="selectMeal(${meal.id})">
-                            <strong>${meal.name}</strong> - Rs. ${meal.price}
-                        </div>
-                    `;
-                });
-                html += '</div>';
-                resultDiv.innerHTML = html;
-            })
-            .catch(error => console.error('Error:', error));
-    });
-
-    function selectMeal(mealId) {
-        const card = document.querySelector(`[meal-id="${mealId}"]`);
-        if (card) card.click();
-        document.getElementById('search-bar').value = '';
-        document.getElementById('result').innerHTML = '';
+            card.closest('.view-meal-card').style.display = match ? '' : 'none';
+        });
     }
+
+    searchBar.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            filterMealCards(this.value);
+        }
+    });
 </script>
