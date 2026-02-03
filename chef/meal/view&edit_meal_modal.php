@@ -47,11 +47,17 @@
                     </label>
                 </div>
                 <div class="meal-rating-container">
-                    <span class="title">Reviews</span> <span class="modal-meal-rating"></span><span>⭐</span>
+                    <span class="review-title">Reviews</span> <span class="modal-meal-rating"></span><span>⭐</span>
                 </div>
                 <div class="meal-reviews-container">
-                    <div class="modal-meal-review-box"></div>
-                    <div class="modal-meal-review-box"></div>
+                    <!-- <div class="modal-meal-review-box">
+                        <div class="reviewer-info">
+                            <span class="reviewer-name"></span>
+                            <span class="review-rating"></span>
+                            <span class="review-date"></span>
+                        </div>
+                        <div class="review-text"></div>
+                    </div> -->
                 </div>
                 <div class="delete-meal-container">
                     <a href="">

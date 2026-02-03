@@ -15,6 +15,37 @@ function showChefMealModal (element) {
     document.querySelector('.modal-meal-price').textContent= mealData.price;
     document.querySelector('.modal-meal-rating').textContent= mealData.rating;
 
+    const reviewsContainer = document.querySelector('.meal-reviews-container');
+
+        // Build reviews HTML from mealData.reviews array
+    let reviewsHTML = '';
+    if (mealData.reviews && mealData.reviews.length > 0) {
+        mealData.reviews.forEach(review => {
+            fetch(`/homeplate/api/chef/handleMealReviewer.php?reviewer_id=${review.reviewer_id}`)
+                .then(response => response.json())
+                .then(data => {
+                    const reviewerName = data.status === 'success' ? data.reviewer_name : 'Anonymous';
+
+                    reviewsHTML += `
+                        <div class="modal-meal-review-box">
+                            <div class="reviewer-info">
+                                <div>
+                                    <span class="reviewer-name">${reviewerName}</span>
+                                    <span class="review-rating">${review.rating || 0}⭐</span>
+                                </div>
+                                <span class="review-date">${review.created_at || ''}</span>
+                            </div>
+                            <div class="review-text">${review.review_text || ''}</div>
+                        </div>
+                    `;
+                    reviewsContainer.innerHTML = reviewsHTML;
+                })
+        });
+    } else {
+        reviewsHTML = '<p>No reviews yet.</p>';
+        reviewsContainer.innerHTML = reviewsHTML;
+    }
+
     const toggle = document.getElementById('onlineToggle');
     if(toggle) {
         toggle.checked = String(mealData.is_active) === '1';
@@ -70,10 +101,9 @@ function startInlineEdit(fieldBox) {
     inputElement.focus();
     inputElement.select();
     
-    // Handle Enter key (except for textarea)
     inputElement.addEventListener('keydown', function(e) {
         if (e.key === 'Enter') {
-            if (fieldType === 'textarea' || fieldType === 'text') {
+            if (fieldType === 'textarea' || fieldType === 'text' || fieldType === 'number') {
                 e.preventDefault();
                 saveEdit(fieldBox, inputElement, textElement, fieldName);
             }

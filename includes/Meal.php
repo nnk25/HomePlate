@@ -144,6 +144,14 @@
             }
         }
 
+        public function updateMealPrice($id, $mealPrice) {
+            try {
+                $this->conn->runQuery("UPDATE meals SET price =? WHERE id = ?", [$mealPrice, $id]);
+            }catch(Exception $e) {
+                throw new Exception("Error updating meal price: " . $e->getMessage());
+            }
+        }
+
         public function deleteMeal($id) {
             try {
                 $this->conn->runQuery("DELETE FROM meals WHERE id = ?", [$id]);

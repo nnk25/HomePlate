@@ -187,3 +187,33 @@ a{
     color: green;
     background-color: lightgreen;
 }
+
+.review-text {
+    font-size: 12px;
+}
+
+.reviewer-name {
+    font-weight: 600;
+    font-size: 14px;
+
+}
+
+.modal-meal-review-box {
+    margin-bottom: 10px;
+}
+
+.review-rating {
+    font-size: 12px;
+
+}
+
+.review-date {
+    font-size: 12px;
+    opacity: 0.6;
+}
+
+.reviewer-info {
+    display: flex;
+    justify-content: space-between;
+}
+

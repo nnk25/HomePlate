@@ -66,6 +66,15 @@ try {
             $isActive = intval($value) === 1 ? true : false;
             $mealObj->setMealActive($meal_id, $isActive);
             break;
+
+        case 'price':
+            // Validate price is a number
+            if (!is_numeric($value) || $value <= 0) {
+                echo json_encode(['status' => 'error', 'message' => 'Price must be a positive number']);
+                exit();
+            }
+            $mealObj->updateMealPrice($meal_id, floatval($value));
+            break;
             
         // case 'price':
         //     // Validate price is a number

@@ -241,3 +241,10 @@ textarea {
     outline: none;
     border: none;
 }
+
+.review-title {
+    margin-bottom: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0.7;
+}

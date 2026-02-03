@@ -66,7 +66,7 @@
                                     $available_days = $mealObj->getAvailableDays($meal['available_days']);
                                     $imageUrl = $mealObj->getMealImageByMealId($meal_id);
                                     $rating = htmlspecialchars($meal['rating_average']);
-                                    $reviewsData = $reviewObj->getReviewsByRevieweeId($cook_id);
+                                    $reviewsData = $reviewObj->getReviewsByRevieweeId($meal_id);
                                     $is_active = htmlspecialchars($meal['is_active']);
 
                                     $meal_modal_data = json_encode([
@@ -77,14 +77,8 @@
                                         'price' => $price,
                                         'rating' => $rating,
                                         'is_active' => $is_active,
-                                        'reviews' => array_map(function($review) use ($meals) {
-                                            return [
-                                                'reviewer_id' => htmlspecialchars($review['reviewer_id']),
-                                                'review_rating' => htmlspecialchars($review['rating']),
-                                                'review_text' => htmlspecialchars($review['review_text']),
-                                                'review_date' => htmlspecialchars($review['created_at'])
-                                            ];
-                                        }, $reviewsData['data'])
+                                        'reviews' => $reviewsData['data'],
+                                        'available_days' => $available_days,
 
                                     ]);
                                     
