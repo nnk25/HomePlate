@@ -17,6 +17,8 @@ function showOrderPopup(element) {
     const orderData = JSON.parse(element.getAttribute('data-order'));
     const popupContent = document.getElementById('popup-content');
 
+    let buttonsHTML = '';
+
     if (orderData.status === 'pending') {
         buttonsHTML = `
             <button type="button" class="order-btn accept-btn" onclick="acceptOrder('${orderData.order_id}')">Accept Order</button>
@@ -34,7 +36,7 @@ function showOrderPopup(element) {
         buttonsHTML = `
             <button type="button" class="order-btn deliver-btn" onclick="deliverOrder('${orderData.order_id}')">Mark Delivered</button>
         `;
-    } else if (orderData.status === 'picked_up') {
+    } else if (orderData.status === 'delivered') {
         buttonsHTML = `
             <div class="order-completed">Order Completed</div>
         `;

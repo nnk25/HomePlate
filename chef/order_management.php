@@ -13,12 +13,12 @@
         header("Location: ../login/index.php");
     }
 
-    $user_id = $_SESSION['user_id'];
+    $chef_id = $_SESSION['user_id'];
+    echo $chef_id;
 
     $db = new Database();
     $chef = new Chef($db);
-    $chefData = $chef->getChefById($user_id);
-    $chef_id = $chefData['data'][0]['id'];
+    $chefData = $chef->getChefById($chef_id);
     $orders = new Order($db);
     $customer = new Customer($db);
     $meal = new Meal($db);
@@ -43,7 +43,7 @@
 
     function renderOrder($order, $orders, $customer, $meal) {
         $customer_id = htmlspecialchars($order['customer_id'] ?? '');
-        $customer_data = $customer->getByCustomerId($customer_id);
+        $customer_data = $customer->getById($customer_id);
         $customer_name = htmlspecialchars($customer_data['data'][0]['first_name']) . ' ' . htmlspecialchars($customer_data['data'][0]['last_name']);
         $order_id = htmlspecialchars($order['id'] ?? '');
         $order_items_data = $orders->getOrderItemsByOrderId($order_id);
@@ -255,7 +255,7 @@
                         $hasOrders = false;
                         if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
                             foreach ($ordersData['data'] as $order) {
-                                if ($order['order_status'] == 'picked_up') {
+                                if ($order['order_status'] == 'delivered') {
                                     renderOrder($order, $orders, $customer, $meal);
                                     $hasOrders = true;
                                 }
