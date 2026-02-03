@@ -179,76 +179,7 @@
                 ?>
             </div>
 
-            <!-- Delivery Agents Tab -->
-            <div id="delivery" class="tab-content">
-                <div class="table-controls">
-                    <input type="text" class="search-box" placeholder="Search delivery agents...">
-                    <button class="btn-primary">Add Delivery Agent</button>
-                </div>
-
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Profile</th>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Phone</th>
-                            <th>Total Deliveries</th>
-                            <th>Balance</th>
-                            <th>Rating</th>
-                            <th>Vehicle Info</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php 
-                            include_once __DIR__ . '/../config.php';
-                            include_once __DIR__ . '/../includes/Users/driver.php';
-
-                            $driver = new Driver();
-                            $result = $driver->getAllDrivers();
-
-                            if($result['success']){
-                                foreach($result['data'] as $row){
-
-                                    if($row['is_online'] == 1) {
-                                        $statusBadge = 'status-badge status-online';
-                                    } else {
-                                        $statusBadge = 'status-badge status-offline';
-                                    }
-                                    echo "<tr>
-                                                <td>{$row['id']}</td>
-                                                <td><img src='../assets/img/avatar.png' alt='Profile' class='profile-img'></td>
-                                                <td>{$row['first_name']}</td>
-                                                <td>{$row['email']}</td>
-                                                <td>{$row['phone']}</td>
-                                                <td>{$row['total_deliveries']}</td>
-                                                <td>{$row['account_balance']}</td>
-                                                <td><span class='rating'>⭐ {$row['rating_average']}</span></td>
-                                                <td>{$row['vehicle_type']}</td>
-                                                <td><span class='$statusBadge'>Online</span></td>
-                                                
-                                                <td>
-                                                    <div class='action-buttons'>
-                                                        <button class='btn-action btn-edit' onclick='openEditModal(1)'>Edit</button>
-                                                        <button class='btn-action btn-delete' onclick='openDeleteModal(1)'>Delete</button>
-                                                    </div>
-                                                </td>
-                                        </tr>";
-                                }
-                            }
-
-
-                        ?>   
-                    </tbody>
-                </table>
-
-                <?php
-                include "../includes/components/pagination.php";
-                ?>
-            </div>
+            
             
             <!-- Admins Tab -->
              <div id="admin" class="tab-content">

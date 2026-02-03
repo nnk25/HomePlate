@@ -5,7 +5,10 @@
         public function __construct() {
             $this->conn = new Database();
         }
-
+        public function allUsers(){
+            $result = $this->conn->runQuery("SELECT COUNT(*) AS total_users FROM user_roles WHERE role != 'admin'", []);
+            return $result;
+        }
 
         public function getById($id) {
             $result = $this->conn->runQuery("SELECT * FROM users WHERE id = ? LIMIT 1", [$id]);
