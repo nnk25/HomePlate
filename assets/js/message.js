@@ -4,7 +4,8 @@ let globalData = {
     lastActiveNode: null
 }
 
-setInterval(()=> loadMessages(globalData.orderNumber, globalData.userId), 5000);
+
+setInterval(() => loadMessages(globalData.orderNumber, globalData.userId), 2000);
 
 function loadOrderRoles(orderNumber, node) {
     fetch('/homeplate/api/handleMessage.php',
@@ -30,9 +31,9 @@ function loadOrderRoles(orderNumber, node) {
             select.innerHTML = ''
             const clientRole = messageArea.dataset.clientType
             const roles = [
-            { role: 'customer', label: 'Customer', id: data.data[0].customer_id },
-            { role: 'chef', label: 'Chef', id: data.data[0].cook_id},
-            { role: 'delivery_agent', label: 'Delivery', id: data.data[0].delivery_agent_id}
+                { role: 'customer', label: 'Customer', id: data.data[0].customer_id },
+                { role: 'chef', label: 'Chef', id: data.data[0].cook_id },
+                { role: 'delivery_agent', label: 'Delivery', id: data.data[0].delivery_agent_id }
             ]
             roles.forEach(roleInfo => {
                 if (roleInfo.id && roleInfo.role !== clientRole) {
@@ -47,12 +48,17 @@ function loadOrderRoles(orderNumber, node) {
             globalData.lastActiveNode?.classList.remove("active");
             node.classList.add("active");
             globalData.lastActiveNode = node;
+            const input = document.getElementById("messageInput")
+            input.addEventListener('keydown', (e) => {
+                if(e.key === "Enter") {
+                    prepareMessage(orderNumber)
+                }
+            })
+
         })
 }
 
 function loadMessages(orderNumber, userId) {
-    console.log(globalData)
-    console.log(`Loading messages for order ${orderNumber} and user ${userId}`);    
     if (orderNumber && userId) {
         fetch('/homeplate/api/handleMessage.php',
             {
@@ -69,14 +75,17 @@ function loadMessages(orderNumber, userId) {
             .then((res) => res.json())
             .then(data => renderMessages(data.data))
         globalData.userId = userId
-     
+
     }
 }
 
+function handleInput(orderNumber, event) {
+    console.log(event)
+}
 
 function renderMessages(chats) {
     const messageArea = document.querySelector(".message-area")
-    
+
     const clientId = messageArea.dataset.clientId;
     chats.length ? messageArea.innerHTML = '' : messageArea.innerHTML = '<p class="error-message">No messages found.</p>';
     chats.forEach(chat => {
@@ -95,7 +104,7 @@ function renderMessages(chats) {
 }
 
 function prepareMessage(orderNumber) {
- 
+
     const userId = document.getElementById("orderNumbers").value;
     const messageText = document.getElementById("messageInput").value;
     if (messageText.trim() === '') {

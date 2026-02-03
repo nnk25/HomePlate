@@ -29,10 +29,10 @@
                     case 'customer':
                         $filter['customer_id'] = $clientId;
                         break;
-                    case 'cook':
+                    case 'chef':
                         $filter['cook_id'] = $clientId;
                         break;
-                    case 'delivery':
+                    case 'driver':
                         $filter['delivery_agent_id'] = $clientId;
                         break;
                 }
@@ -68,6 +68,7 @@
         </div>
         <div class="container">
             <div class="message-area" data-client-id=<?= $clientId ?> data-client-type="<?= $_SESSION["role"] ?>">
+                <p class="error-message">Select the order</p>
             </div>
 
         </div>
