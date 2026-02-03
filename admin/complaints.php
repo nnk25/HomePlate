@@ -75,7 +75,7 @@
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>Subject</th>
+                                <th>Description</th>
                                 <th>Complainant</th>
                                 <th>Against</th>
                                 <th>Order ID</th>
@@ -101,20 +101,20 @@
                                         echo "
                                         <tr>
                                             <td>{$row['complainant_id']}</td>
-                                            <td>{$row['subject']}</td>
+                                            <td>{$row['description']}</td>
                                             <td>
                                                 <div class='complainant-info'>
-                                                    <span class='complainant-name'>{$row['complainant_type']}</span>
-                                                    <span class='complainant-role'>{$row['complainant_type']}</span>
+                                                    <span class='complainant-name'>{$row['complaint_against_type']}</span>
+                                                    <span class='complainant-role'>{$row['complaint_against_id']}</span>
                                                 </div>
                                             </td>
-                                            <td>
-                                                <div class='against-info'>Cook #45</div>
+                                            <td
+                                                <div class='against-info'>{$row['complaint_against_type']}</div>
                                             </td>
                                             <td><a href='#' class='order-link'>#ORD-2024-001</a></td>
                                             <td><span class='priority-badge priority-high'  >High</span></td>
                                             <td>
-                                                <select class='status-dropdown status-open'>
+                                                <select class='status-dropdown status-open'> 
                                                     <option value='open'>Open</option>
                                                     <option value='investigating'>Investigating</option>
                                                     <option value='resolved'>Resolved</option>
