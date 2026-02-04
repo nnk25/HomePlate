@@ -154,8 +154,10 @@ function addToCart(btn) {
                     const slidesIndicator = document.createElement('span');
                     slidesIndicator.classList.add('slideM-indicator');
                     
-                    if(meal.images.length === 0) {
+                    if(meal.image === null) {
                         meal.images.push('default-meal.png');
+                    } else {
+                        meal.images.push(meal.image);
                     }
                     meal.images.forEach((imgUrl, index) => {
                         const slideImg = slidesImage.cloneNode();

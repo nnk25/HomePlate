@@ -1,3 +1,17 @@
+if(localStorage.getItem('showCartPopup') === 'true') {
+    console.log('showing cart popup');
+    toggleCartPopup();
+    localStorage.removeItem('showCartPopup');
+}
+
+function toggleCartPopup() {
+
+    const popup = document.querySelector('.cart-popup');
+    console.log(popup)
+    const overlay = document.querySelector('.cart-overlay');
+    popup.classList.toggle('active');
+    overlay.classList.toggle('active');
+}
 
 function addToCartBtn(mealId) {
      event.stopPropagation();
@@ -16,22 +30,12 @@ function addToCartBtn(mealId) {
          if(!data.success) {
              console.error('Error: ' + data.message);
          }
-         // localStorage.setItem('showCartPopup', 'true');
-         // window.scrollTo({ top: 0, behavior: 'smooth' });
+         localStorage.setItem('showCartPopup', 'true');
+        //  window.scrollTo({ top: 0, behavior: 'smooth' });
          location.reload()
-         toggleCartPopup()
+         
      })
      .catch(error => {
          console.error('Error:', error);
      });
  }
-
-
- function toggleCartPopup() {
- const popup = document.querySelector('.cart-popup');
- const overlay = document.querySelector('.cart-overlay');
- // console.log(overlay)
- popup.classList.toggle('active');
- overlay.classList.toggle('active');
- }
- 

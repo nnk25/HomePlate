@@ -59,9 +59,9 @@
                     </a>
                 </div>
             </div>
-            <div class="action-buttons">
+            <!-- <div class="action-buttons">
                 <button class="btn btn-primary">Message Chef</button>
-            </div>
+            </div> -->
         </div>
     </div>
 
