@@ -73,7 +73,7 @@
                     <button type="button" class="delivery">Delivery</button>
                     <button type="button" class="pickup">Pick up</button>
                     <button class="pickup filter-trigger" onclick="showFilterPanel(this)">
-                        <img src="/homeplate/assets/img/filter-icon.png" alt="">
+                        <img src="/homeplate/assets/img/icons/filter-icon.png" alt="">
                         Filter
                     </button>
                 </div>
@@ -113,7 +113,7 @@
                         }
                     ?>
                     </div>
-                    <div class="meal-cards">
+                    
                         <?php
                         require_once '../../includes/Meal.php';
                         require_once '../../includes/Users/Chef.php';   
@@ -136,6 +136,7 @@
                         if(empty($meals)) {
                             echo "<p style='text-align: center;'> No results.</p>";
                         }
+                        echo "<div class='meal-cards'>";
                         foreach($meals as $meal) {
                             $mealPImg =  $mealObj->getPrimaryImage($meal["id"]);
                             $chef = $chefObj->getChefById($meal["cook_id"]);
