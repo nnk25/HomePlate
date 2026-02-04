@@ -27,7 +27,7 @@ class Driver {
 
     public function getAllDrivers() {
        
-        $result = $this->conn->runQuery( "SELECT delivery_profiles.*, users.email, users.phone AS user_phone, delivery_vehicles.vehicle_type, delivery_vehicles.license_plate 
+        $result = $this->conn->runQuery( "SELECT delivery_profiles.*, users.email, users.phone AS user_phone, users.is_banned, delivery_vehicles.vehicle_type, delivery_vehicles.license_plate 
                                            FROM delivery_profiles 
                                            INNER JOIN users ON delivery_profiles.user_id = users.id 
                                            LEFT JOIN delivery_vehicles ON delivery_profiles.id = delivery_vehicles.delivery_agent_id", []);
@@ -35,7 +35,7 @@ class Driver {
     }
 
     public function getDriverById($driverId) {
-        $sql = "SELECT delivery_profiles.*, users.email, users.username
+        $sql = "SELECT delivery_profiles.*, users.email, users.username, users.is_banned
                 FROM delivery_profiles 
                 INNER JOIN users ON delivery_profiles.user_id = users.id 
                 WHERE delivery_profiles.id = :id LIMIT 1";

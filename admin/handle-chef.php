@@ -252,5 +252,35 @@ if ($action === 'change_password') {
   exit;
 }
 
+// Approve Hygiene
+if ($action === 'approve_hygiene') {
+  $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+  
+  if ($id <= 0) {
+    http_response_code(400);
+    echo json_encode(['ok' => false, 'errors' => ['Invalid user id.']]);
+    exit;
+  }
+  
+  // Resolve to users.id if a cook_profiles.id was provided (Consistent with other actions)
+  if ($id > 0) {
+    try {
+      $dbTmp = new Database();
+      $lk = $dbTmp->runQuery("SELECT user_id FROM cook_profiles WHERE id = ? LIMIT 1", [$id]);
+      if ($lk && !empty($lk['data'])) { $id = (int)$lk['data'][0]['user_id']; }
+    } catch (Throwable $_) { /* ignore resolution errors */ }
+  }
+
+  try {
+    $chef = new Chef();
+    $chef->approveHygiene($id);
+    echo json_encode(['ok' => true, 'message' => 'Hygiene status approved']);
+  } catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'errors' => [$e->getMessage()]]);
+  }
+  exit;
+}
+
 http_response_code(400);
 echo json_encode(['ok' => false, 'errors' => ['Unknown action' . ($action ? (': '.$action) : '')]]);

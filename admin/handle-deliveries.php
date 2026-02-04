@@ -169,6 +169,96 @@ switch ($action) {
         exit;
       }
       
+    case 'ban_delivery':
+      $id = $_POST['id'] ?? null;
+      $banStatus = isset($_POST['ban_status']) ? (bool)$_POST['ban_status'] : true;
+      
+      if (!$id) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'errors' => ['Delivery agent ID is required']]);
+        exit;
+      }
+
+      try {
+        $driver = new Driver();
+        
+        // Get driver info to find user_id
+        $driverInfo = $driver->getDriverById($id);
+        
+        if (!$driverInfo['success'] || empty($driverInfo['data'])) {
+          http_response_code(404);
+          echo json_encode(['ok' => false, 'errors' => ['Delivery agent not found']]);
+          exit;
+        }
+        
+        $userId = $driverInfo['data'][0]['user_id'];
+        
+        // Ban/unban user
+        $db = new Database();
+        $db->runQuery(
+          "UPDATE users SET is_banned = ? WHERE id = ?",
+          [$banStatus ? 1 : 0, $userId]
+        );
+
+        http_response_code(200);
+        echo json_encode(['ok' => true, 'message' => $banStatus ? 'Delivery agent banned successfully' : 'Delivery agent unbanned successfully']);
+        exit;
+        
+      } catch (Exception $e) {
+        http_response_code(500);
+        echo json_encode(['ok' => false, 'errors' => [$e->getMessage()]]);
+        exit;
+      }
+      
+    case 'change_password':
+      $id = $_POST['id'] ?? null;
+      $newPassword = $_POST['newpassword'] ?? '';
+      $confirmPassword = $_POST['confirmpassword'] ?? '';
+      
+      if (!$id) {
+        $errors[] = 'Delivery agent ID is required.';
+      }
+      if ($newPassword === '' || strlen($newPassword) < 6) {
+        $errors[] = 'Password must be at least 6 characters.';
+      }
+      if ($newPassword !== $confirmPassword) {
+        $errors[] = 'Password confirmation does not match.';
+      }
+      
+      if ($errors) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'errors' => $errors]);
+        exit;
+      }
+
+      try {
+        $driver = new Driver();
+        
+        // Get driver info to find user_id
+        $driverInfo = $driver->getDriverById($id);
+        
+        if (!$driverInfo['success'] || empty($driverInfo['data'])) {
+          http_response_code(404);
+          echo json_encode(['ok' => false, 'errors' => ['Delivery agent not found']]);
+          exit;
+        }
+        
+        $userId = $driverInfo['data'][0]['user_id'];
+        
+        // Change password
+        $user = new User();
+        $user->setPassword($userId, $newPassword);
+
+        http_response_code(200);
+        echo json_encode(['ok' => true, 'message' => 'Password changed successfully']);
+        exit;
+        
+      } catch (Exception $e) {
+        http_response_code(500);
+        echo json_encode(['ok' => false, 'errors' => [$e->getMessage()]]);
+        exit;
+      }
+      
     default:
         http_response_code(400);
         echo json_encode(['ok' => false, 'errors' => ['Invalid action']]);

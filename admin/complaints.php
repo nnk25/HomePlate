@@ -79,10 +79,8 @@
                                 <th>Complainant</th>
                                 <th>Against</th>
                                 <th>Order ID</th>
-                                <th>Priority</th>
                                 <th>Status</th>
                                 <th>Created At</th>
-                                <th>Updated At</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -98,36 +96,32 @@
                                 if($complains['success']) {
                                     $result = $complains['data'];
                                     foreach($result as $row) {
+                                        $statusClass = '';
+                                        switch($row['status']) {
+                                            case 'open': $statusClass = 'status-open'; break;
+                                            case 'investigating': $statusClass = 'status-investigating'; break;
+                                            case 'resolved': $statusClass = 'status-resolved'; break;
+                                            case 'closed': $statusClass = 'status-closed'; break;
+                                        }
+                                        $againstInfo = $row['complaint_against_type'];
+                                        if ($row['complaint_against_id']) {
+                                            $againstInfo .= ' #' . $row['complaint_against_id'];
+                                        }
+
                                         echo "
                                         <tr>
-                                            <td>{$row['complainant_id']}</td>
-                                            <td>{$row['description']}</td>
-                                            <td>
-                                                <div class='complainant-info'>
-                                                    <span class='complainant-name'>{$row['complaint_against_type']}</span>
-                                                    <span class='complainant-role'>{$row['complaint_against_id']}</span>
-                                                </div>
-                                            </td>
-                                            <td
-                                                <div class='against-info'>{$row['complaint_against_type']}</div>
-                                            </td>
-                                            <td><a href='#' class='order-link'>#ORD-2024-001</a></td>
-                                            <td><span class='priority-badge priority-high'  >High</span></td>
-                                            <td>
-                                                <select class='status-dropdown status-open'> 
-                                                    <option value='open'>Open</option>
-                                                    <option value='investigating'>Investigating</option>
-                                                    <option value='resolved'>Resolved</option>
-                                                    <option value='closed'>Closed</option>
-                                                </select>
-                                            </td>
-                                            <td>2024-01-15 10:30</td>
-                                            <td>2024-01-15 10:30</td>
+                                            <td>{$row['id']}</td>
+                                            <td>" . htmlspecialchars(substr($row['description'], 0, 50)) . "...</td>
+                                            <td>{$row['complainant_name']} (ID: {$row['complainant_id']})</td>
+                                            <td>{$againstInfo}</td>
+                                            <td><a href='#' class='order-link'>{$row['order_id']}</a></td>
+                                            <td><span class='status-badge $statusClass'>" . ucfirst($row['status']) . "</span></td>
+                                            <td>{$row['created_at']}</td>
                                             <td>
                                                 <div class='action-buttons'>
-                                                    <button class='btn btn-outline' onclick='viewComplaint(1)'>View</button>
-                                                    <button class='btn btn-primary' onclick='resolveComplaint(1)'>Resolve</button>
-                                                    <button class='btn btn-danger' onclick='deleteComplaint(1)'>Delete</button>
+                                                    <button class='btn btn-outline' onclick='viewComplaint({$row['id']})'>View</button>
+                                                    <button class='btn btn-primary' onclick='resolveComplaint({$row['id']})'>Resolve</button>
+                                                    <button class='btn btn-danger' onclick='deleteComplaint({$row['id']})'>Delete</button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -159,62 +153,43 @@
                 <div class="complaint-details">
                     <div class="detail-row">
                         <span class="detail-label">Complaint ID:</span>
-                        <span class="detail-value" id="view_id">#001</span>
-                    </div>
-                    <div class="detail-row">
-                        <span class="detail-label">Subject:</span>
-                        <span class="detail-value" id="view_subject">Food quality issue</span>
+                        <span class="detail-value" id="view_id"></span>
                     </div>
                     <div class="detail-row">
                         <span class="detail-label">Description:</span>
-                        <span class="detail-value" id="view_description">The food I received was cold and tasted stale. The chicken seemed undercooked and the vegetables were soggy. This is not the quality I expected from your service.</span>
+                        <span class="detail-value" id="view_description"></span>
                     </div>
                     <div class="detail-row">
                         <span class="detail-label">Complainant:</span>
-                        <span class="detail-value" id="view_complainant">John Smith (Customer)</span>
+                        <span class="detail-value" id="view_complainant"></span>
                     </div>
                     <div class="detail-row">
                         <span class="detail-label">Against:</span>
-                        <span class="detail-value" id="view_against">Cook #45</span>
+                        <span class="detail-value" id="view_against"></span>
                     </div>
                     <div class="detail-row">
                         <span class="detail-label">Order ID:</span>
-                        <span class="detail-value" id="view_order"><a href="#" class="order-link">#ORD-2024-001</a></span>
-                    </div>
-                    <div class="detail-row">
-                        <span class="detail-label">Priority:</span>
-                        <span class="detail-value" id="view_priority"><span class="priority-badge priority-high">High</span></span>
+                        <span class="detail-value" id="view_order"></span>
                     </div>
                     <div class="detail-row">
                         <span class="detail-label">Status:</span>
-                        <span class="detail-value" id="view_status">Open</span>
+                        <span class="detail-value" id="view_status"></span>
                     </div>
                     <div class="detail-row">
                         <span class="detail-label">Created:</span>
-                        <span class="detail-value" id="view_created">January 15, 2024 at 10:30 AM</span>
+                        <span class="detail-value" id="view_created"></span>
                     </div>
                 </div>
 
                 <div class="admin-notes">
-                    <div class="notes-header">Admin Notes</div>
+                    <div class="notes-header">Resolution Notes</div>
                     <div class="note-item">
-                        <div class="note-meta">Admin John - January 15, 2024 at 11:00 AM</div>
-                        <div>Contacted the cook regarding food quality standards. Investigating the kitchen procedures.</div>
-                    </div>
-                    <div class="note-item">
-                        <div class="note-meta">Admin Sarah - January 15, 2024 at 2:30 PM</div>
-                        <div>Reviewed kitchen logs. Found temperature control issue. Scheduling maintenance.</div>
-                    </div>
-                    
-                    <div class="add-note">
-                        <textarea placeholder="Add a new admin note..."></textarea>
+                        <div id="view_notes"></div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline" onclick="closeModal('viewModal')">Close</button>
-                <button class="btn btn-primary">Add Note</button>
-                <button class="btn btn-primary">Update Status</button>
             </div>
         </div>
     </div>
@@ -244,8 +219,29 @@
     <script>
         // Open View Modal
         function viewComplaint(id) {
-            document.getElementById('viewModal').style.display = 'block';
-            // In a real application, you would fetch complaint details via AJAX here
+            fetch('handle-complaints.php?action=get&id=' + id)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.ok) {
+                        const c = data.data;
+                        document.getElementById('view_id').textContent = '#' + c.id;
+                        document.getElementById('view_description').textContent = c.description;
+                        document.getElementById('view_complainant').textContent = c.complainant_name + ' (ID: ' + c.complainant_id + ')';
+                        document.getElementById('view_against').textContent = c.complaint_against_type + ' (ID: ' + c.complaint_against_id + ')';
+                        document.getElementById('view_order').textContent = c.order_id;
+                        document.getElementById('view_status').textContent = c.status.charAt(0).toUpperCase() + c.status.slice(1);
+                        document.getElementById('view_created').textContent = c.created_at;
+                        document.getElementById('view_notes').textContent = c.admin_notes || 'No notes available.';
+                        
+                        document.getElementById('viewModal').style.display = 'block';
+                    } else {
+                        alert('Failed to fetch complaint details.');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Error fetching details.');
+                });
         }
 
         // Open Resolve Modal
@@ -264,21 +260,54 @@
                 return;
             }
             
-            alert('Complaint #' + id + ' has been marked as resolved.\nNotes: ' + notes);
-            closeModal('resolveModal');
-            
-            // In a real application, you would send an AJAX request here
-            // fetch('handle-complaint.php', {
-            //     method: 'POST',
-            //     body: JSON.stringify({ action: 'resolve', id: id, notes: notes })
-            // });
+            const fd = new FormData();
+            fd.append('action', 'resolve');
+            fd.append('id', id);
+            fd.append('notes', notes);
+
+            fetch('handle-complaints.php', {
+                method: 'POST',
+                body: fd
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.ok) {
+                    alert('Complaint resolved successfully.');
+                    window.location.reload();
+                } else {
+                    alert('Failed to resolve: ' + (data.errors ? data.errors.join('\n') : 'Unknown error'));
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Error resolving complaint.');
+            });
         }
 
         // Delete Complaint
         function deleteComplaint(id) {
             if (confirm('Are you sure you want to delete this complaint? This action cannot be undone.')) {
-                alert('Complaint #' + id + ' has been deleted.');
-                // In a real application, you would send an AJAX request here
+                const fd = new FormData();
+                fd.append('action', 'delete');
+                fd.append('id', id);
+
+                fetch('handle-complaints.php', {
+                    method: 'POST',
+                    body: fd
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.ok) {
+                        alert('Complaint deleted successfully.');
+                        window.location.reload();
+                    } else {
+                        alert('Failed to delete: ' + (data.errors ? data.errors.join('\n') : 'Unknown error'));
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Error deleting complaint.');
+                });
             }
         }
 
