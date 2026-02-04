@@ -11,11 +11,16 @@
         exit();
     }
     
-    $user_id = $_SESSION['user_id'];
+    $cook_id = $_SESSION['user_id'];
     $db = new Database();
-    $chef = new Chef($db);
+    $chef = new Chef();
 
-    $chefData = $chef->getChefById($user_id);
+    $chefData = $chef->getChefById($cook_id);
+
+    $profile_data = json_encode([
+        'cook_id' => $cook_id
+
+    ]);
     
 ?>
 
@@ -38,16 +43,23 @@
         </div>
         <div class="content">
 
-            <div class="profile-cover-image-container">
+            <div cook_id = "<?php echo $cook_id; ?>" class="profile-cover-image-container">
                 <label class="add-cover-image-label" for="add-profile-cover-image">
                     <input type="file" id="add-profile-cover-image" accept="image/*" hidden>
                     <img class="cover-image-camera-icon" src="/homeplate/assets/img/icons/camera.png">
                     <span>Add Cover Image</span>
                 </label>
                 <!-- <img src="../uploads/meal_images/coverImage.jpeg" alt="" class="profile-cover-image"> -->
+                <div class="online-offline-toggle">
+                    <span class="online-status-text <?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'online' : 'offline'; ?>"><?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'Online' : 'Offline'; ?></span>
+                    <label class="toggle">
+                        <input type="checkbox" id="onlineToggle" <?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'checked' : ''; ?>>
+                        <span class="slider"></span>
+                    </label>
+                </div>
             </div>
             
-            <div class="profile-info-container">
+            <div profile-data="<?php echo $profile_data;?>" class="profile-info-container">
 
                 <div class="profile-image-container">
                     <img class="default-profile-image-icon" src="/homeplate/assets/img/icons/profileDefault.png">
@@ -77,19 +89,7 @@
             <!-- Profile settings section -->
             <div class="profile-settings-container">
                 <div class="setting-box-container">
-                    <div class="setting-box">
-                        <div class="set-online-status" id="set-online-status">
-                            <div class="setting-title">Set Online Status</div>
-                            <div class="setting-description">Choose if you want others to see when you’re online and available.</div>
-                            <div class="set-online" id="set-online">
-                                <label class="toggle" id="online-status">
-                                    <input type="checkbox" id="onlineToggle">
-                                    <span class="slider"></span>
-                                </label>
-                                <div class="cancel-setting" id="cancel-setting">Cancel</div>
-                            </div>
-                        </div>
-                    </div>
+                    
                     <div class="setting-box">
                         <div class="set-daily-meal-limit">
                             <div class="setting-title">Set Meal Limit</div>
@@ -121,6 +121,7 @@
         </div>
     </div>
     <?php include 'edit_profile2.php'; ?>
+    <script src="/homeplate/assets/js/chef/chef-profile-modal.js"></script>
 </body>
 </html>
 

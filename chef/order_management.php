@@ -14,7 +14,6 @@
     }
 
     $chef_id = $_SESSION['user_id'];
-    echo $chef_id;
 
     $db = new Database();
     $chef = new Chef($db);

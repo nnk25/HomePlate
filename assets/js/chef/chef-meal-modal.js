@@ -186,7 +186,7 @@ function cancelEdit(inputElement, textElement) {
     }
     
     textElement.style.display = '';
-    inputElement.remove();
+    inputElement.remove(); 
 }
 
 //Acitve toggle

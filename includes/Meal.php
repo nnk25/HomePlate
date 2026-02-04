@@ -311,7 +311,7 @@
             }
         }
 
-        public function addMealImages($mealId, $photoData) {
+        public function addMealImages($mealId, $photoData) { 
             try {
                 // ensure File class is available (if not already required earlier)
                 if (!class_exists('File')) {

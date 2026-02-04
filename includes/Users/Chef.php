@@ -22,7 +22,7 @@
 
         public function createChef($userId, $kitchenName) {
             $result = $this->conn->runQuery("INSERT INTO cook_profiles (user_id, business_name) VALUES (?, ?)", [$userId, $kitchenName]);
-            return $result;
+            return $result; 
         }
 
         public function createProfile($userId, $kitchenName, $firstName, $lastName, $profileImage_path, $bio, $specialties, $experience_years, $kitchen_address){
@@ -98,4 +98,83 @@
         }
 
         
+    
+        public function addProfileImage($cook_id, $image) {
+            try {
+                require_once __DIR__ . '/../File.php';
+                $fileHandler = new File();
+
+                // Normalize single file upload
+                if (!is_array($image['name'])) {
+                    $image = [
+                        'name' => [$image['name']],
+                        'type' => [$image['type']],
+                        'tmp_name' => [$image['tmp_name']],
+                        'error' => [$image['error']],
+                        'size' => [$image['size']]
+                    ];
+                }
+
+                // Process each file
+                foreach ($image['name'] as $i => $originalName) {
+                    if ($image['error'][$i] !== UPLOAD_ERR_OK) {
+                        throw new Exception('Upload error for file: ' . $originalName);
+                    }
+
+                    $tempFilePath = $image['tmp_name'][$i];
+                    
+                    // Validate image
+                    if (!$fileHandler->isImage($tempFilePath)) {
+                        throw new Exception('Invalid image file: ' . $originalName);
+                    }
+
+                    // if (!$fileHandler->checkSize($tempFilePath, 2 * 1024 * 1024)) {
+                    //     throw new Exception('Image too large: ' . $originalName);
+                    // }
+
+                    // Create unique filename
+                    $ext = pathinfo($originalName, PATHINFO_EXTENSION);
+                    $newFileName = "chef_" . $cook_id . "_" . uniqid() . "." . $ext;
+                    $uploadDir = __DIR__ . '/../../uploads/chef/profile_images/';
+                    
+                    // Create directory if it doesn't exist
+                    if (!is_dir($uploadDir)) {
+                        mkdir($uploadDir, 0755, true);
+                    }
+
+                    $fullPath = $uploadDir . $newFileName;
+
+                    // Move file
+                    if (!move_uploaded_file($tempFilePath, $fullPath)) {
+                        throw new Exception('Failed to move uploaded file');
+                    }
+
+                    // Update database
+                    $this->conn->runQuery(
+                        "UPDATE cook_profiles SET profile_image = ? WHERE user_id = ?",
+                        [$newFileName, $cook_id]
+                    );
+                }
+
+                return true;
+            } catch (Exception $e) {
+                throw new Exception('Error adding profile image: ' . $e->getMessage());
+            }
+        }
+
+
+        public function setOnlineStatus($cook_id, $isOnline) {
+            try {
+                $this->conn->runQuery(
+                    "UPDATE cook_profiles SET is_online = ? WHERE user_id = ?",
+                    [$isOnline ? 1 : 0, $cook_id]
+                );
+                return ['success' => true, 'message' => 'Online status updated successfully'];
+            } catch (Exception $e) {
+                throw new Exception("Error updating online status: " . $e->getMessage());
+            }
+        }
+
+        
     }
+
