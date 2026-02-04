@@ -56,7 +56,7 @@
                             $otherPartyId = $order['customer_id'];
                             $otherPartyRole = 'customer';
                         }
-                        echo '<div class="message-item" onclick="loadOrderRoles(\''.$order['order_number'].'\', this)">
+                        echo '<div class="message-item" onclick="loadOrderRoles(\''.$order['order_number'].'\', this)" data-order-number="'.$order['order_number'].'">
                                 <div class="message-item-pic"><img src="../assets/img/icons/user.png" alt=""></div>
                                 <div class="message-item-text">Order - '.$order['order_number'].'
                                 <br/><span style="opacity: 0.4; font-size:14px;">'.$order['created_at'].'</span></div>

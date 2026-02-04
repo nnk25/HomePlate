@@ -131,7 +131,7 @@
                         <a href="tel:<?= htmlspecialchars($agentInfo['phone'] ?? '') ?>">
                             <button class="btn btn-primary">Call</button>
                         </a>
-                        <a href="../../../messages?orderNumber=<?= $_GET["orderNumber"]?>&role=driver">
+                        <a href="../../../messages?orderNumber=<?= $_GET["orderNumber"]?>&role=driver&userId=<?=$deliveryAgentId?>">
                         <button class="btn btn-outline">Message</button>
                             </a>
                     </div>
