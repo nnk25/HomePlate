@@ -46,6 +46,7 @@ $sql = "SELECT
     dp.address_no,
     dp.street,
     dp.town,
+    dp.is_online,
     u.email
 FROM delivery_profiles dp
 INNER JOIN users u ON dp.user_id = u.id
@@ -68,6 +69,7 @@ if ($row) {
     $address_no = $row['address_no'] ?? '';
     $street = $row['street'] ?? '';
     $town = $row['town'] ?? '';
+    $is_online = $row['is_online'] ?? 0;
     
     // Format address
     $address_parts = array_filter([$address_no, $street, $town]);
@@ -81,6 +83,7 @@ if ($row) {
     $account_balance = 0.00;
     $rating_average = 0.00;
     $full_address = "Not Available";
+    $is_online = 0;
 }
 ?>
 
@@ -91,6 +94,13 @@ if ($row) {
                 <div class="profile-info">
                 <h2><?php echo htmlspecialchars($first_name . ' ' . $last_name); ?></h2>
                 <p>Professional Delivery Partner</p>
+                <div class="status-toggle">
+                    <label class="switch">
+                        <input type="checkbox" id="statusToggle" <?php echo $is_online == 1 ? 'checked' : ''; ?>>
+                        <span class="slider"></span>
+                    </label>
+                    <span class="status-text" id="statusText"><?php echo $is_online == 1 ? 'Online' : 'Offline'; ?></span>
+                </div>
                 <p>📍 No:<?php echo htmlspecialchars($full_address); ?></p>
                 <p>📧 <?php echo htmlspecialchars($email); ?></p>
                 <p>📱 <?php echo htmlspecialchars($phone); ?></p>
@@ -158,6 +168,33 @@ if ($row) {
         function withdrawEarnings() {
             // window.location.href = 'withdraw.php';
         }
+
+        document.getElementById('statusToggle').addEventListener('change', function() {
+            const isOnline = this.checked;
+            const statusText = document.getElementById('statusText');
+            
+            fetch('update-status.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ is_online: isOnline ? 1 : 0 })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    statusText.textContent = isOnline ? 'Online' : 'Offline';
+                } else {
+                    alert('Failed to update status');
+                    this.checked = !isOnline;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating status');
+                this.checked = !isOnline;
+            });
+        });
     </script>
 </body>
 </html>

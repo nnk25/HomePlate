@@ -152,42 +152,66 @@
                                     <h2 class="section-title">Delivery Progress</h2>
                                     
                                     <div class="timeline">
-                                        <div class="timeline-item completed">
+                                        <!-- Order Accepted -->
+                                        <div class="timeline-item <?php echo in_array($order['order_status'], ['confirmed', 'preparing', 'ready', 'picked_up', 'delivered']) ? 'completed' : 'active'; ?>">
                                             <div class="timeline-marker">
-                                                <svg class="checkmark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                                                </svg>
+                                                <?php if (in_array($order['order_status'], ['confirmed', 'preparing', 'ready', 'picked_up', 'delivered'])): ?>
+                                                    <svg class="checkmark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                                    </svg>
+                                                <?php else: ?>
+                                                    <div class="pulse"></div>
+                                                <?php endif; ?>
                                             </div>
                                             <div class="timeline-content">
                                                 <div class="timeline-title">Order Accepted</div>
-                                                <div class="timeline-time">2:30 PM</div>
+                                                <div class="timeline-time"><?php echo date('g:i A', strtotime($order['created_at'])); ?></div>
                                             </div>
                                         </div>
 
-                                        <div class="timeline-item completed">
+                                        <!-- Picked up from Restaurant -->
+                                        <div class="timeline-item <?php echo ($order['order_status'] === 'picked_up' || $order['order_status'] === 'delivered') ? 'completed' : (in_array($order['order_status'], ['ready', 'preparing', 'confirmed']) ? 'active' : ''); ?>">
                                             <div class="timeline-marker">
-                                                <svg class="checkmark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                                                </svg>
+                                                <?php if ($order['order_status'] === 'picked_up' || $order['order_status'] === 'delivered'): ?>
+                                                    <svg class="checkmark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                                    </svg>
+                                                <?php elseif (in_array($order['order_status'], ['ready', 'preparing', 'confirmed'])): ?>
+                                                    <div class="pulse"></div>
+                                                <?php endif; ?>
                                             </div>
                                             <div class="timeline-content">
                                                 <div class="timeline-title">Picked up from Restaurant</div>
-                                                <div class="timeline-time">2:45 PM</div>
+                                                <div class="timeline-time"><?php echo ($order['order_status'] === 'picked_up' || $order['order_status'] === 'delivered') ? 'Completed' : 'Pending'; ?></div>
                                             </div>
                                         </div>
 
-                                        <div class="timeline-item active">
+                                        <!-- On the Way to Customer -->
+                                        <div class="timeline-item <?php echo ($order['order_status'] === 'picked_up') ? 'active' : (($order['order_status'] === 'delivered') ? 'completed' : ''); ?>">
                                             <div class="timeline-marker">
-                                                <div class="pulse"></div>
+                                                <?php if ($order['order_status'] === 'delivered'): ?>
+                                                    <svg class="checkmark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                                    </svg>
+                                                <?php elseif ($order['order_status'] === 'picked_up'): ?>
+                                                    <div class="pulse"></div>
+                                                <?php endif; ?>
                                             </div>
                                             <div class="timeline-content">
                                                 <div class="timeline-title">On the Way to Customer</div>
-                                                <div class="timeline-time">ETA: 6 mins</div>
+                                                <div class="timeline-time"><?php echo ($order['order_status'] === 'picked_up') ? 'In Progress' : (($order['order_status'] === 'delivered') ? 'Completed' : 'Pending'); ?></div>
                                             </div>
                                         </div>
 
-                                        <div class="timeline-item">
-                                            <div class="timeline-marker"></div>
+                                        <!-- Delivered to Customer -->
+                                        <div class="timeline-item <?php echo ($order['order_status'] === 'delivered') ? 'completed' : ''; ?>">
+                                            <div class="timeline-marker">
+                                                <?php if ($order['order_status'] === 'delivered'): ?>
+                                                    <svg class="checkmark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                                    </svg>
+                                                <?php endif; ?>
+                                            </div>
                                             <div class="timeline-content">
                                                 <div class="timeline-title">Delivered to Customer</div>
                                                 <div class="timeline-time">Pending</div>
@@ -251,12 +275,30 @@
                                         </svg>
                                         Make Complaint
                                     </button>
-                                    <button class="action-btn btn-primary" onclick="markDelivered('<?php echo htmlspecialchars($order['id']); ?>', '<?php echo htmlspecialchars($order['order_number']); ?>')">
-                                        <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                                        </svg>
-                                        Mark as Delivered
-                                    </button>
+                                    
+                                    <?php if ($order['order_status'] !== 'picked_up' && $order['order_status'] !== 'delivered'): ?>
+                                        <button class="action-btn btn-primary" onclick="markPickedUp('<?php echo htmlspecialchars($order['id']); ?>', '<?php echo htmlspecialchars($order['order_number']); ?>')">
+                                            <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                            </svg>
+                                            Mark as Picked Up
+                                        </button>
+                                        <button class="action-btn btn-secondary" onclick="cancelOrder('<?php echo htmlspecialchars($order['order_number']); ?>')" style="background: transparent !important; color: #dc3545 !important; border: 2px solid #dc3545 !important; margin-top: 10px;">
+                                            <svg class="btn-icon" fill="#dc3545" viewBox="0 0 24 24">
+                                                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                                            </svg>
+                                            Cancel Order
+                                        </button>
+                                    <?php endif; ?>
+                                    
+                                    <?php if ($order['order_status'] === 'picked_up'): ?>
+                                        <button class="action-btn btn-primary" onclick="markDelivered('<?php echo htmlspecialchars($order['id']); ?>', '<?php echo htmlspecialchars($order['order_number']); ?>')">
+                                            <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                            </svg>
+                                            Mark as Delivered
+                                        </button>
+                                    <?php endif; ?>
                                 </div>
 
                                 <!-- Notice Message -->
@@ -308,6 +350,75 @@
             window.location.href = 'make-complaints.php';
         }
 
+        function cancelOrder(orderNumber) {
+            // Confirm cancellation
+            if (confirm('Are you sure you want to cancel Order #' + orderNumber + '? This action cannot be undone.')) {
+                // Send cancellation request to server
+                fetch('handle-delivery-action.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'action=cancel&order_id=' + orderNumber
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Order #' + orderNumber + ' has been cancelled successfully.');
+                        // Clear active delivery from session
+                        sessionStorage.removeItem('activeDelivery');
+                        sessionStorage.removeItem('deliveryStartTime');
+                        // Redirect back to orders page
+                        window.location.href = 'driver-orders.php';
+                    } else {
+                        alert('Failed to cancel order: ' + (data.message || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error cancelling order:', error);
+                    alert('An error occurred while cancelling the order. Please try again.');
+                });
+            }
+        }
+
+        function markPickedUp(orderId, orderNumber) {
+            if (confirm('Confirm that you have picked up the order from the restaurant?')) {
+                // Show loading state
+                event.target.disabled = true;
+                event.target.innerHTML = '<span>Processing...</span>';
+                
+                // Send request to mark as picked up
+                fetch('handle-delivery-action.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        order_id: orderNumber,
+                        action: 'pickup'
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Reload page to update timeline
+                        alert('Order marked as picked up successfully!');
+                        window.location.reload();
+                    } else {
+                        alert('Error: ' + (data.message || 'Failed to mark as picked up'));
+                        event.target.disabled = false;
+                        event.target.innerHTML = '<svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Mark as Picked Up';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred. Please try again.');
+                    event.target.disabled = false;
+                    event.target.innerHTML = '<svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Mark as Picked Up';
+                });
+            }
+        }
+
         function markDelivered(orderId, orderNumber) {
             // Implement mark delivered functionality
             if (confirm('Are you sure you want to mark this order as delivered?')) {
@@ -322,7 +433,7 @@
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
-                        order_id: orderId,
+                        order_id: orderNumber,
                         action: 'complete'
                     })
                 })

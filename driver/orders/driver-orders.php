@@ -49,7 +49,7 @@ ini_set('display_errors', 1);
                                     <strong>Active Delivery in Progress</strong>
                                     <p>You can only handle one order at a time. Complete your current delivery to accept new orders.</p>
                                 </div>
-                                <button class="notice-btn" onclick="window.location.href='delivery-in-progress.php'">
+                                <button class="notice-btn" onclick="viewActiveDelivery()">
                                     View Active Delivery
                                 </button>
                             </div>
@@ -238,7 +238,7 @@ ini_set('display_errors', 1);
                                             <?php if ($order['status'] === 'picked_up'): ?>
                                                 <button class="action-btn btn-primary" onclick="continueDelivery('<?php echo htmlspecialchars($order['order_number'] ?? ''); ?>')">Continue Delivery</button>
                                             <?php else: ?>
-                                                <button class="action-btn btn-primary" onclick="startDelivery('<?php echo htmlspecialchars($order['order_number'] ?? ''); ?>')">Start Pickup</button>
+                                                <button class="action-btn btn-primary" onclick="startDelivery('<?php echo htmlspecialchars($order['order_number'] ?? ''); ?>')">Accept Order</button>
                                             <?php endif; ?>
                                         </div>
                                     </div>
@@ -323,32 +323,70 @@ ini_set('display_errors', 1);
         checkActiveDelivery();
     });
 
+    function viewActiveDelivery() {
+        // Get the active delivery order ID from sessionStorage
+        const activeDeliveryOrderId = sessionStorage.getItem('activeDelivery');
+        
+        if (activeDeliveryOrderId) {
+            // Redirect to delivery in progress page with the order ID
+            window.location.href = 'delivery-in-progress.php?order_id=' + activeDeliveryOrderId;
+        } else {
+            // If no active delivery found in session, clear the notice
+            sessionStorage.removeItem('activeDelivery');
+            sessionStorage.removeItem('deliveryStartTime');
+            window.location.reload();
+        }
+    }
+
     function checkActiveDelivery() {
         const activeDelivery = sessionStorage.getItem('activeDelivery');
         const activeDeliveryNotice = document.getElementById('activeDeliveryNotice');
         const activeOrdersContainer = document.getElementById('active-orders');
         
         if (activeDelivery) {
-            // Show notice
-            activeDeliveryNotice.style.display = 'block';
-            
-            // Disable all Start Pickup buttons
-            const startButtons = document.querySelectorAll('.action-btn.btn-primary');
-            startButtons.forEach(button => {
-                if (button.textContent.includes('Start Pickup')) {
-                    button.disabled = true;
-                    button.style.opacity = '0.5';
-                    button.style.cursor = 'not-allowed';
-                    button.textContent = 'Delivery in Progress';
-                }
-            });
-            
-            // Add overlay to order cards
-            const orderCards = activeOrdersContainer.querySelectorAll('.order-card');
-            orderCards.forEach(card => {
-                card.style.opacity = '0.6';
-                card.style.pointerEvents = 'none';
-            });
+            // Verify with server if this order is still actually active
+            fetch('check-active-delivery.php?order_id=' + activeDelivery)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.is_active) {
+                        // Order is still active, show notice
+                        activeDeliveryNotice.style.display = 'block';
+                        
+                        // Disable all Accept Order buttons
+                        const startButtons = document.querySelectorAll('.action-btn.btn-primary');
+                        startButtons.forEach(button => {
+                            if (button.textContent.includes('Accept Order')) {
+                                button.disabled = true;
+                                button.style.opacity = '0.5';
+                                button.style.cursor = 'not-allowed';
+                                button.textContent = 'Delivery in Progress';
+                                button.onclick = function(e) {
+                                    e.preventDefault();
+                                    alert('You already have an active delivery in progress. Please complete your current delivery before accepting a new order.');
+                                };
+                            }
+                        });
+                        
+                        // Add overlay to order cards
+                        const orderCards = activeOrdersContainer.querySelectorAll('.order-card');
+                        orderCards.forEach(card => {
+                            card.style.opacity = '0.6';
+                            card.style.pointerEvents = 'none';
+                        });
+                    } else {
+                        // Order is completed or doesn't exist, clear session
+                        sessionStorage.removeItem('activeDelivery');
+                        sessionStorage.removeItem('deliveryStartTime');
+                        activeDeliveryNotice.style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking active delivery:', error);
+                    // On error, clear session to be safe
+                    sessionStorage.removeItem('activeDelivery');
+                    sessionStorage.removeItem('deliveryStartTime');
+                    activeDeliveryNotice.style.display = 'none';
+                });
         }
     }
 
@@ -357,18 +395,43 @@ ini_set('display_errors', 1);
         const activeDelivery = sessionStorage.getItem('activeDelivery');
         
         if (activeDelivery) {
-            alert('You already have an active delivery. Please complete it before starting a new one.');
+            alert('You already have an active delivery in progress. Please complete your current delivery before accepting a new order.');
             return;
         }
         
         // Confirm starting delivery
         if (confirm('Start delivery for Order #' + orderId + '?')) {
-            // Set active delivery in session storage
-            sessionStorage.setItem('activeDelivery', orderId);
-            sessionStorage.setItem('deliveryStartTime', new Date().toISOString());
-            
-            // Redirect to delivery in progress page
-            window.location.href = 'delivery-in-progress.php?order_id=' + orderId;
+            // Send accept request to server to update order status to 'ready'
+            fetch('handle-delivery-action.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    action: 'accept',
+                    order_id: orderId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show success message
+                    alert('Order #' + orderId + ' accepted successfully! You cannot accept new orders until this delivery is completed.');
+                    
+                    // Set active delivery in session storage
+                    sessionStorage.setItem('activeDelivery', orderId);
+                    sessionStorage.setItem('deliveryStartTime', new Date().toISOString());
+                    
+                    // Redirect to delivery in progress page
+                    window.location.href = 'delivery-in-progress.php?order_id=' + orderId;
+                } else {
+                    alert('Failed to accept order: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error accepting order:', error);
+                alert('An error occurred while accepting the order. Please try again.');
+            });
         }
     }
 
