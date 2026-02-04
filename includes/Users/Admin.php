@@ -83,5 +83,129 @@ class Admin {
             throw new Exception("Error fetching all admin profiles: " . $e->getMessage());
         }
     }
+
+    public function ordersToday(){
+        try {
+            $result = $this->conn->runQuery("SELECT COUNT(*) AS orders_today FROM orders WHERE DATE(created_at) = CURDATE();", []);
+            return $result;
+        } catch (Exception $e) {
+            throw new Exception("Error fetching orders per day: " . $e->getMessage());
+        }
+    }
+
+    public function ordersPerDay(){
+        try {
+            $result = $this->conn->runQuery("SELECT COUNT(*) AS orders_today FROM orders ", []);
+            return $result;
+        } catch (Exception $e) {
+            throw new Exception("Error fetching orders per day: " . $e->getMessage());
+        }
+    }
+    public function totalRevenue(){
+        try {
+            $result = $this->conn->runQuery("SELECT SUM(total_amount) AS total_revenue FROM orders WHERE order_status = 'delivered'", []);
+            return $result;
+        } catch (Exception $e) {
+            throw new Exception("Error fetching total revenue: " . $e->getMessage());
+        }
+    }
+
+    public function hotMeal(){
+        try {
+            $result = $this->conn->runquery("SELECT meal_id, COUNT(*) AS repeat_count
+                                             FROM order_items
+                                             GROUP BY meal_id
+                                             ORDER BY repeat_count DESC
+                                             LIMIT 1;", []);
+            return $result;
+        } catch (Exception $e) {
+            throw new Exception("Error fetching hot meal: " . $e->getMessage());
+        }
+    }
+
+    public function reapetCustomers(){
+        try {
+            $result = $this->conn->runquery("SELECT COUNT(*) AS repeat_customers 
+                                             FROM (
+                                                 SELECT customer_id, COUNT(*) AS order_count 
+                                                 FROM orders 
+                                                 WHERE order_status IN ('confirmed', 'preparing', 'ready', 'picked_up', 'delivered')
+                                                 GROUP BY customer_id 
+                                                 HAVING COUNT(*) > 3
+                                             ) AS repeat_customer_list;", []);
+            return $result;
+        }catch (Exception $e) {
+            throw new Exception("Error fetching repeat customers: " . $e->getMessage());
+        }
+    }
+
+    public function activeDeliveries(){
+        try {
+            $result = $this->conn->runQuery("SELECT COUNT(*) AS active_deliveries FROM orders WHERE order_status IN ('confirmed', 'preparing', 'ready', 'picked_up','pending')", []);
+            return $result; 
+        } catch (Exception $e) {
+            throw new Exception("Error fetching active deliveries: " . $e->getMessage());
+        }
+    }
+
+    public function getRevenueStats() {
+        try {
+            $today = $this->conn->runQuery("SELECT SUM(total_amount) as total FROM orders WHERE DATE(created_at) = CURDATE() AND order_status = 'delivered'", []);
+            $weekly = $this->conn->runQuery("SELECT SUM(total_amount) as total FROM orders WHERE YEARWEEK(created_at, 1) = YEARWEEK(CURDATE(), 1) AND order_status = 'delivered'", []);
+            $monthly = $this->conn->runQuery("SELECT SUM(total_amount) as total FROM orders WHERE MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE()) AND order_status = 'delivered'", []);
+            
+            return [
+                'success' => true,
+                'data' => [
+                    'today' => $today['data'][0]['total'] ?? 0,
+                    'weekly' => $weekly['data'][0]['total'] ?? 0,
+                    'monthly' => $monthly['data'][0]['total'] ?? 0
+                ]
+            ];
+        } catch (Exception $e) {
+            return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+
+    public function getOrderStats() {
+        try {
+            $today = $this->conn->runQuery("SELECT COUNT(*) as count FROM orders WHERE DATE(created_at) = CURDATE()", []);
+            $completed = $this->conn->runQuery("SELECT COUNT(*) as count FROM orders WHERE order_status = 'delivered'", []);
+            $pending = $this->conn->runQuery("SELECT COUNT(*) as count FROM orders WHERE order_status NOT IN ('delivered', 'cancelled')", []);
+            $avg = $this->conn->runQuery("SELECT AVG(total_amount) as average FROM orders WHERE order_status != 'cancelled'", []);
+            
+            return [
+                'success' => true,
+                'data' => [
+                    'today' => $today['data'][0]['count'] ?? 0,
+                    'completed' => $completed['data'][0]['count'] ?? 0,
+                    'pending' => $pending['data'][0]['count'] ?? 0,
+                    'avg_value' => $avg['data'][0]['average'] ?? 0
+                ]
+            ];
+        } catch (Exception $e) {
+            return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+
+    public function getCustomerStats() {
+        try {
+            $newCustomers = $this->conn->runQuery("SELECT COUNT(*) as count FROM users WHERE user_role = 'customer' AND MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())", []);
+            $rating = $this->conn->runQuery("SELECT AVG(rating_value) as average FROM ratings", []);
+            
+            // Reusing logic for repeat customers partially if needed, or stick to existing reapetCustomers method
+            // But here returning composite
+            return [
+                'success' => true,
+                'data' => [
+                    'new_month' => $newCustomers['data'][0]['count'] ?? 0,
+                    'satisfaction' => $rating['data'][0]['average'] ?? 0
+                ]
+            ];
+        } catch (Exception $e) {
+            return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+
 }
 ?>

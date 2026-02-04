@@ -96,11 +96,51 @@ if ($action === 'delete_customer') {
     if ($lookup && isset($lookup['data']) && !empty($lookup['data'])) {
       $userId = (int)$lookup['data'][0]['user_id'];
     }
+    
+    // Check if customer has any non-delivered orders
+    $orderCheck = $db->runQuery("SELECT COUNT(*) as pending_count FROM orders WHERE customer_id = ? AND order_status != 'delivered'", [$userId]);
+    if ($orderCheck && isset($orderCheck['data'][0]['pending_count']) && $orderCheck['data'][0]['pending_count'] > 0) {
+      http_response_code(400);
+      echo json_encode(['ok' => false, 'errors' => ['Cannot delete customer with pending orders. Please complete or cancel their orders first.']]);
+      exit;
+    }
+    
     // Remove profile first, then remove the user
     $db->runQuery("DELETE FROM customer_profiles WHERE user_id = ?", [$userId]);
     $user = new User();
     $user->deleteUser($userId);
     echo json_encode(['ok' => true]);
+  } catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'errors' => [$e->getMessage()]]);
+  }
+  exit;
+}
+
+// Ban/Unban customer
+if ($action === 'ban_customer') {
+  $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+  $banStatus = isset($_POST['ban_status']) ? (bool)$_POST['ban_status'] : true;
+  
+  // Resolve to users.id if a customer_profiles.id was provided
+  if ($id > 0) {
+    try {
+      $dbTmp = new Database();
+      $lk = $dbTmp->runQuery("SELECT user_id FROM customer_profiles WHERE id = ? LIMIT 1", [$id]);
+      if ($lk && !empty($lk['data'])) { $id = (int)$lk['data'][0]['user_id']; }
+    } catch (Throwable $_) { /* ignore resolution errors */ }
+  }
+  
+  if ($id <= 0) {
+    http_response_code(400);
+    echo json_encode(['ok' => false, 'errors' => ['Invalid user id.']]);
+    exit;
+  }
+  
+  try {
+    $customer = new Customer();
+    $result = $customer->banCustomer($id, $banStatus);
+    echo json_encode(['ok' => true, 'message' => $result['message']]);
   } catch (Throwable $e) {
     http_response_code(500);
     echo json_encode(['ok' => false, 'errors' => [$e->getMessage()]]);
