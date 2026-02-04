@@ -10,7 +10,7 @@
                     <img  class="modal-meal-image" src="" alt="meal image">
                     <label class="change-meal-image-button" for="edit-meal-image-input">
                         <input type="file" id="edit-meal-image-input" accept="image/*" hidden>
-                        <span>Change Image</span>
+                        <span>Change Image</span> 
                     </label>
                 </div>
                 <div class="meal-name-container">

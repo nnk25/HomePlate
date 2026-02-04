@@ -43,7 +43,22 @@
     width: 100%;
     height: 200px;
     margin-bottom: 20px;
+    background-color: #f1f1f1;
+    border-radius: 20px;
 
+}
+
+.cover-image-camera-icon {
+    width: 50px;
+    height: auto;
+    
+}
+
+.add-cover-image-label {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 }
 
 .profile-cover-image {
@@ -53,18 +68,60 @@
     border-radius: 20px;
 }
 
-.profile-image{
+.profile-image-container {
     width: 150px;
     height: 150px;
+    border-radius: 50%;
+    position: relative;
+}
+
+.default-profile-image-icon {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.add-profile-image-label {
+    position: absolute;
+    right: +10px;
+    bottom: -10px;
+}
+
+.profile-image-add-sign-container {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #f1f1f1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.add-profile-image-add {
+    width: 15px;
+    height: auto;
+    object-fit: cover;
+    opacity: 0.5;
+}
+
+.profile-image{
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
     object-fit: cover;
     
 }
 
-
+.edit-profile-details-icon {
+    height: 20px;
+    width: auto;
+    object-fit: cover;
+}
 
 .profile-button{
-    padding: 5px 20px;
+    padding: 5px 10px;
     border-radius: 10px;
     margin-top: 10px;
     color: black;
@@ -209,3 +266,4 @@
     object-fit: cover;
     color: white;
 }
+

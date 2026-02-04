@@ -39,26 +39,37 @@
         <div class="content">
 
             <div class="profile-cover-image-container">
-                <img src="../uploads/meal_images/coverImage.jpeg" alt="" class="profile-cover-image">
+                <label class="add-cover-image-label" for="add-profile-cover-image">
+                    <input type="file" id="add-profile-cover-image" accept="image/*" hidden>
+                    <img class="cover-image-camera-icon" src="/homeplate/assets/img/icons/camera.png">
+                    <span>Add Cover Image</span>
+                </label>
+                <!-- <img src="../uploads/meal_images/coverImage.jpeg" alt="" class="profile-cover-image"> -->
             </div>
             
             <div class="profile-info-container">
 
                 <div class="profile-image-container">
-                    <!-- <img class="cover-image" src="../uploads/meal_images/coverImage.jpeg"> -->
-                    <img class="profile-image"  src="../uploads/meal_images/profile-image.jpg">
+                    <img class="default-profile-image-icon" src="/homeplate/assets/img/icons/profileDefault.png">
+                    <label class="add-profile-image-label" for="add-profile-image">
+                        <input type="file" id="add-profile-image" accept="image/*" hidden>
+                        <div class="profile-image-add-sign-container">
+                            <img class="add-profile-image-add" src="/homeplate/assets/img/icons/plus-sign.png" alt="">
+                        </div>
+                    </label>
+                    <!-- <img class="profile-image"  src="../uploads/meal_images/profile-image.jpg"> -->
                 </div>
                 <div class="profile-details">
                     <div class="username"><?php echo htmlspecialchars($chefData['data'][0]['business_name'])?></div>
                     <div class="location"><?php echo htmlspecialchars($chefData['data'][0]['kitchen_address'])?></div>
-                    <div class="edit-button">
-                        <button id="edit-profile-button" class="profile-button">Edit</button>
-                    </div>
                     <div class="ratings">
                         Rating <div class="rate"><span><?php echo htmlspecialchars($chefData['data'][0]['rating_average'])?> ⭐</span></div>
                     </div>
                     <div class="bio-section">
                         <span class="bio"><?php echo htmlspecialchars($chefData['data'][0]['bio'])?></span>
+                    </div>
+                    <div class="edit-button">
+                        <button id="edit-profile-button" class="profile-button"><img class="edit-profile-details-icon" src="/homeplate/assets/img/icons/edit_pencil.png" alt=""></button>
                     </div>
                 </div>
             </div>
