@@ -103,7 +103,7 @@ class Admin {
     }
     public function totalRevenue(){
         try {
-            $result = $this->conn->runQuery("SELECT SUM(total_amount) AS total_revenue FROM orders ", []);
+            $result = $this->conn->runQuery("SELECT SUM(total_amount) AS total_revenue FROM orders WHERE order_status = 'delivered'", []);
             return $result;
         } catch (Exception $e) {
             throw new Exception("Error fetching total revenue: " . $e->getMessage());
@@ -150,9 +150,9 @@ class Admin {
 
     public function getRevenueStats() {
         try {
-            $today = $this->conn->runQuery("SELECT SUM(total_amount) as total FROM orders WHERE DATE(created_at) = CURDATE()", []);
-            $weekly = $this->conn->runQuery("SELECT SUM(total_amount) as total FROM orders WHERE YEARWEEK(created_at, 1) = YEARWEEK(CURDATE(), 1)", []);
-            $monthly = $this->conn->runQuery("SELECT SUM(total_amount) as total FROM orders WHERE MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())", []);
+            $today = $this->conn->runQuery("SELECT SUM(total_amount) as total FROM orders WHERE DATE(created_at) = CURDATE() AND order_status = 'delivered'", []);
+            $weekly = $this->conn->runQuery("SELECT SUM(total_amount) as total FROM orders WHERE YEARWEEK(created_at, 1) = YEARWEEK(CURDATE(), 1) AND order_status = 'delivered'", []);
+            $monthly = $this->conn->runQuery("SELECT SUM(total_amount) as total FROM orders WHERE MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE()) AND order_status = 'delivered'", []);
             
             return [
                 'success' => true,
