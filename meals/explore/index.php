@@ -9,7 +9,6 @@
     <!--<link rel="stylesheet" href="../assets/css/styles3.css">-->
     <link rel="stylesheet" href="../../assets/css/browse-meals.css">
     <link rel="stylesheet" href="../../assets/css/customer/filter-panel.css">
-    <script src="../../assets/js/customer-cart.js"></script>
     <style>
     .cart-overlay {
         position: fixed;
@@ -70,10 +69,10 @@
 
             <div class="filters">
                 <div class="delivery-filter">
-                    <button type="button" class="delivery">Delivery</button>
-                    <button type="button" class="pickup">Pick up</button>
+                    <!-- <button type="button" class="delivery">Delivery</button> -->
+                    <!-- <button type="button" class="pickup">Pick up</button> -->
                     <button class="pickup filter-trigger" onclick="showFilterPanel(this)">
-                        <img src="/homeplate/assets/img/filter-icon.png" alt="">
+                        <img src="/homeplate/assets/img/icons/filter-icon.png" alt="">
                         Filter
                     </button>
                 </div>
@@ -105,7 +104,7 @@
                 <div class="feed">
                     <div class="feed-titile">
                         <?php
-                        $searchQuery = $_GET["search"] ?? null;
+                        $searchQuery = isset($_GET["search"]) ? htmlspecialchars($_GET["search"]) : null;
                         if($searchQuery) {
                             echo '<h4 class="feed-title-title">Meals results for "'.$searchQuery.'"</h4>';
                         } else {
@@ -113,7 +112,7 @@
                         }
                     ?>
                     </div>
-                    <div class="meal-cards">
+                    
                         <?php
                         require_once '../../includes/Meal.php';
                         require_once '../../includes/Users/Chef.php';   
@@ -121,6 +120,7 @@
                         $filters['available'] = date("N");
                         $filters["is_active"] = 1;
                         $filters["min_price"] = $_GET["minPrice"] ?? null;
+                        $filters["category_id"] = $_GET["category"] ?? null;
                         $filters["max_price"] = $_GET["maxPrice"] ?? null;
                         $filters["min_rating"] = $_GET["minRating"] ?? null;
                         $filters["max_prep_time"] = $_GET["maxPrepTime"] ?? null;
@@ -136,11 +136,12 @@
                         if(empty($meals)) {
                             echo "<p style='text-align: center;'> No results.</p>";
                         }
+                        echo "<div class='meal-cards'>";
                         foreach($meals as $meal) {
-                            $mealPImg =  $mealObj->getPrimaryImage($meal["id"]);
                             $chef = $chefObj->getChefById($meal["cook_id"]);
-                            $chef = $chef["success"] ? $chef["data"][0] : null;
-                            $meal["image"] = isset($mealPImg["rowCount"]) && $mealPImg["rowCount"] > 0 ? $mealPImg["data"][0]["image_url"] : "default-meal.png";
+                            $chef = $chef["rowCount"] ? $chef["data"][0] : null;
+                            $meal["image"] = $meal["image"] ?? "default-meal.png";
+                            $meal["profile_image"] = $chef["profile_image"] ?? "default_kitchen_pic.jpg";
                             echo '
                                 <div class="meal-cards-card" data-id="'.$meal["id"].'" onclick="showModal(this.getAttribute(\'data-id\'), event.target)">
                                     <div class="meal-cards-card-img">
@@ -159,7 +160,7 @@
                                             <div class="chef-profile-addmeal">
                                             <a style="text-decoration: none;" href="../../kitchen/profile.php?chef_id='.$chef["user_id"].'">
                                             <div class="chef-profile">
-                                            <div class="chef-profile-profilepicture"><img src="../../assets/img/Customer/index page/chef.jpg" alt="chefs profle image"></div>
+                                            <div class="chef-profile-profilepicture"><img src="../../uploads/kitchen_profile/'.$meal['profile_image'].'" alt="chefs profle image"></div>
                                             <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">'.$chef["business_name"].'</h6></div>
                                             </div>
                                             </a>
@@ -206,9 +207,10 @@
                     <div class="chefs-profiles-profiles">';
 
                             foreach($chefs as $chef) {
+                                $chef["profile_image"] = $chef["profile_image"] ?? "default_kitchen_pic.jpg";
                                 echo '
                                 <div class="chef-profile">
-                                    <div class="chef-profile-image"><img src="../../assets/img/Customer/index page/chef.jpg" alt="Chef profile image"></div>
+                                    <div class="chef-profile-image"><img src="../../uploads/kitchen_profile/'.$chef['profile_image'].'" alt="Chef profile image"></div>
                                     <div class="chef-profile-name"><h5 class="chef-profile-name-name">'.$chef["business_name"].'</h5></div>
                                     <div class="chef-profile-rating"><img src="../../assets/img/Customer/index page/rating-star.png" alt="Star"><h6 class="chef-profile-rating-rating">'.$chef["rating_average"].' ('.$chef["ratings_count"].')</h6></div>
                                     <div class="check-chef-profile">
@@ -234,6 +236,8 @@
     <?php include '../../includes/components/meal-modal.php'; ?>
 
     <?php include '../../includes/components/footer.php' ?>
+    <script src="../../assets/js/customer-cart.js"></script>
+
     </div>
 </body>
 

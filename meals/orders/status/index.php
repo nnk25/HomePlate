@@ -39,7 +39,7 @@
         </div>
         <div class="order-info">
             <div class="order-header">
-                <div class="order-id">Order #<?= htmlspecialchars($orderNumber) ?></div>
+                <div class="order-id">Order #<?= htmlspecialchars(strtoupper($orderNumber)) ?></div>
                 <!-- <div class="eta"> <?= $orderDetails["estimated_delivery_time"] ?? "30 mins" ?></div> -->
             </div>
 
@@ -100,15 +100,40 @@
                 <!-- Driver Card -->
                 <div class="driver-card">
                     <div class="driver-info">
-                        <div class="driver-avatar">MJ</div>
+                        <div class="driver-avatar">
+                            <?php
+                                $deliveryAgentId = $orderDetails["delivery_agent_id"] ?? null;
+                                require_once '../../../includes/Users/driver.php';
+                                $deliveryAgentObj = new Driver();
+                                $agentInfo = $deliveryAgentObj->getDriverById($deliveryAgentId);
+                                if($deliveryAgentId) {
+                                    echo $agentInfo["data"][0]["first_name"][0].$agentInfo["data"][0]["last_name"][0];
+                                }
+                            ?>
+                        </div>
                         <div class="driver-details">
-                            <h3>Mike Johnson</h3>
-                            <p>Honda Civic • ABC-123</p>
+                            <?php
+                                if(empty($deliveryAgentId)) {
+                                    echo "<p>No delivery agent assigned yet.</p>";
+                                }  else {
+                                    if($agentInfo["success"] && count($agentInfo["data"]) > 0) {
+                                        $agentInfo = $agentInfo["data"][0];
+                                        echo '
+                                        <h3>'.htmlspecialchars($agentInfo["first_name"]).' '.htmlspecialchars($agentInfo["last_name"]).'</h3>
+                                        <p>'.htmlspecialchars($agentInfo["vehicle_label"]).' • '.htmlspecialchars($agentInfo["vehicle_plate"]).'</p>
+                                        ';
+                                    } 
+                                }
+                            ?>
                         </div>
                     </div>
                     <div class="driver-actions">
-                        <button class="btn btn-primary">📞 Call</button>
-                        <button class="btn btn-outline">💬 Message</button>
+                        <a href="tel:<?= htmlspecialchars($agentInfo['phone'] ?? '') ?>">
+                            <button class="btn btn-primary">Call</button>
+                        </a>
+                        <a href="../../../messages?orderNumber=<?= $_GET["orderNumber"]?>&role=driver&userId=<?=$deliveryAgentId?>">
+                        <button class="btn btn-outline">Message</button>
+                            </a>
                     </div>
                 </div>
 

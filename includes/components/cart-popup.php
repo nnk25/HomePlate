@@ -15,6 +15,13 @@
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
+.cart-popup-container {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 10px 0;
+    text-align: center;
+}
+
 .cart-item {
     border-radius: 10px 10px;
     padding: 20px 20px;
@@ -47,9 +54,10 @@
 
 
 <div class="cart-popup">
-    <?php if(!isset($_SESSION)) session_start(); ?>
-    <?php $role = $_SESSION['role'] ?? null; ?>
-    <?php if($role === 'customer') {
+    <div class="cart-popup-container">
+        <?php if(!isset($_SESSION)) session_start(); ?>
+        <?php $role = $_SESSION['role'] ?? null; ?>
+        <?php if($role === 'customer') {
                 require_once __DIR__.'/../../includes/Users/Customer.php';
                 require_once __DIR__.'/../../includes/Meal.php';
                 $mealObj = new Meal();
@@ -61,10 +69,9 @@
                     foreach($cartData["data"] as $item) {
                         echo '<div style="display:flex; justify-content:space-between; align-items:center; width: 100%;" class="cart-item">';
                         $meal = $mealObj->getMealById($item["meal_id"]);
-                        $mealImg = $mealObj->getPrimaryImage($item["meal_id"]);
-                        $mealImg = (!empty($mealImg["data"][0])) ? $mealImg["data"][0]["image_url"] : 'meal_1.png';
                         if($meal["success"] && count($meal["data"]) > 0) {
                             $mealInfo = $meal["data"][0];
+                            $mealImg = $mealInfo["image"] ?? 'default-meal.png';
                             $subTotal += $mealInfo["price"] * $item["count"];
                             echo '<img src="/homeplate/uploads/meals/'.$mealImg.'" alt="'.$mealInfo["name"].'" style="width:50px; height:50px; object-fit:cover; border-radius:5px; margin-right:10px;">';
                             echo '<div style="text-align:left; width: 40%;">';
@@ -81,13 +88,15 @@
                         echo      '</div>';
                     }
                 } else {
-                    echo '<span style="padding: 40px;">Your cart is empty.</span>';
+                    echo '<span>Your cart is empty.</span>';
                 }
             } else {
                 
                 $customerId = null;
             }
             ?>
+    </div>
+
     <div style="text-align:center;padding: 10px 0;">Subtotal: Rs. <?php echo $subTotal; ?>/=</div>
     <?php
                 echo '<a href="/homeplate/meals/orders/checkout.php?cartId='.$customerId.'">

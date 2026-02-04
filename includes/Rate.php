@@ -21,8 +21,7 @@
                 ':review_text' => $review_text
             ];
             try {
-                $this->conn->runQuery($sql, $params);
-                return true;
+                return $this->conn->runQuery($sql, $params);
             } catch(Exception $e) {
                 throw new Exception("Error adding rating: " . $e->getMessage());
             }
@@ -46,7 +45,7 @@
             try {
                 return $this->conn->runQuery($sql, $params);
             } catch(Exception $e) {
-                return ["error" -> $e->getMessage()];
+                throw new Exception("Error adding rating: " . $e->getMessage());
             }
         }
 

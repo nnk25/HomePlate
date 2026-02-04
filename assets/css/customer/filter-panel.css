@@ -17,7 +17,7 @@
     box-shadow: var(--shadow);
     overflow-y: auto;
     z-index: 1000;
-    transition: left 1s ease;
+    transition: left 0.3s ease;
     box-sizing: border-box;
 }
 
@@ -30,7 +30,7 @@
     box-shadow: 10px;
     transition: background-color 0.5s;
     user-select: none;
-    transition: left 1s ease;
+    transition: left 0.3s ease;
 }
 
 .filter-trigger img {

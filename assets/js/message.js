@@ -4,6 +4,21 @@ let globalData = {
     lastActiveNode: null
 }
 
+const searchParams = new URLSearchParams(window.location.search);
+const orderNumberParam = searchParams.get('orderNumber');
+if(orderNumberParam) {
+    const orderNode = document.querySelector(`.message-item[data-order-number="${orderNumberParam}"]`);
+    if(orderNode) {
+        loadOrderRoles(orderNumberParam, orderNode);
+        const userIdParam = searchParams.get('userId');
+        if(userIdParam) {
+            const select = document.getElementById("orderNumbers");
+            select.value = userIdParam;
+            loadMessages(orderNumberParam, userIdParam);
+        }
+    }
+}
+
 
 setInterval(() => loadMessages(globalData.orderNumber, globalData.userId), 2000);
 
@@ -47,6 +62,7 @@ function loadOrderRoles(orderNumber, node) {
             loadMessages(orderNumber, select.value);
             globalData.lastActiveNode?.classList.remove("active");
             node.classList.add("active");
+            node.scrollIntoView({ behavior: 'smooth', block: 'center' });
             globalData.lastActiveNode = node;
             const input = document.getElementById("messageInput")
             input.addEventListener('keydown', (e) => {

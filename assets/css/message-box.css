@@ -125,6 +125,10 @@ a, a:visited {
     border: 1px solid gray;
 }
 
+.message-input > select {
+    padding: 10px 20px;
+}
+
 .message-input > button {
     background: var(--primary);
     color: white;
