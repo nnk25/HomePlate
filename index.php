@@ -30,7 +30,6 @@
         <div class="landing-cards">
             <div class="card">
                 <div class="overlay"></div>
-
                 <h4><b>Browse Our Meals</b></h4>
             </div>
             <div class="card">
