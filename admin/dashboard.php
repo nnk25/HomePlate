@@ -19,6 +19,13 @@
         }
     ?>
     <?php
+        // Load current delivery fee from database
+        require_once __DIR__ . '/../includes/Settings.php';
+        $settingsObj = new Settings();
+        $deliveryFeeResult = $settingsObj->getDeliveryFee();
+        $currentDeliveryFee = $deliveryFeeResult['success'] ? $deliveryFeeResult['fee'] : '0.00';
+    ?>
+    <?php
         include "../includes/components/navbar.php";
     ?>
     
@@ -406,23 +413,14 @@
 
         // Open delivery fee modal
         function openDeliveryFeeModal() {
+            const currentFee = <?php echo json_encode($currentDeliveryFee); ?>;
+            
             const content = `
                 <form id="delivery-fee-form">
                     <div class="form-group">
-                        <label for="base-fee">Base Delivery Fee (₦)</label>
-                        <input type="number" id="base-fee" name="base_fee" value="500" min="0" step="10">
-                    </div>
-                    <div class="form-group">
-                        <label for="per-km-fee">Per KM Fee (₦)</label>
-                        <input type="number" id="per-km-fee" name="per_km_fee" value="50" min="0" step="5">
-                    </div>
-                    <div class="form-group">
-                        <label for="min-delivery">Minimum Order for Free Delivery (₦)</label>
-                        <input type="number" id="min-delivery" name="min_delivery" value="5000" min="0" step="100">
-                    </div>
-                    <div class="form-group">
-                        <label for="max-fee">Maximum Delivery Fee (₦)</label>
-                        <input type="number" id="max-fee" name="max_fee" value="2000" min="0" step="10">
+                        <label for="base-fee">Base Delivery Fee ($)</label>
+                        <input type="number" id="base-fee" name="base_fee" value="${currentFee}" min="0" step="0.01" required>
+                        <small style="color: #666; display: block; margin-top: 5px;">This fee will be applied to all orders</small>
                     </div>
                     <div class="form-actions">
                         <button type="submit" class="btn-primary">Save Changes</button>
@@ -431,14 +429,36 @@
                 </form>
             `;
             
-            const modal = createModal('Set Delivery Fee Rates', content);
+            const modal = createModal('Set Delivery Fee', content);
             
             const form = modal.querySelector('#delivery-fee-form');
             if (form) {
                 form.addEventListener('submit', (e) => {
                     e.preventDefault();
-                    alert('Delivery fee rates updated successfully!');
-                    closeModal(modal);
+                    
+                    const baseFee = document.getElementById('base-fee').value;
+                    const formData = new FormData();
+                    formData.append('action', 'update_delivery_fee');
+                    formData.append('base_fee', baseFee);
+                    
+                    fetch('handle-settings.php', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.ok) {
+                            alert('Delivery fee updated successfully!');
+                            closeModal(modal);
+                            location.reload();
+                        } else {
+                            alert('Error: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred. Please try again.');
+                    });
                 });
             }
         }
