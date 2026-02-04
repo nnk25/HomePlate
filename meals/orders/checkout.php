@@ -5,6 +5,9 @@
 require_once '../../includes/Users/Customer.php';
 require_once '../../includes/Meal.php';
 require_once '../../includes/Order.php';
+require_once '../../includes/Database.php';
+$db = new Database();
+
 ?>
 
 <!DOCTYPE html>
@@ -99,6 +102,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         $orderObj = new Order();
         $mealObj  = new Meal();
+        $settings = $db->runQuery("SELECT setting_value FROM system_settings WHERE setting_key='default_delivery_fee'", []);
+        $deliveryFee =  floatval($settings["data"][0]["setting_value"]);
 
         if (isset($_POST['cartId']) && $_POST['cartId'] > -1) {
 
@@ -119,6 +124,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $mealGroups[$meal['cook_id']][] = $meal;
                 }
             }
+
+            require_once '../../includes/Database.php';
+            
+
             foreach ($mealGroups as $chefId => $meals) {
 
                 $subtotal = array_reduce($meals, function ($sum, $m) {
@@ -130,7 +139,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     'cook_id'              => $chefId,
                     'order_number'         => "ORD-".strtoupper(substr(uniqid(""),-4)),
                     'subtotal'             => $subtotal,
-                    'total_amount'         => $subtotal,
+                    'delivery_fee'       =>  $deliveryFee,
+                    'total_amount'         => $subtotal + $deliveryFee,
                     'delivery_instructions' => $_POST['delivery_request'] ?? '',
                     'delivery_address_id'  => $customerAddressId,
                     'order_type'           => 'one_time',
@@ -164,7 +174,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     'cook_id'              => $meal['cook_id'],
                     'order_number'         => "ORD-".strtoupper(substr(uniqid(""),-4)),
                     'subtotal'             => $meal['price'] * $meal['quantity'],
-                    'total_amount'         => $meal['price'] * $meal['quantity'],
+                    'delivery_fee'         =>  $deliveryFee,
+                    'total_amount'         => ($meal['price'] * $meal['quantity']) + $deliveryFee,
                     'delivery_instructions' => $_POST['delivery_request'] ?? '',
                     'delivery_address_id'  => $customerAddressId,
                     'order_type'           => 'one_time',
@@ -293,19 +304,24 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <label class="delivery-option">
                             <input type="radio" name="delivery" value="pickup" checked>
                             <div class="option-content">
-                                <span class="option-title">Pickup</span>
+                                <span class="option-title">Self Pickup</span>
                                 <span class="option-time">30-45 minutes</span>
                             </div>
                             <span class="option-price">Free</span>
                         </label>
-                        <!-- <label class="delivery-option">
+                        <label class="delivery-option">
                             <input type="radio" name="delivery" value="delivery">
                             <div class="option-content">
                                 <span class="option-title">Delivery</span>
-                                <span class="option-time">15-20 minutes</span>
+                                <!-- <span class="option-time">15-20 minutes</span> -->
                             </div>
-                            <span class="option-price">+$2.99</span>
-                        </label> -->
+                            <span class="option-price" id="option-delivery-fee">
+                            <?php
+                             
+                                $settings = $db->runQuery("SELECT setting_value FROM system_settings WHERE setting_key='default_delivery_fee'",[]);
+                                echo $settings["data"][0]["setting_value"] . " LKR";
+                            ?></span>
+                        </label>
                     </div>
                     <div class="customization-request">
                         <textarea id="custom_request" name="delivery_request" rows="4" placeholder="Enter your delivery request here..."></textarea>
@@ -455,181 +471,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         </div>
     </div>
 
-    <script>
-        
-        function showRequestEditBox(mealId) {
-            const editBox = document.querySelector(`.item-customization[data-meal-id='${mealId}']`);
-            if (editBox.style.display !== "block") {
-                editBox.style.display = 'block';       
-            } else {
-                editBox.style.display = 'none';
-            }
-        }
-
-        const paymentRadios = document.querySelectorAll('input[name="payment"]')
-        const cardDetails = document.getElementById("card-details")
-
-        paymentRadios.forEach((radio) => {
-            radio.addEventListener("change", function () {
-                if (this.value === "card") {
-                    cardDetails.classList.add("active")
-                    document.querySelector('input[name="card_payment"]').value = "1"
-                } else {
-                    cardDetails.classList.remove("active")
-                    document.querySelector('input[name="card_payment"]').value = "0"
-
-                }
-            })
-        })
-
-        // Delivery fee update
-        const deliveryRadios = document.querySelectorAll('input[name="delivery"]')
-        const deliveryFeeElement = document.getElementById("delivery-fee")
-        const totalAmountElement = document.getElementById("total-amount")
-
-        deliveryRadios.forEach((radio) => {
-            radio.addEventListener("change", function () {
-                const subtotal = parseFloat(document.getElementById("subtotal").textContent.replace("Rs. ", ""))
-                console.log(subtotal)
-                let deliveryFee = 0
-
-                if (this.value === "delivery") {
-                    deliveryFee = 199
-                    deliveryFeeElement.textContent = "+Rs. 199"
-                } else {
-                    deliveryFeeElement.textContent = "Free"
-                }
-
-                const total = subtotal + deliveryFee
-                totalAmountElement.textContent = "Rs. " + total.toFixed(2)
-            })
-        })
-
-        // Card number formatting
-        const cardNumberInput = document.getElementById("card-number")
-        if (cardNumberInput) {
-            cardNumberInput.addEventListener("input", (e) => {
-                const value = e.target.value.replace(/\s/g, "")
-                const formattedValue = value.replace(/(\d{4})/g, "$1 ").trim()
-                e.target.value = formattedValue
-            })
-        }
-
-        // Expiry date formatting
-        const expiryInput = document.getElementById("expiry")
-        if (expiryInput) {
-            expiryInput.addEventListener("input", (e) => {
-                let value = e.target.value.replace(/\D/g, "")
-                if (value.length >= 2) {
-                    value = value.slice(0, 2) + "/" + value.slice(2, 4)
-                }
-                e.target.value = value
-            })
-        }
-
-        // CVV only numbers
-        const cvvInput = document.getElementById("cvv")
-        if (cvvInput) {
-            cvvInput.addEventListener("input", (e) => {
-                e.target.value = e.target.value.replace(/\D/g, "")
-            })
-        }
-
-        // Saved address selection functionality
-        const savedAddressRadios = document.querySelectorAll('input[name="saved-address"]')
-        const addressForm = document.querySelector(".address-form")
-        const savedAddressesSection = document.querySelector(".saved-addresses-section")
-        const useDifferentAddressBtn = document.querySelector(".use-different-address-btn")
-        const backToSavedBtn = document.querySelector(".back-to-saved-btn")
-
-        // Handle saved address selection
-        savedAddressRadios.forEach((radio) => {
-            radio.addEventListener("change", function () {
-                const addressData = JSON.parse(this.dataset.address)
-                document.getElementById("full-name").value = addressData.name
-                document.getElementById("phone").value = addressData.phone
-                document.getElementById("address").value = addressData.address
-                document.getElementById("city").value = addressData.city
-                document.getElementById("postal").value = addressData.postal
-            })
-        })
-
-        // Show address form when "Use Different Address" is clicked
-        useDifferentAddressBtn.addEventListener("click", () => {
-            savedAddressesSection.style.display = "none"
-            addressForm.style.display = "block"
-            //change hidden input value
-            document.querySelector('input[name="use_different_address"]').value = "1"
-            // Clear form fields
-            document.getElementById("full-name").value = ""
-            document.getElementById("phone").value = ""
-            document.getElementById("address").value = ""
-            document.getElementById("city").value = ""
-            document.getElementById("postal").value = ""
-            document.getElementById("instructions").value = ""
-            // Uncheck saved address radios
-            savedAddressRadios.forEach((radio) => (radio.checked = false))
-        })
-
-        // Go back to saved addresses
-        backToSavedBtn.addEventListener("click", (e) => {
-            e.preventDefault()
-            savedAddressesSection.style.display = "block"
-            addressForm.style.display = "none"
-            document.querySelector('input[name="use_different_address"]').value = "0"
-        })
-
-        // Place order button
-        /*const placeOrderBtn = document.querySelector(".place-order-btn")
-        placeOrderBtn.addEventListener("click", () => {
-            const fullName = document.getElementById("full-name").value
-            const phone = document.getElementById("phone").value
-            const address = document.getElementById("address").value
-            const city = document.getElementById("city").value
-            const postal = document.getElementById("postal").value
-
-            if (!fullName || !phone || !address || !city || !postal) {
-                alert("Please fill in all required delivery information")
-                return
-            }
-
-            const paymentMethod = document.querySelector('input[name="payment"]:checked').value
-
-            if (paymentMethod === "card") {
-                const cardName = document.getElementById("card-name").value
-                const cardNumber = document.getElementById("card-number").value
-                const expiry = document.getElementById("expiry").value
-                const cvv = document.getElementById("cvv").value
-
-                if (!cardName || !cardNumber || !expiry || !cvv) {
-                    alert("Please fill in all card details")
-                    return
-                }
-            }
-
-            alert("Order placed successfully! Your order will be delivered soon.")
-            // Here you would typically send the order data to your backend
-        })*/
-
-        // // Continue shopping button
-        // const continueShoppingBtn = document.querySelector(".continue-shopping-btn")
-        // continueShoppingBtn.addEventListener("click", () => {
-        //     window.history.back()
-        // })
-
-        // Promo code apply
-        // const promoBtn = document.querySelector(".promo-btn")
-        // promoBtn.addEventListener("click", () => {
-        //     const promoCode = document.getElementById("promo-code").value
-        //     if (promoCode.trim()) {
-        //         alert('Promo code "' + promoCode + '" applied successfully!')
-        //         document.getElementById("promo-code").value = ""
-        //     } else {
-        //         alert("Please enter a promo code")
-        //     }
-        // })
-
-    </script>
+   <script src="../../assets/js/customer/checkout.js"></script>
 </body>
 
 </html>

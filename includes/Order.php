@@ -128,7 +128,7 @@
 
         public function createOrder($orderData) {
             try {
-                $this->conn->runQuery("INSERT INTO orders (customer_id, cook_id, order_number, subtotal, total_amount, delivery_instructions, delivery_address_id, order_type, delivery_method, payment_method) VALUES (:customer_id, :cook_id, :order_number, :subtotal, :total_amount, :delivery_instructions, :delivery_address_id, :order_type, :delivery_method, :payment_method)", $orderData);
+                $this->conn->runQuery("INSERT INTO orders (customer_id, cook_id, order_number, subtotal, delivery_fee, total_amount, delivery_instructions, delivery_address_id, order_type, delivery_method, payment_method) VALUES (:customer_id, :cook_id, :order_number, :subtotal, :delivery_fee ,:total_amount, :delivery_instructions, :delivery_address_id, :order_type, :delivery_method, :payment_method)", $orderData);
                 return $this->conn->lastInsertId();
             } catch(Exception $e) {
                 throw new Exception("Error creating order: " . $e->getMessage());
