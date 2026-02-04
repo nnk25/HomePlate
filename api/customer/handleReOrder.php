@@ -3,25 +3,21 @@ require_once '../../includes/Order.php';
 require_once '../../includes/Users/Customer.php';
 require_once '../../includes/Auth.php';
 
-// Initialize necessary classes
 $auth = new Auth();
 $orderObj = new Order();
 $cartObj = new CustomerCart();
 
-// Check if the user is logged in
 $userSession = $auth->isLoggedIn("customer");
 if (!$userSession) {
     echo json_encode(['success' => false, 'message' => 'Unauthorized']);
     exit();
 }
 
-// Get the customer ID from the session
 $customerId = $userSession['user_id'];
 
-// Check if the request method is POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Get the order number from the POST request
     $input = json_decode(file_get_contents('php://input'), true);
+
     if(!empty($input['complaintType'])) {
         $complaintType = $input['complaintType'] ?? null;
         $orderId = $input['orderId'] ?? null;
@@ -39,6 +35,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Exception $e) {
             echo json_encode(['success' => false, 'message' => $e->getMessage()]);
         }
+    } else if($input['action'] == 'cancelOrder') {
+        $orderId = $input['orderId'] ?? null;
+        if(!$orderId) {
+            echo json_encode(['success' => false, 'message' => 'Order ID is required to cancel order']);
+            exit();
+        } 
+
+        try {
+            $orderObj->updateOrderStatus($orderId, "cancelled");
+            echo json_encode(['success' => true, 'message' => 'Order cancelled successfully']);
+            exit();
+        } catch (Exception $e) {
+            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        }
     }
     
     $orderNumber = $input['order_number'] ?? null;
@@ -49,7 +59,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        // Get meals from the order
         $orderItems = $orderObj->getOrderItemsByOrderNumber($orderNumber);
 
         if (empty($orderItems["data"])) {
@@ -57,7 +66,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit();
         }
         $orderItems = $orderItems["data"];
-        // Add each meal to the cart
         $cartObj->clearCart($customerId); 
         foreach ($orderItems as $item) {
             $mealId = $item['meal_id'];

@@ -28,7 +28,8 @@
                     INNER JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id 
                     INNER JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id 
                     LEFT JOIN delivery_profiles ON orders.delivery_agent_id = delivery_profiles.user_id
-                    WHERE customer_id = :customer_id AND (:status IS NULL OR orders.order_status = :status)",
+                    WHERE customer_id = :customer_id AND (:status IS NULL OR orders.order_status = :status)
+                    ORDER BY orders.created_at DESC",
                 ['customer_id' => $customerId, 'status' => $status]);
             } catch(Exception $e) {
                 throw new Exception("Error fetching orders: " . $e->getMessage());
@@ -193,7 +194,7 @@
 
         public function updateOrderStatus($orderId, $status) {
             try {
-                return $this->conn->runQuery("UPDATE orders SET order_status = :order_status WHERE id = :order_id", ['order_status' => $status, 'order_id' => $orderId]);
+                return $this->conn->runQuery("UPDATE orders SET order_status = :order_status WHERE order_number = :order_id", ['order_status' => $status, 'order_id' => $orderId]);
             } catch(Exception $e) {
                 throw new Exception("Error updating order status: " . $e->getMessage());
             }

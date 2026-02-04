@@ -10,7 +10,10 @@ body {
   color: #333;
 }
 
-
+.danger {
+  background: rgb(138, 0, 0);
+  color: white;
+}
 
 .item-list>div{
   display: grid;
