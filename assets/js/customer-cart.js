@@ -15,7 +15,7 @@ function toggleCartPopup() {
 
 function addToCartBtn(mealId) {
      event.stopPropagation();
-     fetch('handleMealRequest.php', {
+     fetch('/homeplate/meals/explore/handleMealRequest.php', {
          method: 'POST',
          headers: {
              'Content-Type': 'application/x-www-form-urlencoded',
