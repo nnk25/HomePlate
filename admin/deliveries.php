@@ -49,20 +49,21 @@
                 </div>
             </div>
 
-            <!-- Deliveries Table -->
-            <div class="table-container">
+            <!-- Delivery Agents Tab -->
+            <div id="delivery" class="tab-content">
                 <table class="data-table">
                     <thead>
                         <tr>
                             <th>ID</th>
                             <th>Profile</th>
                             <th>Name</th>
+                            <th>Email</th>
                             <th>Phone</th>
-                            <th>Status</th>
                             <th>Total Deliveries</th>
-                            <th>Rating</th>
                             <th>Balance</th>
-                            <th>Created At</th>
+                            <th>Rating</th>
+                            <th>Vehicle Info</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -86,16 +87,18 @@
                                                 <td>{$row['id']}</td>
                                                 <td><img src='../assets/img/avatar.png' alt='Profile' class='profile-img'></td>
                                                 <td>{$row['first_name']}</td>
+                                                <td>{$row['email']}</td>
                                                 <td>{$row['phone']}</td>
-                                                <td><span class='$statusBadge'>Online</span></td>
                                                 <td>{$row['total_deliveries']}</td>
-                                                <td><span class='rating'>⭐ {$row['rating_average']}</span></td>
                                                 <td>{$row['account_balance']}</td>
-                                                <td>{$row['created_at']}</td>
+                                                <td><span class='rating'>⭐ {$row['rating_average']}</span></td>
+                                                <td>{$row['vehicle_type']}</td>
+                                                <td><span class='$statusBadge'>Online</span></td>
+                                                
                                                 <td>
                                                     <div class='action-buttons'>
-                                                        <button class='btn btn-edit' onclick='openEditModal(1)'>Edit</button>
-                                                        <button class='btn btn-delete' onclick='openDeleteModal(1)'>Delete</button>
+                                                        <button class='btn btn-edit' onclick='openEditModal({$row['id']})'>Edit</button>
+                                                        <button class='btn btn-delete' onclick='openDeleteModal({$row['id']})'>Delete</button>
                                                     </div>
                                                 </td>
                                         </tr>";
@@ -106,6 +109,10 @@
                         ?>   
                     </tbody>
                 </table>
+
+                <?php
+                include "../includes/components/pagination.php";
+                ?>
             </div>
         </main>
     </div>
@@ -120,23 +127,35 @@
             <form id="addDeliveryForm">
                 <div class="form-group">
                     <label class="form-label">First Name</label>
-                    <input type="text" class="form-input" name="first_name" placeholder="Enter first name" required>
+                    <input id="first_name" type="text" class="form-input" name="first_name" placeholder="Enter first name" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Last Name</label>
-                    <input type="text" class="form-input" name="last_name" placeholder="Enter last name" required>
+                    <input id="last_name" type="text" class="form-input" name="last_name" placeholder="Enter last name" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Phone</label>
-                    <input type="tel" class="form-input" name="phone" placeholder="Enter phone number" required>
+                    <input id="phone" type="tel" class="form-input" name="phone" placeholder="Enter phone number" required>
                 </div>
                 <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input id="email" type="email" class="form-input" name="email" placeholder="Enter email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input id="password" type="password" class="form-input" name="password" placeholder="Enter password" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input id="Confirm_password" type="password" class="form-input" name="Confirm_password" placeholder="Confirm password" required>
+                </div>  
+                <div class="form-group">
                     <label class="form-label">Profile Image (optional)</label>
-                    <input type="file" class="form-file" name="profile_image" accept="image/*">
+                    <input id="profile_image" type="file" class="form-file" name="profile_image" accept="image/*">
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn-secondary" onclick="closeModal('addModal')">Cancel</button>
-                    <button type="submit" class="btn-primary">Add Agent</button>
+                    <button type="submit" class="btn-primary" onclick="createDeliveryAgent()">Add Agent</button>
                 </div>
             </form>
         </div>
@@ -181,7 +200,7 @@
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn-secondary" onclick="closeModal('editModal')">Cancel</button>
-                    <button type="submit" class="btn-primary">Save Changes</button>
+                    <button type="submit" class="btn-primary" onclick="editDeliveryAgent()">Save Changes</button>
                 </div>
             </form>
         </div>
@@ -199,7 +218,7 @@
                 <input type="hidden" id="delete_id">
                 <div class="modal-actions" style="border-top: none;">
                     <button type="button" class="btn-secondary" onclick="closeModal('deleteModal')">Cancel</button>
-                    <button type="button" class="btn-primary" style="background-color: #dc3545;">Delete</button>
+                    <button type="button" class="btn-primary" style="background-color: #dc3545;" onclick="deleteDeliveryAgent()">Delete</button>
                 </div>
             </div>
         </div>
@@ -229,11 +248,6 @@
             document.getElementById('addModal').style.display = 'block';
         });
 
-        // Open Edit Modal
-        function openEditModal(id) {
-            document.getElementById('editModal').style.display = 'block';
-        }
-
         // Open Delete Modal
         function openDeleteModal(id) {
             document.getElementById('deleteModal').style.display = 'block';
@@ -246,11 +260,6 @@
             document.getElementById('toggle_id').value = id;
         }
 
-        // Close Modal
-        function closeModal(modalId) {
-            document.getElementById(modalId).style.display = 'none';
-        }
-
         // Close modal when clicking outside
         window.addEventListener('click', function(event) {
             if (event.target.classList.contains('modal')) {
@@ -259,5 +268,6 @@
         });
     </script>
 
+<script src="../assets/js/admin-deliveries.js"></script>
 </body>
 </html>

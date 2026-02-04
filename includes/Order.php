@@ -41,10 +41,10 @@
                 customer_profiles.first_name AS customer_name, 
                 cook_profiles.first_name AS cook_name, 
                 delivery_profiles.first_name AS delivery_agent_name FROM orders
-                WHERE 1=1 AND (:status IS NULL OR orders.order_status = :status)
                 INNER JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id 
                 INNER JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id 
-                INNER JOIN delivery_profiles ON orders.delivery_agent_id = delivery_profiles.user_id", []);
+                LEFT JOIN delivery_profiles ON orders.delivery_agent_id = delivery_profiles.user_id
+                WHERE 1=1", []);
             } catch(Exception $e) {
                 throw new Exception("Error fetching orders: " . $e->getMessage());
             }
@@ -228,4 +228,73 @@
                 throw new Exception("Error filing complaint: " . $e->getMessage());
             }
         }   
+
+        public function getOrderDetailsById($orderId) {
+            try {
+                // Get main order details with joined user data
+                $orderQuery = "SELECT 
+                    o.*,
+                    cp.first_name AS customer_first_name,
+                    cp.last_name AS customer_last_name,
+                    cu.email AS customer_email,
+                    cu.phone AS customer_phone,
+                    ca.address_line1,
+                    ca.address_line2,
+                    ca.city,
+                    ca.state,
+                    ca.postal_code,
+                    ckp.business_name AS cook_business_name,
+                    ckp.first_name AS cook_first_name,
+                    ckp.last_name AS cook_last_name,
+                    ck.email AS cook_email,
+                    ck.phone AS cook_phone,
+                    dp.first_name AS delivery_first_name,
+                    dp.last_name AS delivery_last_name,
+                    du.phone AS delivery_phone
+                FROM orders o
+                INNER JOIN customer_profiles cp ON o.customer_id = cp.user_id
+                INNER JOIN users cu ON cp.user_id = cu.id
+                INNER JOIN customer_addresses ca ON o.delivery_address_id = ca.id
+                INNER JOIN cook_profiles ckp ON o.cook_id = ckp.user_id
+                INNER JOIN users ck ON ckp.user_id = ck.id
+                LEFT JOIN delivery_profiles dp ON o.delivery_agent_id = dp.user_id
+                LEFT JOIN users du ON dp.user_id = du.id
+                WHERE o.id = :order_id";
+                
+                $orderResult = $this->conn->runQuery($orderQuery, ['order_id' => $orderId]);
+                
+                if (!$orderResult['success'] || empty($orderResult['data'])) {
+                    return ['success' => false, 'message' => 'Order not found'];
+                }
+                
+                $order = $orderResult['data'][0];
+                
+                // Get order items
+                $itemsResult = $this->getOrderItemsByOrderId($orderId);
+                $order['items'] = $itemsResult['success'] ? $itemsResult['data'] : [];
+                
+                // Get order status history
+                $historyQuery = "SELECT status, notes, created_at 
+                                FROM order_status_history 
+                                WHERE order_id = :order_id 
+                                ORDER BY created_at ASC";
+                $historyResult = $this->conn->runQuery($historyQuery, ['order_id' => $orderId]);
+                $order['status_history'] = $historyResult['success'] ? $historyResult['data'] : [];
+                
+                return ['success' => true, 'data' => $order];
+                
+            } catch(Exception $e) {
+                return ['success' => false, 'message' => 'Error fetching order details: ' . $e->getMessage()];
+            }
+        }
+
+        public function cancelOrder($orderId) {
+
+            try {
+                $this->conn->runQuery("UPDATE orders SET order_status = 'cancelled' WHERE id = :order_id", ['order_id' => $orderId]);
+            } catch(Exception $e) {
+                throw new Exception("Error cancelling order: " . $e->getMessage());
+            }
+        }
+        
     }

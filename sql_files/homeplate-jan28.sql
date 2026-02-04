@@ -888,7 +888,7 @@ ALTER TABLE `delivery_fee_rates`
 --
 ALTER TABLE `delivery_profiles`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `user_id` (`user_id`);
+  ADD UNIQUE KEY `user_id` (`user_id`);
 
 --
 -- Indexes for table `delivery_vehicles`

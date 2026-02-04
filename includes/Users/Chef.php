@@ -50,5 +50,52 @@
             return $result;
         }
 
+        public function getAllChefs() {
+            try {
+                $result = $this->conn->runQuery("SELECT users.*, cook_profiles.* FROM users INNER JOIN cook_profiles ON users.id = cook_profiles.user_id", []);
+                return $result;
+            } catch (Exception $e) {
+                throw new Exception("Error fetching all chefs: " . $e->getMessage());
+            }
+        }
+
+        public function updateChef($id, $chefData) {
+            try {
+                $this->conn->runQuery(
+                    "UPDATE cook_profiles SET first_name = ?, last_name = ?, business_name = ?, bio = ?, specialties = ?, experience_years = ?, kitchen_address = ? WHERE user_id = ?",
+                    [$chefData['first_name'], $chefData['last_name'], $chefData['business_name'], 
+                     $chefData['bio'] ?? null, $chefData['specialties'] ?? null, 
+                     $chefData['experience_years'] ?? null, $chefData['kitchen_address'] ?? null, $id]
+                );
+                return ['success' => true];
+            } catch (Exception $e) {
+                throw new Exception("Error updating chef: " . $e->getMessage());
+            }
+        }
+
+        public function deleteChef($id) {
+            try {
+                $this->conn->runQuery("DELETE FROM cook_profiles WHERE user_id = ?", [$id]);
+                include_once __DIR__ . '/User.php';
+                $user = new User($this->conn);
+                $user->deleteUser($id);
+                return ['success' => true];
+            } catch (Exception $e) {
+                throw new Exception("Error deleting chef: " . $e->getMessage());
+            }
+        }
+
+        public function banChef($id, $banStatus = true) {
+            try {
+                $this->conn->runQuery(
+                    "UPDATE users SET is_banned = ? WHERE id = ?",
+                    [$banStatus ? 1 : 0, $id]
+                );
+                return ['success' => true, 'message' => $banStatus ? 'Chef banned successfully' : 'Chef unbanned successfully'];
+            } catch (Exception $e) {
+                throw new Exception("Error banning/unbanning chef: " . $e->getMessage());
+            }
+        }
+
         
     }

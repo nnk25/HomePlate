@@ -67,6 +67,19 @@ class Customer {
             throw new Exception("Error deleting customer: " . $e->getMessage());
         }
     }
+
+    public function banCustomer($id, $banStatus = true) {
+        try {
+            // Update the is_banned field in users table
+            $this->conn->runQuery(
+                "UPDATE users SET is_banned = ? WHERE id = ?",
+                [$banStatus ? 1 : 0, $id]
+            );
+            return ['success' => true, 'message' => $banStatus ? 'Customer banned successfully' : 'Customer unbanned successfully'];
+        } catch (Exception $e) {
+            throw new Exception("Error banning/unbanning customer: " . $e->getMessage());
+        }
+    }
 }
 
 class CustomerAddress {

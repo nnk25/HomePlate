@@ -89,6 +89,11 @@
                                             "<img src='../assets/img/{$row['profile_image']}' alt='Profile' class='profile-img'>" : 
                                             "<img src='/placeholder.svg?height=40&width=40' alt='Profile' class='profile-img'>";
                                         
+                                        
+                                        // Determine ban button text
+                                        $banButtonText = $row['is_banned'] ? 'Unban' : 'Ban';
+                                        $banButtonClass = $row['is_banned'] ? 'btn-action btn-primary' : 'btn-action btn-secondary';
+                                        
                                         echo "
                                             <tr>
                                                 <td>{$row['id']}</td>
@@ -102,7 +107,7 @@
                                                     <div class='action-buttons'>
                                                         <button class='btn-action btn-edit'>Edit</button>
                                                         <button class='btn-action btn-delete'>Delete</button>
-                                                        <button class='btn-action btn-secondary'>Ban</button>
+                                                        <button class='$banButtonClass'>$banButtonText</button>
                                                         <button class='btn-action btn-secondary'>Change Password</button>
                                                     </div>
                                                 </td>
@@ -147,30 +152,65 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>C001</td>
-                            <td><img src="/placeholder.svg?height=40&width=40" alt="Profile" class="profile-img"></td>
-                            <td>Mario</td>
-                            <td>Rossi</td>
-                            <td>Mario's Kitchen</td>
-                            <td>mario@kitchen.com</td>
-                            <td>(555) 111-2222</td>
-                            <td><span class="status-badge status-active">Approved</span></td>
-                            <td><span class="rating">★★★★☆ 4.2</span></td>
-                            <td>$1,250.00</td>
-                            <td><span class="status-badge status-active">Active</span></td>
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="btn-action btn-edit">Edit</button>
-                                    <button class="btn-action btn-delete">Delete</button>
-                                    <button class="btn-action btn-secondary">Ban</button>
-                                    <button class="btn-action btn-secondary">Change Password</button>
-                                    <button class="btn-action btn-edit">View Meals</button>
-                                    <button class="btn-action btn-secondary">PHI Report</button>
-                                    <button class="btn-action btn-secondary">View Ratings</button>
-                                </div>
-                            </td>
-                        </tr>
+                        <?php
+                            require_once __DIR__ . '/../includes/Users/Chef.php';
+                            $chef = new Chef();
+                            $result = $chef->getAllChefs();
+                            if ($result['success']) {
+                                $result = $result["data"];
+                                foreach($result as $row) {
+                                    // Profile image handling
+                                    $profileImage = $row['profile_image'] ? 
+                                        "<img src='../assets/img/{$row['profile_image']}' alt='Profile' class='profile-img'>" : 
+                                        "<img src='/placeholder.svg?height=40&width=40' alt='Profile' class='profile-img'>";
+                                    
+                                    // Determine ban button text
+                                    $banButtonText = $row['is_banned'] ? 'Unban' : 'Ban';
+                                    $banButtonClass = $row['is_banned'] ? 'btn-action btn-primary' : 'btn-action btn-secondary';
+                                    
+                                    // Status badge (you can add more logic here based on hygiene_status or other fields)
+                                    $hygieneStatus = '<span class="status-badge status-active">Approved</span>';
+                                    $rating = '<span class="rating">★★★★☆ 4.2</span>';
+                                    $balance = '$0.00'; // You can calculate this from cook_earnings if needed
+                                    
+                                    $statusClass = 'status-active';
+                                    $statusText = 'Active';
+                                    if ($row['is_banned']) {
+                                        $statusClass = 'status-banned';
+                                        $statusText = 'Banned';
+                                    } elseif (!$row['is_active']) {
+                                        $statusClass = 'status-inactive';
+                                        $statusText = 'Inactive';
+                                    }
+                                    
+                                    echo "
+                                        <tr>
+                                            <td>{$row['id']}</td>
+                                            <td>$profileImage</td>
+                                            <td>{$row['first_name']}</td>
+                                            <td>{$row['last_name']}</td>
+                                            <td>{$row['business_name']}</td>
+                                            <td>{$row['email']}</td>
+                                            <td>{$row['phone']}</td>
+                                            <td>$hygieneStatus</td>
+                                            <td>$rating</td>
+                                            <td>$balance</td>
+                                            <td><span class='status-badge $statusClass'>$statusText</span></td>
+                                            <td>
+                                                <div class='action-buttons'>
+                                                    <button class='btn-action btn-edit'>Edit</button>
+                                                    <button class='btn-action btn-delete'>Delete</button>
+                                                    <button class='$banButtonClass'>$banButtonText</button>
+                                                    <button class='btn-action btn-secondary'>Change Password</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ";
+                                }
+                            } else {
+                                echo "<tr><td colspan='12'>No chefs found.</td></tr>";
+                            }
+                        ?>
                     </tbody>
                 </table>
 
@@ -179,76 +219,7 @@
                 ?>
             </div>
 
-            <!-- Delivery Agents Tab -->
-            <div id="delivery" class="tab-content">
-                <div class="table-controls">
-                    <input type="text" class="search-box" placeholder="Search delivery agents...">
-                    <button class="btn-primary">Add Delivery Agent</button>
-                </div>
-
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Profile</th>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Phone</th>
-                            <th>Total Deliveries</th>
-                            <th>Balance</th>
-                            <th>Rating</th>
-                            <th>Vehicle Info</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php 
-                            include_once __DIR__ . '/../config.php';
-                            include_once __DIR__ . '/../includes/Users/driver.php';
-
-                            $driver = new Driver();
-                            $result = $driver->getAllDrivers();
-
-                            if($result['success']){
-                                foreach($result['data'] as $row){
-
-                                    if($row['is_online'] == 1) {
-                                        $statusBadge = 'status-badge status-online';
-                                    } else {
-                                        $statusBadge = 'status-badge status-offline';
-                                    }
-                                    echo "<tr>
-                                                <td>{$row['id']}</td>
-                                                <td><img src='../assets/img/avatar.png' alt='Profile' class='profile-img'></td>
-                                                <td>{$row['first_name']}</td>
-                                                <td>{$row['email']}</td>
-                                                <td>{$row['phone']}</td>
-                                                <td>{$row['total_deliveries']}</td>
-                                                <td>{$row['account_balance']}</td>
-                                                <td><span class='rating'>⭐ {$row['rating_average']}</span></td>
-                                                <td>{$row['vehicle_type']}</td>
-                                                <td><span class='$statusBadge'>Online</span></td>
-                                                
-                                                <td>
-                                                    <div class='action-buttons'>
-                                                        <button class='btn-action btn-edit' onclick='openEditModal(1)'>Edit</button>
-                                                        <button class='btn-action btn-delete' onclick='openDeleteModal(1)'>Delete</button>
-                                                    </div>
-                                                </td>
-                                        </tr>";
-                                }
-                            }
-
-
-                        ?>   
-                    </tbody>
-                </table>
-
-                <?php
-                include "../includes/components/pagination.php";
-                ?>
-            </div>
+            
             
             <!-- Admins Tab -->
              <div id="admin" class="tab-content">
@@ -391,6 +362,7 @@
 </script>
 <script src="../assets/js/admin-hanndle.js"></script>
 <script src="../assets/js/handle-customerTab.js"></script>
+<script src="../assets/js/handle-chefTab.js"></script>
 <script src="../assets/js/customer-modal.js"></script>
 </body>
 
