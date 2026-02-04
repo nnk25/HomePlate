@@ -33,15 +33,16 @@
             </header>
 
             <!-- Tabs -->
+            <?php $activeTab = $_GET['tab'] ?? 'customer'; ?>
             <div class="tabs">
-                <button class="tab active" data-tab="customer" onclick="showTab('customer', this)">Customers</button>
-                <button class="tab" data-tab="cook" onclick="showTab('cook', this)">Cooks</button>
-                <button class="tab" data-tab="delivery" onclick="showTab('delivery', this)">Delivery Agents</button>
-                <button class="tab" data-tab="admin" onclick="showTab('admin', this)">Admin</button>
+                <button class="tab <?php echo $activeTab === 'customer' ? 'active' : ''; ?>" data-tab="customer" onclick="showTab('customer', this)">Customers</button>
+                <button class="tab <?php echo $activeTab === 'cook' ? 'active' : ''; ?>" data-tab="cook" onclick="showTab('cook', this)">Cooks</button>
+                <button class="tab <?php echo $activeTab === 'delivery' ? 'active' : ''; ?>" data-tab="delivery" onclick="showTab('delivery', this)">Delivery Agents</button>
+                <button class="tab <?php echo $activeTab === 'admin' ? 'active' : ''; ?>" data-tab="admin" onclick="showTab('admin', this)">Admin</button>
             </div>
 
             <!-- Customers Tab -->
-            <div id="customer" class="tab-content active">
+            <div id="customer" class="tab-content <?php echo $activeTab === 'customer' ? 'active' : ''; ?>" style="<?php echo $activeTab === 'customer' ? 'display: block;' : 'display: none;'; ?>">
                 <div class="table-controls">
                     <input type="text" class="search-box" placeholder="Search customers...">
                     <button class="btn-primary" id="btn-add-customer" type="button">Add Customer</button>
@@ -128,7 +129,7 @@
             </div>
 
             <!-- Cooks Tab -->
-            <div id="cook" class="tab-content">
+            <div id="cook" class="tab-content <?php echo $activeTab === 'cook' ? 'active' : ''; ?>" style="<?php echo $activeTab === 'cook' ? 'display: block;' : 'display: none;'; ?>">
                 <div class="table-controls">
                     <input type="text" class="search-box" placeholder="Search cooks...">
                     <button class="btn-primary">Add Cook</button>
@@ -169,7 +170,12 @@
                                     $banButtonClass = $row['is_banned'] ? 'btn-action btn-primary' : 'btn-action btn-secondary';
                                     
                                     // Status badge (you can add more logic here based on hygiene_status or other fields)
-                                    $hygieneStatus = '<span class="status-badge status-active">Approved</span>';
+                                    $hStatus = $row['hygiene_inspection_status'] ?? 'pending';
+                                    $hCert = htmlspecialchars($row['hygiene_certificate'] ?? '', ENT_QUOTES);
+                                    $hDisplay = ucfirst($hStatus);
+                                    $hClass = ($hStatus === 'approved') ? 'status-active' : 'status-inactive'; // Inactive often used for pending/warning in this template
+                                    
+                                    $hygieneStatus = "<span class='status-badge $hClass' style='cursor:pointer;' onclick='openHygieneModal({$row['id']}, \"$hCert\", \"$hStatus\")'>$hDisplay</span>";
                                     $rating = '<span class="rating">★★★★☆ 4.2</span>';
                                     $balance = '$0.00'; // You can calculate this from cook_earnings if needed
                                     
@@ -219,10 +225,98 @@
                 ?>
             </div>
 
+            <!-- Delivery Agents Tab -->
+            <div id="delivery" class="tab-content <?php echo $activeTab === 'delivery' ? 'active' : ''; ?>" style="<?php echo $activeTab === 'delivery' ? 'display: block;' : 'display: none;'; ?>">
+                <div class="table-controls">
+                    <input type="text" class="search-box" placeholder="Search delivery agents...">
+                    <button class="btn-primary" id="btn-add-delivery">Add Delivery Agent</button>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Profile</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Total Deliveries</th>
+                            <th>Balance</th>
+                            <th>Rating</th>
+                            <th>Vehicle</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                            require_once __DIR__ . '/../includes/Users/driver.php';
+                            $driver = new Driver();
+                            $result = $driver->getAllDrivers();
+                            
+                            if ($result['success']) {
+                                foreach ($result['data'] as $row) {
+                                    // Profile image
+                                    $profileImage = isset($row['profile_image']) && $row['profile_image'] ? 
+                                        "<img src='../assets/img/{$row['profile_image']}' alt='Profile' class='profile-img'>" : 
+                                        "<img src='../assets/img/avatar.png' alt='Profile' class='profile-img'>";
+                                    
+                                    // Status badge
+                                    $statusClass = 'status-offline';
+                                    $statusText = 'Offline';
+                                    if ($row['is_online'] == 1) {
+                                        $statusClass = 'status-online';
+                                        $statusText = 'Online';
+                                    }
+                                    if ($row['is_banned']) {
+                                        $statusClass = 'status-banned';
+                                        $statusText = 'Banned';
+                                    }
+                                    
+                                    // Ban button
+                                    $banButtonText = $row['is_banned'] ? 'Unban' : 'Ban';
+                                    $banButtonClass = $row['is_banned'] ? 'btn-action btn-primary' : 'btn-action btn-secondary';
+                                    
+                                    echo "
+                                        <tr>
+                                            <td>{$row['id']}</td>
+                                            <td>$profileImage</td>
+                                            <td>{$row['first_name']}</td>
+                                            <td>{$row['email']}</td>
+                                            <td>{$row['phone']}</td>
+                                            <td>{$row['total_deliveries']}</td>
+                                            <td>\${$row['account_balance']}</td>
+                                            <td><span class='rating'>{$row['rating_average']}</span></td>
+                                            <td>{$row['vehicle_type']}</td>
+                                            <td><span class='status-badge $statusClass'>$statusText</span></td>
+                                            <td>
+                                                <div class='action-buttons'>
+                                                    <button class='btn-action btn-edit'>Edit</button>
+                                                    <button class='btn-action btn-delete'>Delete</button>
+                                                    <button class='$banButtonClass'>$banButtonText</button>
+                                                    <button class='btn-action btn-secondary'>Change Password</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ";
+                                }
+                            } else {
+                                echo "<tr><td colspan='11'>No delivery agents found.</td></tr>";
+                            }
+                        ?>
+                    </tbody>
+                </table>
+
+                <?php
+                include "../includes/components/pagination.php";
+                ?>
+            </div>
+
             
+
             
             <!-- Admins Tab -->
-             <div id="admin" class="tab-content">
+             <div id="admin" class="tab-content <?php echo $activeTab === 'admin' ? 'active' : ''; ?>" style="<?php echo $activeTab === 'admin' ? 'display: block;' : 'display: none;'; ?>">
                 <div class="table-controls">
                     <input type="text" class="search-box" placeholder="Search admins...">
                     <button class="btn-primary" id="btn-add-admin" type="button" onclick="showModal('addAdminModal')">Add Admin</button>
@@ -261,6 +355,7 @@
                                             $statusText = 'Inactive';
                                         }
 
+                                        $rowData = htmlspecialchars(json_encode($row), ENT_QUOTES, 'UTF-8');
                                       echo "<tr>
                                             <td>{$row['id']}</td>
                                             <td>{$row['username']}</td>
@@ -268,9 +363,9 @@
                                             <td>{$row['phone']}</td>
                                             <td>
                                                 <div class='action-buttons'>
-                                                    <button class='btn-action btn-edit' data-id='{$row['id']}'>Edit</button>
-                                                    <button class='btn-action btn-delete' data-id='{$row['id']}' onclick='deleteAdmin({$row['id']})'>Delete</button>
-                                                    <button class='btn-action btn-secondary' data-id='{$row['id']}'>Change Password</button>
+                                                    <button class='btn-action btn-edit' onclick='openEditAdminModal($rowData)'>Edit</button>
+                                                    <button class='btn-action btn-delete' onclick='deleteAdmin({$row['id']})'>Delete</button>
+                                                    <button class='btn-action btn-secondary' onclick='openChangePasswordModal({$row['id']})'>Change Password</button>
                                                 </div>
                                             </td>
                                         </tr>";
@@ -346,6 +441,11 @@
 
         // Highlight active button
         if (btn) btn.classList.add('active');
+
+        // Persist tab in URL
+        const url = new URL(window.location);
+        url.searchParams.set('tab', tabId);
+        window.history.replaceState({}, '', url);
     }
 
     // Show default tab on page load
@@ -363,6 +463,7 @@
 <script src="../assets/js/admin-hanndle.js"></script>
 <script src="../assets/js/handle-customerTab.js"></script>
 <script src="../assets/js/handle-chefTab.js"></script>
+<script src="../assets/js/handle-deliveryTab.js"></script>
 <script src="../assets/js/customer-modal.js"></script>
 </body>
 

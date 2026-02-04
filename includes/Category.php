@@ -51,8 +51,9 @@
             $this->conn->runQuery("DELETE FROM categories WHERE id = ?", [$id]);
         }
 
-        public function setBan($id) {
-            $this->conn->runQuery("UPDATE categories SET is_active = 0 WHERE id = ?", [$id]);
+        public function setActiveStatus($id, $isActive) {
+            $isActive = (int)($isActive ? 1 : 0);
+            $this->conn->runQuery("UPDATE categories SET is_active = ? WHERE id = ?", [$isActive, $id]);
         }
     }
 ?>

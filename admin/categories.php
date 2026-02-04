@@ -88,6 +88,7 @@
                                             $statusClass = 'status-inactive';
                                             $statusText = 'Inactive';
                                         }
+                                        $toggleText = $row['is_active'] ? 'Deactivate' : 'Activate';
                                         
                                         echo "
                                         <tr>
@@ -99,9 +100,12 @@
                                             <td>{$row['created_at']}</td>
                                         <td>
                                                 <div class='action-buttons'>
-                                                        <button class='btn btn-edit'>Edit</button>
+                                                    <button class='btn btn-edit' 
+                                                        data-id='{$row['id']}' 
+                                                        data-name='" . htmlspecialchars($row['name'], ENT_QUOTES) . "' 
+                                                        data-description='" . htmlspecialchars($row['description'], ENT_QUOTES) . "'>Edit</button>
                                                     <button class='btn btn-delete'>Delete</button>
-                                                    <button class='btn btn-toggle'>Deactivate</button>
+                                                    <button class='btn btn-toggle' data-id='{$row['id']}' data-active='{$row['is_active']}'>$toggleText</button>
                                                 </div>
                                             </td>
                                         </tr>

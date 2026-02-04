@@ -121,8 +121,9 @@ if ($action === 'delete_category') {
   exit;
 }
 
-if ($action === 'ban_category') {
+if ($action === 'toggle_active') {
   $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+  $isActive = isset($_POST['is_active']) ? (int)$_POST['is_active'] : 1;
   if ($id <= 0) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'errors' => ['Invalid category id']]);
@@ -130,7 +131,7 @@ if ($action === 'ban_category') {
   }
   try {
     $category = new Category();
-    $category->setBan($id);
+    $category->setActiveStatus($id, $isActive);
     echo json_encode(['ok' => true]);
   } catch (Throwable $e) {
     http_response_code(500);
