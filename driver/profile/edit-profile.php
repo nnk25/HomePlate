@@ -1,10 +1,46 @@
 <?php ob_start(); ?>
 <?php
-                        if(!isset($_SESSION) ) { 
-                            session_start(); 
-                        }
-                        $driverId = $_SESSION['user_id'];
-                        ?>
+require_once '../../includes/Database.php';
+
+// Get driver profile data
+$database = new Database();
+$conn = $database->getConnection();
+
+$sql = "SELECT 
+    dp.id as profile_id,
+    dp.user_id,
+    dp.first_name, 
+    dp.last_name, 
+    dp.phone,
+    u.email
+FROM delivery_profiles dp
+INNER JOIN users u ON dp.user_id = u.id
+LIMIT 1";
+
+$stmt = $conn->prepare($sql);
+$stmt->execute();
+$profile = $stmt->fetch();
+
+if (!$profile) {
+    die("Delivery profile not found. Please complete your profile setup.");
+}
+
+$user_id = $profile['user_id'];
+$profile_id = $profile['profile_id'];
+$first_name = $profile['first_name'] ?? '';
+$last_name = $profile['last_name'] ?? '';
+$phone = $profile['phone'] ?? '';
+$email = $profile['email'] ?? '';
+$full_name = trim($first_name . ' ' . $last_name);
+?>
+<?php
+    ini_set('display_errors', 1);
+    ini_set('log_errors', 1);
+    ini_set('error_log', './error/error.log');
+    error_reporting(E_ALL);
+?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,7 +54,7 @@
         <!-- Header -->
         <header class="header">
             <div class="header-content">
-                    <span>←</span>
+                   <a href="../profile/driver-profile.php" style="text-decoration:none; color: inherit;"><span>←</span></a>
                 </button>
                 <h1 class="header-title">Edit Profile</h1>
                 <div class="header-spacer"></div>
@@ -42,98 +78,134 @@
 
                 <!-- Personal Information Section -->
                 <section class="form-section">
-                    <h2 class="section-title">Personal Information</h2>
-                    
-                    <div class="form-group">
-                        <label for="fullName" class="form-label">Full Name</label>
-                        <input type="text" id="fullName" class="form-input" placeholder="Enter your full name" value="John Anderson">
-                    </div>
+    <?php
+    // Handle form submission
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_personal_info'])) {
+        $update_user_id = $_POST['user_id'] ?? null;
+        $full_name_input = trim($_POST['full_name'] ?? '');
+        $email_input = trim($_POST['email'] ?? '');
+        $phone_input = trim($_POST['phone'] ?? '');
+        
+        if ($update_user_id) {
+            // Split full name into first and last name
+            $name_parts = explode(' ', $full_name_input, 2);
+            $first_name_input = $name_parts[0] ?? '';
+            $last_name_input = $name_parts[1] ?? '';
+            
+            try {
+                // Update delivery_profiles table
+                $stmt = $conn->prepare("UPDATE delivery_profiles SET first_name = ?, last_name = ?, phone = ? WHERE user_id = ?");
+                $stmt->execute([$first_name_input, $last_name_input, $phone_input, $update_user_id]);
+                
+                // Update users table
+                $stmt = $conn->prepare("UPDATE users SET email = ? WHERE id = ?");
+                $stmt->execute([$email_input, $update_user_id]);
+                
+                echo "<div class='alert alert-success' style='padding: 15px; margin-bottom: 20px; background: #d4edda; color: #155724; border-radius: 8px;'>✓ Profile updated successfully!</div>";
+                
+                // Refresh data
+                $first_name = $first_name_input;
+                $last_name = $last_name_input;
+                $phone = $phone_input;
+                $email = $email_input;
+                $full_name = $full_name_input;
+                
+            } catch (Exception $e) {
+                echo "<div class='alert alert-error' style='padding: 15px; margin-bottom: 20px; background: #f8d7da; color: #721c24; border-radius: 8px;'>✗ Error: " . htmlspecialchars($e->getMessage()) . "</div>";
+            }
+        }
+    }
+    ?>
+    
+    <form action="" method="post" id="editProfileForm">
+         <input type="hidden" name="user_id" value="<?php echo htmlspecialchars($user_id); ?>">
+         <input type="hidden" name="update_personal_info" value="1">
 
-                    <div class="form-group">
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" id="email" class="form-input" placeholder="Enter your email" value="john.anderson@homeplate.com">
-                    </div>
+        <h2 class="section-title">Personal Information</h2>
+        
+        <div class="form-group">
+            <label for="fullName" class="form-label">Full Name</label>
+            <input type="text" id="fullName" name="full_name" class="form-input" placeholder="Enter your full name" value="<?php echo htmlspecialchars($full_name); ?>" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" id="email" name="email" class="form-input" placeholder="Enter your email" value="<?php echo htmlspecialchars($email); ?>" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="phone" class="form-label">Phone Number</label>
+            <input type="tel" id="phone" name="phone" class="form-input" placeholder="Enter your phone number" value="<?php echo htmlspecialchars($phone); ?>" required>
+        </div>
+        
+        <div class="form-actions">
+            <button type="button" class="btn btn-secondary" onclick="window.location.href='driver-profile.php'">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Information</button>
+        </div>
+    </form>
+</section>
 
-                    <div class="form-group">
-                        <label for="phone" class="form-label">Phone Number</label>
-                        <input type="tel" id="phone" class="form-input" placeholder="Enter your phone number" value="+1 (555) 123-4567">
-                    </div>
 
-                    <div class="form-group">
-                        <label for="dob" class="form-label">Date of Birth</label>
-                        <input type="date" id="dob" class="form-input">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="address" class="form-label">Address</label>
-                        <textarea id="address" class="form-input form-textarea" placeholder="Enter your address">789 Main Street, San Francisco, California</textarea>
-                    </div>
-
-                    <div class="form-actions">
-                        <button type="button" class="btn btn-secondary" onclick="window.history.back()">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Save Information</button>
-                    </div>
-                </section>
 
                 <!-- Vehicle Information Section -->
                 <section class="form-section">
-                    <div class="section-header">
-                        <h2 class="section-title">Vehicle Information</h2>
-                        <button type="button" class="add-vehicle-btn" onclick="showAddVehicleForm()">
-                            <span>+</span> Add Vehicle
-                        </button>
-                    </div>
+                    <?php
+                    // Handle vehicle insurance expiry update
+                    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_vehicle_insurance'])) {
+                        $vehicle_id = $_POST['vehicle_id'] ?? null;
+                        $insurance_expiry = $_POST['insurance_expiry'] ?? null;
+                        
+                        if ($vehicle_id && $insurance_expiry) {
+                            try {
+                                $sql = "UPDATE delivery_vehicles SET insurance_expiry = ? WHERE id = ? AND delivery_agent_id = ?";
+                                $database->runQuery($sql, [$insurance_expiry, $vehicle_id, $profile_id]);
+                                
+                                echo "<div class='alert alert-success' style='padding: 15px; margin-bottom: 20px; background: #d4edda; color: #155724; border-radius: 8px;'>✓ Insurance expiry date updated successfully!</div>";
+                            } catch (Exception $e) {
+                                echo "<div class='alert alert-error' style='padding: 15px; margin-bottom: 20px; background: #f8d7da; color: #721c24; border-radius: 8px;'>✗ Error: " . htmlspecialchars($e->getMessage()) . "</div>";
+                            }
+                        }
+                    }
+                    ?>
+                    
+                    <h2 class="section-title">Vehicle Information</h2>
                     <?php
                           require_once '../../includes/Database.php'; // Adjusted path to include the correct directory
                           $db = new Database();
                     ?>
                     <div id="vehiclesList" class="vehicles-list">
                         <?php
-                            $sql = "SELECT * FROM delivery_vehicles WHERE delivery_agent_id=?";
-                            $result = $db->runQuery($sql, [$driverId]);
-                            if($result["success"])  {
-                                $data = $result["data"];
-                                foreach($data as $vehicle) {
-                                    echo "
+                            // Fetch only ONE vehicle per delivery agent (LIMIT 1)
+                            $sql = "SELECT * FROM delivery_vehicles WHERE delivery_agent_id=? LIMIT 1";
+                            $result = $database->runQuery($sql, [$profile_id]);
+                            if($result["success"] && count($result["data"]) > 0)  {
+                                $vehicle = $result["data"][0]; // Get the first (and only) vehicle
+                                echo "
                                 <div class='vehicle-info' id='v{$vehicle['id']}'>
-                                    <div class='vehicle-make'>{$vehicle['vehicle_make']}</div>
-                                    <div class='vehicle-plate'>{$vehicle['license_plate']}</div>
-                                    <div class='vehicle-plate'>{$vehicle['vehicle_type']}</div>
-                                    <div class='vehicle-plate'>{$vehicle['insurance_number']}</div>
-                                    <div class='vehicle-plate'>{$vehicle['insurance_expiry']}</div>
+                                    <div class='vehicle-detail'><strong>Vehicle Make:</strong> {$vehicle['vehicle_make']}</div>
+                                    <div class='vehicle-detail'><strong>License Plate:</strong> {$vehicle['license_plate']}</div>
+                                    <div class='vehicle-detail'><strong>Vehicle Type:</strong> {$vehicle['vehicle_type']}</div>
+                                    <div class='vehicle-detail'><strong>Insurance Number:</strong> {$vehicle['insurance_number']}</div>
                                 </div>
-                                <div class='vehicle-actions'>
-                                    <button type='button' class='vehicle-btn vehicle-edit-btn' onclick='editVehicle(${vehicle['id']})'>Edit</button>
-                                    <button type='button' class='vehicle-btn vehicle-delete-btn' onclick='deleteVehicle(${vehicle['id']})'>Delete</button>
-                                </div>";
-                                }
+                                
+                                <form action='' method='post' style='margin-top: 20px;'>
+                                    <input type='hidden' name='vehicle_id' value='{$vehicle['id']}'>
+                                    <input type='hidden' name='update_vehicle_insurance' value='1'>
+                                    
+                                    <div class='form-group'>
+                                        <label for='insurance_expiry' class='form-label'>Insurance Expiry Date</label>
+                                        <input type='date' id='insurance_expiry' name='insurance_expiry' class='form-input' value='{$vehicle['insurance_expiry']}' required>
+                                    </div>
+                                    
+                                    <div class='form-actions'>
+                                        <button type='submit' class='btn btn-primary'>Update Insurance Expiry</button>
+                                    </div>
+                                </form>";
+                            } else {
+                                echo "<p style='color: #666; padding: 15px;'>No vehicle information found. Please contact administrator to add your vehicle.</p>";
                             }
                         ?>
-                    <script>
-                        function deleteVehicle(vehicleId) {
-                            if (confirm("Are you sure you want to delete this vehicle?")) {
-                                // Create a form to submit the deletion
-                                const form = document.createElement('form');
-                                form.method = 'POST';
-                                form.action = '';
 
-                                const vehicleIdInput = document.createElement('input');
-                                vehicleIdInput.type = 'hidden';
-                                vehicleIdInput.name = 'vehicleId';
-                                vehicleIdInput.value = vehicleId;
-                                form.appendChild(vehicleIdInput);
-
-                                const deleteInput = document.createElement('input');
-                                deleteInput.type = 'hidden';
-                                deleteInput.name = 'delete_vehicle';
-                                deleteInput.value = '1';
-                                form.appendChild(deleteInput);
-
-                                document.body.appendChild(form);
-                                form.submit();
-                            }
-                        }
-                        </script>
 
                     <!-- <div class="vehicle-info">
                 <div class="vehicle-make">${vehicle.make}</div>
@@ -145,108 +217,7 @@
             </div> -->
                     </div>
                     
-                    <?php
-                       
-                        if($_SERVER["REQUEST_METHOD"] == "POST") {
-                            if(isset($_POST['save_vehicle'])) {
-                                $vehicle_type = $_POST['vehicle_type'];
-                                $vehicle_make = $_POST['vehicle_make'];
-                                $license_plate = $_POST['license_plate'];
-                                $insurance_number = $_POST['insurance_number'];
-                                $expiry_date = $_POST['expiry_date'];
-    
-                                $sql = "INSERT INTO delivery_vehicles (delivery_agent_id, vehicle_type, vehicle_make, license_plate, insurance_number, insurance_expiry) 
-                                        VALUES ('$driverId','$vehicle_type', '$vehicle_make', '$license_plate', '$insurance_number', '$expiry_date')";
-                              
-                                $db->runQuery($sql, []);
-    
-    
-                                echo "<div class='alert alert-success'>Vehicle added successfully: 
-                                      Type: $vehicle_type, Make: $vehicle_make, Plate: $license_plate, 
-                                      Insurance: $insurance_number, Expiry: $expiry_date</div>";
-                            }
-                            if(isset($_POST['update_vehicle'])) {
-                                $vehicle_type = $_POST['vehicle_type'];
-                                $vehicle_make = $_POST['vehicle_make'];
-                                $license_plate = $_POST['license_plate'];
-                                $insurance_number = $_POST['insurance_number'];
-                                $expiry_date = $_POST['expiry_date'];
-                                $vehicleId = $_POST['vehicleId'];
-    // After updating the vehicle, redirect to the same page
-    $sql = "UPDATE delivery_vehicles 
-                                        SET vehicle_type='$vehicle_type', vehicle_make='$vehicle_make', 
-                                            license_plate='$license_plate', insurance_number='$insurance_number', 
-                                            insurance_expiry='$expiry_date' 
-                                        WHERE delivery_agent_id='$driverId' AND id='$vehicleId'";
-                              
-                              $db->runQuery($sql, []);
-                              
-                              
-                              echo "<div class='alert alert-success'>Vehicle updated successfully: 
-                              Type: $vehicle_type, Make: $vehicle_make, Plate: $license_plate, 
-                              Insurance: $insurance_number, Expiry: $expiry_date</div>";
-                              header("Location: edit-profile.php");
-                              exit();
-                            }
-                            
-                            if(isset($_POST['delete_vehicle'])) {
-                                $vehicleId = $_POST['vehicleId'];
-                                
-                                $sql = "DELETE FROM delivery_vehicles 
-                                        WHERE delivery_agent_id='$driverId' AND id='$vehicleId'";
-                              
-                              print_r($db->runQuery($sql, []));
-                              
-                              
-                              echo "<div class='alert alert-success'>Vehicle deleted successfully.</div>";
-                              header("Location: edit-profile.php");
-                              exit();
-                            }
-                        }
-                    ?>
 
-                    <!-- Add Vehicle Form (Hidden by default) -->
-                    <div id="addVehicleForm" class="add-vehicle-form" style="display: none;">
-                        <h3 class="form-subtitle">Add New Vehicle</h3>
-                        
-                        <form action="" method="post">
-                        <div class="form-group">
-                            <label for="newVehicleType" class="form-label">Vehicle Type</label>
-                            <select id="newVehicleType" class="form-input" name="vehicle_type">
-                                <option value="">Select vehicle type</option>
-                                <option value="car">Car</option>
-                                <option value="motorcycle">Motorcycle</option>
-                                <option value="bicycle">Bicycle</option>
-                                <option value="scooter">Scooter</option>
-                            </select>
-                        </div>
-                        <input type="hidden" name="vehicleId" value="">
-                        <div class="form-group">
-                            <label for="newVehicleMake" class="form-label">Vehicle Make</label>
-                            <input type="text" id="newVehicleMake" class="form-input" name="vehicle_make" placeholder="e.g., 2020 Honda Civic">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="newLicensePlate" class="form-label">License Plate</label>
-                            <input type="text" id="newLicensePlate" class="form-input" name="license_plate" placeholder="e.g., ABC-1234">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="newInsuranceNumber" class="form-label">Insurance Number</label>
-                            <input type="text" id="newInsuranceNumber" class="form-input" name="insurance_number" placeholder="Enter insurance number">
-                        </div>
-                        
-                        <div class="form-group">
-                            <label for="newInsuranceExpiry" class="form-label">Insurance Expiry Date</label>
-                            <input type="date" id="newInsuranceExpiry" name="expiry_date" class="form-input">
-                        </div>
-
-                        <div class="form-actions">
-                            <button type="reset" class="btn btn-secondary" onclick="cancelAddVehicle()">Cancel</button>
-                            <input type="submit" class="btn btn-primary" name="save_vehicle" value="Save vehicle"/>
-                        </div>
-                    </form>
-                    </div>
                 </section>
 
                 <!-- Emergency Contact Section -->
@@ -323,120 +294,7 @@ document.getElementById("photoInput").addEventListener("change", (e) => {
 //   { type: "car", make: "2020 Honda Civic", plate: "ABC-1234", insurance: "INS-123456", expiry: "2025-12-31" },
 // ]
 
-function showAddVehicleForm() {
-  document.getElementById("addVehicleForm").style.display = "block"
-  document.querySelector(".add-vehicle-btn").style.display = "none"
-  const submitButton = document.querySelector("#addVehicleForm .form-actions .btn-primary")
-  submitButton.name = "save_vehicle"
-    submitButton.value = "Save Vehicle"
-}
-
-function cancelAddVehicle() {
-  document.getElementById("addVehicleForm").style.display = "none"
-  document.querySelector(".add-vehicle-btn").style.display = "inline-flex"
-  clearVehicleForm()
-}
-
-function clearVehicleForm() {
-  document.getElementById("newVehicleType").value = ""
-  document.getElementById("newVehicleMake").value = ""
-  document.getElementById("newLicensePlate").value = ""
-  document.getElementById("newInsuranceNumber").value = ""
-  document.getElementById("newInsuranceExpiry").value = ""
-}
-
-function saveNewVehicle() {
-  const type = document.getElementById("newVehicleType").value
-  const make = document.getElementById("newVehicleMake").value
-  const plate = document.getElementById("newLicensePlate").value
-  const insurance = document.getElementById("newInsuranceNumber").value
-  const expiry = document.getElementById("newInsuranceExpiry").value
-
-  if (!type || !make || !plate || !insurance || !expiry) {
-    alert("Please fill in all vehicle information")
-    return
-  }
-
-    // POST to server endpoint
-    fetch('save_vehicle.php', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            vehicle_type: type,
-            vehicle_make: make,
-            vehicle_model: '',
-            license_plate: plate,
-            insurance_number: insurance,
-            insurance_expiry: expiry
-        })
-    })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                alert('Vehicle added');
-                // add to local list for immediate UI update
-                vehicles.push({ type, make, plate, insurance, expiry })
-                renderVehicles()
-                cancelAddVehicle()
-            } else {
-                alert('Error: ' + (data.message || 'Unable to add vehicle'))
-            }
-        })
-        .catch(err => {
-            console.error(err)
-            alert('Network error')
-        })
-}
-
-function editVehicle(index) {
-  const vehicleElem = document.getElementById("v" + index).children
-  const vehicle = {
-    type: vehicleElem[2].innerText,
-    make: vehicleElem[0].innerText,
-    plate: vehicleElem[1].innerText,
-    insurance: vehicleElem[3].innerText,
-    expiry: vehicleElem[4].innerText,
-  }
-  document.querySelector("#addVehicleForm form input[name='vehicleId']").value = index
-  document.getElementById("newVehicleType").value = vehicle.type
-  document.getElementById("newVehicleMake").value = vehicle.make
-  document.getElementById("newLicensePlate").value = vehicle.plate
-  document.getElementById("newInsuranceNumber").value = vehicle.insurance
-  document.getElementById("newInsuranceExpiry").value = vehicle.expiry
-  showAddVehicleForm()
-  const submitButton = document.querySelector("#addVehicleForm .form-actions .btn-primary")
-  submitButton.name = "update_vehicle"
-    submitButton.value = "Update Vehicle"
-}
-
-
-
-
-// function renderVehicles() {
-//   const vehiclesList = document.getElementById("vehiclesList")
-//   vehiclesList.innerHTML = ""
-
-//   vehicles.forEach((vehicle, index) => {
-//     const vehicleItem = document.createElement("div")
-//     vehicleItem.className = "vehicle-item"
-//     vehicleItem.innerHTML = `
-//             <div class="vehicle-info">
-//                 <div class="vehicle-make">${vehicle.make}</div>
-//                 <div class="vehicle-plate">${vehicle.plate}</div>
-//             </div>
-//             <div class="vehicle-actions">
-//                 <button type="button" class="vehicle-btn vehicle-edit-btn" onclick="editVehicle(${index})">Edit</button>
-//                 <button type="button" class="vehicle-btn vehicle-delete-btn" onclick="deleteVehicle(${index})">Delete</button>
-//             </div>
-//         `
-//     vehiclesList.appendChild(vehicleItem)
-//   })
-// }
-
-// Initial render of vehicles
-// renderVehicles()
+// Vehicle information display only - no edit/delete functionality
 </script>
 
 <?php ob_end_flush(); ?>
