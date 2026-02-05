@@ -18,7 +18,7 @@
 
     try {
         $image = $_FILES['profile_image'];
-        $cook_id = $_POST['cook_id'];
+        $cook_id = $_POST['cook_id']; 
 
         error_log('Cook id: ' . $cook_id);
         error_log('Image info: ' . print_r($image, true));

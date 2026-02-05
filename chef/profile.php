@@ -59,7 +59,7 @@
                 </div>
             </div>
             
-            <div profile-data="<?php echo $profile_data;?>" class="profile-info-container">
+            <div profile-data="<?php echo htmlspecialchars($profile_data, ENT_QUOTES, 'UTF-8');?>" class="profile-info-container">
 
                 <div class="profile-image-container">
                     <img class="default-profile-image-icon" src="/homeplate/assets/img/icons/profileDefault.png">
@@ -112,9 +112,11 @@
             
         </div>
         <div class="inbox-wrapper">
-            <div class="inbox-icon">
-                <img src="../assets/img/icons/chat.png" alt="" class="icon">
-            </div>
+            <a href="../messages/index.php">
+                <div class="inbox-icon">
+                    <img src="../assets/img/icons/chat.png" alt="" class="icon">
+                </div>
+            </a>
         </div>
         <div class="footer">
             <?php include '../includes/components/footer.php'; ?>
@@ -145,10 +147,6 @@
         edit_page.classList.remove('show');
         sidebar.classList.remove('show');
         navbar.classList.remove('show');
-    });
-
-    set_online_status_box.addEventListener('click', () => {
-        set_online_status.classList.add('show');
     });
 
     cancel_setting.addEventListener('click', () => {

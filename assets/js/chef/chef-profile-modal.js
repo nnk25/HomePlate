@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () =>{
     const profileDataAttr = profileContainer.getAttribute('profile-data');
     console.log('Profile data attribute:', profileDataAttr);
 
-    let cook_id = null;
+    let cook_id = null; 
     try {
         const profileData = JSON.parse(profileDataAttr);
         cook_id = profileData.cook_id;
