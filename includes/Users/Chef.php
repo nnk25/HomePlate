@@ -214,6 +214,9 @@
                     ];
                 }
 
+                $existingFile = $this->conn->runQuery("SELECT hygiene_certificate FROM cook_profiles WHERE user_id = ?", [$cook_id]);
+                $existingFileName = $existingFile['data'][0]['hygiene_certificate'] ?? null;
+
                 // Process each file
                 foreach ($file['name'] as $i => $originalName) {
                     if ($file['error'][$i] !== UPLOAD_ERR_OK) {
@@ -244,7 +247,13 @@
                     if (!move_uploaded_file($tempFilePath, $fullPath)) {
                         throw new Exception('Failed to move uploaded file');
                     }
-
+                    //Delete old file if exists
+                    if($existingFileName) {
+                        $oldFilePath = $uploadDir . $existingFileName;
+                        if (file_exists($oldFilePath)) {
+                            unlink($oldFilePath);
+                        }
+                    }
                     // Update database
                     $this->conn->runQuery(
                         "UPDATE cook_profiles SET hygiene_certificate = ?, hygiene_inspection_status = 'pending' WHERE user_id = ?",
