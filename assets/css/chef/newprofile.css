@@ -339,3 +339,144 @@ input:checked + .slider::before {
 .online-status-text.offline {
     color: #999;
 }
+
+.hygiene-report-upload {
+    padding: 30px;
+    min-width: 400px;
+    background-color: white;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    margin-top: 30px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.hygiene-report-status {
+    display: flex;
+    gap: 10px;
+}
+
+.about-hygiene-report {
+    margin-bottom: 10px;
+}
+
+.hygiene-status {
+    font-size: 18px;
+    font-weight: 600;;
+}
+
+
+
+.hygiene-report-status-not-submitted {
+    color: lightcoral;
+    font-size: 18px;
+}
+
+.view-upload-hygiene-report {
+    display: flex;
+    flex-direction: column;
+    /* align-items: center; */
+}
+
+.view-reupload-hygiene-report {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.view-hygiene-report {
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.view-hygiene-report-view {
+    display: inline-block;
+    align-items: center;
+    padding: 10px 10px;
+    margin-top: 10px;
+    background-color: #3bb44a;
+    color: white;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.view-hygiene-report-view:hover {
+    background-color: black;
+    cursor: pointer;
+}
+
+.reupload-hygiene-report{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.reupload-hygiene {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f1f1f1;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+}
+
+.reupload-hygiene:hover {
+    background-color: white;
+    border: #f1f1f1 solid 1px; 
+    cursor: pointer;
+}
+
+.reupload-hygiene-icon {
+    width: 10px;
+    height: auto;
+    opacity: 0.7;
+}
+
+.reupload-hygiene-icon:hover {
+    opacity: 1;
+}
+
+.hygiene-report-status-description {
+    font-size: 16px;
+    opacity: 0.7;
+    
+}
+
+.hygiene-status {
+    display: block;
+    margin-bottom: 20px;
+}
+
+
+.status-status.pending {
+    color: orange;
+    font-size: 18px;
+}
+
+.status-status.approved {
+    color: #3bb44a;
+    font-size: 18px;
+}
+
+.status-status.rejected, .status-status.expired {
+    color: lightcoral;
+    font-size: 18px;
+}
+
+
+.upload-hygiene {
+    display: inline-block;
+    font-size: 14px;
+    padding: 10px 10px;
+    background-color: #3bb44a;
+    color: white;
+    border-radius: 20px;
+    margin-top: 10px;
+}
+
+.upload-hygiene:hover {
+    background-color: black;
+    cursor: pointer;
+}
+

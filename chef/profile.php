@@ -21,6 +21,11 @@
         'cook_id' => $cook_id
 
     ]);
+
+    $profileImageFile = $chefData['data'][0]['profile_image'] ?? '';
+    $profileImageUrl = $profileImageFile
+        ? "/homeplate/uploads/chef/profile_images/" . rawurlencode($profileImageFile)
+        : "/homeplate/assets/img/icons/profileDefault.png";
     
 ?>
 
@@ -62,7 +67,7 @@
             <div profile-data="<?php echo htmlspecialchars($profile_data, ENT_QUOTES, 'UTF-8');?>" class="profile-info-container">
 
                 <div class="profile-image-container">
-                    <img class="default-profile-image-icon" src="/homeplate/assets/img/icons/profileDefault.png">
+                    <img class="default-profile-image-icon" src="<?php echo htmlspecialchars($profileImageUrl); ?>">
                     <label class="add-profile-image-label" for="add-profile-image">
                         <input type="file" id="add-profile-image" accept="image/*" hidden>
                         <div class="profile-image-add-sign-container">
@@ -86,28 +91,49 @@
                 </div>
             </div>
             
-            <!-- Profile settings section -->
-            <div class="profile-settings-container">
-                <div class="setting-box-container">
-                    
-                    <div class="setting-box">
-                        <div class="set-daily-meal-limit">
-                            <div class="setting-title">Set Meal Limit</div>
-                            <div class="setting-description">Set a daily meal limit to control how many orders you accept. Once the limit is reached, 
-                                your status will automatically switch to offline.
-                            </div>
-
-                        </div>
-                    </div>                    
-                </div>
-                <div class="setting-box-container">
-                    <div class="setting-box">
-                        <div class="set-leadtime">
-                            <div class="setting-title">Set Lead Time</div>
-                            <div class="setting-description">Decide until what time you want to accept orders. Customers won’t be able to order after this time.</div>
-                        </div>
+            <div class="hygiene-report-upload">
+                <div class="hygiene-report-status-upload">
+                    <div class="hygiene-report-status">
+                        <span class="hygiene-status">Hygiene Inspection Status: </span>
+                        <span class="status-status <?php echo htmlspecialchars($chefData['data'][0]['hygiene_inspection_status'])?>">
+                            <?php if (!$chefData['data'][0]['hygiene_inspection_status']): ?>
+                                <span class="hygiene-report-status-not-submitted">Not Submitted</span>
+                            <?php else: ?>
+                                <?php echo htmlspecialchars(ucfirst($chefData['data'][0]['hygiene_inspection_status'])); ?>
+                            <?php endif; ?>
+                        </span>
                     </div>
-                </div>
+                    <div class="about-hygiene-report">
+                        <span class="about-hygiene-report-text">Hygiene inspection is conducted by the health department to ensure food safety and sanitation standards are met. Uploading a hygiene report is mandatory to maintain your profile and assure customers of your commitment to food safety.</span>
+                    </div>
+                    <div class="view-upload-hygiene-report">
+                        <div class="view-reupload-hygiene-report">
+                            <?php if ($chefData['data'][0]['hygiene_certificate'] && $chefData['data'][0]['hygiene_inspection_status'] !== '' && $chefData['data'][0]['hygiene_inspection_status'] !== 'rejected'): ?>
+                                <a class="view-hygiene-report-view" href="/homeplate/uploads/chef/hygiene_reports/<?php echo rawurlencode($chefData['data'][0]['hygiene_certificate']); ?>" target="_blank">View Hygiene Report</a>
+                            <?php elseif ($chefData['data'][0]['hygiene_inspection_status'] === 'rejected'): ?>
+                                <span class="hygiene-report-status-description hygiene-report-rejected">Hygiene report rejected. Please reupload.</span>
+                            <?php else: ?>
+                                <span class="hygiene-report-status-description no-hygiene-report">No Hygiene Report Uploaded</span>
+                            <?php endif; ?>
+                            <div class="reupload-hygiene-report">
+                                <?php if($chefData['data'][0]['hygiene_inspection_status'] === 'pending' || $chefData['data'][0]['hygiene_inspection_status'] === 'expired'): ?>
+                                    <label for="hygiene-report-reupload">
+                                        <input type="file" id="hygiene-report-reupload" accept=".pdf" hidden>
+                                        <div class="reupload-hygiene"><img class="reupload-hygiene-icon" src="../assets/img/icons/plus-sign.png" alt="Reupload"></div>
+                                    </label>
+                                <?php endif; ?>
+                                    
+                            </div>
+                        </div>
+                        <?php if($chefData['data'][0]['hygiene_inspection_status'] === '' || $chefData['data'][0]['hygiene_inspection_status'] === 'rejected'): ?>
+                            <label for="hygiene-report-upload">
+                                <input type="file" id="hygiene-report-upload" accept=".pdf" hidden>
+                                <span class="upload-hygiene">Upload Hygiene Report</span>
+                            </label>
+                        <?php endif; ?>
+
+                    </div>
+                </div>                
             </div>
             
         </div>

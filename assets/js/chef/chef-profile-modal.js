@@ -1,6 +1,12 @@
+const hygieneReportUpload = document.getElementById('hygiene-report-upload');
+const hygieneReportReUpload = document.getElementById('hygiene-report-reupload');
+const profileContainer = document.querySelector('.profile-info-container');
+const profileDataAttr = profileContainer.getAttribute('profile-data');
+const profileData = JSON.parse(profileDataAttr);
+
+
 document.addEventListener('DOMContentLoaded', () =>{
     const profileInput = document.getElementById('add-profile-image');
-    const profileContainer = document.querySelector('.profile-info-container');
 
     console.log('Profile container:', profileContainer);
 
@@ -9,12 +15,10 @@ document.addEventListener('DOMContentLoaded', () =>{
         return;
     }
 
-    const profileDataAttr = profileContainer.getAttribute('profile-data');
     console.log('Profile data attribute:', profileDataAttr);
 
     let cook_id = null; 
     try {
-        const profileData = JSON.parse(profileDataAttr);
         cook_id = profileData.cook_id;
         console.log('Cook ID:', cook_id);
     } catch (e) {
@@ -96,3 +100,47 @@ if(onlineToggle) {
         });
     });
 }
+
+const handleHygieneUpload = (inputElement) => {
+    if(!inputElement) return;
+
+    inputElement.addEventListener('change', () => {
+        const file = inputElement.files[0];
+        if (!file) {
+            alert('No file selected.');
+            return;
+        }
+        
+        if(file.type !== 'application/pdf') {
+            alert('Please select a valid PDF file.');
+            return;
+        }
+        
+        const formData = new FormData();
+        formData.append('hygiene_report', file);
+        formData.append('cook_id', profileData.cook_id);
+        
+        fetch('/homeplate/api/chef/handleHygieneUpload.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('Hygiene report upload response:', data);
+            if(data.status === 'success') {
+                alert('Hygiene report uploaded successfully.');
+                location.reload();
+            } else {
+                alert('Error uploading hygiene report: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Failed to upload hygiene report.');
+        });
+    });
+}
+
+handleHygieneUpload(document.getElementById('hygiene-report-upload'));
+handleHygieneUpload(document.getElementById('hygiene-report-reupload'));
+

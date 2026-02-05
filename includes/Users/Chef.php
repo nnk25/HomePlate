@@ -127,6 +127,9 @@
                     ];
                 }
 
+                $existingImage = $this->conn->runQuery("SELECT profile_image FROM cook_profiles WHERE user_id = ?", [$cook_id]);
+                $existingImageName = $existingImage['data'][0]['profile_image'] ?? null;
+
                 // Process each file
                 foreach ($image['name'] as $i => $originalName) {
                     if ($image['error'][$i] !== UPLOAD_ERR_OK) {
@@ -161,6 +164,14 @@
                         throw new Exception('Failed to move uploaded file');
                     }
 
+                    //Delete old image if exists
+                    if($existingImageName) {
+                        $oldImagePath = $uploadDir . $existingImageName;
+                        if (file_exists($oldImagePath)) {
+                            unlink($oldImagePath);
+                        }
+                    }
+
                     // Update database
                     $this->conn->runQuery(
                         "UPDATE cook_profiles SET profile_image = ? WHERE user_id = ?",
@@ -184,6 +195,66 @@
                 return ['success' => true, 'message' => 'Online status updated successfully'];
             } catch (Exception $e) {
                 throw new Exception("Error updating online status: " . $e->getMessage());
+            }
+        }
+
+        public function addHygieneReport($cook_id, $file) {
+            try {
+                require_once __DIR__ . '/../File.php';
+                $fileHandler = new File();
+
+                // Normalize single file upload
+                if (!is_array($file['name'])) {
+                    $file = [
+                        'name' => [$file['name']],
+                        'type' => [$file['type']],
+                        'tmp_name' => [$file['tmp_name']],
+                        'error' => [$file['error']],
+                        'size' => [$file['size']]
+                    ];
+                }
+
+                // Process each file
+                foreach ($file['name'] as $i => $originalName) {
+                    if ($file['error'][$i] !== UPLOAD_ERR_OK) {
+                        throw new Exception('Upload error for file: ' . $originalName);
+                    }
+
+                    $tempFilePath = $file['tmp_name'][$i];
+                    
+                    // Validate file type (e.g., PDF or image)
+                    $allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+                    if (!in_array($file['type'][$i], $allowedTypes)) {
+                        throw new Exception('Invalid file type: ' . $originalName);
+                    }
+
+                    // Create unique filename
+                    $ext = pathinfo($originalName, PATHINFO_EXTENSION);
+                    $newFileName = "hygiene_report_" . $cook_id . "_" . uniqid() . "." . $ext;
+                    $uploadDir = __DIR__ . '/../../uploads/chef/hygiene_reports/';
+                    
+                    // Create directory if it doesn't exist
+                    if (!is_dir($uploadDir)) {
+                        mkdir($uploadDir, 0755, true);
+                    }
+
+                    $fullPath = $uploadDir . $newFileName;
+
+                    // Move file
+                    if (!move_uploaded_file($tempFilePath, $fullPath)) {
+                        throw new Exception('Failed to move uploaded file');
+                    }
+
+                    // Update database
+                    $this->conn->runQuery(
+                        "UPDATE cook_profiles SET hygiene_certificate = ?, hygiene_inspection_status = 'pending' WHERE user_id = ?",
+                        [$newFileName, $cook_id]
+                    );
+                }
+
+                return true;
+            } catch (Exception $e) {
+                throw new Exception('Error adding hygiene report: ' . $e->getMessage());
             }
         }
 

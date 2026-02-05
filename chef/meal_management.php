@@ -136,10 +136,8 @@
         });
     }
 
-    searchBar.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            filterMealCards(this.value);
-        }
+    searchBar.addEventListener('input', function(e) {
+        filterMealCards(this.value);
+        
     });
 </script>
