@@ -97,6 +97,18 @@
             }
         }
 
+        public function approveHygiene($id) {
+            try {
+                $this->conn->runQuery(
+                    "UPDATE cook_profiles SET hygiene_inspection_status = 'approved', hygiene_inspection_date = CURDATE() WHERE user_id = ?",
+                    [$id]
+                );
+                return ['success' => true];
+            } catch (Exception $e) {
+                throw new Exception("Error approving hygiene status: " . $e->getMessage());
+            }
+        }
+
         
     
         public function addProfileImage($cook_id, $image) {

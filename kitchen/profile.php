@@ -1,6 +1,6 @@
 <?php session_start(); 
     if (!isset($_SESSION['user_id'])) {
-        header('Location: /login.php');
+        header('Location: ../login/');
         exit();
     }
     if(empty($_GET['chef_id'])) {
@@ -59,9 +59,9 @@
                     </a>
                 </div>
             </div>
-            <div class="action-buttons">
+            <!-- <div class="action-buttons">
                 <button class="btn btn-primary">Message Chef</button>
-            </div>
+            </div> -->
         </div>
     </div>
 
@@ -95,13 +95,13 @@
             <div class="content-section">
                 <h2 class="section-title">Meals Gallery</h2>
 
-                <div class="filter-tabs">
+                <!-- <div class="filter-tabs">
                     <div class="filter-tab active">All</div>
                     <div class="filter-tab">Popular</div>
                     <div class="filter-tab">New</div>
                     <div class="filter-tab">Vegetarian</div>
                     <div class="filter-tab">Spicy</div>
-                </div>
+                </div> -->
 
                 <div class="meals-grid">
                     <?php
@@ -109,25 +109,21 @@
                         require_once '../includes/Users/Chef.php';   
 
                         $filters["is_active"] = 1;
-                        $filters["min_price"] = $_GET["minPrice"] ?? 0;
-                        $filters["max_price"] = $_GET["maxPrice"] ?? 10000000000;
-                        $filters["min_rating"] = $_GET["minRating"] ?? 0;
-                        $filters["sortBy"] = "popularity";
-                        $filters["search"] = $_GET["search"] ?? "";
+                        $filters["cook_id"] = $chefId;
+
                         // $filters["maxDeliveryTime"] = $_GET["maxDeliveryTime"] ?? PHP_INT_MAX;
                         $mealObj = new Meal();
                         $chefObj = new Chef();
                         $meals = $mealObj->getMealsByFilter($filters);
                         // print_r($filters);
-                        if(!$meals["success"]) {
-                            echo "<p> Error getting meals.</p>"; return;
+                        if(!$meals["rowCount"]) {
+                            echo "<p> No meals.</p>"; return;
                         }
                         $meals = $meals["data"];
                         foreach($meals as $meal) {
-                            $mealPImg =  $mealObj->getPrimaryImage($meal["id"]);
                             $chef = $chefObj->getChefById($meal["cook_id"]);
                             $chef = $chef["success"] ? $chef["data"][0] : null;
-                            $meal["image"] = isset($mealPImg["rowCount"]) && $mealPImg["rowCount"] > 0 ? $mealPImg["data"][0]["image_url"] : "default-meal.png";
+                            $meal["image"] = $meal["image"] ?? "default-meal.png";
                             echo '
                                 <div class="meal-cards-card" data-id="'.$meal["id"].'" onclick="showModal(this.getAttribute(\'data-id\'), event.target)">
                                     <div class="meal-cards-card-img">
@@ -292,6 +288,8 @@
         window.location.search = urlParams.toString();
     }
     </script>
+
+    <script src="../assets/js/customer-cart.js"></script>
 </body>
 
 </html>

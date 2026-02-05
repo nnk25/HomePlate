@@ -187,8 +187,19 @@
                                             </div>
                                                       ";
             }   
-            
-            
+            $revStats = $admin->getRevenueStats();
+            $ordStats = $admin->getOrderStats();
+            $custStats = $admin->getCustomerStats();
+            $topMealName = isset($mealIf[0]['name']) ? $mealIf[0]['name'] : 'N/A';
+            $repeatCustCount = isset($repeatCustomers[0]['repeat_customers']) ? $repeatCustomers[0]['repeat_customers'] : 0;
+
+            $businessStats = [
+                'revenue' => $revStats['success'] ? $revStats['data'] : ['today'=>0, 'weekly'=>0, 'monthly'=>0],
+                'orders' => $ordStats['success'] ? $ordStats['data'] : ['today'=>0, 'completed'=>0, 'pending'=>0, 'avg_value'=>0],
+                'customers' => $custStats['success'] ? $custStats['data'] : ['new_month'=>0, 'satisfaction'=>0],
+                'topMeal' => $topMealName,
+                'repeat' => $repeatCustCount
+            ];
             ?>
            
             <!-- Action Buttons Section -->
@@ -234,6 +245,7 @@
 
             <!-- Recent Activity Section -->
             <div class="recent-activity-section">
+                <!-- ... (unchanged) ... -->
                 <h2 class="section-title">Quick Links</h2>
                 <div class="quick-links">
                     <a href="users.php" class="quick-link-btn">
@@ -245,7 +257,7 @@
                         </svg>
                         Manage Users
                     </a>
-                    <a href="orders.php" class="quick-link-btn">
+                     <a href="orders.php" class="quick-link-btn">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="9" cy="21" r="1"></circle>
                             <circle cx="20" cy="21" r="1"></circle>
@@ -285,6 +297,9 @@
                 modal.remove();
             }
         };
+        
+        // Pass PHP stats to JS
+        const businessStatsData = <?php echo json_encode($businessStats); ?>;
 
         document.addEventListener('DOMContentLoaded', function() {
             // Load dashboard stats
@@ -510,6 +525,9 @@
 
         // View business summary
         function viewBusinessSummary() {
+            // Using real data from businessStatsData
+            const s = businessStatsData;
+            
             const content = `
                 <div class="business-summary">
                     <div class="summary-section">
@@ -517,15 +535,15 @@
                         <div class="summary-grid">
                             <div class="summary-item">
                                 <span class="label">Today's Revenue</span>
-                                <span class="value">₦125,500</span>
+                                <span class="value">Rs ${parseFloat(s.revenue.today).toLocaleString()}</span>
                             </div>
                             <div class="summary-item">
                                 <span class="label">Weekly Revenue</span>
-                                <span class="value">₦875,200</span>
+                                <span class="value">Rs ${parseFloat(s.revenue.weekly).toLocaleString()}</span>
                             </div>
                             <div class="summary-item">
                                 <span class="label">Monthly Revenue</span>
-                                <span class="value">₦3,250,750</span>
+                                <span class="value">Rs ${parseFloat(s.revenue.monthly).toLocaleString()}</span>
                             </div>
                         </div>
                     </div>
@@ -535,19 +553,19 @@
                         <div class="summary-grid">
                             <div class="summary-item">
                                 <span class="label">Total Orders Today</span>
-                                <span class="value">24</span>
+                                <span class="value">${s.orders.today}</span>
                             </div>
                             <div class="summary-item">
                                 <span class="label">Completed Orders</span>
-                                <span class="value">22</span>
+                                <span class="value">${s.orders.completed}</span>
                             </div>
                             <div class="summary-item">
                                 <span class="label">Pending Orders</span>
-                                <span class="value">2</span>
+                                <span class="value">${s.orders.pending}</span>
                             </div>
                             <div class="summary-item">
                                 <span class="label">Avg Order Value</span>
-                                <span class="value">₦5,229</span>
+                                <span class="value">Rs ${parseFloat(s.orders.avg_value).toFixed(2)}</span>
                             </div>
                         </div>
                     </div>
@@ -556,37 +574,30 @@
                         <h3>Customer Metrics</h3>
                         <div class="summary-grid">
                             <div class="summary-item">
-                                <span class="label">New Customers</span>
-                                <span class="value">8</span>
+                                <span class="label">New Customers (Month)</span>
+                                <span class="value">${s.customers.new_month}</span>
                             </div>
                             <div class="summary-item">
                                 <span class="label">Repeat Customers</span>
-                                <span class="value">16</span>
+                                <span class="value">${s.repeat}</span>
                             </div>
                             <div class="summary-item">
                                 <span class="label">Customer Satisfaction</span>
-                                <span class="value">4.8/5.0</span>
+                                <span class="value">${parseFloat(s.customers.satisfaction).toFixed(1)}/5.0</span>
                             </div>
                         </div>
                     </div>
-
+                    
                     <div class="summary-section">
-                        <h3>Performance Metrics</h3>
-                        <div class="summary-grid">
-                            <div class="summary-item">
-                                <span class="label">Avg Delivery Time</span>
-                                <span class="value">28 mins</span>
-                            </div>
-                            <div class="summary-item">
-                                <span class="label">On-Time Delivery Rate</span>
-                                <span class="value">94%</span>
-                            </div>
+                         <h3>Top Performance</h3>
+                         <div class="summary-grid">
                             <div class="summary-item">
                                 <span class="label">Top Meal</span>
-                                <span class="value">Jollof Rice</span>
+                                <span class="value">${s.topMeal}</span>
                             </div>
-                        </div>
+                         </div>
                     </div>
+
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn-primary" onclick="alert('Business summary exported as PDF!')">Export as PDF</button>

@@ -33,7 +33,7 @@
         }
 
         public function getMealsByFilter($filters) {
-            $query = "SELECT * FROM meals INNER JOIN cook_profiles AS c WHERE meals.cook_id = c.user_id AND c.is_online = 1 ";
+            $query = "SELECT m.*, c.id as cook_id, c.business_name, c.profile_image, c.rating_average, c.ratings_count, c.total_orders, c.user_id as cook_id FROM meals as m INNER JOIN cook_profiles AS c WHERE m.cook_id = c.user_id AND c.is_online = 1 ";
             $params = [];
 
             if(!empty($filters['search'])) {

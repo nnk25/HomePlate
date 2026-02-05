@@ -82,6 +82,7 @@
                             <p class='order-items'>".implode(", ", $itemNames)."</p>
                             <div class='order-footer'>
                                 <span class='order-price'>Rs.{$pendingOrder["total_amount"]}</span>
+                                <button class='btn-action-small danger' onclick=\"cancelOrder('{$pendingOrder["order_number"]}', event)\">Cancel</button>
                             </div>
                         </div>
                         <div class='order-data' style='display:none;' data-order='{\"id\":\"{$pendingOrder['order_number']}\",\"items\":\"".implode(", ", $itemNames)."\",\"chef\":\"{$pendingOrder['cook_name']}\",\"status\":\"Pending\",\"subtotal\":{$pendingOrder['subtotal']},\"delivery\": {$pendingOrder['delivery_fee']},\"total\":{$pendingOrder['total_amount']}}'></div>
@@ -160,9 +161,9 @@
                         <div class='order-card' onclick='openModal(this)'>
                             <img src='../../uploads/meals/default-meal.png' alt=''>
                             <div class='order-info'>
+                            <span class='order-date'>{$date->format("M j, Y")}</span>
                                 <div class='order-header'>
                                     <span class='order-number'>#{$deliveredOrder["order_number"]}</span>
-                                    <span class='order-date'>{$date->format("M j, Y")}</span>
                                     <span class='order-status-badge status-completed'>Completed</span>
                                 </div>
                                 <p class='order-chef'>Chef {$deliveredOrder["cook_name"]}</p>
@@ -206,9 +207,9 @@
                         <div class='order-card' onclick='openModal(this)'>
                             <img src='../../uploads/meals/default-meal.png' alt=''>
                             <div class='order-info'>
+                            <span class='order-date'>{$date->format("M j, Y")}</span>
                                 <div class='order-header'>
                                     <span class='order-number'>#{$cancelledOrder["order_number"]}</span>
-                                    <span class='order-date'>{$date->format("M j, Y")}</span>
                                     <span class='order-status-badge status-cancelled'>Cancelled</span>
                                 </div>
                                 <p class='order-chef'>Chef {$cancelledOrder["cook_name"]}</p>
@@ -256,15 +257,15 @@
                     <h3>Price</h3>
                     <div class="detail-item">
                         <span>Subtotal</span>
-                        <span id="modalSubtotal">$0.00</span>
+                        <span id="modalSubtotal">Rs. 0.00</span>
                     </div>
                     <div class="detail-item">
                         <span>Delivery Fee</span>
-                        <span id="modalDelivery">$0.00</span>
+                        <span id="modalDelivery">Rs. 0.00</span>
                     </div>
                     <div class="detail-item total">
                         <span>Total</span>
-                        <span id="modalTotal">$0.00</span>
+                        <span id="modalTotal">Rs. 0.00</span>
                     </div>
                 </div>
                 <div class="detail-section" id="ratingSection" style="display:none;">

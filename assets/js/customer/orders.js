@@ -60,9 +60,9 @@ function openModal(cardElement) {
 
   document.getElementById('modalChef').textContent = orderData.chef;
   // document.getElementById('modalAddress').textContent = orderData.address;
-  document.getElementById('modalSubtotal').textContent = `$${orderData.subtotal.toFixed(2)}`;
-  document.getElementById('modalDelivery').textContent = `$${orderData.delivery.toFixed(2)}`;
-  document.getElementById('modalTotal').textContent = `$${orderData.total.toFixed(2)}`;
+  document.getElementById('modalSubtotal').textContent = `Rs. ${orderData.subtotal.toFixed(2)}`;
+  document.getElementById('modalDelivery').textContent = `Rs. ${orderData.delivery.toFixed(2)}`;
+  document.getElementById('modalTotal').textContent = `Rs. ${orderData.total.toFixed(2)}`;
 
   // Show rating section only for completed orders
   const ratingSection = document.getElementById('ratingSection');
@@ -70,7 +70,6 @@ function openModal(cardElement) {
     document.getElementById('chefRating').setAttribute('data-chef-id', `${orderData.chefId}`);
     document.getElementById('driverRating').setAttribute('data-driver-id', `${orderData.driverId}`);
     ratingSection.style.display = 'block';
-    starRatings(); // Placeholder for initStarRatings function
 
     const mealIds = orderData.mealIds.split(",")
     meals.forEach((meal, i) => {
@@ -88,6 +87,7 @@ function openModal(cardElement) {
       div.appendChild(frag);
       modalItems.appendChild(div);
     })
+    starRatings(); // Placeholder for initStarRatings function
   } else {
     ratingSection.style.display = 'none';
     document.getElementById('modalItems').textContent = orderData.items;
@@ -202,8 +202,10 @@ function reOrder(orderNumber, event) {
 function initStarRatings() {
   const starRatings = document.querySelectorAll('.star-rating');
   starRatings.forEach(rating => {
+    console.log(rating)
     const stars = rating.querySelectorAll('.star');
     stars.forEach(star => {
+      star.classList.remove('active')
       star.addEventListener('click', () => {
         const value = star.getAttribute('data-value');
         const ratingType = rating.getAttribute('data-rating');
@@ -248,7 +250,7 @@ function setStarRating(ratingElement, value) {
     .then(response => response.json())
     .then(data => {
       if (data.success) {
-        document.getElementById(`${ratingElement.getAttribute('data-rating')}-rating-notifier`).textContent = 'Rating submitted successfully!';
+        document.getElementById(`${ratingElement.getAttribute('data-rating')}-rating-notifier`) .textContent = 'Rating submitted successfully!';
       } else {
         document.getElementById(`${ratingElement.getAttribute('data-rating')}-rating-notifier`).style.color = 'red';
         document.getElementById(`${ratingElement.getAttribute('data-rating')}-rating-notifier`).textContent = 'Error submitting rating. Please try again.';
@@ -283,4 +285,21 @@ function starRatings() {
   console.log('Star ratings functionality needs to be implemented.');
   initStarRatings()
 
+}
+
+
+function cancelOrder(orderId, event) {
+  event.stopPropagation(); 
+  if (!confirm('Are you sure you want to cancel this order?')) {
+    return;
+  }
+  fetch('../../api/customer/handleReOrder.php', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({action: 'cancelOrder', orderId: orderId }),
+  })
+    .then(response => response.json())
+    .then(() => location.reload())
 }

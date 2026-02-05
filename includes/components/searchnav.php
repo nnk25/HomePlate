@@ -55,17 +55,14 @@
 </div>
 <script>
 function toggleCartPopup() {
-    console.log("searchnav")
+
     const popup = document.querySelector('.cart-popup');
+    console.log("searechnav")
     const overlay = document.querySelector('.cart-overlay');
-    console.log(popup, overlay);
     popup.classList.toggle('active');
-    if (overlay.style.display == 'flex') {
-        overlay.style.display = 'none';
-    } else {
-        overlay.style.display = 'flex';
-    }
+    overlay.classList.toggle('active');
 }
+
 
 document.querySelector(".cart-overlay").addEventListener('click', (e) => {
     const popup = document.querySelector('.cart-popup');
