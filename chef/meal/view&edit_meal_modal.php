@@ -12,7 +12,7 @@
                         <input type="file" id="edit-meal-image-input" accept="image/*" hidden>
                         <span>Change Image</span> 
                     </label>
-                </div>
+                </div> 
                 <div class="meal-name-container">
                     <span class="title">Meal Name </span>
                     <div class="meal-name-box editable-field" data-field="name" data-type="text">
