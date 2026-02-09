@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<?php require_once '../../includes/My-deliveries.php'; ?>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -23,15 +24,15 @@
             <div class="header-stats">
                 <div class="header-stat">
                     <span class="stat-label">Active</span>
-                    <span class="stat-value">3</span>
+                    <span class="stat-value"><?php echo $active_count; ?></span>
                 </div>
                 <div class="header-stat">
                     <span class="stat-label">Completed Today</span>
-                    <span class="stat-value">12</span>
+                    <span class="stat-value"><?php echo $completed_today; ?></span>
                 </div>
                 <div class="header-stat">
                     <span class="stat-label">Earnings Today</span>
-                    <span class="stat-value">$84.50</span>
+                    <span class="stat-value">$<?php echo number_format($earnings_today, 2); ?></span>
                 </div>
             </div>
         </div>
@@ -44,25 +45,45 @@
             </div>
             <div class="filter-buttons">
                 <button class="filter-btn active" data-filter="all">All</button>
-                <button class="filter-btn" data-filter="pending">Pending</button>
-                <button class="filter-btn" data-filter="in-progress">In Progress</button>
-                <button class="filter-btn" data-filter="completed">Completed</button>
+                <button class="filter-btn" data-filter="pending,confirmed">Pending</button>
+                <button class="filter-btn" data-filter="ready,picked_up,preparing">In Progress</button>
+                <button class="filter-btn" data-filter="delivered">Completed</button>
                 <button class="filter-btn" data-filter="cancelled">Cancelled</button>
             </div>
         </div>
 
         <!-- Deliveries List -->
         <div class="deliveries-container">
-            <!-- Delivery Card 1 -->
-            <div class="delivery-card pending">
+            <?php if (count($deliveries) > 0): ?>
+                <?php foreach ($deliveries as $delivery): 
+                    $customer_name = trim($delivery['first_name'] . ' ' . $delivery['last_name']);
+                    if (empty($customer_name)) {
+                        $customer_name = 'Customer';
+                    }
+                    
+                    $delivery_address = $delivery['address_line1'];
+                    if (!empty($delivery['address_line2'])) {
+                        $delivery_address .= ', ' . $delivery['address_line2'];
+                    }
+                    if (!empty($delivery['city'])) {
+                        $delivery_address .= ', ' . $delivery['city'];
+                    }
+                    
+                    $status_class = getStatusClass($delivery['order_status']);
+                    $status_label = getStatusLabel($delivery['order_status']);
+                    
+                    $time = date('g:i A', strtotime($delivery['created_at']));
+                ?>
+            <!-- Delivery Card -->
+            <div class="delivery-card <?php echo $status_class; ?>" data-status="<?php echo $delivery['order_status']; ?>">
                 <div class="delivery-header">
                     <div class="delivery-id">
-                        <span class="order-id">#ORD-2024-001</span>
-                        <span class="status-badge pending">Pending</span>
+                        <span class="order-id">#<?php echo htmlspecialchars($delivery['order_number']); ?></span>
+                        <span class="status-badge <?php echo $status_class; ?>"><?php echo $status_label; ?></span>
                     </div>
                     <div class="delivery-time">
                         <i class="fas fa-clock"></i>
-                        <span>2:30 PM</span>
+                        <span><?php echo $time; ?></span>
                     </div>
                 </div>
 
@@ -70,213 +91,45 @@
                     <div class="delivery-info">
                         <div class="info-row">
                             <span class="info-label">Customer:</span>
-                            <span class="info-value">John Smith</span>
+                            <span class="info-value"><?php echo htmlspecialchars($customer_name); ?></span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Pickup:</span>
-                            <span class="info-value">Downtown Restaurant, Main St</span>
+                            <span class="info-value"><?php echo htmlspecialchars($delivery['business_name'] ?? 'Restaurant Location'); ?></span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Delivery:</span>
-                            <span class="info-value">123 Oak Avenue, Apt 4B</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Distance:</span>
-                            <span class="info-value">2.5 km</span>
+                            <span class="info-value"><?php echo htmlspecialchars($delivery_address); ?></span>
                         </div>
                     </div>
 
                     <div class="delivery-amount">
                         <span class="amount-label">Earning</span>
-                        <span class="amount-value">$8.50</span>
+                        <span class="amount-value">$<?php echo number_format($delivery['delivery_fee'], 2); ?></span>
                     </div>
                 </div>
 
                 <div class="delivery-actions">
-                    <button class="action-btn btn-primary">Accept Delivery</button>
-                    <button class="action-btn btn-secondary">View Details</button>
+                    <?php if (in_array($delivery['order_status'], ['pending', 'confirmed'])): ?>
+                        <button class="action-btn btn-primary accept-delivery-btn" data-order-id="<?php echo $delivery['id']; ?>">Accept Delivery</button>
+                        <button class="action-btn btn-secondary" onclick="window.location.href='view-details.php?order_id=<?php echo $delivery['order_number']; ?>'">View Details</button>
+                    <?php elseif (in_array($delivery['order_status'], ['ready', 'picked_up'])): ?>
+                        <button class="action-btn btn-primary complete-delivery-btn" data-order-id="<?php echo $delivery['id']; ?>">Complete Delivery</button>
+                        <button class="action-btn btn-secondary" onclick="window.location.href='view-details.php?order_id=<?php echo $delivery['order_number']; ?>'">View Details</button>
+                    <?php elseif ($delivery['order_status'] == 'delivered'): ?>
+                        <button class="action-btn btn-secondary" onclick="window.location.href='view-details.php?order_id=<?php echo $delivery['order_number']; ?>'">View Details</button>
+                        <button class="action-btn btn-secondary" onclick="window.location.href='rate-customer.php?order_id=<?php echo $delivery['id']; ?>'">Rate Customer</button>
+                    <?php else: ?>
+                        <button class="action-btn btn-secondary" onclick="window.location.href='view-details.php?order_id=<?php echo $delivery['order_number']; ?>'">View Details</button>
+                    <?php endif; ?>
                 </div>
             </div>
-
-            <!-- Delivery Card 2 -->
-            <div class="delivery-card in-progress">
-                <div class="delivery-header">
-                    <div class="delivery-id">
-                        <span class="order-id">#ORD-2024-002</span>
-                        <span class="status-badge in-progress">In Progress</span>
-                    </div>
-                    <div class="delivery-time">
-                        <i class="fas fa-clock"></i>
-                        <span>1:15 PM</span>
-                    </div>
+            <?php endforeach; ?>
+            <?php else: ?>
+                <div style="text-align: center; padding: 40px;">
+                    <p style="color: #666; font-size: 18px;">No deliveries assigned yet.</p>
                 </div>
-
-                <div class="delivery-content">
-                    <div class="delivery-info">
-                        <div class="info-row">
-                            <span class="info-label">Customer:</span>
-                            <span class="info-value">Sarah Johnson</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Pickup:</span>
-                            <span class="info-value">Italian Bistro, Park Road</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Delivery:</span>
-                            <span class="info-value">456 Elm Street, Suite 200</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Distance:</span>
-                            <span class="info-value">3.2 km</span>
-                        </div>
-                    </div>
-
-                    <div class="delivery-amount">
-                        <span class="amount-label">Earning</span>
-                        <span class="amount-value">$10.25</span>
-                    </div>
-                </div>
-
-                <div class="delivery-actions">
-                    <button class="action-btn btn-primary">Complete Delivery</button>
-                    <button class="action-btn btn-secondary">View Details</button>
-                </div>
-            </div>
-
-            <!-- Delivery Card 3 -->
-            <div class="delivery-card in-progress">
-                <div class="delivery-header">
-                    <div class="delivery-id">
-                        <span class="order-id">#ORD-2024-003</span>
-                        <span class="status-badge in-progress">In Progress</span>
-                    </div>
-                    <div class="delivery-time">
-                        <i class="fas fa-clock"></i>
-                        <span>12:45 PM</span>
-                    </div>
-                </div>
-
-                <div class="delivery-content">
-                    <div class="delivery-info">
-                        <div class="info-row">
-                            <span class="info-label">Customer:</span>
-                            <span class="info-value">Michael Chen</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Pickup:</span>
-                            <span class="info-value">Asian Fusion Kitchen, Harbor St</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Delivery:</span>
-                            <span class="info-value">789 Pine Road, Downtown</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Distance:</span>
-                            <span class="info-value">1.8 km</span>
-                        </div>
-                    </div>
-
-                    <div class="delivery-amount">
-                        <span class="amount-label">Earning</span>
-                        <span class="amount-value">$7.75</span>
-                    </div>
-                </div>
-
-                <div class="delivery-actions">
-                    <button class="action-btn btn-primary">Complete Delivery</button>
-                    <button class="action-btn btn-secondary">View Details</button>
-                </div>
-            </div>
-
-            <!-- Delivery Card 4 - Completed -->
-            <div class="delivery-card completed">
-                <div class="delivery-header">
-                    <div class="delivery-id">
-                        <span class="order-id">#ORD-2024-004</span>
-                        <span class="status-badge completed">Completed</span>
-                    </div>
-                    <div class="delivery-time">
-                        <i class="fas fa-clock"></i>
-                        <span>11:30 AM</span>
-                    </div>
-                </div>
-
-                <div class="delivery-content">
-                    <div class="delivery-info">
-                        <div class="info-row">
-                            <span class="info-label">Customer:</span>
-                            <span class="info-value">Emma Wilson</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Pickup:</span>
-                            <span class="info-value">Burger Palace, Central Ave</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Delivery:</span>
-                            <span class="info-value">321 Maple Drive, Residential</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Distance:</span>
-                            <span class="info-value">2.1 km</span>
-                        </div>
-                    </div>
-
-                    <div class="delivery-amount">
-                        <span class="amount-label">Earning</span>
-                        <span class="amount-value">$9.00</span>
-                    </div>
-                </div>
-
-                <div class="delivery-actions">
-                    <button class="action-btn btn-secondary">View Details</button>
-                    <button class="action-btn btn-secondary">Rate Customer</button>
-                </div>
-            </div>
-
-            <!-- Delivery Card 5 - Completed -->
-            <div class="delivery-card completed">
-                <div class="delivery-header">
-                    <div class="delivery-id">
-                        <span class="order-id">#ORD-2024-005</span>
-                        <span class="status-badge completed">Completed</span>
-                    </div>
-                    <div class="delivery-time">
-                        <i class="fas fa-clock"></i>
-                        <span>10:15 AM</span>
-                    </div>
-                </div>
-
-                <div class="delivery-content">
-                    <div class="delivery-info">
-                        <div class="info-row">
-                            <span class="info-label">Customer:</span>
-                            <span class="info-value">David Brown</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Pickup:</span>
-                            <span class="info-value">Sushi Master, Waterfront</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Delivery:</span>
-                            <span class="info-value">555 Cedar Lane, Office Complex</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Distance:</span>
-                            <span class="info-value">4.0 km</span>
-                        </div>
-                    </div>
-
-                    <div class="delivery-amount">
-                        <span class="amount-label">Earning</span>
-                        <span class="amount-value">$12.00</span>
-                    </div>
-                </div>
-
-                <div class="delivery-actions">
-                    <button class="action-btn btn-secondary">View Details</button>
-                    <button class="action-btn btn-secondary">Rate Customer</button>
-                </div>
-            </div>
+            <?php endif; ?>
         </div>
 
         <!-- Pagination -->
@@ -303,24 +156,98 @@
 
         function filterDeliveries(filter) {
             const cards = document.querySelectorAll('.delivery-card');
+            const filterStatuses = filter.split(',');
+            
             cards.forEach(card => {
+                const cardStatus = card.getAttribute('data-status');
+                
                 if (filter === 'all') {
                     card.style.display = 'block';
                 } else {
-                    card.style.display = card.classList.contains(filter) ? 'block' : 'none';
+                    // Check if card's status is in the filter list
+                    card.style.display = filterStatuses.includes(cardStatus) ? 'block' : 'none';
                 }
             });
         }
 
         // Search functionality
-        document.querySelector('.search-input').addEventListener('input', function(e) {
-            const searchTerm = e.target.value.toLowerCase();
-            const cards = document.querySelectorAll('.delivery-card');
-            cards.forEach(card => {
-                const text = card.textContent.toLowerCase();
-                card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+        const searchInput = document.querySelector('.search-input');
+        if (searchInput) {
+            searchInput.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const cards = document.querySelectorAll('.delivery-card');
+                const activeFilter = document.querySelector('.filter-btn.active');
+                const currentFilter = activeFilter ? activeFilter.dataset.filter : 'all';
+                
+                cards.forEach(card => {
+                    const text = card.textContent.toLowerCase();
+                    const matchesSearch = text.includes(searchTerm);
+                    const cardStatus = card.getAttribute('data-status');
+                    const filterStatuses = currentFilter.split(',');
+                    const matchesFilter = currentFilter === 'all' || filterStatuses.includes(cardStatus);
+                    
+                    // Show only if matches both search and filter
+                    card.style.display = (matchesSearch && matchesFilter) ? 'block' : 'none';
+                });
             });
+        }
+
+        // Handle Accept Delivery button clicks
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('accept-delivery-btn')) {
+                const orderId = e.target.getAttribute('data-order-id');
+                handleDeliveryAction(orderId, 'accept', e.target);
+            }
+            
+            if (e.target.classList.contains('complete-delivery-btn')) {
+                const orderId = e.target.getAttribute('data-order-id');
+                handleDeliveryAction(orderId, 'complete', e.target);
+            }
         });
+
+        function handleDeliveryAction(orderId, action, button) {
+            // Show confirmation
+            const confirmMessage = action === 'accept' 
+                ? 'Are you sure you want to accept this delivery?' 
+                : 'Are you sure you want to mark this delivery as completed?';
+            
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+            
+            // Disable the button to prevent double clicks
+            button.disabled = true;
+            button.textContent = 'Processing...';
+            
+            // Send request to backend
+            fetch('handle-delivery-action.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    order_id: orderId,
+                    action: action
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    // Reload the page to show updated status
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                    button.disabled = false;
+                    button.textContent = action === 'accept' ? 'Accept Delivery' : 'Complete Delivery';
+                }
+            })
+            .catch(error => {
+                alert('Error: Could not process the request');
+                button.disabled = false;
+                button.textContent = action === 'accept' ? 'Accept Delivery' : 'Complete Delivery';
+            });
+        }
 
         function logout() {
             if (confirm('Are you sure you want to logout?')) {
