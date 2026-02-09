@@ -19,7 +19,7 @@ $cook_id = $_SESSION['user_id'];
 if (!empty($_FILES['image'])) {
     handleImageUpload();
     exit();
-}
+} 
 
 // Get JSON data from request
 $data = json_decode(file_get_contents('php://input'), true);
@@ -76,14 +76,6 @@ try {
             $mealObj->updateMealPrice($meal_id, floatval($value));
             break;
             
-        // case 'price':
-        //     // Validate price is a number
-        //     if (!is_numeric($value) || $value <= 0) {
-        //         echo json_encode(['status' => 'error', 'message' => 'Price must be a positive number']);
-        //         exit;
-        //     }
-        //     $mealObj->updateMealPrice($meal_id, floatval($value));
-        //     break;
             
         default:
             echo json_encode(['status' => 'error', 'message' => 'Invalid field']);

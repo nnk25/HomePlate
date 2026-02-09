@@ -18,8 +18,12 @@
     $chefData = $chef->getChefById($cook_id);
 
     $profile_data = json_encode([
-        'cook_id' => $cook_id
-
+        'cook_id' => $cook_id,
+        'first_name' => $chefData['data'][0]['first_name'] ?? '',
+        'last_name' => $chefData['data'][0]['last_name'] ?? '',
+        'kitchen_name' => $chefData['data'][0]['business_name'] ?? '',
+        'address' => $chefData['data'][0]['kitchen_address'] ?? '',
+        'bio' => $chefData['data'][0]['bio'] ?? ''
     ]);
 
     $profileImageFile = $chefData['data'][0]['profile_image'] ?? '';
@@ -148,35 +152,7 @@
             <?php include '../includes/components/footer.php'; ?>
         </div>
     </div>
-    <?php include 'edit_profile2.php'; ?>
+    <?php include 'edit_profile.php'; ?>
     <script src="/homeplate/assets/js/chef/chef-profile-modal.js"></script>
 </body>
 </html>
-
-<script>
-    const edit = document.getElementById('edit-profile-button');
-    const edit_page = document.getElementById('edit-profile');
-    const sidebar = document.getElementById('sidebar');
-    const navbar = document.getElementById('navbar');
-    const save_edit = document.getElementById('save-changes');
-    const set_online_status_box = document.getElementById('set-online-status');
-    const set_online_status = document.getElementById('set-online');
-    const cancel_setting = document.getElementById('cancel-setting');
-
-    edit.addEventListener('click', () => {
-        edit_page.classList.add('show');
-        sidebar.classList.add('show');
-        navbar.classList.add('show');
-    });
-
-    save_edit.addEventListener('click', () => {
-        edit_page.classList.remove('show');
-        sidebar.classList.remove('show');
-        navbar.classList.remove('show');
-    });
-
-    cancel_setting.addEventListener('click', () => {
-        set_online_status.classList.remove('show');
-    });
-
-</script>

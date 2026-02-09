@@ -267,6 +267,31 @@
             }
         }
 
+        public function updateChefFirstName($cook_id, $first_name) {
+            $this->conn->runQuery("UPDATE cook_profiles SET first_name = ? WHERE user_id = ?", [$first_name, $cook_id]);
+            return true;
+        }
+
+        public function updateChefLastName($cook_id, $last_name) {
+            $this->conn->runQuery("UPDATE cook_profiles SET last_name = ? WHERE user_id = ?", [$last_name, $cook_id]);
+            return true;
+        }
+
+        public function updateChefKitchenName($cook_id, $kitchen_name) {
+            $this->conn->runQuery("UPDATE cook_profiles SET business_name = ? WHERE user_id = ?", [$kitchen_name, $cook_id]);
+            return true;
+        }
+
+        public function updateChefAddress($cook_id, $address) {
+            $this->conn->runQuery("UPDATE cook_profiles SET kitchen_address = ? WHERE user_id = ?", [$address, $cook_id]);
+            return true;
+        }
+
+        public function updateChefBio($cook_id, $bio) {
+            $this->conn->runQuery("UPDATE cook_profiles SET bio = ? WHERE user_id = ?", [$bio, $cook_id]);
+            return true;
+        }
+
         
     }
 

@@ -37,7 +37,7 @@ function showChefMealModal (element) {
                             </div>
                             <div class="review-text">${review.review_text || ''}</div>
                         </div>
-                    `;
+                    `; 
                     reviewsContainer.innerHTML = reviewsHTML;
                 })
         });

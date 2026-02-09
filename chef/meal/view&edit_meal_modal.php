@@ -4,7 +4,7 @@
 
     <div class="meal-modal-main-container">
         <button class="meal-modal-main-container-close-btn" onclick="closeChefMealModal()">&times;</button>
-        <div class="meal-modal-box">
+        <div class="meal-modal-box"> 
             <div class="column">
                 <div class="meal-image-container">
                     <img  class="modal-meal-image" src="" alt="meal image">
@@ -17,14 +17,14 @@
                     <span class="title">Meal Name </span>
                     <div class="meal-name-box editable-field" data-field="name" data-type="text">
                         <span class="modal-meal-name text"></span>
-                        <img class="modal-edit-meal" src="/homeplate/assets/images/icons/edit_pencil.png">
+                        <img class="modal-edit-meal" src="/homeplate/assets/img/icons/edit_pencil.png">
                     </div>
                 </div>
                 <div class="meal-description-container">
                     <span class="title">Meal Description </span> 
                     <div class="meal-description-box editable-field" data-field="description" data-type="textarea">
                         <span class="modal-meal-description text">description</span>
-                        <img class="modal-edit-meal" src="/homeplate/assets/images/icons/edit_pencil.png">
+                        <img class="modal-edit-meal" src="/homeplate/assets/img/icons/edit_pencil.png">
 
                     </div>
                 </div>
@@ -33,7 +33,7 @@
                     <div class="meal-price-box editable-field" data-field="price" data-type="number">
                         <span class="price-currency">Rs</span>
                         <span class="modal-meal-price text">price</span>
-                        <img class="modal-edit-meal" src="/homeplate/assets/images/icons/edit_pencil.png">
+                        <img class="modal-edit-meal" src="/homeplate/assets/img/icons/edit_pencil.png">
                     </div>
                 </div>
             </div>
