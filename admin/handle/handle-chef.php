@@ -2,9 +2,9 @@
 session_start();
 header('Content-Type: application/json');
 
-require_once __DIR__ . '/../includes/Auth.php';
-require_once __DIR__ . '/../includes/Users/Chef.php';
-require_once __DIR__ . '/../includes/Users/User.php';
+require_once __DIR__ . '/../../includes/Auth.php';
+require_once __DIR__ . '/../../includes/Users/Chef.php';
+require_once __DIR__ . '/../../includes/Users/User.php';
 
 $auth = new Auth();
 if (!$auth->isLoggedIn('admin')) {

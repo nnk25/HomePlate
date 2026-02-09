@@ -147,7 +147,7 @@
       var formData = new FormData(form);
       formData.append('action', 'edit_customer');
 
-      fetch('handle-customer.php', {
+      fetch('handle/handle-customer.php', {
         method: 'POST',
         body: formData,
         credentials: 'same-origin'
@@ -200,7 +200,7 @@
     if (last_name !== '') form.append('last_name', last_name);
     if (email !== '') form.append('email', email);
     if (phone !== '') form.append('phone', phone);
-    return fetch('handle-customer.php', { method: 'POST', body: form, credentials: 'same-origin' })
+    return fetch('handle/handle-customer.php', { method: 'POST', body: form, credentials: 'same-origin' })
       .then(function (res) { return res.json().catch(function () { return { ok: false, errors: ['Invalid JSON'] }; }); })
       .then(function (data) {
         if (!data || data.ok !== true) {
@@ -216,7 +216,7 @@
     var form = new FormData();
     form.append('action', 'delete_customer');
     form.append('id', id);
-    return fetch('handle-customer.php', { method: 'POST', body: form, credentials: 'same-origin' })
+    return fetch('handle/handle-customer.php', { method: 'POST', body: form, credentials: 'same-origin' })
       .then(function (res) { return res.json().catch(function () { return { ok: false, errors: ['Invalid JSON'] }; }); })
       .then(function (data) {
         if (!data || data.ok !== true) {
@@ -234,7 +234,7 @@
     form.append('id', id);
     form.append('newpassword', newpassword);
     form.append('confirmpassword', confirmpassword);
-    return fetch('handle-customer.php', { method: 'POST', body: form, credentials: 'same-origin' })
+    return fetch('handle/handle-customer.php', { method: 'POST', body: form, credentials: 'same-origin' })
       .then(function (res) { return res.json().catch(function () { return { ok: false, errors: ['Invalid JSON'] }; }); })
       .then(function (data) {
         if (!data || data.ok !== true) {
@@ -251,7 +251,7 @@
     form.append('action', 'ban_customer');
     form.append('id', id);
     form.append('ban_status', banStatus ? '1' : '0');
-    return fetch('handle-customer.php', { method: 'POST', body: form, credentials: 'same-origin' })
+    return fetch('handle/handle-customer.php', { method: 'POST', body: form, credentials: 'same-origin' })
       .then(function (res) { return res.json().catch(function () { return { ok: false, errors: ['Invalid JSON'] }; }); })
       .then(function (data) {
         if (!data || data.ok !== true) {

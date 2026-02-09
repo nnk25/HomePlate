@@ -433,7 +433,7 @@
             const content = `
                 <form id="delivery-fee-form">
                     <div class="form-group">
-                        <label for="base-fee">Base Delivery Fee ($)</label>
+                        <label for="base-fee">Base Delivery Fee (Rs.)</label>
                         <input type="number" id="base-fee" name="base_fee" value="${currentFee}" min="0" step="0.01" required>
                         <small style="color: #666; display: block; margin-top: 5px;">This fee will be applied to all orders</small>
                     </div>
@@ -456,7 +456,7 @@
                     formData.append('action', 'update_delivery_fee');
                     formData.append('base_fee', baseFee);
                     
-                    fetch('handle-settings.php', {
+                    fetch('handle/handle-settings.php', {
                         method: 'POST',
                         body: formData
                     })

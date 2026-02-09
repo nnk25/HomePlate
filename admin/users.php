@@ -177,7 +177,7 @@
                                     
                                     $hygieneStatus = "<span class='status-badge $hClass' style='cursor:pointer;' onclick='openHygieneModal({$row['id']}, \"$hCert\", \"$hStatus\")'>$hDisplay</span>";
                                     $rating = '<span class="rating">★★★★☆ 4.2</span>';
-                                    $balance = '$0.00'; // You can calculate this from cook_earnings if needed
+                                    $balance = 'Rs. 0.00'; // You can calculate this from cook_earnings if needed
                                     
                                     $statusClass = 'status-active';
                                     $statusText = 'Active';
@@ -285,7 +285,7 @@
                                             <td>{$row['email']}</td>
                                             <td>{$row['phone']}</td>
                                             <td>{$row['total_deliveries']}</td>
-                                            <td>\${$row['account_balance']}</td>
+                                            <td>Rs. {$row['account_balance']}</td>
                                             <td><span class='rating'>{$row['rating_average']}</span></td>
                                             <td>{$row['vehicle_type']}</td>
                                             <td><span class='status-badge $statusClass'>$statusText</span></td>
@@ -460,10 +460,10 @@
             if (firstButton) showTab(firstButton.getAttribute('data-tab'), firstButton);
         };
 </script>
-<script src="../assets/js/admin-hanndle.js"></script>
-<script src="../assets/js/handle-customerTab.js"></script>
-<script src="../assets/js/handle-chefTab.js"></script>
-<script src="../assets/js/handle-deliveryTab.js"></script>
+<script src="../assets/js/admin/admin-hanndle.js"></script>
+<script src="../assets/js/admin/handle-customerTab.js"></script>
+<script src="../assets/js/admin/handle-chefTab.js"></script>
+<script src="../assets/js/admin/handle-deliveryTab.js"></script>
 <script src="../assets/js/customer-modal.js"></script>
 </body>
 

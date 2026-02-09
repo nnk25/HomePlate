@@ -2,8 +2,8 @@
 session_start();
 header('Content-Type: application/json');
 
-require_once __DIR__ . '/../includes/Auth.php';
-require_once __DIR__ . '/../includes/complaints.php';
+require_once __DIR__ . '/../../includes/Auth.php';
+require_once __DIR__ . '/../../includes/complaints.php';
 
 $auth = new Auth();
 if (!$auth->isLoggedIn('admin')) {

@@ -219,7 +219,7 @@
     <script>
         // Open View Modal
         function viewComplaint(id) {
-            fetch('handle-complaints.php?action=get&id=' + id)
+            fetch('handle/handle-complaints.php?action=get&id=' + id)
                 .then(res => res.json())
                 .then(data => {
                     if (data.ok) {
@@ -265,7 +265,7 @@
             fd.append('id', id);
             fd.append('notes', notes);
 
-            fetch('handle-complaints.php', {
+            fetch('handle/handle-complaints.php', {
                 method: 'POST',
                 body: fd
             })
@@ -291,7 +291,7 @@
                 fd.append('action', 'delete');
                 fd.append('id', id);
 
-                fetch('handle-complaints.php', {
+                fetch('handle/handle-complaints.php', {
                     method: 'POST',
                     body: fd
                 })

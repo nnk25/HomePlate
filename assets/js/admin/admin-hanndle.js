@@ -36,7 +36,7 @@ function createAdmin() {
   btn.disabled = true;
   btn.textContent = 'Adding...';
 
-  fetch('handle-admin.php', {
+  fetch('handle/handle-admin.php', {
     method: 'POST',
     body: formdata
   })
@@ -65,7 +65,7 @@ function deleteAdmin(id) {
     formdata.append('action', 'delete_admin');
     formdata.append('id', id);
 
-    fetch('handle-admin.php', {
+    fetch('handle/handle-admin.php', {
       method: 'POST',
       body: formdata
     })
@@ -141,7 +141,7 @@ window.updateAdmin = function () {
   fd.append('email', email);
   fd.append('phone', phone);
 
-  fetch('handle-admin.php', { method: 'POST', body: fd })
+  fetch('handle/handle-admin.php', { method: 'POST', body: fd })
     .then(r => r.json())
     .then(data => {
       if (data.ok) {
@@ -213,7 +213,7 @@ window.changeAdminPasswordAction = function () {
   fd.append('newpassword', newP);
   fd.append('confirmpassword', confP);
 
-  fetch('handle-admin.php', { method: 'POST', body: fd })
+  fetch('handle/handle-admin.php', { method: 'POST', body: fd })
     .then(r => r.json())
     .then(data => {
       if (data.ok) {

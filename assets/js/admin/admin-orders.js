@@ -10,7 +10,7 @@ function viewOrderDetails(orderId) {
     formdata.append('action', 'get_details');
     formdata.append('order_id', orderId);
 
-    fetch('handle-order.php', {
+    fetch('handle/handle-order.php', {
         method: 'POST',
         body: formdata
     })
@@ -50,8 +50,8 @@ function populateOrderModal(order) {
                 <tr>
                     <td>${item.meal_name || 'N/A'}</td>
                     <td>${item.quantity}</td>
-                    <td>$${parseFloat(item.unit_price).toFixed(2)}</td>
-                    <td>$${parseFloat(item.subtotal).toFixed(2)}</td>
+                    <td>Rs. ${parseFloat(item.unit_price).toFixed(2)}</td>
+                    <td>Rs. ${parseFloat(item.subtotal).toFixed(2)}</td>
                 </tr>
             `;
         });
@@ -155,15 +155,15 @@ function populateOrderModal(order) {
                 </div>
                 <div class="detail-item">
                     <span class="detail-label">Subtotal:</span>
-                    <span class="detail-value">$${parseFloat(order.subtotal).toFixed(2)}</span>
+                    <span class="detail-value">Rs. ${parseFloat(order.subtotal).toFixed(2)}</span>
                 </div>
                 <div class="detail-item">
                     <span class="detail-label">Delivery Fee:</span>
-                    <span class="detail-value">$${parseFloat(order.delivery_fee).toFixed(2)}</span>
+                    <span class="detail-value">Rs. ${parseFloat(order.delivery_fee).toFixed(2)}</span>
                 </div>
                 <div class="detail-item">
                     <span class="detail-label"><strong>Total:</strong></span>
-                    <span class="detail-value"><strong>$${parseFloat(order.total_amount).toFixed(2)}</strong></span>
+                    <span class="detail-value"><strong>Rs. ${parseFloat(order.total_amount).toFixed(2)}</strong></span>
                 </div>
             </div>
 
@@ -219,7 +219,7 @@ function cancelOrder(orderId) {
         const formdata = new FormData();
         formdata.append('action', 'cancel');
         formdata.append('order_id', orderId);
-        fetch('handle-order.php', {
+        fetch('handle/handle-order.php', {
             method: 'POST',
             body: formdata
         })

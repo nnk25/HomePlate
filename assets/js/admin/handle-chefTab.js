@@ -161,7 +161,7 @@
       var formData = new FormData(form);
       formData.append('action', 'create_chef');
 
-      fetch('handle-chef.php', {
+      fetch('handle/handle-chef.php', {
         method: 'POST',
         body: formData,
         credentials: 'same-origin'
@@ -256,7 +256,7 @@
       var formData = new FormData(form);
       formData.append('action', 'edit_chef');
 
-      fetch('handle-chef.php', {
+      fetch('handle/handle-chef.php', {
         method: 'POST',
         body: formData,
         credentials: 'same-origin'
@@ -286,7 +286,7 @@
     var form = new FormData();
     form.append('action', 'delete_chef');
     form.append('id', id);
-    return fetch('handle-chef.php', { method: 'POST', body: form, credentials: 'same-origin' })
+    return fetch('handle/handle-chef.php', { method: 'POST', body: form, credentials: 'same-origin' })
       .then(function (res) { return res.json().catch(function () { return { ok: false, errors: ['Invalid JSON'] }; }); })
       .then(function (data) {
         if (!data || data.ok !== true) {
@@ -304,7 +304,7 @@
     form.append('action', 'ban_chef');
     form.append('id', id);
     form.append('ban_status', banStatus ? '1' : '0');
-    return fetch('handle-chef.php', { method: 'POST', body: form, credentials: 'same-origin' })
+    return fetch('handle/handle-chef.php', { method: 'POST', body: form, credentials: 'same-origin' })
       .then(function (res) { return res.json().catch(function () { return { ok: false, errors: ['Invalid JSON'] }; }); })
       .then(function (data) {
         if (!data || data.ok !== true) {
@@ -323,7 +323,7 @@
     form.append('id', id);
     form.append('newpassword', newpassword);
     form.append('confirmpassword', confirmpassword);
-    return fetch('handle-chef.php', { method: 'POST', body: form, credentials: 'same-origin' })
+    return fetch('handle/handle-chef.php', { method: 'POST', body: form, credentials: 'same-origin' })
       .then(function (res) { return res.json().catch(function () { return { ok: false, errors: ['Invalid JSON'] }; }); })
       .then(function (data) {
         if (!data || data.ok !== true) {
@@ -398,7 +398,7 @@
         approveBtn.disabled = true;
         approveBtn.textContent = 'Approving...';
 
-        fetch('handle-chef.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+        fetch('handle/handle-chef.php', { method: 'POST', body: fd, credentials: 'same-origin' })
           .then(function (res) { return res.json(); })
           .then(function (data) {
             if (data.ok) {

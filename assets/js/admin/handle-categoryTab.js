@@ -81,7 +81,7 @@
       fd.append('id', id);
       fd.append('is_active', newStatus);
 
-      fetch('handle-categoryTab.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+      fetch('handle/handle-categoryTab.php', { method: 'POST', body: fd, credentials: 'same-origin' })
         .then(function (res) { return res.json().catch(function () { return { ok: false, errors: ['Invalid JSON'] }; }); })
         .then(function (data) {
           if (data.ok) {
@@ -104,7 +104,7 @@
     e.preventDefault();
     var fd = new FormData(form);
     fd.append('action', 'create_category');
-    fetch('handle-categoryTab.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+    fetch('handle/handle-categoryTab.php', { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (res) { return res.json().catch(function () { return { ok: false, errors: ['Invalid JSON'] }; }); })
       .then(function (data) {
         if (!data || data.ok !== true) {
@@ -155,7 +155,7 @@
     }
 
     // Submit
-    fetch('handle-categoryTab.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+    fetch('handle/handle-categoryTab.php', { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (res) {
         console.log('Response status:', res.status);
         return res.json().catch(function () { return { ok: false, errors: ['Invalid JSON response'] }; });
@@ -180,7 +180,7 @@
     var fd = new FormData();
     fd.append('action', 'delete_category');
     fd.append('id', id);
-    return fetch('handle-categoryTab.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+    return fetch('handle/handle-categoryTab.php', { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (res) { return res.json().catch(function () { return { ok: false, errors: ['Invalid JSON'] }; }); })
       .then(function (data) {
         if (!data || data.ok !== true) {
@@ -196,7 +196,7 @@
     var fd = new FormData();
     fd.append('action', 'ban_category');
     fd.append('id', id);
-    return fetch('handle-categoryTab.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+    return fetch('handle/handle-categoryTab.php', { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (res) { return res.json().catch(function () { return { ok: false, errors: ['Invalid JSON'] }; }); })
       .then(function (data) {
         if (!data || data.ok !== true) {
