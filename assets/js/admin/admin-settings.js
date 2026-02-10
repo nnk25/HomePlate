@@ -36,7 +36,7 @@ function saveSetting(event) {
     formdata.append('setting_key', form.querySelector('input[name="setting_key"]').value);
     formdata.append('setting_value', form.querySelector('input[name="setting_value"]').value);
 
-    fetch('handle-settings.php', {
+    fetch('handle/handle-settings.php', {
         method: 'POST',
         body: formdata
     })

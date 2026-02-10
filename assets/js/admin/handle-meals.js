@@ -56,7 +56,7 @@
                             </select>
                         </div>
                         <div class="form-group" style="margin-bottom: 16px;">
-                            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Price ($) *</label>
+                            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Price (Rs.) *</label>
                             <input type="number" name="price" step="0.01" min="0.01" required style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
                         </div>
                     </div>
@@ -104,7 +104,7 @@
                             <input type="text" name="name" id="edit-meal-name" required style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
                         </div>
                         <div class="form-group" style="margin-bottom: 16px;">
-                            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Price ($) *</label>
+                            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Price (Rs.) *</label>
                             <input type="number" name="price" id="edit-meal-price" step="0.01" min="0.01" required style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
                         </div>
                     </div>
@@ -202,7 +202,7 @@
             var formData = new FormData(form);
             formData.append('action', 'create');
 
-            fetch('handle-meals.php', {
+            fetch('handle/handle-meals.php', {
                 method: 'POST',
                 body: formData,
                 credentials: 'same-origin'
@@ -248,7 +248,7 @@
             var formData = new FormData(form);
             formData.append('action', 'edit');
 
-            fetch('handle-meals.php', {
+            fetch('handle/handle-meals.php', {
                 method: 'POST',
                 body: formData,
                 credentials: 'same-origin'
@@ -293,7 +293,7 @@
                 fd.append('featured_until', featuredUntil);
             }
 
-            fetch('handle-meals.php', {
+            fetch('handle/handle-meals.php', {
                 method: 'POST',
                 body: fd,
                 credentials: 'same-origin'
@@ -351,7 +351,7 @@
                     fd.append('id', mealId);
                     fd.append('is_active', newStatus);
 
-                    fetch('handle-meals.php', {
+                    fetch('handle/handle-meals.php', {
                         method: 'POST',
                         body: fd,
                         credentials: 'same-origin'
@@ -388,7 +388,7 @@
                         fd.append('id', mealId);
                         fd.append('is_featured', '0');
 
-                        fetch('handle-meals.php', {
+                        fetch('handle/handle-meals.php', {
                             method: 'POST',
                             body: fd,
                             credentials: 'same-origin'
@@ -425,7 +425,7 @@
             // Edit button
             if (t.classList.contains('btn-edit')) {
                 // Fetch meal data
-                fetch(`handle-meals.php?action=get&id=${mealId}`)
+                fetch(`handle/handle-meals.php?action=get&id=${mealId}`)
                     .then(res => res.json())
                     .then(data => {
                         if (data.ok && data.data) {
@@ -446,7 +446,7 @@
                 fd.append('action', 'delete');
                 fd.append('id', mealId);
 
-                fetch('handle-meals.php', {
+                fetch('handle/handle-meals.php', {
                     method: 'POST',
                     body: fd,
                     credentials: 'same-origin'

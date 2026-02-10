@@ -154,7 +154,7 @@
                                             <td>{$row['name']}</td>
                                             <td>{$cookName}</td>
                                             <td>{$categoryName}</td>
-                                            <td>\${$row['price']}</td>
+                                            <td>Rs. {$row['price']}</td>
                                             <td>{$row['prep_time']} min</td>
                                             <td><span class='rating'>{$row['rating_average']}</span></td>
                                             <td>{$row['total_orders']}</td>
@@ -180,6 +180,6 @@
         </main>
     </div>
 
-    <script src="../assets/js/handle-meals.js"></script>
+    <script src="../assets/js/admin/handle-meals.js"></script>
 </body>
 </html>

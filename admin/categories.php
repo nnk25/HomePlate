@@ -178,6 +178,6 @@
             </form>
         </div>
     </div>
-    <script src="../assets/js/handle-categoryTab.js"></script>
+    <script src="../assets/js/admin/handle-categoryTab.js"></script>
 </body>
 </html>

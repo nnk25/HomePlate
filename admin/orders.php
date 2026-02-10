@@ -114,7 +114,7 @@
                                                         <td>{$row['order_type']}</td>
                                                         <td>{$row['payment_method']}</td>
                                                         <td><span class='$statusBadge'>$statusText</span></td>
-                                                        <td>{$row['total_amount']}</td>
+                                                        <td>Rs. {$row['total_amount']}</td>
                                                         <td>{$row['created_at']}</td>
                                                         <td>
                                                             <div class='action-buttons'>
@@ -160,7 +160,7 @@
     </div>
 
 
-<script src="../assets/js/admin-orders.js"></script>
+<script src="../assets/js/admin/admin-orders.js"></script>
 
 </body>
 </html>

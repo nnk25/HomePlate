@@ -1,9 +1,9 @@
 
 <?php
 session_start();
-require_once __DIR__ . '/../includes/Auth.php';
-require_once __DIR__ . '/../config.php';
-require_once __DIR__ . '/../includes/Users/Admin.php';
+require_once __DIR__ . '/../../includes/Auth.php';
+require_once __DIR__ . ' /../../config.php';
+require_once __DIR__ . '/../../includes/Users/Admin.php';
 
 header('Content-Type: application/json');
 

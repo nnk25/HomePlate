@@ -79,7 +79,7 @@
                                         if (strpos($setting['setting_key'], 'commission_rate') !== false) {
                                             $displayValue = (floatval($setting['setting_value']) * 100) . '%';
                                         } elseif (strpos($setting['setting_key'], 'fee') !== false || strpos($setting['setting_key'], 'threshold') !== false) {
-                                            $displayValue = '$' . number_format(floatval($setting['setting_value']), 2);
+                                            $displayValue = 'Rs. ' . number_format(floatval($setting['setting_value']), 2);
                                         } elseif (strpos($setting['setting_key'], 'distance') !== false) {
                                             $displayValue = $setting['setting_value'] . ' km';
                                         }
@@ -145,6 +145,6 @@
     </div>
 
 
-<script src="../assets/js/admin-settings.js"></script>
+<script src="../assets/js/admin/admin-settings.js"></script>
 </body>
 </html>
