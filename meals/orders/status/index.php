@@ -103,7 +103,7 @@
                         <div class="driver-avatar">
                             <?php
                                 $deliveryAgentId = $orderDetails["delivery_agent_id"] ?? null;
-                                require_once '../../../includes/Users/driver.php';
+                                require_once '../../../includes/Users/Driver.php';
                                 $deliveryAgentObj = new Driver();
                                 $agentInfo = $deliveryAgentObj->getDriverById($deliveryAgentId);
                                 if($deliveryAgentId) {
@@ -206,7 +206,6 @@
         </div>
     </div>
 
-    <!-- Mobile Sticky Bottom -->
     <div class="mobile-sticky">
         <div class="mobile-actions">
             <button class="btn btn-primary">Contact Driver</button>

@@ -2,6 +2,7 @@
 <link rel="stylesheet" href="/homeplate/assets/css/nav.css" />
 
 <script src="/homeplate/assets/js/utils.js"></script>
+<script src="/homeplate/assets/js/nav.js"></script>
 <style>
 .active {
     display: flex;
@@ -14,16 +15,19 @@
     <div class="navbar-logo-section"><a href="/homeplate/"><img class="navbar-logo" src="/homeplate/assets/img/logo.png"
                 alt="logo"></a></div>
     <div class="nav-search">
-        <select name="" id="" class="nav-select">
-            <option value="">Deliver now</option>
-            <option value="">Schedule later</option>
-        </select>
         <form action="/homeplate/meals/explore/index.php">
-            <input type="text" class="search-input" placeholder="Search by meal, chef or location" name="search" value="<?php 
-                    if(isset($_GET["search"])) {
-                        echo $_GET["search"];
-                    }
-                ?>">
+        <select onchange="handleDeliveryOptionChange()" name="" id="deliverTime" class="nav-select">
+            <option value="deliverNow">Deliver now</option>
+            <option value="scheduleLater">Schedule later</option>
+        </select>
+        <input type="date" name="deliverDate" id="navDate" min=<?= date('Y-m-d') ?>
+            max=<?= date('Y-m-d', strtotime("+1 month"))?> value=<?= ($_GET['deliverDate'] ?? date('Y-m-d')) ?>>
+        <input type="text" class="search-input" placeholder="Search by meal, chef or location" name="search" value="<?php 
+                if(isset($_GET["search"])) {
+                    echo $_GET["search"];
+                }
+            ?>">
+        <button><img src="/homeplate/assets/img/icons/search.svg"></button>
         </form>
 
     </div>
@@ -53,21 +57,3 @@
         ?>
     </div>
 </div>
-<script>
-function toggleCartPopup() {
-
-    const popup = document.querySelector('.cart-popup');
-    console.log("searechnav")
-    const overlay = document.querySelector('.cart-overlay');
-    popup.classList.toggle('active');
-    overlay.classList.toggle('active');
-}
-
-
-document.querySelector(".cart-overlay").addEventListener('click', (e) => {
-    const popup = document.querySelector('.cart-popup');
-    if (popup.classList.contains('active')) {
-        popup.classList.remove('active');
-    }
-})
-</script>

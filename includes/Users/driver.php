@@ -30,4 +30,9 @@ class Driver {
         $result = $this->conn->runQuery( "SELECT * FROM delivery_profiles INNER JOIN users ON delivery_profiles.user_id = users.id", []);
         return $result;
     }
+
+    public function getDriverById($driverId) {
+        $sql = "SELECT * FROM delivery_profiles INNER JOIN users ON delivery_profiles.user_id = users.id WHERE delivery_profiles.user_id = :driver_id";
+        return $this->conn->runQuery($sql, ['driver_id' => $driverId]);
+    }
 }
