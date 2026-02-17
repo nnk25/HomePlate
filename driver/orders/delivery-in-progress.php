@@ -5,11 +5,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Delivery in Progress - HomeMade Delivery</title>
-    <link rel="stylesheet" href="delivery-in-progress.css" />
+    <link rel="stylesheet" href="../../assets/css/driver/delivery-in-progress.css" />
+    <link rel="stylesheet" href="../../assets/css/driver/driver_sidebar.css" />
 </head>
 
 <body>
     <?php 
+    session_start();
+    require_once '../../includes/Auth.php';
+    
+    // Check authentication
+    $session = Auth::isLoggedIn('delivery_agent');
+    if (!$session) {
+        header('Location: ../../login.php');
+        exit;
+    }
+    
+    $logged_in_user_id = $session['user_id'];
+    
     require_once("../../includes/Database.php");
     
     // Get order_id from URL
@@ -40,7 +53,7 @@
         customer_addresses.state,
         customer_addresses.postal_code
     FROM orders 
-    LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.id
+    LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id
     LEFT JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id
     LEFT JOIN users ON customer_profiles.user_id = users.id
     LEFT JOIN customer_addresses ON orders.delivery_address_id = customer_addresses.id

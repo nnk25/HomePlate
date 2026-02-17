@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../includes/Users/vehicle.php';
+require_once __DIR__ . '/../../includes/Users/Vehicle.php';
 require_once __DIR__ . '/../../includes/Auth.php';
 
 // Basic JSON response helper

@@ -1,4 +1,25 @@
 <?php
+session_start();
+require_once("../../includes/Auth.php");
+
+// Check authentication
+$session = Auth::isLoggedIn('delivery_agent');
+if (!$session) {
+    header('Location: ../../login.php');
+    exit;
+}
+
+$logged_in_user_id = $session['user_id'];
+
+// Note: delivery_agent_id in orders table references delivery_profiles.user_id (not id)
+// So we use the user_id directly for filtering
+$delivery_agent_id = $logged_in_user_id;
+
+// Get delivery profile ID for logged-in driver
+require_once("../../includes/Database.php");
+$db = new Database();
+$conn = $db->getConnection();
+
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 ?>
@@ -10,7 +31,8 @@ ini_set('display_errors', 1);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Orders - HomeMade Delivery</title>
-    <link rel="stylesheet" href="driver-orders.css" />
+    <link rel="stylesheet" href="../../assets/css/driver/driver-orders.css" />
+    <link rel="stylesheet" href="../../assets/css/driver/driver_sidebar.css" />
 
 
 </head>
@@ -19,12 +41,11 @@ ini_set('display_errors', 1);
     <?php
                 include "../../includes/components/navbar.php";
                 ?>
+    <?php include '../../includes/components/driver_sidebar.php'; ?>
+    <div style="display: flex; width: 100%;">
+        
 
-    <div style="display: flex;">
-        <?php include '../../includes/components/driver_sidebar.php'; ?>
-
-        <div style="flex-grow:1;">
-            <div class="main-container" style="display: flex;width:100%;">
+        <div style="width: calc(100% - 220px); margin-left: 220px; padding: 0;">
                 <div style="width:100%">
                     <header class="header">
                         <div class="container">
@@ -61,10 +82,7 @@ ini_set('display_errors', 1);
                         <div class="container">
                             <!-- Active Orders -->
                             <?php
-                            require_once("../../includes/Database.php");
-                            $db = new Database();
-                            
-                            // Query for active orders
+                            // Query for active orders - show unassigned orders OR orders assigned to this driver
                             $activeSql = "SELECT 
                                 orders.id,
                                 orders.order_number,
@@ -74,6 +92,7 @@ ini_set('display_errors', 1);
                                 orders.total_amount,
                                 orders.special_instructions,
                                 orders.created_at,
+                                orders.delivery_agent_id,
                                 cook_profiles.business_name,
                                 customer_profiles.first_name as customer_first_name,
                                 customer_profiles.last_name as customer_last_name,
@@ -84,18 +103,19 @@ ini_set('display_errors', 1);
                                 customer_addresses.state,
                                 GROUP_CONCAT(CONCAT(order_items.quantity, 'x ', meals.name) SEPARATOR '<br>') as items
                             FROM orders 
-                            LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.id
+                            LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id
                             LEFT JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id
                             LEFT JOIN users ON customer_profiles.user_id = users.id
                             LEFT JOIN customer_addresses ON orders.delivery_address_id = customer_addresses.id
                             LEFT JOIN order_items ON orders.id = order_items.order_id
                             LEFT JOIN meals ON order_items.meal_id = meals.id
                             WHERE orders.order_status IN ('pending', 'confirmed', 'preparing', 'ready', 'picked_up')
+                                AND (orders.delivery_agent_id IS NULL OR orders.delivery_agent_id = ?)
                             GROUP BY orders.id
                             ORDER BY orders.created_at DESC";
                             
                             try {
-                                $activeResult = $db->runQuery($activeSql, []);
+                                $activeResult = $db->runQuery($activeSql, [$delivery_agent_id]);
                                 $activeOrders = [];
                                 if ($activeResult['success'] && isset($activeResult['data'])) {
                                     $activeOrders = $activeResult['data'];
@@ -111,7 +131,7 @@ ini_set('display_errors', 1);
                                 echo "<!-- Error fetching active orders: " . htmlspecialchars($e->getMessage()) . " -->";
                             }
                             
-                            // Query for completed orders
+                            // Query for completed orders - show only this driver's completed deliveries
                             $completedSql = "SELECT 
                                 orders.id,
                                 orders.order_number,
@@ -126,16 +146,17 @@ ini_set('display_errors', 1);
                                 customer_profiles.last_name as customer_last_name,
                                 GROUP_CONCAT(CONCAT(order_items.quantity, 'x ', meals.name) SEPARATOR '<br>') as items
                             FROM orders 
-                            LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.id
+                            LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id
                             LEFT JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id
                             LEFT JOIN order_items ON orders.id = order_items.order_id
                             LEFT JOIN meals ON order_items.meal_id = meals.id
                             WHERE orders.order_status IN ('delivered', 'cancelled')
+                                AND orders.delivery_agent_id = ?
                             GROUP BY orders.id
                             ORDER BY orders.created_at DESC";
                             
                             try {
-                                $completedResult = $db->runQuery($completedSql, []);
+                                $completedResult = $db->runQuery($completedSql, [$delivery_agent_id]);
                                 $completedOrders = [];
                                 if ($completedResult['success'] && isset($completedResult['data'])) {
                                     $completedOrders = $completedResult['data'];
@@ -308,7 +329,6 @@ ini_set('display_errors', 1);
 
 
             </div>
-        </div>
     </div>
 
     <!-- Header -->

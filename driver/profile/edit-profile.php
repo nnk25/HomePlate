@@ -1,8 +1,20 @@
 <?php ob_start(); ?>
 <?php
+session_start();
+require_once '../../includes/Auth.php';
+
+// Check authentication
+$session = Auth::isLoggedIn('delivery_agent');
+if (!$session) {
+    header('Location: ../../login.php');
+    exit;
+}
+
+$logged_in_user_id = $session['user_id'];
+
 require_once '../../includes/Database.php';
 
-// Get driver profile data
+// Get logged-in driver profile data
 $database = new Database();
 $conn = $database->getConnection();
 
@@ -15,10 +27,11 @@ $sql = "SELECT
     u.email
 FROM delivery_profiles dp
 INNER JOIN users u ON dp.user_id = u.id
+WHERE dp.user_id = ?
 LIMIT 1";
 
 $stmt = $conn->prepare($sql);
-$stmt->execute();
+$stmt->execute([$logged_in_user_id]);
 $profile = $stmt->fetch();
 
 if (!$profile) {
@@ -47,7 +60,8 @@ $full_name = trim($first_name . ' ' . $last_name);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Profile - HomePlate</title>
-    <link rel="stylesheet" href="edit-profile.css">
+    <link rel="stylesheet" href="../../assets/css/driver/edit-profile.css">
+    <link rel="stylesheet" href="../../assets/css/driver/driver_sidebar.css">
 </head>
 <body>
     <div class="container">

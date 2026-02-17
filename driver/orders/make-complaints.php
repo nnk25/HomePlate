@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Make Complaint - HomeMade Delivery</title>
-    <link rel="stylesheet" href="make-complaints.css" />
+    <link rel="stylesheet" href="../../assets/css/driver/make-complaints.css" />
+    <link rel="stylesheet" href="../../assets/css/driver/driver_sidebar.css" />
 </head>
 
 <body>

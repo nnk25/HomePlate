@@ -5,11 +5,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order Details - HomeMade Delivery</title>
-    <link rel="stylesheet" href="view-details.css" />
+    <link rel="stylesheet" href="../../assets/css/driver/view-details.css" />
+    <link rel="stylesheet" href="../../assets/css/driver/driver_sidebar.css" />
 </head>
 
 <body>
     <?php 
+    session_start();
+    require_once '../../includes/Auth.php';
+    
+    // Check authentication
+    $session = Auth::isLoggedIn('delivery_agent');
+    if (!$session) {
+        header('Location: ../../login.php');
+        exit;
+    }
+    
+    $logged_in_user_id = $session['user_id'];
+    
     require_once("../../includes/Database.php");
     
     // Get order_id from URL
@@ -28,6 +41,7 @@
         orders.order_number,
         orders.order_status,
         orders.delivery_fee,
+        orders.total_amount,
         orders.special_instructions,
         orders.created_at,
         orders.actual_delivery_time,
@@ -41,7 +55,7 @@
         customer_addresses.state,
         customer_addresses.postal_code
     FROM orders 
-    LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.id
+    LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id
     LEFT JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id
     LEFT JOIN users ON customer_profiles.user_id = users.id
     LEFT JOIN customer_addresses ON orders.delivery_address_id = customer_addresses.id
@@ -200,11 +214,11 @@
                                     <div class="earnings-details">
                                         <div class="earnings-row">
                                             <span class="earnings-label">Delivery Fee</span>
-                                            <span class="earnings-value">Rs <?php echo number_format($order['delivery_fee'], 2); ?></span>
+                                            <span class="earnings-value">Rs <?php echo number_format($order['delivery_fee'] ?? 0, 2); ?></span>
                                         </div>
                                         <div class="earnings-row total">
                                             <span class="earnings-label">Total Earnings</span>
-                                            <span class="earnings-value">Rs <?php echo number_format($order['delivery_fee'], 2); ?></span>
+                                            <span class="earnings-value">Rs <?php echo number_format($order['total_amount'] ?? 0, 2); ?></span>
                                         </div>
                                     </div>
                                 </div>

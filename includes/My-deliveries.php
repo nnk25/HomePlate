@@ -1,19 +1,24 @@
 <?php
+session_start();
+require_once __DIR__ . '/Auth.php';
+
+// Check authentication
+$session = Auth::isLoggedIn('delivery_agent');
+if (!$session) {
+    header('Location: ../login.php');
+    exit;
+}
+
+$logged_in_user_id = $session['user_id'];
+
+// Note: delivery_agent_id in orders table references delivery_profiles.user_id (not id)
+// So we use the user_id directly for filtering
+$delivery_agent_id = $logged_in_user_id;
+
 // Step 1: Connect to database
 require_once __DIR__ . '/Database.php';
 $database = new Database();
 $conn = $database->getConnection();
-
-// Step 2: Get the first delivery driver's ID
-$stmt = $conn->prepare("SELECT id FROM delivery_profiles LIMIT 1");
-$stmt->execute();
-$delivery_profile = $stmt->fetch();
-
-if (!$delivery_profile) {
-    die("Delivery profile not found. Please complete your profile setup.");
-}
-
-$delivery_agent_id = $delivery_profile['id'];
 
 // Step 3: Get all orders for this driver with customer info
 $sql = "SELECT 
@@ -35,7 +40,7 @@ $sql = "SELECT
 FROM orders o
 INNER JOIN customer_profiles cp ON o.customer_id = cp.user_id
 LEFT JOIN customer_addresses ca ON o.delivery_address_id = ca.id
-LEFT JOIN cook_profiles cook ON o.cook_id = cook.id
+LEFT JOIN cook_profiles cook ON o.cook_id = cook.user_id
 WHERE o.delivery_agent_id = ?
 ORDER BY o.created_at DESC";
 
