@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>View Deliveries - HomePlate</title>
-    <link rel="stylesheet" href="view-deliveries.css">
+    <link rel="stylesheet" href="../../assets/css/driver/view-deliveries.css">
+    <link rel="stylesheet" href="../../assets/css/driver/driver_sidebar.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
   
@@ -32,7 +33,7 @@
                 </div>
                 <div class="header-stat">
                     <span class="stat-label">Earnings Today</span>
-                    <span class="stat-value">$<?php echo number_format($earnings_today, 2); ?></span>
+                    <span class="stat-value">Rs. <?php echo number_format($earnings_today, 2); ?></span>
                 </div>
             </div>
         </div>
@@ -105,7 +106,7 @@
 
                     <div class="delivery-amount">
                         <span class="amount-label">Earning</span>
-                        <span class="amount-value">$<?php echo number_format($delivery['delivery_fee'], 2); ?></span>
+                        <span class="amount-value">Rs. <?php echo number_format($delivery['delivery_fee'], 2); ?></span>
                     </div>
                 </div>
 

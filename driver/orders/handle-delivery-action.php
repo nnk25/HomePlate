@@ -1,9 +1,15 @@
 <?php
-// ===================================
-// What does this file do?
-// When driver clicks "Accept" or "Complete" button,
-// this file updates the order status in database
-// ===================================
+session_start();
+require_once '../../includes/Auth.php';
+
+// Check if user is logged in as delivery agent
+$session = Auth::isLoggedIn('delivery_agent');
+if (!$session) {
+    echo json_encode(['success' => false, 'message' => 'Not authenticated']);
+    exit;
+}
+
+$logged_in_user_id = $session['user_id'];
 
 // ===================================
 // STEP 1: Include database connection file
@@ -94,33 +100,50 @@ else {
 $db = new Database();
 $conn = $db->getConnection();
 
+// Note: delivery_agent_id in orders table references delivery_profiles.user_id (not id)
+// So we use the logged_in_user_id directly
+$delivery_agent_id = $logged_in_user_id;
+
 // ===================================
 // STEP 7: Update order status in database
 // ===================================
 try {
     // Prepare SQL query to update order
     // Note: order_id parameter contains order_number (like 'ORD001'), not the numeric id
-    if ($action == 'complete') {
+    if ($action == 'accept') {
+        // When accepting order, set delivery_agent_id AND update status
+        $sql = "UPDATE orders 
+                SET order_status = :status, 
+                    delivery_agent_id = :delivery_agent_id,
+                    updated_at = NOW() 
+                WHERE order_number = :order_id";
+        
+        $stmt = $conn->prepare($sql);
+        $stmt->bindParam(':status', $new_status);
+        $stmt->bindParam(':delivery_agent_id', $delivery_agent_id);
+        $stmt->bindParam(':order_id', $order_id);
+    } elseif ($action == 'complete') {
         // When completing delivery, also set actual_delivery_time
         $sql = "UPDATE orders 
                 SET order_status = :status, 
                     actual_delivery_time = NOW(), 
                     updated_at = NOW() 
                 WHERE order_number = :order_id";
+        
+        $stmt = $conn->prepare($sql);
+        $stmt->bindParam(':status', $new_status);
+        $stmt->bindParam(':order_id', $order_id);
     } else {
-        // For accept, pickup, cancel actions, just update status
+        // For pickup, cancel actions, just update status
         $sql = "UPDATE orders 
                 SET order_status = :status, 
                     updated_at = NOW() 
                 WHERE order_number = :order_id";
+        
+        $stmt = $conn->prepare($sql);
+        $stmt->bindParam(':status', $new_status);
+        $stmt->bindParam(':order_id', $order_id);
     }
-    
-    // Prepare the statement
-    $stmt = $conn->prepare($sql);
-    
-    // Bind the values to placeholders
-    $stmt->bindParam(':status', $new_status);
-    $stmt->bindParam(':order_id', $order_id);
     
     // Execute the query
     $stmt->execute();
@@ -147,9 +170,33 @@ try {
     if ($order_row) {
         $numeric_order_id = $order_row['id'];
         
+        // If delivery was completed successfully, update driver's profile
+        if ($action == 'complete') {
+            // Get the delivery fee for this order
+            $fee_sql = "SELECT delivery_fee FROM orders WHERE order_number = ?";
+            $fee_stmt = $conn->prepare($fee_sql);
+            $fee_stmt->execute([$order_id]);
+            $order_data = $fee_stmt->fetch(PDO::FETCH_ASSOC);
+            
+            if ($order_data) {
+                $delivery_fee = $order_data['delivery_fee'] ?? 0;
+                
+                // Update delivery_profiles: increment total_deliveries and add to account_balance
+                $profile_update_sql = "UPDATE delivery_profiles 
+                                      SET total_deliveries = total_deliveries + 1,
+                                          account_balance = account_balance + :delivery_fee
+                                      WHERE user_id = :user_id";
+                
+                $profile_stmt = $conn->prepare($profile_update_sql);
+                $profile_stmt->bindParam(':delivery_fee', $delivery_fee);
+                $profile_stmt->bindParam(':user_id', $logged_in_user_id);
+                $profile_stmt->execute();
+            }
+        }
+        
         // Prepare SQL to insert into history
-        $history_sql = "INSERT INTO order_status_history (order_id, status, notes, updated_by_type, created_at) 
-                        VALUES (:order_id, :status, :notes, 'delivery_agent', NOW())";
+        $history_sql = "INSERT INTO order_status_history (order_id, status, notes, created_at) 
+                        VALUES (:order_id, :status, :notes, NOW())";
         
         // Prepare the statement
         $history_stmt = $conn->prepare($history_sql);

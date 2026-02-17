@@ -1,4 +1,16 @@
 <?php
+session_start();
+require_once '../../includes/Auth.php';
+
+// Check authentication
+$session = Auth::isLoggedIn('delivery_agent');
+if (!$session) {
+    header('Location: ../../login.php');
+    exit;
+}
+
+$logged_in_user_id = $session['user_id'];
+
 // Show all errors for debugging
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
@@ -8,18 +20,19 @@ require_once '../../includes/Database.php';
 $database = new Database();
 $conn = $database->getConnection();
 
-// Step 2: Get the driver's profile ID and account balance
-$sql = "SELECT id, account_balance FROM delivery_profiles LIMIT 1";
+// Step 2: Get the logged-in driver's profile and account balance
+// Note: delivery_agent_id references delivery_profiles.user_id, so we use user_id as driver_id
+$driver_id = $logged_in_user_id;
+
+$sql = "SELECT account_balance FROM delivery_profiles WHERE user_id = ? LIMIT 1";
 $stmt = $conn->prepare($sql);
-$stmt->execute();
+$stmt->execute([$driver_id]);
 $driver_profile = $stmt->fetch();
 
 // Check if driver profile exists
 if (!$driver_profile) {
     die("Delivery profile not found. Please complete your profile setup.");
 }
-
-$driver_id = $driver_profile['id'];
 
 // Get account balance from delivery_profiles table
 $account_balance = $driver_profile['account_balance'];
@@ -41,7 +54,7 @@ $sql = "SELECT
     ckp.business_name as restaurant_name
 FROM orders o
 LEFT JOIN customer_profiles cp ON o.customer_id = cp.user_id
-LEFT JOIN cook_profiles ckp ON o.cook_id = ckp.id
+LEFT JOIN cook_profiles ckp ON o.cook_id = ckp.user_id
 WHERE o.delivery_agent_id = ?
 AND o.order_status = 'delivered'
 ORDER BY o.actual_delivery_time DESC
@@ -193,7 +206,8 @@ for ($i = 11; $i >= 0; $i--) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Earnings Dashboard - HomePlate</title>
-    <link rel="stylesheet" href="driver-earnings.css">
+    <link rel="stylesheet" href="../../assets/css/driver/driver-earnings.css">
+    <link rel="stylesheet" href="../../assets/css/driver/driver_sidebar.css">
 </head>
 <body>
     <!-- Sidebar Navigation
@@ -225,10 +239,10 @@ for ($i = 11; $i >= 0; $i--) {
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div> -->
 
     <?php include '../../includes/components/navbar.php'; ?>
-    <div style="display: flex; ">
+    <div style="display: flex; width: 100%;">
         <?php include '../../includes/components/driver_sidebar.php'; ?>
 
-        <div class="main-container">
+        <div class="main-container" style="width: calc(100% - 220px); margin-left: 220px;">
             <!-- Page Title -->
             <h1 class="page-title">Earnings Dashboard</h1>
     
@@ -237,7 +251,7 @@ for ($i = 11; $i >= 0; $i--) {
                 <div class="stat-card">
                     <div class="stat-card-icon">💵</div>
                     <div class="stat-card-label">Today's Earnings</div>
-                    <div class="stat-card-value">$<?php echo number_format($today_earnings, 2); ?></div>
+                    <div class="stat-card-value">Rs. <?php echo number_format($today_earnings, 2); ?></div>
                     <div class="stat-card-subtext">From <?php echo $today_deliveries; ?> deliveries</div>
                 </div>
     
@@ -251,7 +265,7 @@ for ($i = 11; $i >= 0; $i--) {
                 <div class="stat-card">
                     <div class="stat-card-icon">🎁</div>
                     <div class="stat-card-label">Tips Received</div>
-                    <div class="stat-card-value">$<?php echo number_format($today_tips, 2); ?></div>
+                    <div class="stat-card-value">Rs. <?php echo number_format($today_tips, 2); ?></div>
                     <div class="stat-card-subtext">From <?php echo $tips_from_customers; ?> customers</div>
                 </div>
             </div>
@@ -261,7 +275,7 @@ for ($i = 11; $i >= 0; $i--) {
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div>
                         <h3 style="margin: 0 0 10px 0; font-size: 18px; opacity: 0.9;">Account Balance</h3>
-                        <div style="font-size: 42px; font-weight: bold; margin: 10px 0;">$<?php echo number_format($account_balance, 2); ?></div>
+                        <div style="font-size: 42px; font-weight: bold; margin: 10px 0;">Rs. <?php echo number_format($account_balance, 2); ?></div>
                         <p style="margin: 10px 0 0 0; opacity: 0.9; font-size: 14px;">Available for withdrawal</p>
                     </div>
                     <div style="text-align: right;">
@@ -364,9 +378,9 @@ for ($i = 11; $i >= 0; $i--) {
                                         <td><?php echo htmlspecialchars($delivery['order_number']); ?></td>
                                         <td><?php echo htmlspecialchars($customer_name); ?></td>
                                         <td><?php echo htmlspecialchars($restaurant_name); ?></td>
-                                        <td>$<?php echo number_format($delivery_fee, 2); ?></td>
-                                        <td>$<?php echo number_format($tip, 2); ?></td>
-                                        <td>$<?php echo number_format($total, 2); ?></td>
+                                        <td>Rs. <?php echo number_format($delivery_fee, 2); ?></td>
+                                        <td>Rs. <?php echo number_format($tip, 2); ?></td>
+                                        <td>Rs. <?php echo number_format($total, 2); ?></td>
                                         <td><span class="status-badge status-completed">Completed</span></td>
                                         <td><?php echo $formatted_date; ?></td>
                                     </tr>
@@ -445,8 +459,8 @@ for ($i = 11; $i >= 0; $i--) {
                 // Ensure minimum visible height if value > 0
                 const displayHeight = item.value > 0 ? Math.max(height, 5) : 0;
                 return `
-                    <div class="chart-bar" style="height: ${displayHeight}%;" title="$${item.value}">
-                        <div class="chart-bar-value">$${item.value}</div>
+                    <div class="chart-bar" style="height: ${displayHeight}%;" title="Rs. ${item.value}">
+                        <div class="chart-bar-value">Rs. ${item.value}</div>
                         <div class="chart-bar-label">${item.label}</div>
                     </div>
                 `;

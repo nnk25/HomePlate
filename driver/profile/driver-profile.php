@@ -1,8 +1,19 @@
 <!DOCTYPE html>
 <?php
+session_start();
+require_once '../../includes/Auth.php';
+
+// Check authentication
+$session = Auth::isLoggedIn('delivery_agent');
+if (!$session) {
+    header('Location: ../../login.php');
+    exit;
+}
+
+$logged_in_user_id = $session['user_id'];
+
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
-// require_once '../../includes/Database.php';
 ?>
 <html lang="en">
 <head>
@@ -10,7 +21,8 @@ ini_set('display_errors', 1);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Driver Profile - HomePlate</title>
 
-    <link rel="stylesheet" href="driver-profile.css">
+    <link rel="stylesheet" href="../../assets/css/driver/driver-profile.css">
+    <link rel="stylesheet" href="../../assets/css/driver/driver_sidebar.css">
 
 </head>
 <body>
@@ -35,7 +47,7 @@ ini_set('display_errors', 1);
 
 require_once '../../includes/Database.php';
 
-// Fetch driver profile data with email from users table
+// Fetch driver profile data with email from users table for the logged-in driver
 $sql = "SELECT 
     dp.first_name, 
     dp.last_name, 
@@ -43,19 +55,17 @@ $sql = "SELECT
     dp.total_deliveries,
     dp.account_balance,
     dp.rating_average,
-    dp.address_no,
-    dp.street,
-    dp.town,
     dp.is_online,
     u.email
 FROM delivery_profiles dp
 INNER JOIN users u ON dp.user_id = u.id
+WHERE dp.user_id = ?
 LIMIT 1";
 
 $database = new Database();
 $conn = $database->getConnection();
 $stmt = $conn->prepare($sql);
-$stmt->execute();
+$stmt->execute([$logged_in_user_id]);
 $row = $stmt->fetch();
 
 if ($row) {
@@ -66,14 +76,8 @@ if ($row) {
     $total_deliveries = $row['total_deliveries'];
     $account_balance = $row['account_balance'];
     $rating_average = $row['rating_average'];
-    $address_no = $row['address_no'] ?? '';
-    $street = $row['street'] ?? '';
-    $town = $row['town'] ?? '';
     $is_online = $row['is_online'] ?? 0;
-    
-    // Format address
-    $address_parts = array_filter([$address_no, $street, $town]);
-    $full_address = !empty($address_parts) ? implode(', ', $address_parts) : 'Not Available';
+    $full_address = 'Not Available'; // Address fields don't exist in delivery_profiles table
 } else {
     $first_name = "No";
     $last_name  = "User";
@@ -129,7 +133,7 @@ if ($row) {
             <div class="stat-card">
                 <div class="stat-card-icon">💳</div>
                 <div class="stat-card-label">Account Balance</div>
-                <div class="stat-card-value">$<?php echo number_format($account_balance, 2); ?></div>
+                <div class="stat-card-value">Rs. <?php echo number_format($account_balance, 2); ?></div>
                 <div class="stat-card-subtext">Available for withdrawal</div>
             </div>
 

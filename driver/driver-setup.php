@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Updated title for delivery driver -->
     <title>Driver Profile Setup - HomePlate</title>
-    <link rel="stylesheet" href="setup.css">
+    <link rel="stylesheet" href="../assets/css/driver/setup.css">
 </head>
 <body>
     <?php include("../includes/components/navbar.php"); ?>

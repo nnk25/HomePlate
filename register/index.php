@@ -50,8 +50,8 @@
                         </div>
                     </label>
                     <label class="role-option">
-                        <input type="radio" name="role" value="driver"
-                            <?php echo (isset($_GET["role"]) && $_GET["role"] === "driver") ? "checked" : ""; ?>>
+                        <input type="radio" name="role" value="delivery_agent"
+                            <?php echo (isset($_GET["role"]) && $_GET["role"] === "delivery_agent") ? "checked" : ""; ?>>
                         <div class="role-content">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2">
@@ -179,7 +179,7 @@
                 if($_POST["password"] !== $_POST["cpassword"]) {
                     $result["error"] = "Passwords don't match";
                 } else {
-                    if($_POST["role"] != "customer" && $_POST["role"] != "chef" && $_POST["role"] != "driver") {
+                    if($_POST["role"] != "customer" && $_POST["role"] != "chef" && $_POST["role"] != "delivery_agent") {
                         $result["error"] = "Invalid role";
                     } else {
                         try {
@@ -194,7 +194,7 @@
                                         header("Location: ../chef/setup1.php");
                                         break;
     
-                                    case 'driver':
+                                    case 'delivery_agent':
                                         header("Location: ../driver/driver-setup.php");
                                         break;
     
@@ -238,7 +238,7 @@
     document.addEventListener("DOMContentLoaded", () => {
         const selectedRole = document.querySelector('input[name="role"]:checked').value
         chefFields.style.display = selectedRole === "chef" ? "flex" : "none"
-        driverFields.style.display = selectedRole === "driver" ? "flex" : "none"
+        driverFields.style.display = selectedRole === "delivery_agent" ? "flex" : "none"
     })
 
     // Role selection handler
@@ -247,14 +247,14 @@
             const role = e.target.value
 
             chefFields.style.display = role === "chef" ? "flex" : "none"
-            driverFields.style.display = role === "driver" ? "flex" : "none"
+            driverFields.style.display = role === "delivery_agent" ? "flex" : "none"
 
             // Clear role-specific fields when switching roles
             if (role !== "chef") {
                 document.getElementById("kitchenName").value = ""
                 document.getElementById("cuisine").value = ""
             }
-            if (role !== "driver") {
+            if (role !== "delivery_agent") {
                 document.getElementById("vehicleType").value = ""
                 document.getElementById("licensePlate").value = ""
             }

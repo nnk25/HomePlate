@@ -95,16 +95,29 @@
                         // $chef->createChef($userId, $additionalData['kitchenName'] ? $additionalData['kitchenName'] : "");
                         break;
 
-                    case 'driver':
-                        include_once __DIR__.'/Users/Driver.php';
+                    case 'delivery_agent':
+                        include_once __DIR__.'/Users/driver.php';
+                        include_once __DIR__.'/Users/Vehicle.php';
                         $driver = new Driver();
-                        $driver->createDriver($userId, [
-                            "phone" => $additionalData['phone'] ? $additionalData['phone'] : null
+                        $deliveryProfileId = $driver->createDriver($userId, [
+                            "first_name" => $additionalData['first_name'] ?? '',
+                            "last_name" => $additionalData['last_name'] ?? '',
+                            "phone" => $additionalData['phone'] ?? null
                         ]);
-                        $driver->creatVehicle($userId, [
-                            "vehicle_type" => $additionalData['vehicleType'] ? $additionalData['vehicleType'] : null,
-                            "license_plate" => $additionalData['licensePlate'] ? $additionalData['licensePlate'] : null
-                        ]);
+                        
+                        // Create vehicle if vehicle data provided
+                        if (!empty($additionalData['vehicleType'])) {
+                            $vehicle = new Vehicle();
+                            $vehicle->addVehicle([
+                                "delivery_agent_id" => $deliveryProfileId,
+                                "vehicle_type" => $additionalData['vehicleType'],
+                                "vehicle_make" => $additionalData['vehicleMake'] ?? '',
+                                "vehicle_model" => $additionalData['vehicleModel'] ?? '',
+                                "license_plate" => $additionalData['licensePlate'] ?? '',
+                                "insurance_number" => $additionalData['insuranceNumber'] ?? '',
+                                "insurance_expiry" => $additionalData['insuranceExpiry'] ?? null
+                            ]);
+                        }
                         break;
 
                     default:
