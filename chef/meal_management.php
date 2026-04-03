@@ -14,6 +14,11 @@
     $meals = $mealObj->getMealsByFilter(['cook_id' => $cook_id]);
     $reviewObj = new Review($db);
     $mealCategories = $mealObj->getMealCategories();
+    $cookData = $cookObj->getChefById($cook_id);
+    $hygiene_status = $cookData['data'][0]['hygiene_inspection_status'] ?? 'null';
+    $hygiene_data = json_encode([
+        'hygiene_status' => $hygiene_status
+    ]);
 
     
 
@@ -63,11 +68,15 @@
                                     $category_id = htmlspecialchars($meal['category_id'] ?? '');
                                     $category = $mealObj->getCategoryByCategoryId($category_id);
                                     $meal_id = htmlspecialchars($meal['id'] ?? '');
-                                    $available_days = $mealObj->getAvailableDays($meal['available_days']);
+                                    $available_days_data = $mealObj->getAvailabilityByMealId($meal_id);
                                     $imageUrl = $mealObj->getMealImageByMealId($meal_id);
                                     $rating = htmlspecialchars($meal['rating_average']);
                                     $reviewsData = $reviewObj->getReviewsByRevieweeId($meal_id);
                                     $is_active = htmlspecialchars($meal['is_active']);
+
+                                    $available_days_string = $available_days_data['data'][0]['available_days'] ?? '';
+                                    $available_days = $mealObj->getAvailableDays($available_days_string);
+                                
 
                                     $meal_modal_data = json_encode([
                                         'meal_id' => $meal_id,
@@ -78,8 +87,7 @@
                                         'rating' => $rating,
                                         'is_active' => $is_active,
                                         'reviews' => $reviewsData['data'],
-                                        'available_days' => $available_days,
-
+                                        'available_days' => $available_days
                                     ]);
                                     
                                     ?>
@@ -93,7 +101,7 @@
                                                 <div class="meal-price">Rs. <?php echo number_format($price, 2);?></div>
                                             </div>
                                             <div class="meal-rating"><?php echo $rating ?> ⭐</div>
-                                            <?php if ($meal['is_active']): ?>
+                                            <?php if ($meal['is_active'] && $hygiene_status === 'approved'): ?>
                                                 <div class="meal-active">Active</div>
                                             <?php else: ?>
                                                 <div class="meal-inactive">Inactive</div>
@@ -109,8 +117,8 @@
                 </div>
             </div>
         </div>
-        <div class="add-meal">           
-            <button class="add-meal-button">+</button>           
+        <div class="add-meal">            
+            <button class="add-meal-button" hygiene-data = '<?php echo $hygiene_data; ?>'>+</button>           
         </div>
         <?php include 'meal/add_meal2.php'; ?>
         <?php include 'meal/view&edit_meal_modal.php'; ?>

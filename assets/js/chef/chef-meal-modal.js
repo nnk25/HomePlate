@@ -1,8 +1,10 @@
 let current_meal_id = null;
 let isSaving = false;
+let initialAvailabilityDays = [];
 
 
 function showChefMealModal (element) {
+    
     const mealModal = document.querySelector(".meal-modal-main-container");
     const mealData = JSON.parse(element.getAttribute('meal-data'));
 
@@ -14,6 +16,14 @@ function showChefMealModal (element) {
     document.querySelector('.modal-meal-description').textContent = mealData.description;
     document.querySelector('.modal-meal-price').textContent= mealData.price;
     document.querySelector('.modal-meal-rating').textContent= mealData.rating;
+
+    const availabilityDays = Array.isArray(mealData.available_days) ? mealData.available_days : [];
+    const checkboxes = document.querySelectorAll('.day-checkbox');
+
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = availabilityDays.includes(checkbox.value); 
+    });
+
 
     const reviewsContainer = document.querySelector('.meal-reviews-container');
 
@@ -73,6 +83,38 @@ document.addEventListener('click', function (e) {
         startInlineEdit(fieldBox);
     }
 });
+
+// Save availability days on change
+
+document.addEventListener('change', function(e){
+    if(e.target.classList.contains('day-checkbox')) {
+        const selectedDays = Array.from(document.querySelectorAll('.day-checkbox'))
+            .filter(checkbox => checkbox.checked)
+            .map(checkbox => checkbox.value);
+
+        // convert to lowercase
+        const selectedDaysLower = selectedDays.map(day => day.toLowerCase());
+
+        fetch('/homeplate/api/chef/handleMealEdit.php', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                meal_id: current_meal_id,
+                field: 'available_days',
+                value: JSON.stringify(selectedDaysLower)
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status !== 'success') {
+                alert('Failed to update availability days: ' + (data.message || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            alert('Error updating availability days: ' + error);
+        })
+    }
+})
 
 function startInlineEdit(fieldBox) {
     if (fieldBox.querySelector('input, textarea')) return; // Already editing
@@ -317,11 +359,22 @@ document.addEventListener('change', function(e) {
 });
 
 document.addEventListener('click', function (e) {
+    
     if(e.target.classList.contains('add-meal-button')) {
-        const addMealContainer = document.querySelector('.add-meal-main-container');
-        addMealContainer.classList.add('show');
-
-        // createMeal();
+        const hygieneData = JSON.parse(e.target.getAttribute('hygiene-data'));
+        const hygieneStatus = hygieneData.hygiene_status;
+        if(hygieneStatus === 'approved') {
+            const addMealContainer = document.querySelector('.add-meal-main-container');
+            addMealContainer.classList.add('show');
+        } else if (hygieneStatus === 'pending') {
+            alert('Your hygiene inspection is still pending. You cannot add meals until it is approved.');
+        } else if (hygieneStatus === 'rejected') {
+            alert('Your hygiene inspection has been rejected. You cannot add meals until it is approved.');
+        } else if (hygieneStatus === 'expired') {
+            alert('Your hygiene inspection has expired. You cannot add meals until it is approved.');
+        } else if (hygieneStatus === 'null') {
+            alert('You have not submitted a hygiene inspection report. Please submit one to add meals.');
+        }
     }
 });
 

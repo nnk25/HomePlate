@@ -173,4 +173,21 @@ window.addEventListener('click', function(event) {
     }
 });
 
+// show order count notification on pending tab
 
+function updateOrderCountBadges() {
+    const orderCountElements = document.querySelectorAll('.order-count-notify');
+    
+    orderCountElements.forEach(badge => {
+        const orderCount = parseInt(badge.textContent.trim());
+        
+        if(orderCount > 0) {
+            badge.style.display = 'flex';
+        } else {
+            badge.style.display = 'none';
+        }
+    });
+}
+
+// Initialize badges on page load
+updateOrderCountBadges();

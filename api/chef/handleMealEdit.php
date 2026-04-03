@@ -75,7 +75,16 @@ try {
             }
             $mealObj->updateMealPrice($meal_id, floatval($value));
             break;
-            
+
+        case 'available_days':
+            // decode json array
+            $daysArray = json_decode($value, true);
+            if (!is_array($daysArray)) {
+                echo json_encode(['status' => 'error', 'message' => 'Invalid format for available days']);
+                exit();
+            }
+            $mealObj->setMealAvailabilityDays($meal_id, $daysArray);
+            break;
             
         default:
             echo json_encode(['status' => 'error', 'message' => 'Invalid field']);
@@ -93,7 +102,7 @@ try {
 
 // Helper function to sanitize field names
 function sanitizeField($field) {
-    $allowed_fields = ['name', 'description', 'price', 'is_active'];
+    $allowed_fields = ['name', 'description', 'price', 'is_active', 'available_days'];
     return in_array($field, $allowed_fields) ? $field : '';
 }
 

@@ -88,7 +88,7 @@
                             throw new Exception("Error creating customer profile: " . $e->getMessage());
                         }
                         break;
-
+ 
                     case 'chef':
                         // include_once __DIR__.'/Users/Chef.php';
                         // $chef = new Chef();

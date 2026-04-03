@@ -122,6 +122,10 @@
                         <span class="stat-number acceptence-rate-number"><?php echo round($acceptenceRate, 2) ?? 0; ?>%</span>
                     </div>
                 </div> 
+
+                <div class="order-history">
+                    
+                </div>
             </div>
 
             <div class="section-four">

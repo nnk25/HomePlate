@@ -205,7 +205,7 @@
             <button type="submit" class="save-button"><a href= "profile/driver-profile.php">Save and Continue</a></button>
         </form>
     </div>
-
+ 
     <script>
         document.getElementById('driverProfileForm').addEventListener('submit', function(e) {
             e.preventDefault();

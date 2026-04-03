@@ -1,5 +1,6 @@
 <?php
     session_start();
+    
 
     require_once '../includes/Auth.php';
     require_once '../includes/Database.php';
@@ -21,8 +22,78 @@
     $orders = new Order($db);
     $customer = new Customer($db);
     $meal = new Meal($db);
+    $pendingCount = 0;
+    $confirmedCount = 0;
+    $preparingCount = 0;
+    $finishedCount = 0;
+    $deliveredCount = 0;
 
     $ordersData = $orders->getOrdersByChefId($chef_id);
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        
+        $orderId = $_POST['orderId'] ?? null;
+        $action = $_POST['action'] ?? null;
+    
+        if(!$orderId || !$action) {
+            echo json_encode(['success' => false, 'message' => 'Missing parameters']);
+            exit();
+        }
+    
+        $statusMap = [
+            'accept' => 'confirmed',
+            'reject' => 'cancelled',
+            'prepare' => 'preparing',
+            'finish' => 'ready',
+            'deliver' => 'picked_up'
+        ];
+    
+        $newStatus = $statusMap[$action] ?? null;
+    
+        if(!$newStatus) {
+            echo json_encode(['success' => false, 'message' => 'Invalid action']);
+            exit();
+        }
+    
+        $result = $orders->updateOrderStatus($orderId, $newStatus);
+    
+        if($result|| (is_array($result) && !isset($result['success']))) {
+            echo json_encode(['success' => true, 'message' => 'Order updated successfully', 'status' => $newStatus]);
+    
+        }else {
+            echo json_encode(['success' => false, 'message' => 'Failed to update order status']);
+        }
+
+        exit();
+
+    }
+
+    if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
+        foreach($ordersData['data'] as $order) {
+            switch($order['order_status']) {
+                case 'pending':
+                    $pendingCount++;
+                    break;
+                case 'confirmed':
+                    $confirmedCount++;
+                    break;
+                case 'preparing':
+                    $preparingCount++;
+                    break;
+                case 'ready':
+                    $finishedCount++;
+                    break;
+                case 'delivered':
+                    $deliveredCount++;
+                    break;
+                case 'cancelled':
+                    $cancelledCount++;
+                    break;
+            }
+        }
+    }
+
+
 
     function getTimeElapsed($createdAt) {
         $created = new DateTime($createdAt, new DateTimeZone('Asia/Colombo'));
@@ -100,44 +171,6 @@
         <?php
     }
 
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        
-        $orderId = $_POST['orderId'] ?? null;
-        $action = $_POST['action'] ?? null;
-    
-        if(!$orderId || !$action) {
-            echo json_encode(['success' => false, 'message' => 'Missing parameters']);
-            exit();
-        }
-    
-        $statusMap = [
-            'accept' => 'confirmed',
-            'reject' => 'cancelled',
-            'prepare' => 'preparing',
-            'finish' => 'ready',
-            'deliver' => 'picked_up'
-        ];
-    
-        $newStatus = $statusMap[$action] ?? null;
-    
-        if(!$newStatus) {
-            echo json_encode(['success' => false, 'message' => 'Invalid action']);
-            exit();
-        }
-    
-        $result = $orders->updateOrderStatus($orderId, $newStatus);
-    
-        if($result|| (is_array($result) && !isset($result['success']))) {
-            echo json_encode(['success' => true, 'message' => 'Order updated successfully', 'status' => $newStatus]);
-    
-        }else {
-            echo json_encode(['success' => false, 'message' => 'Failed to update order status']);
-        }
-
-        exit();
-
-    }
-
 ?>
 
 <!DOCTYPE html>
@@ -167,12 +200,29 @@
             <!-- Status tabs -->
     
             <div class="tab-box">
-                <button class="tab-button active">Pending</button>
-                <button class="tab-button">Confirmed</button>
-                <button class="tab-button">Preparing</button>
-                <button class="tab-button">Finished</button>
-                <button class="tab-button">Delivered</button>
-                <button class="tab-button">Rejected</button>
+                <div class="tab">
+                    <button class="tab-button active">Pending</button> 
+                    <div class="order-count-notify"><?php  echo $pendingCount; ?></div>
+                </div>
+                <div class="tab">
+                    <button class="tab-button">Confirmed</button>
+                    <div class="order-count-notify"><?php  echo $confirmedCount; ?></div>
+                </div>
+                <div class="tab">
+                    <button class="tab-button">Preparing</button>
+                    <div class="order-count-notify"><?php  echo $preparingCount; ?></div>
+                </div>
+                <div class="tab">
+                    <button class="tab-button">Finished</button>
+                    <div class="order-count-notify"><?php  echo $finishedCount; ?></div>
+                </div>
+                <div class="tab">
+                    <button class="tab-button">Delivered</button>
+                    <div class="order-count-notify"><?php  echo $deliveredCount; ?></div>
+                </div>
+                <div class="tab">
+                    <button class="tab-button">Rejected</button>
+                </div>
             </div>
     
             <div class="content-box">
@@ -275,7 +325,7 @@
                                 if ($order['order_status'] == 'cancelled') {
                                     renderOrder($order, $orders, $customer, $meal);
                                     $hasOrders = true;
-                                }
+                                } 
                             }
                         }
                         if (!$hasOrders) {

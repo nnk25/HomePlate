@@ -46,6 +46,18 @@
                         <span class="slider"></span>
                     </label>
                 </div>
+                <div class="meal-availability-days-container">
+                    <span class="availability-title">Available on: </span>
+                    <div class="available-days">
+                        <label><input type="checkbox" class="day-checkbox" value="monday"> Monday</label>
+                        <label><input type="checkbox" class="day-checkbox" value="tuesday"> Tuesday</label>
+                        <label><input type="checkbox" class="day-checkbox" value="wednesday"> Wednesday</label>
+                        <label><input type="checkbox" class="day-checkbox" value="thursday"> Thursday</label>
+                        <label><input type="checkbox" class="day-checkbox" value="friday"> Friday</label>
+                        <label><input type="checkbox" class="day-checkbox" value="saturday"> Saturday</label>
+                        <label><input type="checkbox" class="day-checkbox" value="sunday"> Sunday</label>
+                    </div>
+                </div>
                 <div class="meal-rating-container">
                     <span class="review-title">Reviews</span> <span class="modal-meal-rating"></span><span>⭐</span>
                 </div>
