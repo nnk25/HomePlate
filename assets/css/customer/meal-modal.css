@@ -163,6 +163,39 @@
     margin-bottom: 20px;
 }
 
+.meal-modal__delivery-schedule {
+    margin-top: 8px;
+}
+
+.meal-modal__schedule-input {
+    width: 100%;
+    max-width: 280px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    color-scheme: light;
+}
+
+.meal-modal__schedule-input:focus {
+    outline: none;
+    border-color: #3bb44a;
+}
+
+.meal-modal__schedule-hint {
+    font-size: 13px;
+    color: #c0392b;
+    margin: 0 0 8px;
+}
+
+.meal-modal__optional {
+    font-weight: 400;
+    color: #888;
+    font-size: 13px;
+}
+
 .form-label {
     font-size: 14px;
     font-weight: 600;

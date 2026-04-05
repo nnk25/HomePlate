@@ -117,7 +117,7 @@
                         require_once '../../includes/Meal.php';
                         require_once '../../includes/Users/Chef.php';   
                         require_once '../../includes/Search.php';
-                        $filters['available'] = date("N");
+                       
                         $filters["is_active"] = 1;
                         $filters["min_price"] = $_GET["minPrice"] ?? null;
                         $filters["category_id"] = $_GET["category"] ?? null;
@@ -164,8 +164,9 @@
                                             <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">'.$chef["business_name"].'</h6></div>
                                             </div>
                                             </a>
-                                            <div class="add-meal">
-                                                <button type="button" onclick="addToCartBtn('.$meal["id"].')" class="add-meal-button"><img src="../../assets/img/icons/cart.png" class="add-cart-img"/></button>
+                                            <div class="add-meal">';
+                                                echo '<button type="button" onclick="addToCartBtn('.$meal["id"].', null, null, event)" class="add-meal-button"><img src="../../assets/img/icons/cart.png" class="add-cart-img"/></button>';
+                                                echo '
                                             </div>
                                         </div>
                                     </div>

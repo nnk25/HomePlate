@@ -1,46 +1,172 @@
-function addToCart(btn) {
-            const mealId = btn.getAttribute('data-id');
-            const quantity = btn.getAttribute('data-quantity');
-            console.log(mealId, quantity);
-            event.stopPropagation();
-            fetch('/homeplate/meals/explore/handleMealRequest.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: new URLSearchParams({
-                    'add_to_cart': '1',
-                    'meal_id': mealId,
-                    'quantity': quantity
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if(!data.success) {
-                    console.error('Error: ' + data.message);
-                }
-                localStorage.setItem('showCartPopup', 'true');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                location.reload();
-            })
-            .catch(error => {
-                console.error('Error:', error);
-            });
-        }
+let currentMealAvailableDays = '1111111';
 
-    let currentSlideIndex = 0;
+function normalizeAvailableDays(bits) {
+    const s = (bits || '1111111').toString();
+    return (s + '1111111').slice(0, 7);
+}
 
- 
+/** @param {string} isoDate YYYY-MM-DD */
+function isDateAvailableForMeal(isoDate, daysBits) {
+    const bits = daysBits || currentMealAvailableDays;
+    const d = new Date(`${isoDate}T12:00:00`);
+    if (Number.isNaN(d.getTime())) {
+        return false;
+    }
+    const jsDay = d.getDay();
+    const phpN = jsDay === 0 ? 7 : jsDay;
+    const idx = phpN - 1;
+    return bits[idx] === '1';
+}
 
-    function changeSlide(n) {
+function getModalDeliverDate() {
+    return document.getElementById('modalDeliverDate')?.value || '';
+}
+
+function getModalDeliverTime() {
+    return document.getElementById('modalDeliverTime')?.value || '';
+}
+
+function validateModalDeliveryDate() {
+    const hint = document.getElementById('modalScheduleHint');
+    const dateEl = document.getElementById('modalDeliverDate');
+    if (!hint || !dateEl) {
+        return true;
+    }
+    const v = dateEl.value;
+    if (!v) {
+        hint.hidden = true;
+        return true;
+    }
+    if (!isDateAvailableForMeal(v)) {
+        hint.textContent = 'This meal is not available on that day. Please pick another date.';
+        hint.hidden = false;
+        return false;
+    }
+    hint.hidden = true;
+    return true;
+}
+
+function syncModalDeliveryToActions() {
+    const orderButton = document.getElementById('orderButton');
+    const addToCartBtn = document.querySelector('.meal-modal__place-order-btn[style*="background:black"]');
+    if (!orderButton || !addToCartBtn) {
+        return;
+    }
+    const mealId = addToCartBtn.getAttribute('data-id');
+    if (!mealId) {
+        return;
+    }
+    const quantity = document.getElementById('quantity')?.value || '1';
+    const date = getModalDeliverDate();
+    const time = getModalDeliverTime();
+    const url = new URL('../orders/checkout.php', window.location.href);
+    url.searchParams.set('mealId', mealId);
+    url.searchParams.set('quantity', quantity);
+    if (date) {
+        url.searchParams.set('deliverDate', date);
+    } else {
+        url.searchParams.delete('deliverDate');
+    }
+    if (time) {
+        url.searchParams.set('deliverTime', time);
+    } else {
+        url.searchParams.delete('deliverTime');
+    }
+    orderButton.href = `../orders/checkout.php${url.search}`;
+    addToCartBtn.setAttribute('data-deliver-date', date);
+    addToCartBtn.setAttribute('data-deliver-time', time);
+}
+
+function onModalDeliveryFieldChange() {
+    validateModalDeliveryDate();
+    syncModalDeliveryToActions();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const dateEl = document.getElementById('modalDeliverDate');
+    const timeEl = document.getElementById('modalDeliverTime');
+    if (dateEl) {
+        dateEl.addEventListener('change', onModalDeliveryFieldChange);
+    }
+    if (timeEl) {
+        timeEl.addEventListener('change', onModalDeliveryFieldChange);
+    }
+});
+
+function mealModalGoToCheckout(ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const dateVal = getModalDeliverDate();
+    if (dateVal && !validateModalDeliveryDate()) {
+        return false;
+    }
+    const link = document.getElementById('orderButton');
+    if (!link?.href) {
+        return false;
+    }
+    const checkoutUrl = new URL(link.href, window.location.href);
+    if (checkoutUrl.searchParams.get('mealId')) {
+        window.location.assign(checkoutUrl.href);
+    }
+    return false;
+}
+
+function addToCart(btn, ev) {
+    const dateVal = getModalDeliverDate();
+    if (dateVal && !validateModalDeliveryDate()) {
+        return;
+    }
+    const e = ev || window.event;
+    if (e) {
+        e.stopPropagation();
+    }
+    const mealId = btn.getAttribute('data-id');
+    const quantity = btn.getAttribute('data-quantity');
+    const deliverDate = getModalDeliverDate() || btn.getAttribute('data-deliver-date') || '';
+    const deliverTime = getModalDeliverTime() || btn.getAttribute('data-deliver-time') || '';
+    const params = {
+        add_to_cart: '1',
+        meal_id: mealId,
+        quantity: quantity
+    };
+    if (deliverDate) {
+        params.deliver_date = deliverDate;
+    }
+    if (deliverTime) {
+        params.deliver_time = deliverTime;
+    }
+    fetch('/homeplate/meals/explore/handleMealRequest.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams(params)
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) {
+                console.error('Error: ' + data.message);
+            }
+            localStorage.setItem('showCartPopup', 'true');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            location.reload();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+}
+
+let currentSlideIndex = 0;
+
+function changeSlide(n) {
     showSlide((currentSlideIndex += n));
-    }
+}
 
-    function currentSlide(n) {
+function currentSlide(n) {
     showSlide((currentSlideIndex = n));
-    }
+}
 
-    function showSlide(n) {
+function showSlide(n) {
     const slides = document.querySelectorAll(".slideM");
     const indicators = document.querySelectorAll(".slideM-indicator");
 
@@ -56,23 +182,23 @@ function addToCart(btn) {
 
     slides[currentSlideIndex].classList.add("active");
     indicators[currentSlideIndex].classList.add("active");
-    }
+}
 
-    function increaseQuantity() {
+function increaseQuantity() {
     const quantityInput = document.getElementById("quantity");
     quantityInput.value = Number.parseInt(quantityInput.value) + 1;
     updateOrderButtonHref(quantityInput.value);
-    }
+}
 
-    function decreaseQuantity() {
+function decreaseQuantity() {
     const quantityInput = document.getElementById("quantity");
     if (Number.parseInt(quantityInput.value) > 1) {
         quantityInput.value = Number.parseInt(quantityInput.value) - 1;
     }
     updateOrderButtonHref(quantityInput.value);
-    }
+}
 
-    function placeOrder() {
+function placeOrder() {
     const quantity = document.getElementById("quantity").value;
     const spiceLevel = document.querySelector('input[name="spice"]:checked').value;
     const addOns = Array.from(
@@ -83,68 +209,85 @@ function addToCart(btn) {
     alert(
         `Order placed!\nQuantity: ${quantity}\nSpice Level: ${spiceLevel}\nAdd-ons: ${addOns.join(", ") || "None"}\nInstructions: ${instructions || "None"}`
     );
-    }
+}
 
-    function closeModal() {
-    // Clear previous images and indicators
+function closeModal() {
     const slidesContainer = document.querySelector('.modal-slides-container');
     const indicatorsContainer = document.querySelector('.slideM-indicators');
     slidesContainer.innerHTML = '';
     indicatorsContainer.innerHTML = '';
 
-        document.querySelector(".meal-modal__overlay").style.display = "none";
-        let url = new URL(window.location.href);
-                let params = url.searchParams;
-                params.delete('mealId');
-                url.search = params.toString(); 
-                history.replaceState(null, '', url.href);
+    const hint = document.getElementById('modalScheduleHint');
+    if (hint) {
+        hint.hidden = true;
     }
 
-    function updateOrderButtonHref(quantity) {
-        const orderButton = document.getElementById("orderButton");
+    document.querySelector(".meal-modal__overlay").style.display = "none";
+    let url = new URL(window.location.href);
+    let params = url.searchParams;
+    params.delete('mealId');
+    url.search = params.toString();
+    history.replaceState(null, '', url.href);
+}
 
-        const url = new URL(orderButton.href, window.location.origin);
-
-        url.searchParams.set("quantity", quantity);
-
-        orderButton.href = url.toString();
+function updateOrderButtonHref(quantity) {
+    const orderButton = document.getElementById("orderButton");
+    const url = new URL(orderButton.href, window.location.href);
+    url.searchParams.set("quantity", quantity);
+    orderButton.href = url.toString();
     const addToCartBtn = document.querySelector('.meal-modal__place-order-btn[style*="background:black"]');
-        addToCartBtn.setAttribute('data-quantity', quantity);
-    }
+    addToCartBtn.setAttribute('data-quantity', quantity);
+    syncModalDeliveryToActions();
+}
 
-    function showModal(id=null, clickedElem=null) {
-        const unresponsiveElems = ["add-meal", "add-meal-button", "add-cart-img", "chef-profile", "chef-profile-profilename-name", "chef-profile-profilepicture", ];
-        if(unresponsiveElems.includes(clickedElem.className)) {
-            return;
-        }
+function showModal(id = null, clickedElem = null) {
+    const unresponsiveElems = ["add-meal", "add-meal-button", "add-cart-img", "chef-profile", "chef-profile-profilename-name", "chef-profile-profilepicture",];
+    if (unresponsiveElems.includes(clickedElem.className)) {
+        return;
+    }
 
     document.querySelector(".meal-modal__overlay").style.display = "flex";
-        if(id != null) {
-            let url = new URL(window.location.href);
-            let params = url.searchParams;
-            params.set('mealId', id);
-            url.search = params.toString(); 
-            history.replaceState(null, '', url.href);
-            fetch('/homeplate/meals/explore/handleMealRequest.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: new URLSearchParams({
-                    get_meals: '1',
-                    meal_id: id
-                })
-            })            .then(response => response.json())
+    if (id != null) {
+        let url = new URL(window.location.href);
+        let params = url.searchParams;
+        params.set('mealId', id);
+        url.search = params.toString();
+        history.replaceState(null, '', url.href);
+        fetch('/homeplate/meals/explore/handleMealRequest.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                get_meals: '1',
+                meal_id: id
+            })
+        }).then(response => response.json())
             .then(data => {
-                if(data.success) {
+                if (data.success) {
                     const meal = data.data;
-                    console.log(meal)
+                    currentMealAvailableDays = normalizeAvailableDays(meal.available_days);
+
+                    const dateInput = document.getElementById('modalDeliverDate');
+                    const timeInput = document.getElementById('modalDeliverTime');
+                    if (dateInput) {
+                        dateInput.value = '';
+                    }
+                    if (timeInput) {
+                        timeInput.value = '';
+                    }
+
                     document.querySelector('.meal-modal__meal-name').textContent = meal.name;
                     document.querySelector('.meal-modal__meal-price').textContent = `Rs. ${meal.price}`;
                     document.querySelector('.meal-modal__meal-description').textContent = meal.description;
                     document.getElementById("orderButton").href = `../orders/checkout.php?mealId=${meal.id}&quantity=1`;
                     const addToCartBtn = document.querySelector('.meal-modal__place-order-btn[style*="background:black"]');
                     addToCartBtn.setAttribute('data-id', meal.id);
+                    addToCartBtn.setAttribute('data-quantity', '1');
+                    document.getElementById('quantity').value = '1';
+
+                    validateModalDeliveryDate();
+                    syncModalDeliveryToActions();
 
                     const slidesContainer = document.querySelector('.modal-slides-container');
                     const slidesImage = document.createElement('img');
@@ -153,8 +296,8 @@ function addToCart(btn) {
                     const slidesIndicatorContainer = document.querySelector('.slideM-indicators');
                     const slidesIndicator = document.createElement('span');
                     slidesIndicator.classList.add('slideM-indicator');
-                    
-                    if(meal.image === null) {
+
+                    if (meal.image === null) {
                         meal.images.push('default-meal.png');
                     } else {
                         meal.images.push(meal.image);
@@ -164,19 +307,18 @@ function addToCart(btn) {
                         const slideIndicator = slidesIndicator.cloneNode();
                         slideImg.src = `/homeplate/uploads/meals/${imgUrl}`;
                         slideIndicator.onclick = () => currentSlide(index);
-                        if(index === 0) {
+                        if (index === 0) {
                             slideImg.classList.add('active');
                             slideIndicator.classList.add('active');
                         }
                         slidesContainer.appendChild(slideImg);
                         slidesIndicatorContainer.appendChild(slideIndicator);
                     });
-                   
 
                     currentSlide(0);
                 } else {
                     alert('Error fetching meal details.');
                 }
             })
-        }
     }
+}

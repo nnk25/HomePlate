@@ -45,8 +45,9 @@
 
             if(!empty($filters['available'])) {
                 $pattern = '';
+                $dateIndex = date('N', strtotime($filters['available'])); 
                 for ($i = 1; $i <= 7; $i++) {
-                    $pattern .= intval($filters['available']) == $i ? '1' : '_';
+                    $pattern .= intval($dateIndex) == $i ? '1' : '_';
                 }
                 $query .= " AND available_days LIKE '$pattern'";
             }

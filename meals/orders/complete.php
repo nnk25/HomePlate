@@ -1,9 +1,60 @@
 <?php
 ob_start();
-// if(empty($_GET["orderNumber"])) {
-//     header("Location: ../../index.php");
-//     exit;
-// }
+if (!isset($_SESSION)) {
+    session_start();
+}
+require_once '../../includes/Order.php';
+require_once '../../includes/Users/Chef.php';
+require_once '../../includes/Meal.php';
+
+$orderObj = new Order();
+$chefObj = new Chef();
+$mealObj = new Meal();
+
+$raw = $_GET['orderNumbers'] ?? '';
+$orderNumbers = array_values(array_unique(array_filter(array_map('trim', explode(',', $raw)))));
+if (empty($orderNumbers) && !empty($_GET['orderNumber'])) {
+    $orderNumbers = [trim((string) $_GET['orderNumber'])];
+}
+
+$ordersPayload = [];
+$customerId = $_SESSION['user_id'] ?? null;
+if (!$customerId) {
+    header('Location: ../explore/index.php');
+    exit;
+}
+
+foreach ($orderNumbers as $num) {
+    if ($num === '') {
+        continue;
+    }
+    $orderInfo = $orderObj->getOrdersByFilter([
+        'order_number' => $num,
+        'customer_id'  => $customerId,
+        'limit'        => 1,
+    ]);
+    if (!$orderInfo['success'] || empty($orderInfo['data'])) {
+        continue;
+    }
+    $row = $orderInfo['data'][0];
+    $chefName = '';
+    $chefRes = $chefObj->getChefById($row['cook_id']);
+    if (!empty($chefRes['data'][0])) {
+        $c = $chefRes['data'][0];
+        $chefName = trim($c['business_name'] ?? '') ?: trim(($c['first_name'] ?? '') . ' ' . ($c['last_name'] ?? ''));
+    }
+    $ordersPayload[] = [
+        'order'     => $row,
+        'chef_name' => $chefName,
+    ];
+}
+
+if (empty($ordersPayload)) {
+    header('Location: ../explore/index.php');
+    exit;
+}
+
+$orderCountComplete = count($ordersPayload);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -93,11 +144,27 @@ ob_start();
         }
 
         /* Receipt Card */
+        .orders-complete-list {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            margin-bottom: 8px;
+        }
+
+        .receipt-card-index {
+            font-size: 13px;
+            font-weight: 600;
+            color: #3BB44A;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 12px;
+        }
+
         .receipt-card {
             background: white;
             border-radius: 16px;
             padding: 32px;
-            margin-bottom: 32px;
+            margin-bottom: 0;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
         }
 
@@ -189,6 +256,12 @@ ob_start();
         .item-quantity {
             font-size: 14px;
             color: #666;
+        }
+
+        .item-schedule {
+            font-size: 13px;
+            color: #666;
+            margin-top: 4px;
         }
 
         .item-price {
@@ -419,93 +492,94 @@ ob_start();
                     <polyline points="20,6 9,17 4,12"></polyline>
                 </svg>
             </div>
-            <h1 class="success-title">Order Placed</h1>
-            <p class="success-subtitle">Wait till the chef accepts your order.</p>
+            <h1 class="success-title"><?= $orderCountComplete > 1 ? 'Orders Placed' : 'Order Placed' ?></h1>
+            <p class="success-subtitle"><?= $orderCountComplete > 1
+                ? 'You have ' . (int) $orderCountComplete . ' separate orders (one per chef). Details for each are below.'
+                : 'Wait till the chef accepts your order.' ?></p>
         </div>
 
-        <!-- Receipt Card -->
-         <?php
-            require_once '../../includes/Order.php';
-            $orderObj = new Order();
-            $filters = [
-                "order_number" => $_GET["orderNumber"],
-                "limit" => 1
-            ]; 
-            $orderInfo = $orderObj->getOrdersByFilter($filters);
-            if(!$orderInfo["success"] && count($orderInfo["data"]) !== 1) {
-                header("Location: ../explore/");
-            } else {
-                $orderData = $orderInfo["data"][0];
-
-            }
-         ?>
+        <div class="orders-complete-list">
+        <?php foreach ($ordersPayload as $idx => $pack):
+            $orderData = $pack['order'];
+            $chefName = $pack['chef_name'];
+            $on = htmlspecialchars($orderData['order_number'], ENT_QUOTES, 'UTF-8');
+        ?>
         <div class="receipt-card">
+            <?php if ($orderCountComplete > 1): ?>
+            <p class="receipt-card-index">Order <?= (int) ($idx + 1) ?> of <?= (int) $orderCountComplete ?></p>
+            <?php endif; ?>
             <div class="receipt-header">
                 <div class="order-info">
                     <div class="info-item">
                         <span class="info-label">Order ID</span>
-                        <span class="info-value"><?= htmlspecialchars($_GET["orderNumber"]); ?></span>
+                        <span class="info-value"><?= $on ?></span>
                     </div>
                     <div class="info-item">
                         <span class="info-label">Placed On</span>
-                        <span class="info-value"><?= $orderData["created_at"] ?></span>
+                        <span class="info-value"><?= htmlspecialchars((string) $orderData['created_at'], ENT_QUOTES, 'UTF-8') ?></span>
                     </div>
+                    <?php if ($chefName !== ''): ?>
+                    <div class="info-item">
+                        <span class="info-label">Chef / Kitchen</span>
+                        <span class="info-value"><?= htmlspecialchars($chefName, ENT_QUOTES, 'UTF-8') ?></span>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
 
             <div class="order-items">
-                <h3 class="items-title">Your Order</h3>
+                <h3 class="items-title">Items</h3>
                 <?php
-                    $orderItems = $orderObj->getOrderItemsByOrderId($orderData["id"]);
-                    if(count($orderItems["data"]) < 1) $error["message"] = "Invalid order";
-                    else {
-                        require_once '../../includes/Meal.php';
-                        $mealObj = new Meal();
-                        foreach($orderItems["data"] as $item) {
-                            $mealInfo = $mealObj->getMealById($item["meal_id"]);
-                            if($mealInfo["success"] && count($mealInfo["data"]) > 0) {
-                                $mealInfo = $mealInfo["data"][0];
+                    $orderItems = $orderObj->getOrderItemsByOrderId($orderData['id']);
+                    if (!empty($orderItems['data'])) {
+                        foreach ($orderItems['data'] as $item) {
+                            $mealInfo = $mealObj->getMealById($item['meal_id']);
+                            if ($mealInfo['success'] && !empty($mealInfo['data'][0])) {
+                                $mealRow = $mealInfo['data'][0];
+                                $schedule = '';
+                                if (!empty($item['deliver_date']) || !empty($item['deliver_time'])) {
+                                    $parts = array_filter([$item['deliver_date'] ?? '', $item['deliver_time'] ?? '']);
+                                    $schedule = '<div class="item-schedule">Scheduled: ' . htmlspecialchars(implode(' · ', $parts), ENT_QUOTES, 'UTF-8') . '</div>';
+                                }
                                 echo '
                                 <div class="item">
                                     <div style="height:50px; width: 50px; background: #dddddd; margin: 10px; border-radius: 100%;"></div>
                                     <div class="item-details">
-                                        <div class="item-name">'.$mealInfo['name'].'</div>
-                                        <div class="item-quantity">Quantity: '.$item["quantity"].'</div>
+                                        <div class="item-name">' . htmlspecialchars($mealRow['name'], ENT_QUOTES, 'UTF-8') . '</div>
+                                        <div class="item-quantity">Quantity: ' . (int) $item['quantity'] . '</div>
+                                        ' . $schedule . '
                                     </div>
-                                    <div class="item-price">Rs. '.$item["subtotal"].'</div>
+                                    <div class="item-price">Rs. ' . htmlspecialchars((string) $item['subtotal'], ENT_QUOTES, 'UTF-8') . '</div>
                                 </div>';
                             }
                         }
                     }
                 ?>
-              
-
             </div>
 
             <div class="order-summary">
                 <div class="summary-row">
                     <span class="summary-label">Subtotal</span>
-                    <span class="summary-value">Rs. <?= $orderData["subtotal"] ?></span>
+                    <span class="summary-value">Rs. <?= htmlspecialchars((string) $orderData['subtotal'], ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
                 <div class="summary-row">
                     <span class="summary-label">Delivery Fee</span>
-                    <span class="summary-value">Rs. <?= $orderData["delivery_fee"] ?></span>
+                    <span class="summary-value">Rs. <?= htmlspecialchars((string) $orderData['delivery_fee'], ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
                 <div class="summary-row total-row">
                     <span class="summary-label">Total</span>
-                    <span class="summary-value">Rs. <?= $orderData["total_amount"] ?></span>
+                    <span class="summary-value">Rs. <?= htmlspecialchars((string) $orderData['total_amount'], ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
             </div>
 
-            <!-- <div class="payment-method">
-                Paid with Card ending **** 1234
-            </div>-->
+            <div style="margin-top: 24px; text-align: center;">
+                <a href="status/?orderNumber=<?= urlencode($orderData['order_number']) ?>" class="btn btn-primary" style="display: inline-block;">Track this order</a>
+            </div>
+        </div>
+        <?php endforeach; ?>
         </div>
 
         <div class="action-buttons" style="justify-content:center; width:100%;">
-            <a href="status/?orderNumber=<?php echo $_GET["orderNumber"]; ?>">
-                <button class="btn btn-primary">Track Order</button>
-            </a>
             <a href="../explore/index.php">
                 <button class="btn btn-secondary">Browse More Meals</button>
             </a>
@@ -550,17 +624,20 @@ ob_start();
         //     alert('Browsing more meals...');
         // });
 
-        document.querySelector('.share-btn').addEventListener('click', () => {
-            if (navigator.share) {
-                navigator.share({
-                    title: 'My HomeMade Eats Receipt',
-                    text: 'Check out my delicious order from HomeMade Eats!',
-                    url: window.location.href
-                });
-            } else {
-                alert('Receipt link copied to clipboard!');
-            }
-        });
+        const shareBtn = document.querySelector('.share-btn');
+        if (shareBtn) {
+            shareBtn.addEventListener('click', () => {
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'My HomeMade Eats Receipt',
+                        text: 'Check out my delicious order from HomeMade Eats!',
+                        url: window.location.href
+                    });
+                } else {
+                    alert('Receipt link copied to clipboard!');
+                }
+            });
+        }
     </script>
 </body>
 </html>

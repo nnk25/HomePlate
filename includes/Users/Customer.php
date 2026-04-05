@@ -167,11 +167,11 @@ class CustomerCart {
         }
     }
 
-    public function addToCart($customerId, $mealId, $count=1) {
+    public function addToCart($customerId, $mealId, $count=1, $deliverDate = null, $deliverTime = null) {
         try {
             $this->conn->runQuery(
-                "INSERT INTO customer_cart (customer_id, meal_id, count) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE count = count + ?",
-                [$customerId, $mealId, $count, $count]
+                "INSERT INTO customer_cart (customer_id, meal_id, count, deliver_date, deliver_time) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE count = count + ?, deliver_date = VALUES(deliver_date), deliver_time = VALUES(deliver_time)",
+                [$customerId, $mealId, $count, $deliverDate, $deliverTime, $count]
             );
         } catch (Exception $e) {
             throw new Exception("Error adding favorite: " . $e->getMessage());
