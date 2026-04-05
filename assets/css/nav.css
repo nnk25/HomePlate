@@ -53,15 +53,6 @@
     align-items: center;
   }
   
-  .nav-select {
-    border: none;
-    border-radius: 10px 0 0 10px; 
-    padding:10px 20px;
-    height: 48px;
-    font-size: medium;
-  
-  }
-  
   .nav-search > form {
     display: flex;
     align-items: center;
@@ -85,29 +76,14 @@
   }
 
   .search-input {
-    padding: 5px 20px;
+    padding: 5px 52px 5px 20px;
     font-size: medium;
     outline: none;
     height: 48px;
     width: 600px;
     border: none;
     background-color: var(--grey);
-    border-radius: 0px 10px 10px 0px;
-}
-
-#navDate {
-    height: 48px;
-    width: 110px;
-    padding: 0;
-    background: var(--grey);
-    border-radius: none;
-    border: none;
-    color-scheme: light;
-    outline: none;
-    font-family: 'Poppins', sans-serif;
-    font-size: small;
-    letter-spacing: 0;
-    display: none;
+    border-radius: 10px;
 }
 
 .nav-user {

@@ -13,18 +13,25 @@ function toggleCartPopup() {
     overlay.classList.toggle('active');
 }
 
-function addToCartBtn(mealId) {
+function addToCartBtn(mealId, deliverDate = null, deliverTime = null, event) {
      event.stopPropagation();
-     fetch('/homeplate/meals/explore/handleMealRequest.php', {
-         method: 'POST',
-         headers: {
-             'Content-Type': 'application/x-www-form-urlencoded',
-         },
-         body: new URLSearchParams({
-             'add_to_cart': '1',
-             'meal_id': mealId
-         })
+     bodyParams = new URLSearchParams({
+        'add_to_cart': '1',
+        'meal_id': mealId
      })
+     if(deliverDate) {
+        bodyParams.set('deliver_date', deliverDate);
+     }
+     if(deliverTime) {
+        bodyParams.set('deliver_time', deliverTime);
+     }
+     fetch('/homeplate/meals/explore/handleMealRequest.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: bodyParams.toString()
+    })
      .then(response => response.json())
      .then(data => {
          if(!data.success) {

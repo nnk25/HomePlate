@@ -72,6 +72,17 @@
                     <label class="form-label">Special Instructions</label>
                     <textarea class="meal-modal__textarea" placeholder="Add any special requests or dietary preferences..."></textarea>
                 </div> -->
+
+                <div class="meal-modal__form-section meal-modal__delivery-schedule">
+                    <label class="form-label" for="modalDeliverDate">Delivery day <span class="meal-modal__optional">(optional)</span></label>
+                    <input type="date" id="modalDeliverDate" class="meal-modal__schedule-input"
+                        min="<?= date('Y-m-d') ?>"
+                        max="<?= date('Y-m-d', strtotime('+1 month')) ?>"
+                        value="">
+                    <label class="form-label" for="modalDeliverTime">Delivery time <span class="meal-modal__optional">(optional)</span></label>
+                    <input type="time" id="modalDeliverTime" class="meal-modal__schedule-input" value="">
+                    <p class="meal-modal__schedule-hint" id="modalScheduleHint" hidden></p>
+                </div>
             </div>
 
             <!-- Quantity and Order Button -->
@@ -84,9 +95,9 @@
                         <button class="meal-modal__quantity-btn" onclick="increaseQuantity()">+</button>
                     </div>
                 </div>
-                <button class="meal-modal__place-order-btn" style="background:black; margin-bottom: 10px;" data-id="" data-quantity="1" onclick="addToCart(this)">Add to Cart</button>
+                <button class="meal-modal__place-order-btn" style="background:black; margin-bottom: 10px;" data-id="" data-quantity="1" onclick="addToCart(this, event)">Add to Cart</button>
                 <a href="#" id="orderButton">
-                    <button class="meal-modal__place-order-btn">Place Order</button>
+                    <button type="button" class="meal-modal__place-order-btn" onclick="mealModalGoToCheckout(event)">Place Order</button>
                 </a>
             </div>
         </div>

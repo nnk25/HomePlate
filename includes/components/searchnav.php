@@ -15,13 +15,7 @@
     <div class="navbar-logo-section"><a href="/homeplate/"><img class="navbar-logo" src="/homeplate/assets/img/logo.png"
                 alt="logo"></a></div>
     <div class="nav-search">
-        <form action="/homeplate/meals/explore/index.php">
-        <select onchange="handleDeliveryOptionChange()" name="" id="deliverTime" class="nav-select">
-            <option value="deliverNow">Deliver now</option>
-            <option value="scheduleLater">Schedule later</option>
-        </select>
-        <input type="date" name="deliverDate" id="navDate" min=<?= date('Y-m-d') ?>
-            max=<?= date('Y-m-d', strtotime("+1 month"))?> value=<?= ($_GET['deliverDate'] ?? date('Y-m-d')) ?>>
+        <form action="/homeplate/meals/explore/index.php" method="get">
         <input type="text" class="search-input" placeholder="Search by meal, chef or location" name="search" value="<?php 
                 if(isset($_GET["search"])) {
                     echo $_GET["search"];

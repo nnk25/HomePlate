@@ -61,6 +61,8 @@
         $customerCartObj = new CustomerCart();
         $customerId = $_SESSION["user_id"];
         $mealId = $_POST['meal_id'];
+        $deliverDate  = isset($_POST['deliver_date']) && trim((string) $_POST['deliver_date']) !== '' ? trim($_POST['deliver_date']) : null;
+        $deliverTime  = isset($_POST['deliver_time']) && trim((string) $_POST['deliver_time']) !== '' ? trim($_POST['deliver_time']) : null;
         $quantity = isset($_POST['quantity']) ? intval($_POST['quantity']) : 1;
 
         try {
@@ -73,7 +75,7 @@
             //         }
             //     }
             // }
-            $customerCartObj->addToCart($customerId, $mealId, $quantity);
+            $customerCartObj->addToCart($customerId, $mealId, $quantity, $deliverDate, $deliverTime);
             echo json_encode(["success" => true, "message" => "Meal added to cart successfully."]);
         } catch (Exception $e) {
             echo json_encode(["success" => false, "message" => "Error adding meal to cart: " . $e->getMessage()]);

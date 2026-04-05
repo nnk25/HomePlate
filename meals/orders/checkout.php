@@ -81,7 +81,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             try {
                 $orderId = $orderObj->createOrder($orderData);
                 $orderObj->logOrderStatus($orderId, 'pending');
-                // print_r($meals);
                 foreach ($meals as $meal) {
                     $orderObj->createOrderItem([
                         'order_id'   => $orderId,
@@ -89,7 +88,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         'customization_requests' => $_POST['custom-request-'.$meal['id']] ?? '',
                         'quantity'   => $meal['quantity'],
                         'unit_price' => $meal['price'],
-                        'subtotal' => $meal['price'] * $meal['quantity']
+                        'subtotal' => $meal['price'] * $meal['quantity'],
+                        'deliver_date' => $meal['deliver_date'] ?? null,
+                        'deliver_time' => $meal['deliver_time'] ?? null,
                     ]);
                 }
 
@@ -121,6 +122,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                     $meal = $mealData['data'][0];
                     $meal['quantity'] = $item['count'];
+                    $meal['deliver_date'] = isset($item['deliver_date']) && trim((string) $item['deliver_date']) !== '' ? trim($item['deliver_date']) : null;
+                    $meal['deliver_time'] = isset($item['deliver_time']) && trim((string) $item['deliver_time']) !== '' ? trim($item['deliver_time']) : null;
                     $mealGroups[$meal['cook_id']][] = $meal;
                 }
             }
@@ -128,6 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             require_once '../../includes/Database.php';
             
 
+            $createdOrderNumbers = [];
             foreach ($mealGroups as $chefId => $meals) {
 
                 $subtotal = array_reduce($meals, function ($sum, $m) {
@@ -150,14 +154,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                 try {
                     createOrder($orderObj, $orderData, $meals);
-                    
+                    $createdOrderNumbers[] = $orderData['order_number'];
                 } catch (Exception $e) {
                     $error['order_error'] = 'Error placing order: ' . $e->getMessage();
                 }
             }
-            $customerCartObj->clearCart($orderData["customer_id"]);
-            header("Location: complete.php?orderNumber=".$orderData["order_number"]);
-            exit;
+            if (empty($error['order_error']) && count($createdOrderNumbers) === count($mealGroups) && count($mealGroups) > 0) {
+                $customerCartObj->clearCart($_SESSION['user_id']);
+                header('Location: complete.php?orderNumbers=' . rawurlencode(implode(',', $createdOrderNumbers)));
+                exit;
+            } else {
+                $error['order_error'] = 'Error placing order: ' . $error['order_error'];
+                echo "Error". $error['order_error'];
+                exit;
+            }
         }
 
 
@@ -168,6 +178,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if ($mealInfo['success']) {
                 $meal = $mealInfo['data'][0];
                 $meal['quantity'] = (int) $_POST['mealCount'];
+                $mid = (int) $meal['id'];
+                $meal['deliver_date'] = isset($_POST['deliver-date-' . $mid]) && trim((string) $_POST['deliver-date-' . $mid]) !== '' ? trim($_POST['deliver-date-' . $mid]) : null;
+                $meal['deliver_time'] = isset($_POST['deliver-time-' . $mid]) && trim((string) $_POST['deliver-time-' . $mid]) !== '' ? trim($_POST['deliver-time-' . $mid]) : null;
 
                 $orderData = [
                     'customer_id'          => $_SESSION['user_id'],
@@ -185,14 +198,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                 try {
                     createOrder($orderObj, $orderData, [$meal]);
+                    header('Location: complete.php?orderNumbers=' . rawurlencode($orderData['order_number']));
+                    exit;
                 } catch (Exception $e) {
                     $error['order_error'] = 'Error placing order: ' . $e->getMessage();
-                    echo "Error". $e->getMessage();
-                }            
+                }
             }
         }
-        header("Location: complete.php?orderNumber=".$orderData["order_number"]);
-        exit;
     }
 }
 
@@ -397,8 +409,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                 $mealObj = new Meal();
                                 $tempMeal = $mealObj->getMealById($meal['meal_id'] );
                                 if($tempMeal['success']) {
-                                    $tempMeal['data'][0]['quantity'] = $meal['count'];
-                                    return $tempMeal['data'][0];
+                                    $row = $tempMeal['data'][0];
+                                    $row['quantity'] = $meal['count'];
+                                    $row['deliver_date'] = isset($meal['deliver_date']) && trim((string) $meal['deliver_date']) !== '' ? trim($meal['deliver_date']) : null;
+                                    $row['deliver_time'] = isset($meal['deliver_time']) && trim((string) $meal['deliver_time']) !== '' ? trim($meal['deliver_time']) : null;
+                                    return $row;
                                 }
                             }, $cart['data']);
                             foreach($meals as $meal) {
@@ -414,9 +429,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                             $meals = $meals['data'];
                             $price = $meals[0]['price'] * $quantity;
                             $meals[0]['quantity'] = $quantity;
+                            $meals[0]['deliver_date'] = isset($_GET['deliverDate']) && trim((string) $_GET['deliverDate']) !== '' ? trim($_GET['deliverDate']) : null;
+                            $meals[0]['deliver_time'] = isset($_GET['deliverTime']) && trim((string) $_GET['deliverTime']) !== '' ? trim($_GET['deliverTime']) : null;
                         }
                         
                         foreach($meals as $meal) {
+                            $dd = htmlspecialchars((string) ($meal['deliver_date'] ?? ''), ENT_QUOTES, 'UTF-8');
+                            $dt = htmlspecialchars((string) ($meal['deliver_time'] ?? ''), ENT_QUOTES, 'UTF-8');
+                            $scheduleNote = '';
+                            if (!empty($meal['deliver_date']) || !empty($meal['deliver_time'])) {
+                                $parts = array_filter([$meal['deliver_date'] ?? '', $meal['deliver_time'] ?? '']);
+                                $scheduleNote = '<p class="item-schedule" style="font-size:12px;color:#666;margin:4px 0 0;">Preferred: '.htmlspecialchars(implode(' · ', $parts), ENT_QUOTES, 'UTF-8').'</p>';
+                            }
                             echo '
                            <div class="summary-items">
                                <div class="summary-item">
@@ -429,6 +453,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                     </div>
                                     <span class="item-price">Rs. '.$meal['price'] * $meal['quantity'].'</span>
                                 </div>
+                                '.$scheduleNote.'
+                                <input type="hidden" name="deliver-date-'.$meal['id'].'" value="'.$dd.'">
+                                <input type="hidden" name="deliver-time-'.$meal['id'].'" value="'.$dt.'">
                                 <textarea rows="6" class="item-customization" placeholder="Add customization request" name="custom-request-'.$meal['id'].'" data-meal-id='.$meal['id'].' value=""></textarea>
                            </div>
                                ';
@@ -446,7 +473,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                             <span>Delivery Fee</span>
                             <span id="delivery-fee">Free</span>
                         </div>
-                        
                         <!-- <div class="breakdown-row discount">
                             <span>Discount</span>
                             <span>0.00</span>

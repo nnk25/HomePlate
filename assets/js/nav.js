@@ -15,16 +15,3 @@ document.querySelector(".cart-overlay").addEventListener('click', (e) => {
     }
 })
 
-
-function handleDeliveryOptionChange() {
-    const deliveryOption = document.querySelector('#deliverTime').value;
-    const addressField = document.getElementById('navDate');
-    const searchInput = document.querySelector('.search-input');
-    if (deliveryOption === 'scheduleLater') {
-        addressField.style.display = 'block';
-        searchInput.style.width = '490px';
-    } else {
-        addressField.style.display = 'none';
-        searchInput.style.width = '600px';
-    }
-}
