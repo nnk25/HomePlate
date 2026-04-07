@@ -62,14 +62,15 @@ if (!$order) {
 // ===================================
 // STEP 5: Check if already rated
 // ===================================
-// SQL to check if rating exists
-$check_sql = "SELECT * FROM ratings WHERE order_id = :order_id AND reviewer_type = 'delivery_agent'";
+// SQL to check if rating exists (ratings table uses order_number, not order_id)
+$order_number = $order['order_number'];
+$check_sql = "SELECT * FROM ratings WHERE order_number = :order_number AND reviewer_type = 'delivery_agent'";
 
 // Prepare the statement
 $check_stmt = $conn->prepare($check_sql);
 
-// Bind order_id
-$check_stmt->bindParam(':order_id', $order_id);
+// Bind order_number
+$check_stmt->bindParam(':order_number', $order_number);
 
 // Execute query
 $check_stmt->execute();
@@ -188,6 +189,7 @@ if ($order['city'] != '' && $order['city'] != null) {
                         <h2 class="section-title">Rate Your Experience</h2>
                         <form id="ratingForm" class="rating-form">
                             <input type="hidden" name="order_id" value="<?php echo $order_id; ?>">
+                            <input type="hidden" name="order_number" value="<?php echo htmlspecialchars($order['order_number']); ?>">
                             <input type="hidden" name="customer_id" value="<?php echo $order['customer_id']; ?>">
                             
                             <!-- Star Rating -->
@@ -365,6 +367,7 @@ if ($order['city'] != '' && $order['city'] != null) {
 
                 const data = {
                     order_id: formData.get('order_id'),
+                    order_number: formData.get('order_number'),
                     customer_id: formData.get('customer_id'),
                     rating: parseInt(rating),
                     review: review.trim()
@@ -383,7 +386,7 @@ if ($order['city'] != '' && $order['city'] != null) {
 
                     if (result.success) {
                         alert('Thank you for your rating!');
-                        window.location.href = 'view-deliveries.php';
+                        window.location.reload();
                     } else {
                         alert('Error: ' + result.message);
                     }

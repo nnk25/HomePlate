@@ -1,3 +1,8 @@
+<?php
+error_reporting(E_ALL);
+ini_set("display_errors", 1);
+?>
+
 <?php ob_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -132,10 +137,10 @@
                         <label for="vehicleType">Vehicle Type</label>
                         <select id="vehicleType" name="vehicleType">
                             <option value="">Select vehicle type</option>
-                            <option value="bike">Bike</option>
+                            <option value="bicycle">Bicycle</option>
+                            <option value="motorcycle">Motorcycle</option>
                             <option value="scooter">Scooter</option>
                             <option value="car">Car</option>
-                            <option value="van">Van</option>
                         </select>
                     </div>
                     <div class="form-group">

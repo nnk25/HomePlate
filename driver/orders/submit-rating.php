@@ -36,6 +36,13 @@ if (!isset($data['order_id'])) {
     exit;
 }
 
+// Check if order_number is in the data
+if (!isset($data['order_number'])) {
+    $error_message = array('success' => false, 'message' => 'Order number is missing');
+    echo json_encode($error_message);
+    exit;
+}
+
 // Check if customer_id is in the data
 if (!isset($data['customer_id'])) {
     $error_message = array('success' => false, 'message' => 'Customer ID is missing');
@@ -54,6 +61,7 @@ if (!isset($data['rating'])) {
 // STEP 4: Get values from data array
 // ===================================
 $order_id = $data['order_id'];
+$order_number = $data['order_number'];
 $customer_id = $data['customer_id'];
 
 // Convert rating to integer number
@@ -95,14 +103,14 @@ try {
     // Check if driver already rated this order
     // ===================================
     
-    // Prepare SQL to check existing rating
-    $check_sql = "SELECT id FROM ratings WHERE order_id = :order_id AND reviewer_type = 'delivery_agent'";
+    // Prepare SQL to check existing rating (ratings table uses order_number, not order_id)
+    $check_sql = "SELECT id FROM ratings WHERE order_number = :order_number AND reviewer_type = 'delivery_agent'";
     
     // Prepare the statement
     $check_stmt = $conn->prepare($check_sql);
     
-    // Bind order_id
-    $check_stmt->bindParam(':order_id', $order_id);
+    // Bind order_number
+    $check_stmt->bindParam(':order_number', $order_number);
     
     // Execute query
     $check_stmt->execute();
@@ -121,15 +129,20 @@ try {
     // STEP 8: Insert the rating into database
     // ===================================
     
-    // Prepare SQL to insert rating
-    $sql = "INSERT INTO ratings (order_id, reviewer_type, reviewer_id, reviewee_type, reviewee_id, rating, review_text, created_at) 
-            VALUES (:order_id, 'delivery_agent', 1, 'customer', :customer_id, :rating, :review, NOW())";
+    // Get the driver's user_id from session
+    if (!isset($_SESSION)) { session_start(); }
+    $reviewer_id = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : 0;
+
+    // Prepare SQL to insert rating (use order_number column)
+    $sql = "INSERT INTO ratings (order_number, reviewer_type, reviewer_id, reviewee_type, reviewee_id, rating, review_text, created_at) 
+            VALUES (:order_number, 'delivery_agent', :reviewer_id, 'customer', :customer_id, :rating, :review, NOW())";
     
     // Prepare the statement
     $stmt = $conn->prepare($sql);
     
     // Bind all values
-    $stmt->bindParam(':order_id', $order_id);
+    $stmt->bindParam(':order_number', $order_number);
+    $stmt->bindParam(':reviewer_id', $reviewer_id);
     $stmt->bindParam(':customer_id', $customer_id);
     $stmt->bindParam(':rating', $rating);
     $stmt->bindParam(':review', $review);
@@ -138,35 +151,7 @@ try {
     $stmt->execute();
     
     // ===================================
-    // STEP 9: Update customer's average rating
-    // ===================================
-    // Calculate average of all ratings for this customer
-    
-    // Prepare SQL to update customer profile
-    $update_sql = "UPDATE customer_profiles 
-                   SET rating_average = (
-                       SELECT AVG(rating) 
-                       FROM ratings 
-                       WHERE reviewee_type = 'customer' AND reviewee_id = :customer_id
-                   ),
-                   ratings_count = (
-                       SELECT COUNT(*) 
-                       FROM ratings 
-                       WHERE reviewee_type = 'customer' AND reviewee_id = :customer_id
-                   )
-                   WHERE user_id = :customer_id";
-    
-    // Prepare the statement
-    $update_stmt = $conn->prepare($update_sql);
-    
-    // Bind customer_id
-    $update_stmt->bindParam(':customer_id', $customer_id);
-    
-    // Execute the update
-    $update_stmt->execute();
-    
-    // ===================================
-    // STEP 10: Send success message back to JavaScript
+    // STEP 9: Send success message back to JavaScript
     // ===================================
     $success_response = array('success' => true, 'message' => 'Rating submitted successfully');
     echo json_encode($success_response);

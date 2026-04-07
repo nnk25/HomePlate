@@ -69,8 +69,8 @@
                 $user->createUser([
                     "email" => $email,
                     "username" => explode("@", $email)[0],
-                    "phone" => null,
-                    "role" => $role
+                    "phone" => $additionalData['phone'] ?? null,
+                    "role" => $role,
                 ]);
                 $userId = $this->conn->lastInsertId();
                 $user->setPassword($userId, $password);

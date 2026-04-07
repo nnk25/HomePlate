@@ -601,7 +601,7 @@ CREATE TABLE `users` (
   `id` int(11) NOT NULL,
   `email` varchar(255) NOT NULL,
   `username` varchar(255) DEFAULT NULL,
-  `password_hash` varchar(255) NOT NULL,
+  `password_hash` varchar(255) NOT NULL DEFAULT '',
   `phone` varchar(20) DEFAULT NULL,
   `user_role` varchar(32) NOT NULL DEFAULT '''customer''',
   `is_active` tinyint(1) DEFAULT 1,

@@ -1,3 +1,27 @@
+<?php
+session_start();
+require_once '../includes/Auth.php';
+
+$session = Auth::isLoggedIn('delivery_agent');
+if (!$session) {
+    header('Location: ../login/index.php');
+    exit;
+}
+
+$userEmail = $session['email'] ?? '';
+$userPhone = $session['phone'] ?? '';
+
+// Fetch vehicle type from database
+require_once '../includes/Database.php';
+$db = new Database();
+$vehicleResult = $db->runQuery(
+    "SELECT dv.vehicle_type FROM delivery_vehicles dv 
+     INNER JOIN delivery_profiles dp ON dv.delivery_agent_id = dp.id 
+     WHERE dp.user_id = ? LIMIT 1",
+    [$session['user_id']]
+);
+$userVehicleType = ($vehicleResult['rowCount'] > 0) ? $vehicleResult['data'][0]['vehicle_type'] : '';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,12 +64,12 @@
 
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" placeholder="Enter your email address" required>
+                    <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($userEmail); ?>" readonly style="background-color: #f0f0f0; cursor: not-allowed;">
                 </div>
 
                 <div class="form-group">
                     <label for="phone">Phone Number</label>
-                    <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                    <input type="tel" id="phone" name="phone" value="<?php echo htmlspecialchars($userPhone); ?>" readonly style="background-color: #f0f0f0; cursor: not-allowed;">
                 </div>
 
                 <div class="form-group">
@@ -75,8 +99,8 @@
                         <input type="text" id="city" name="city" placeholder="Enter your city" required>
                     </div>
                     <div class="form-group">
-                        <label for="state">State</label>
-                        <input type="text" id="state" name="state" placeholder="Enter your state" required>
+                        <label for="state">Province</label>
+                        <input type="text" id="state" name="state" placeholder="Enter your province" required>
                     </div>
                 </div>
 
@@ -112,15 +136,7 @@
                 <div class="form-group">
                     <!-- Updated field for vehicle type instead of cuisine -->
                     <label for="vehicleType">Vehicle Type</label>
-                    <select id="vehicleType" name="vehicleType" required>
-                        <option value="">Select your vehicle type</option>
-                        <option value="car">Car</option>
-                        <option value="motorcycle">Motorcycle</option>
-                        <option value="bicycle">Bicycle</option>
-                        <option value="scooter">Scooter</option>
-                        <option value="van">Van</option>
-                        <option value="truck">Truck</option>
-                    </select>
+                    <input type="text" id="vehicleType" name="vehicleType" value="<?php echo htmlspecialchars(ucfirst($userVehicleType)); ?>" readonly style="background-color: #f0f0f0; cursor: not-allowed;">
                 </div>
             </div>
 
