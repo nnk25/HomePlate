@@ -6,7 +6,7 @@
     $firstName = $_SESSION['firstName'];
     $lastName = $_SESSION['lastName'];
     $bio = $_SESSION['bio'];
-    $experience_years = $_SESSION['experience'];
+    // $experience_years = $_SESSION['experience'];
 
     if($_SERVER['REQUEST_METHOD'] === 'POST'){
         $kitchenName = $_POST['kitchenName'];
@@ -15,19 +15,19 @@
         $address = $addressLine1 . ', ' . $addressLine2;
         $city = $_POST['city'];
         $postalCode = $_POST['postalCode'];
-        $delivery_radius = $_POST['deliveryRadius'];
+        // $delivery_radius = $_POST['deliveryRadius'];
 
         $db = new Database();
         $chef = new Chef();
         $cookId = $_SESSION['user_id'];
         
-        $chef->createProfile($cookId, $kitchenName, $firstName, $lastName, null, $bio, null, $experience_years, $address);
+        $chef->createProfile($cookId, $kitchenName, $firstName, $lastName, null, $bio, null, null, $address);
         
         header('Location: profile.php');
         exit; 
     }
     
-
+ 
 ?>
 
 <!DOCTYPE html>
@@ -36,19 +36,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chef Profile Setup - Part 2</title>
-    <link rel="stylesheet" href="../assets/css/chef/setup2.css"/>
+    <link rel="stylesheet" href="../assets/css/chef/setup1.css"/>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>Profile Setup</h1>
-            <p>Complete your location and business details</p>
+            <img class="brand-logo" src="/homeplate/assets/img/green-logo.svg">
+            <p>Complete your location and kitchen details</p>
         </div>
 
         <form id="chefProfileForm2" action="setup2.php" method="POST">
             <!-- Location + Business Details Combined -->
             <div class="form-section">
-                <h2 class="section-title">Location & Business Details</h2>
+                <h2 class="section-title">Kitchen Details</h2>
 
                 <div class="form-group">
                     <label for="kitchenName">Kitchen Name <span class="optional-label">(Optional)</span></label>
@@ -75,13 +75,13 @@
                         <label for="postalCode">Postal Code</label>
                         <input type="text" id="postalCode" name="postalCode" placeholder="Enter postal code" required>
                     </div>
-                    <div class="form-group">
+                    <!-- <div class="form-group">
                         <label for="deliveryRadius">Delivery Radius (miles)</label>
                         <input type="number" id="deliveryRadius" name="deliveryRadius" placeholder="Enter delivery radius" min="1" max="50" required>
-                    </div>
+                    </div> -->
                 </div>
 
-                <div class="form-group">
+                <!-- <div class="form-group">
                     <label>Upload Food License <span class="optional-label">(Optional)</span></label>
                     <div class="upload-area" onclick="document.getElementById('foodLicense').click()">
                         <div class="upload-icon">📄</div>
@@ -89,7 +89,7 @@
                         <button type="button" class="upload-button">Upload License</button>
                     </div>
                     <input type="file" id="foodLicense" name="foodLicense" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
-                </div>
+                </div> -->
             </div>
 
             <button type="submit" class="save-button">Save and Complete</button>

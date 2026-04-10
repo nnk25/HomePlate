@@ -43,7 +43,23 @@
     width: 100%;
     height: 200px;
     margin-bottom: 20px;
+    background-color: #f1f1f1;
+    border-radius: 20px;
+    position: relative;
 
+}
+
+.cover-image-camera-icon {
+    width: 50px;
+    height: auto;
+    
+}
+
+.add-cover-image-label {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 }
 
 .profile-cover-image {
@@ -53,18 +69,60 @@
     border-radius: 20px;
 }
 
-.profile-image{
+.profile-image-container {
     width: 150px;
     height: 150px;
+    border-radius: 50%;
+    position: relative;
+}
+
+.default-profile-image-icon {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.add-profile-image-label {
+    position: absolute;
+    right: +10px;
+    bottom: -10px;
+}
+
+.profile-image-add-sign-container {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #f1f1f1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.add-profile-image-add {
+    width: 15px;
+    height: auto;
+    object-fit: cover;
+    opacity: 0.5;
+}
+
+.profile-image{
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
     object-fit: cover;
     
 }
 
-
+.edit-profile-details-icon {
+    height: 20px;
+    width: auto;
+    object-fit: cover;
+}
 
 .profile-button{
-    padding: 5px 20px;
+    padding: 5px 10px;
     border-radius: 10px;
     margin-top: 10px;
     color: black;
@@ -107,7 +165,7 @@
 }
 
 .bio-section{
-    width: 100%;
+    width: 60%;
 }
 
 .bio{
@@ -163,6 +221,18 @@
     cursor: pointer;
 }
 
+.set-online {
+    display: none;
+}
+
+.set-online.show {
+    display:block;
+}
+
+.cancel-setting {
+    cursor: pointer;
+}
+
 .inbox-wrapper {
     position: sticky;
     bottom: 50px;
@@ -197,3 +267,216 @@
     object-fit: cover;
     color: white;
 }
+
+/* online toggle switch */
+.online-offline-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    align-items: center;
+    position: absolute;
+    bottom: -50px;
+    right: 10px;
+}
+
+.toggle {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 30px;
+}
+
+.toggle input {
+    display: none;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    background-color: #ccc;
+    border-radius: 30px;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transition: 0.4s;
+}
+
+.slider::before {
+    content: "";
+    position: absolute;
+    height: 24px;
+    width: 24px;
+    left: 3px;
+    top: 3px;
+    background-color: white;
+    border-radius: 50%;
+    transition: 0.4s;
+}
+
+input:checked + .slider {
+    background-color: #3bb44a;
+}
+
+input:checked + .slider::before {
+    transform: translateX(30px);
+}
+
+
+.online-status-text {
+    font-weight: 600;
+    font-size: 18px;
+    transition: color 0.3s ease;
+    border-radius: 10px;
+    padding: 5px 10px;
+}
+
+.online-status-text.online {
+    color: #3bb44a;
+}
+
+.online-status-text.offline {
+    color: #999;
+}
+
+.hygiene-report-upload {
+    padding: 30px;
+    min-width: 400px;
+    background-color: white;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    margin-top: 30px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.hygiene-report-status {
+    display: flex;
+    gap: 10px;
+}
+
+.about-hygiene-report {
+    margin-bottom: 10px;
+}
+
+.hygiene-status {
+    font-size: 18px;
+    font-weight: 600;;
+}
+
+
+
+.hygiene-report-status-not-submitted {
+    color: lightcoral;
+    font-size: 18px;
+}
+
+.view-upload-hygiene-report {
+    display: flex;
+    flex-direction: column;
+    /* align-items: center; */
+}
+
+.view-reupload-hygiene-report {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.view-hygiene-report {
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.view-hygiene-report-view {
+    display: inline-block;
+    align-items: center;
+    padding: 10px 10px;
+    margin-top: 10px;
+    background-color: #3bb44a;
+    color: white;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.view-hygiene-report-view:hover {
+    background-color: black;
+    cursor: pointer;
+}
+
+.reupload-hygiene-report{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.reupload-hygiene {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f1f1f1;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+}
+
+.reupload-hygiene:hover {
+    background-color: white;
+    border: #f1f1f1 solid 1px; 
+    cursor: pointer;
+}
+
+.reupload-hygiene-icon {
+    width: 10px;
+    height: auto;
+    opacity: 0.7;
+}
+
+.reupload-hygiene-icon:hover {
+    opacity: 1;
+}
+
+.hygiene-report-status-description {
+    font-size: 16px;
+    opacity: 0.7;
+    
+}
+
+.hygiene-status {
+    display: block;
+    margin-bottom: 20px;
+}
+
+
+.status-status.pending {
+    color: orange;
+    font-size: 18px;
+}
+
+.status-status.approved {
+    color: #3bb44a;
+    font-size: 18px;
+}
+
+.status-status.rejected, .status-status.expired {
+    color: lightcoral;
+    font-size: 18px;
+}
+
+
+.upload-hygiene {
+    display: inline-block;
+    font-size: 14px;
+    padding: 10px 10px;
+    background-color: #3bb44a;
+    color: white;
+    border-radius: 20px;
+    margin-top: 10px;
+}
+
+.upload-hygiene:hover {
+    background-color: black;
+    cursor: pointer;
+}
+

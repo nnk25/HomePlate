@@ -1,471 +1,89 @@
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-body {
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #ffffff;
-  color: #1a1a1a;
-  line-height: 1.6;
-}
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
-}
-
-/* Header */
-.header {
-  text-align: center;
-  margin-bottom: 40px;
-  padding: 30px 0;
-  border-bottom: 3px solid #3bb44a;
-}
-
-.header h1 {
-  font-size: 2.5rem;
-  margin-bottom: 10px;
-  color: #1a1a1a;
-}
-
-.subtitle {
-  font-size: 1.1rem;
-  color: #555555;
-}
-
-/* Create Meal Button Container */
-.create-meal-button-container {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 30px;
-}
-
-.btn-create {
-  padding: 12px 24px;
-  font-size: 1rem;
-  width: auto;
-}
-
-/* Form Section */
-.form-section {
-  background-color: #f5f5f5;
-  padding: 30px;
-  border-radius: 8px;
-  margin-bottom: 40px;
-  border-left: 4px solid #3bb44a;
-  animation: slideDown 0.3s ease;
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.form-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.form-section h2 {
-  color: #1a1a1a;
-  font-size: 1.5rem;
-  margin: 0;
-}
-
-.btn-close {
-  background: none;
-  border: none;
-  color: #1a1a1a;
-  font-size: 1.5rem;
-  cursor: pointer;
-  padding: 0;
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.3s ease;
-}
-
-.btn-close:hover {
-  color: #3bb44a;
-}
-
-.meal-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-}
-
-.form-group label {
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: #1a1a1a;
-  font-size: 0.95rem;
-}
-
-.form-group input,
-.form-group textarea {
-  padding: 12px;
-  border: 2px solid #ddd;
-  border-radius: 6px;
-  background-color: #ffffff;
-  color: #1a1a1a;
-  font-size: 1rem;
-  transition: border-color 0.3s ease;
-}
-
-.form-group input:focus,
-.form-group textarea:focus {
-  outline: none;
-  border-color: #3bb44a;
-  box-shadow: 0 0 0 3px rgba(59, 180, 74, 0.1);
-}
-
-/* Buttons */
-.btn {
-  padding: 10px 16px;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-decoration: none;
-  display: inline-block;
-  text-align: center;
-}
-
-.btn-primary {
-  background-color: #3bb44a;
-  color: #000000;
-}
-
-.btn-primary:hover {
-  background-color: #2d9a39;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(59, 180, 74, 0.3);
-}
-
-/* Updated edit button to green with black text */
-.btn-edit {
-  background-color: #3bb44a;
-  color: #000000;
-}
-
-.btn-edit:hover {
-  background-color: #2d9a39;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(59, 180, 74, 0.3);
-}
-
-.btn-danger {
-  background-color: #cc0000;
-  color: #ffffff;
-}
-
-.btn-danger:hover {
-  background-color: #990000;
-  transform: translateY(-2px);
-}
-
-/* Meals Section */
-.meals-section {
-  margin-top: 40px;
-}
-
-.meals-section h2 {
-  margin-bottom: 25px;
-  color: #1a1a1a;
-  font-size: 1.5rem;
-}
-
-.meals-list {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-/* Meal Row */
-.meal-row {
-  background-color: #ffffff;
-  border: 2px solid #ddd;
-  border-radius: 8px;
-  padding: 20px;
-  transition: all 0.3s ease;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-}
-
-.meal-row:hover {
-  border-color: #3bb44a;
-  box-shadow: 0 8px 24px rgba(59, 180, 74, 0.15);
-  transform: translateX(4px);
-}
-
-.meal-row.inactive {
-  opacity: 0.7;
-  border-color: #ccc;
-}
-
-.meal-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.meal-info h3 {
-  color: #1a1a1a;
-  font-size: 1.2rem;
-  margin-bottom: 8px;
-}
-
-.meal-category {
-  color: #3bb44a;
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 8px;
-}
-
-.meal-description {
-  color: #555555;
-  font-size: 0.9rem;
-  margin: 0;
-}
-
-.meal-details {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  min-width: 120px;
-}
-
-.meal-price {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: #3bb44a;
-}
-
-.meal-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  min-width: 250px;
-}
-
-.meal-actions .btn {
-  padding: 8px 12px;
-  font-size: 0.85rem;
-}
-
-/* Added green slider toggle styles */
-.toggle-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.toggle-switch {
-  position: relative;
-  display: inline-block;
-  width: 50px;
-  height: 24px;
-}
-
-.toggle-input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #ccc;
-  transition: 0.4s;
-  border-radius: 24px;
-}
-
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 18px;
-  width: 18px;
-  left: 3px;
-  bottom: 3px;
-  background-color: white;
-  transition: 0.4s;
-  border-radius: 50%;
-}
-
-.toggle-input:checked + .slider {
-  background-color: #3bb44a;
-}
-
-.toggle-input:checked + .slider:before {
-  transform: translateX(26px);
-}
-
-.no-meals {
-  text-align: center;
-  color: #555555;
-  padding: 40px;
-  font-size: 1.1rem;
-}
-
-/* Profile-specific styles */
-.profile-nav {
-  margin-bottom: 30px;
-  display: flex;
-  gap: 10px;
-}
-
-.profile-form-section {
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.profile-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.form-actions {
-  display: flex;
-  gap: 15px;
-  margin-top: 20px;
-}
-
-.form-actions .btn {
-  flex: 1;
-  padding: 12px 24px;
-  font-size: 1rem;
-}
-
-.btn-secondary {
-  background-color: #cccccc;
-  color: #1a1a1a;
-}
-
-.btn-secondary:hover {
-  background-color: #bbbbbb;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-@media (max-width: 768px) {
-  .form-actions {
+.edit-profile-info-main-container {
+    width: 100%;
+    height: 100vh;
+    display: flex;
     flex-direction: column;
-  }
-
-  .form-actions .btn {
-    width: 100%;
-  }
-}
-
-/* Responsive Design */
-@media (max-width: 1024px) {
-  .meal-row {
-    flex-wrap: wrap;
-  }
-
-  .meal-actions {
-    width: 100%;
-    justify-content: flex-start;
-  }
-}
-
-@media (max-width: 768px) {
-  .header h1 {
-    font-size: 2rem;
-  }
-
-  .form-row {
-    grid-template-columns: 1fr;
-  }
-
-  .meal-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .meal-details {
-    width: 100%;
-    flex-direction: row;
-    justify-content: space-between;
     align-items: center;
-  }
-
-  .meal-actions {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .meal-actions .btn {
-    flex: 1;
-    min-width: 80px;
-  }
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.2);
+    position: fixed;
+    top: 0;
+    right: 0;
+    display: none;
 }
 
-@media (max-width: 480px) {
-  .container {
-    padding: 15px;
-  }
+.edit-profile-info-main-container.show {
+    display: flex;
+    z-index: 9999;
+}
 
-  .header h1 {
-    font-size: 1.5rem;
-  }
-
-  .form-section {
-    padding: 20px;
-  }
-
-  .meal-row {
-    padding: 15px;
-  }
-
-  .meal-info h3 {
-    font-size: 1rem;
-  }
-
-  .meal-actions {
+.edit-profile-info-container {
+    width: 35%;
+    height: 90%;
+    display: flex;
     flex-direction: column;
-  }
-
-  .meal-actions .btn {
-    width: 100%;
-  }
+    align-items: center;
+    background-color: white;
+    padding: 20px;
+    border-radius: 20px;
 }
+
+.edit-profile-info-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 30px;
+}
+
+.edit-profile-edit-icon, .edit-profile-edit-icon-textarea{
+    width: 15px;
+    height: auto;
+    position: absolute;
+    right: 10px;
+
+
+}
+
+.edit-profile-column {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.edit-kitchen-name-box, .edit-last-name-box, .edit-first-name-box {
+    display: flex;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    position: relative;
+    padding: 10px 5px;
+    height: 40px;
+}
+
+.edit-address-box {
+    width: 100%;
+    height: 60px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    position: relative;
+}
+
+.edit-bio-box {
+    width: 100%;
+    height: 150px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    position: relative;
+}
+
+.edit-profile-edit-icon-textarea {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+}
+

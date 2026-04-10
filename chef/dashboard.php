@@ -14,15 +14,15 @@
         exit();
     }
 
-    $user_id = $_SESSION['user_id'];
+    $cook_id = $_SESSION['user_id'];
     $db = new Database();
     $chef = new Chef();
     $reviews = new Review();
 
     //get chef Id
-    $chefData= $chef->getChefById($user_id);
-    $chefId = $chefData['data'][0]['id'];
-    $reviewsData = $reviews->getReviewsByRevieweeId($user_id);
+    $chefData= $chef->getChefById($cook_id);
+    // $chefId = $chefData['data'][0]['id'];
+    $reviewsData = $reviews->getReviewsByRevieweeId($cook_id);
     $startDate = date('Y-m-d', strtotime('-1 month'));
     $endDate = date('Y-m-d');
     $startDateTime = new DateTime($startDate . ' 00:00:00');
@@ -99,8 +99,8 @@
                 <div class="stat-cards">
                     <div class="stat-card accepted-orders">
                         <?php 
-                            $accpetedOrdersEarnings = $chef->getChefNetEarnings($chefId, $startDate ?? null, $endDate ?? null);
-                            $acceptedOrderCount = $chef->getSoldOrdersCount($chefId, $startDate ?? null, $endDate ?? null);
+                            $accpetedOrdersEarnings = $chef->getChefNetEarnings($cook_id, $startDate ?? null, $endDate ?? null);
+                            $acceptedOrderCount = $chef->getSoldOrdersCount($cook_id, $startDate ?? null, $endDate ?? null);
                          ?>
                         <span class="accepted-icon">Accepted</span>
                         <span class="stat-number accepted-earnings">Rs. <?php echo $accpetedOrdersEarnings['data'][0]['total_earnings'] ?? 0; ?></span>
@@ -108,8 +108,8 @@
                     </div>
                     <div class="stat-card rejected-orders">
                         <?php
-                            $cancelledOrderLostEarnings = $chef->getCancelledOrdersLostEarnings($chefId, $startDate ?? null, $endDate ?? null);
-                            $cancelledOrderCount = $chef->getCancelledOrdersCount($chefId, $startDate ?? null, $endDate ?? null); ?>
+                            $cancelledOrderLostEarnings = $chef->getCancelledOrdersLostEarnings($cook_id, $startDate ?? null, $endDate ?? null);
+                            $cancelledOrderCount = $chef->getCancelledOrdersCount($cook_id, $startDate ?? null, $endDate ?? null); ?>
                         <span class="rejected-icon">Rejected</span>
                         <span class="stat-number rejected-earnings">Rs.<?php echo $cancelledOrderLostEarnings['data'][0]['lost_earnings'] ?? 0; ?></span>
                         <span class="stat-number rejected-orders-number">Orders <?php echo $cancelledOrderCount['data'][0]['cancelled_orders'] ?? 0; ?></span>
@@ -122,6 +122,10 @@
                         <span class="stat-number acceptence-rate-number"><?php echo round($acceptenceRate, 2) ?? 0; ?>%</span>
                     </div>
                 </div> 
+
+                <div class="order-history">
+                    
+                </div>
             </div>
 
             <div class="section-four">

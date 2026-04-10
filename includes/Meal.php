@@ -114,7 +114,7 @@
 
         public function createMeal($mealData) {
             try {
-                $this->conn->runQuery("INSERT INTO meals (cook_id, category_id, name, description, price, prep_time, daily_limit) VALUES (?, ?, ?, ?, ?, ?, ?)", [$mealData['cook_id'], $mealData['category_id'], $mealData['name'], $mealData['description'], $mealData['price'], $mealData['prep_time'], $mealData['daily_limit']]);
+                $this->conn->runQuery("INSERT INTO meals (cook_id, category_id, name, description, price) VALUES (?, ?, ?, ?, ?)", [$mealData['cook_id'], $mealData['category_id'], $mealData['name'], $mealData['description'], $mealData['price']]);
             } catch(Exception $e) {
                 throw new Exception("Error creating meal: " . $e->getMessage());
             }
@@ -125,6 +125,30 @@
                 $this->conn->runQuery("UPDATE meals SET cook_id = ?, category_id = ?, name = ?, description = ?, price = ?, prep_time = ?, daily_limit = ? WHERE id = ?", [$mealData['cook_id'], $mealData['category_id'],  $mealData['name'], $mealData['description'], $mealData['price'], $mealData['prep_time'], $mealData['daily_limit'], $id]);
             } catch(Exception $e) {
                 throw new Exception("Error updating meal: " . $e->getMessage());
+            }
+        }
+
+        public function updateMealName($id, $mealName) {
+            try {
+                $this->conn->runQuery("UPDATE meals SET name = ? WHERE id = ?", [$mealName, $id]);
+            } catch(Exception $e) {
+                throw new Exception("Error updating meal name: " . $e->getMessage());
+            }
+        }
+
+        public function updateMealDescription($id, $mealDescription) {
+            try {
+                $this->conn->runQuery("UPDATE meals SET description = ? WHERE id = ?", [$mealDescription, $id]);
+            }catch(Exception $e) {
+                throw new Exception("Error updating meal description: " . $e->getMessage());
+            }
+        }
+
+        public function updateMealPrice($id, $mealPrice) {
+            try {
+                $this->conn->runQuery("UPDATE meals SET price =? WHERE id = ?", [$mealPrice, $id]);
+            }catch(Exception $e) {
+                throw new Exception("Error updating meal price: " . $e->getMessage());
             }
         }
 
@@ -207,25 +231,25 @@
             }
         }
 
-        public function addMealImage($id, $imagePath, $isPrimary) {
-            try {
-                require_once 'File.php';
-                $imageFile = new File();
-                    if ($imageFile->isImage($imagePath) && $imageFile->checkSize($imagePath, 2 * 1024 * 1024)) {
-                        $imgName = "meal_".$id."_".uniqid().".".pathinfo($imagePath, PATHINFO_EXTENSION);
-                        if($imageFile->write($imagePath, __DIR__.'/../uploads/meals/'.$imgName)) {
-                            $this->conn->runQuery("INSERT INTO meal_images (meal_id, image_url, is_primary) VALUES (?, ?, ?)", [$id, $imgName, $isPrimary]);
-                        } else {
-                            throw new Exception ("Failed to upload image: " . $imagePath);
-                                                }
-                    } else {
-                        throw new Exception ("Invalid image file: " . $imagePath);
-                    }
-                }
-            catch (Exception $e) {
-                throw new Exception("Error adding meal images: " . $e->getMessage());
-            }
-        }
+        // public function addMealImage($id, $imagePath, $isPrimary) {
+        //     try {
+        //         require_once 'File.php';
+        //         $imageFile = new File();
+        //             if ($imageFile->isImage($imagePath) && $imageFile->checkSize($imagePath, 2 * 1024 * 1024)) {
+        //                 $imgName = "meal_".$id."_".uniqid().".".pathinfo($imagePath, PATHINFO_EXTENSION);
+        //                 if($imageFile->write($imagePath, __DIR__.'/../uploads/meals/'.$imgName)) {
+        //                     $this->conn->runQuery("INSERT INTO meal_images (meal_id, image_url, is_primary) VALUES (?, ?, ?)", [$id, $imgName, $isPrimary]);
+        //                 } else {
+        //                     throw new Exception ("Failed to upload image: " . $imagePath);
+        //                                         }
+        //             } else {
+        //                 throw new Exception ("Invalid image file: " . $imagePath);
+        //             }
+        //         }
+        //     catch (Exception $e) {
+        //         throw new Exception("Error adding meal images: " . $e->getMessage());
+        //     }
+        // }
 
         public function getPrimaryImage($id) {
             try {
@@ -287,7 +311,7 @@
             }
         }
 
-        public function addMealImages($mealId, $photoData) {
+        public function addMealImages($mealId, $photoData) { 
             try {
                 // ensure File class is available (if not already required earlier)
                 if (!class_exists('File')) {
@@ -396,6 +420,122 @@
                 throw new Exception("Error retrieving meal images: " . $e->getMessage());
             }
         }
+
+        public function addMealImage($mealId, $photo) {
+            try {
+                require_once 'File.php';
+                $fileHandler = new File();
+
+                // Target upload directory (absolute path)
+                $uploadDir = __DIR__ . '/../../homeplate/uploads/meal_images/';
+
+                // Create folder if not exists
+                if (!is_dir($uploadDir)) {
+                    if (!mkdir($uploadDir, 0777, true) && !is_dir($uploadDir)) {
+                        throw new Exception("Failed to create upload directory: {$uploadDir}");
+                    }
+                }
+
+                // Check upload errors
+                if ($photo['error'] !== UPLOAD_ERR_OK) {
+                    throw new Exception("Upload error for file: " . $photo['name']);
+                }
+
+                // Sanitize original name and prepare extension
+                $originalName = basename($photo['name']);
+                $extension = pathinfo($originalName, PATHINFO_EXTENSION);
+                $extension = $extension ? '.' . strtolower($extension) : '';
+
+                // Build unique filename
+                $newFileName = uniqid('meal_', true) . $extension;
+                $fullPath = $uploadDir . $newFileName;
+
+                // Read temp file content
+                $tmpPath = $photo['tmp_name'];
+                $content = file_get_contents($tmpPath);
+                if ($content === false) {
+                    throw new Exception("Failed to read uploaded file: {$originalName}");
+                }
+
+                // Write using your File::write() helper
+                $writeResult = $fileHandler->write($fullPath, $content);
+                if ($writeResult === false) {
+                    throw new Exception("Failed to write file to: {$fullPath}");
+                }
+
+                // Build relative path for DB (use the path format you use in project)
+                $relativePath =  $newFileName;
+
+                // Persist record
+                $this->conn->runQuery(
+                    "INSERT INTO meal_images (meal_id, image_url, is_primary) VALUES (?, ?, ?)",
+                    [$mealId, $relativePath, 0]
+                );
+
+                return true;
+            } catch (Exception $e) {
+                throw new Exception("Error adding meal image: " . $e->getMessage());
+            }
+        }
+
+        public function updateMealImage($meal_id, $photo) {
+            try {
+                require_once 'File.php';
+                $fileHandler = new File();
+
+                // Target upload directory (absolute path)
+                $uploadDir = __DIR__ . '/../../homeplate/uploads/meal_images/';
+
+                // Create folder if not exists
+                if (!is_dir($uploadDir)) {
+                    if (!mkdir($uploadDir, 0777, true) && !is_dir($uploadDir)) {
+                        throw new Exception("Failed to create upload directory: {$uploadDir}");
+                    }
+                }
+
+                // Check upload errors
+                if ($photo['error'] !== UPLOAD_ERR_OK) {
+                    throw new Exception("Upload error for file: " . $photo['name']);
+                }
+
+                // Sanitize original name and prepare extension
+                $originalName = basename($photo['name']);
+                $extension = pathinfo($originalName, PATHINFO_EXTENSION);
+                $extension = $extension ? '.' . strtolower($extension) : '';
+
+                // Build unique filename
+                $newFileName = uniqid('meal_', true) . $extension;
+                $fullPath = $uploadDir . $newFileName;
+
+                // Read temp file content
+                $tmpPath = $photo['tmp_name'];
+                $content = file_get_contents($tmpPath);
+                if ($content === false) {
+                    throw new Exception("Failed to read uploaded file: {$originalName}");
+                }
+
+                // Write using your File::write() helper
+                $writeResult = $fileHandler->write($fullPath, $content);
+                if ($writeResult === false) {
+                    throw new Exception("Failed to write file to: {$fullPath}");
+                }
+
+                // Build relative path for DB (use the path format you use in project)
+                $relativePath =  $newFileName;
+
+                // Persist record
+                $this->conn->runQuery(
+                    "UPDATE meal_images SET image_url = ? WHERE meal_id = ?",
+                    [$relativePath, $meal_id]
+                );
+
+                return true;
+            } catch (Exception $e) {
+                throw new Exception("Error adding meal image: " . $e->getMessage());
+            }
+        }
+        
+
     }
 
     class MealOption {
@@ -477,5 +617,7 @@
                 throw new Exception("Error updating meal option: " . $e->getMessage());
             }
         }
-        
+
     }
+
+    

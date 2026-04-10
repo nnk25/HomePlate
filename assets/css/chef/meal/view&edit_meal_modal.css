@@ -1,0 +1,250 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.meal-modal-main-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 99997;
+    width: 100%;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.4);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.meal-modal-main-container.show {
+    display: flex;
+}
+
+.meal-modal-box {
+    position: relative;
+    width: 1000px;
+    height: 90%;
+    background-color: white;
+    border: none;
+    border-radius: 20px;
+    display: flex;
+    
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    width: 500px;
+    height: 100%;
+    padding: 20px;
+}
+
+.meal-image-container {
+    width: 460px;
+    height: 250px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    position: relative;
+}
+
+.change-meal-image-button {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background-color: #f1f1f1;
+    color: black;
+    padding: 5px 10px;
+    border-radius: 15px;
+}
+
+.change-meal-image-button:hover {
+    background-color: black;
+    color: white;
+}
+
+.modal-meal-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 20px;
+}
+
+.title {
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0.7;
+    margin-bottom: 5px;
+}
+
+.modal-edit-meal {
+    position: absolute;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+    object-fit: cover;
+}
+
+.modal-edit-meal.remove{
+    display: none;
+}
+
+.save-icon {
+    width: 30px;
+    height: 30px;
+    object-fit: cover;
+    margin-right: 5px;
+}
+
+.meal-name-container, .meal-description-container, .meal-price-container {
+    display: flex;
+    flex-direction: column;
+    margin-top: 2px;
+    margin-bottom: 5px;
+}
+
+.meal-price-box {
+    width: 200px;
+    height: 30px;
+    padding-left: 10px;
+    align-items: center;
+}
+
+.price-currency{
+    font-size: 18px;
+    margin-right: 5px;
+}
+
+.meal-name-box, .meal-description-box, .meal-price-box {
+    position: relative;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.2);    
+    display: flex;
+    /* align-items: center; */
+}
+
+.meal-name-box {
+    padding-right: 30px;
+    padding-left: 10px;
+    min-width: 200px;
+    width: fit-content;
+    height: 30px;
+    align-items: center;
+}
+
+.meal-description-box {
+    height: 150px;
+    padding-right: 30px;
+    padding-top: 10px;
+    padding-left: 10px;
+}
+
+.meal-description-container {
+    width: 100%;
+    height: 300px;
+}
+
+.modal-meal-description {
+    height: 100%;
+}
+
+/* .modal-meal-name, .modal-meal-price {
+    padding-right: 40px;
+    padding-left: 10px;
+    min-width: 200px;
+    width: fit-content;
+    height: 30px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+} */
+
+.online-offline-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.toggle {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 30px;
+}
+
+.toggle input {
+    display: none;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    background-color: #ccc;
+    border-radius: 30px;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transition: 0.4s;
+}
+
+.slider::before {
+    content: "";
+    position: absolute;
+    height: 24px;
+    width: 24px;
+    left: 3px;
+    top: 3px;
+    background-color: white;
+    border-radius: 50%;
+    transition: 0.4s;
+}
+
+input:checked + .slider {
+    background-color: #3bb44a;
+}
+
+input:checked + .slider::before {
+    transform: translateX(30px);
+}
+
+.delete-meal-container {
+    position: absolute;
+    bottom: 10px;
+    right: 20px;
+
+}
+
+.delete-meal {
+    background-color: red;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+}
+
+.inline-input {
+    font-size: 16px;
+    border: none;
+    outline: none;
+}
+
+input {
+    font-size: 16px;
+    border: none;
+    outline: none;
+}
+
+textarea {
+    width: 100%;
+    height: auto;
+    font-size: 16px;
+    outline: none;
+    border: none;
+}
+
+.review-title {
+    margin-bottom: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0.7;
+}
