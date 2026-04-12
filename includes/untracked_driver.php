@@ -5,7 +5,7 @@ class Driver {
     private $conn;
 
     public function __construct() {
-        $this->conn = new Database();
+        $this->conn = new Database(); 
     }
 
     public function createDriver($userId, $userData = []) {

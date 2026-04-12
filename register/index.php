@@ -108,11 +108,11 @@
                 <?php endif; ?>
 
                 <!-- Chef-specific fields -->
-                <div id="chefFields" class="role-fields" style="display: none;">
+                <!-- <div id="chefFields" class="role-fields" style="display: none;">
                     <div class="form-group">
                         <label for="kitchenName">Kitchen Name</label>
                         <input type="text" id="kitchenName" name="kitchenName" placeholder="Enter your kitchen name">
-                    </div>
+                    </div> -->
                     <!-- <div class="form-group">
                         <label for="cuisine">Specialty Cuisine</label>
                         <select id="cuisine" name="cuisine">
@@ -124,7 +124,7 @@
                             <option value="other">Other</option>
                         </select>
                     </div> -->
-                </div>
+                <!-- </div> -->
 
                 <!-- Driver-specific fields -->
                 <div id="driverFields" class="role-fields" style="display: none;">

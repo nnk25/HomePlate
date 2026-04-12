@@ -15,7 +15,7 @@
             return $result;
         }
 
-        public function createUser($userData) {
+        public function createUser($userData) { 
             try {
                 $this->conn->runQuery("INSERT INTO users (email, username, phone, user_role) VALUES (?, ?, ?, ?)", [$userData['email'], $userData["username"], $userData['phone'], $userData['role']]);
             } catch(Exception $e) {

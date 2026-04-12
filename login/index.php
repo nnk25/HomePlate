@@ -21,7 +21,17 @@ ob_start();
     $auth = new Auth();
 
             if($auth->isLoggedIn('chef')) { 
-                header("Location: ../chef/order_management.php");
+                require_once '../includes/Database.php';
+                require_once '../includes/Users/Chef.php';
+                $db = new Database();
+                $chef = new Chef($db);
+                $chefData = $chef->getChefById($_SESSION['user_id']);
+
+                if(!empty($chefData['data'])) {
+                    header("Location: ../chef/order_management.php");
+                }else {
+                    header("Location: ../chef/setup1.php");
+                }
                 exit;
             }
 
@@ -42,7 +52,18 @@ ob_start();
                 if(isset($result)) {
                     $role = $_SESSION['role'] ?? null;
                     if($role === 'chef'){
-                        header("Location: ../chef/order_management.php");
+
+                        require_once '../includes/Database.php';
+                        require_once '../includes/Users/Chef.php';
+                        $db = new Database();
+                        $chef = new Chef($db);
+                        $chefData = $chef->getChefById($_SESSION['user_id']);
+
+                        if(!empty($chefData['data'])) {
+                            header("Location: ../chef/order_management.php");
+                        } else {
+                            header("Location: ../chef/setup1.php");
+                        }
                         exit;
                     }else if($role === 'delivery_agent'){
                         header("Location: ../driver/orders/driver-orders.php");

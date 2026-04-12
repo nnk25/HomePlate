@@ -14,7 +14,7 @@
         <nav>
             <ul class="nav-menu">
                 <li class="nav-item">
-                    <a href="dashboard.php" class="<?php echo ($current_page == 'chef_dashboard.php') ? 'active' : ''; ?>">
+                    <a href="dashboard.php" class="<?php echo ($current_page == 'dashboard.php') ? 'active' : ''; ?>">
                         Dashboard
                     </a>
                 </li>
@@ -24,12 +24,12 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a href="meal_management2.php" class="<?php echo ($current_page == 'meal_management.php') ? 'active' : ''; ?>">
+                    <a href="meal_management.php" class="<?php echo ($current_page == 'meal_management.php') ? 'active' : ''; ?>">
                         Meals
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a href="profile.php" class="<?php echo ($current_page == 'chef_profile.php') ? 'active' : ''; ?>">
+                    <a href="profile.php" class="<?php echo ($current_page == 'profile.php') ? 'active' : ''; ?>">
                         Profile
                     </a>
                 </li>

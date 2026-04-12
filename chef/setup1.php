@@ -41,7 +41,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>Profile Setup</h1>
+            <img class="brand-logo" src="/homeplate/assets/img/green-logo.svg">
             <p>Tell us about yourself</p>
         </div>
 
@@ -59,7 +59,7 @@
                     <input type="text" id="lastName" name="lastName" placeholder="Enter your last name">
                 </div>
 
-                <div class="form-group">
+                <!-- <div class="form-group">
                     <label>Upload Profile Photo</label>
                     <div class="upload-area" onclick="document.getElementById('profilePhoto').click()">
                         <div class="upload-icon">📷</div>
@@ -67,17 +67,17 @@
                         <button type="button" class="upload-button">Upload Photo</button>
                     </div>
                     <input type="file" id="profilePhoto" name="profilePhoto" accept="image/*" style="display: none;">
-                </div>
+                </div> -->
 
                 <div class="form-group">
                     <label for="bio">Bio</label>
                     <textarea id="bio" name="bio" placeholder="Tell customers about your cooking background and passion..."></textarea>
                 </div>
 
-                <div class="form-group">
+                <!-- <div class="form-group">
                     <label for="experience">Years of Cooking Experience</label>
                     <input type="number" id="experience" name="experience" placeholder="Enter your years of experience" min="0" max="50">
-                </div>
+                </div> -->
 
                 <div class="form-group">
                     <label for="specialty">Specialty Cuisine Type(s)</label>
