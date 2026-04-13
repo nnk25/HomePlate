@@ -23,7 +23,7 @@ if(orderNumberParam) {
 setInterval(() => loadMessages(globalData.orderNumber, globalData.userId), 2000);
 
 function loadOrderRoles(orderNumber, node) {
-    fetch('/homeplate/api/handleMessage.php',
+    fetch('../api/handleMessage.php',
         {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -36,6 +36,10 @@ function loadOrderRoles(orderNumber, node) {
         }
     ).then(res => res.json())
         .then(data => {
+            if (!data.data || !data.data[0]) {
+                alert("Order not found.");
+                return;
+            }
             const container = document.querySelector(".container")
             container.querySelector(".message-input")?.remove();
             const range = document.createRange();
@@ -76,7 +80,7 @@ function loadOrderRoles(orderNumber, node) {
 
 function loadMessages(orderNumber, userId) {
     if (orderNumber && userId) {
-        fetch('/homeplate/api/handleMessage.php',
+        fetch('../api/handleMessage.php',
             {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -132,7 +136,7 @@ function prepareMessage(orderNumber) {
 }
 
 function sendMessage(orderNumber, userId, messageText) {
-    fetch('/homeplate/api/handleMessage.php',
+    fetch('../api/handleMessage.php',
         {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

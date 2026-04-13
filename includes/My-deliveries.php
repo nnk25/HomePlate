@@ -5,7 +5,7 @@ require_once __DIR__ . '/Auth.php';
 // Check authentication
 $session = Auth::isLoggedIn('delivery_agent');
 if (!$session) {
-    header('Location: ../login.php');
+    header('Location: ../login/index.php');
     exit;
 }
 

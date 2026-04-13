@@ -17,7 +17,7 @@
     // Check authentication
     $session = Auth::isLoggedIn('delivery_agent');
     if (!$session) {
-        header('Location: ../../login.php');
+        header('Location: ../../login/index.php');
         exit;
     }
     
@@ -40,6 +40,7 @@
         orders.id,
         orders.order_number,
         orders.order_status,
+        orders.delivery_agent_id,
         orders.delivery_fee,
         orders.special_instructions,
         orders.created_at,
@@ -68,6 +69,14 @@
     }
     
     $order = $orderResult['data'][0];
+
+    $assignedAgent = isset($order['delivery_agent_id']) && $order['delivery_agent_id'] !== '' && $order['delivery_agent_id'] !== null
+        ? (int) $order['delivery_agent_id']
+        : null;
+    if ($assignedAgent !== (int) $logged_in_user_id) {
+        header('Location: driver-orders.php');
+        exit;
+    }
     
     // Fetch order items
     $itemsSql = "SELECT 
@@ -290,7 +299,7 @@
                                     </button>
                                     
                                     <?php if ($order['order_status'] !== 'picked_up' && $order['order_status'] !== 'delivered'): ?>
-                                        <button class="action-btn btn-primary" onclick="markPickedUp('<?php echo htmlspecialchars($order['id']); ?>', '<?php echo htmlspecialchars($order['order_number']); ?>')">
+                                        <button type="button" class="action-btn btn-primary" onclick="markPickedUp('<?php echo htmlspecialchars($order['id']); ?>', '<?php echo htmlspecialchars($order['order_number']); ?>', this)">
                                             <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                                             </svg>
@@ -305,7 +314,7 @@
                                     <?php endif; ?>
                                     
                                     <?php if ($order['order_status'] === 'picked_up'): ?>
-                                        <button class="action-btn btn-primary" onclick="markDelivered('<?php echo htmlspecialchars($order['id']); ?>', '<?php echo htmlspecialchars($order['order_number']); ?>')">
+                                        <button type="button" class="action-btn btn-primary" onclick="markDelivered('<?php echo htmlspecialchars($order['id']); ?>', '<?php echo htmlspecialchars($order['order_number']); ?>', this)">
                                             <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                                             </svg>
@@ -367,12 +376,10 @@
             // Confirm cancellation
             if (confirm('Are you sure you want to cancel Order #' + orderNumber + '? This action cannot be undone.')) {
                 // Send cancellation request to server
-                fetch('handle-delivery-action.php', {
+                fetch('../../api/driver/order-action.php', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                    },
-                    body: 'action=cancel&order_id=' + orderNumber
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ order_number: orderNumber, action: 'cancel' })
                 })
                 .then(response => response.json())
                 .then(data => {
@@ -394,82 +401,61 @@
             }
         }
 
-        function markPickedUp(orderId, orderNumber) {
+        function markPickedUp(orderId, orderNumber, btn) {
             if (confirm('Confirm that you have picked up the order from the restaurant?')) {
-                // Show loading state
-                event.target.disabled = true;
-                event.target.innerHTML = '<span>Processing...</span>';
-                
-                // Send request to mark as picked up
-                fetch('handle-delivery-action.php', {
+                btn.disabled = true;
+                btn.innerHTML = '<span>Processing...</span>';
+                fetch('../../api/driver/order-action.php', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        order_id: orderNumber,
-                        action: 'pickup'
-                    })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ order_number: orderNumber, action: 'pickup' })
                 })
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        // Reload page to update timeline
                         alert('Order marked as picked up successfully!');
                         window.location.reload();
                     } else {
                         alert('Error: ' + (data.message || 'Failed to mark as picked up'));
-                        event.target.disabled = false;
-                        event.target.innerHTML = '<svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Mark as Picked Up';
+                        btn.disabled = false;
+                        btn.innerHTML = '<svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Mark as Picked Up';
                     }
                 })
                 .catch(error => {
                     console.error('Error:', error);
                     alert('An error occurred. Please try again.');
-                    event.target.disabled = false;
-                    event.target.innerHTML = '<svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Mark as Picked Up';
+                    btn.disabled = false;
+                    btn.innerHTML = '<svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Mark as Picked Up';
                 });
             }
         }
 
-        function markDelivered(orderId, orderNumber) {
-            // Implement mark delivered functionality
+        function markDelivered(orderId, orderNumber, btn) {
             if (confirm('Are you sure you want to mark this order as delivered?')) {
-                // Show loading state
-                event.target.disabled = true;
-                event.target.textContent = 'Processing...';
-                
-                // Send request to mark as delivered
-                fetch('handle-delivery-action.php', {
+                btn.disabled = true;
+                btn.textContent = 'Processing...';
+                fetch('../../api/driver/order-action.php', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        order_id: orderNumber,
-                        action: 'complete'
-                    })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ order_number: orderNumber, action: 'complete' })
                 })
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        // Clear active delivery from session storage
                         sessionStorage.removeItem('activeDelivery');
                         sessionStorage.removeItem('deliveryStartTime');
-                        
-                        // Redirect to rating page
                         window.location.href = 'rate-customer.php?order_id=' + orderNumber;
                     } else {
                         alert('Error: ' + (data.message || 'Failed to mark as delivered'));
-                        event.target.disabled = false;
-                        event.target.textContent = 'Mark as Delivered';
+                        btn.disabled = false;
+                        btn.textContent = 'Mark as Delivered';
                     }
                 })
                 .catch(error => {
                     console.error('Error:', error);
                     alert('An error occurred. Please try again.');
-                    event.target.disabled = false;
-                    event.target.textContent = 'Mark as Delivered';
+                    btn.disabled = false;
+                    btn.textContent = 'Mark as Delivered';
                 });
             }
         }

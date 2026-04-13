@@ -6,7 +6,7 @@ require_once '../../includes/Auth.php';
 // Check authentication
 $session = Auth::isLoggedIn('delivery_agent');
 if (!$session) {
-    header('Location: ../../login.php');
+    header('Location: ../../login/index.php');
     exit;
 }
 
@@ -177,7 +177,7 @@ if ($row) {
             const isOnline = this.checked;
             const statusText = document.getElementById('statusText');
             
-            fetch('update-status.php', {
+            fetch('../../api/driver/online.php', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
