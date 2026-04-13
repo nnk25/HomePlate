@@ -316,7 +316,6 @@
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        alert('Order marked as picked up successfully!');
                         window.location.reload();
                     } else {
                         alert('Error: ' + (data.message || 'Failed to mark as picked up'));
