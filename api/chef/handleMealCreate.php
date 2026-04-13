@@ -1,5 +1,6 @@
 <?php
     header('Content-Type: application/json');
+    require_once '../../includes/Auth.php';
     session_start();
 
     require_once '../../includes/Database.php';

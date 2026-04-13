@@ -3,7 +3,6 @@ session_start();
 header('Content-Type: application/json');
 
 require_once __DIR__ . '/../../includes/Auth.php';
-require_once __DIR__ . '/../../includes/Database.php';
 require_once __DIR__ . '/../../includes/Users/Driver.php';
 
 $session = Auth::isLoggedIn('delivery_agent');
@@ -14,19 +13,12 @@ if (!$session) {
 }
 
 $userId = (int) $session['user_id'];
-$db = new Database();
+$driver = new Driver();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
-        $conn = $db->getConnection();
-        $stmt = $conn->prepare(
-            "SELECT dp.first_name, dp.last_name, dp.phone, dp.is_online, dp.vehicle_type, dp.vehicle_plate, u.email
-             FROM delivery_profiles dp
-             INNER JOIN users u ON u.id = dp.user_id
-             WHERE dp.user_id = ? LIMIT 1"
-        );
-        $stmt->execute([$userId]);
-        $profile = $stmt->fetch(PDO::FETCH_ASSOC);
+        $result = $driver->getProfileWithUser($userId);
+        $profile = $result['data'] ?? null;
 
         $vehicle = [
             'vehicle_type' => $profile['vehicle_type'] ?? null,
@@ -62,20 +54,17 @@ if ($first === '' || $last === '') {
 }
 
 try {
-    $driver = new Driver();
-    $driver->updateBasicProfile($userId, [
+    $result = $driver->updateProfileAndEmail($userId, [
         'first_name' => $first,
         'last_name' => $last,
         'phone' => $phone,
+        'email' => $raw['email'] ?? '',
     ]);
-
-    if (array_key_exists('email', $raw)) {
-        $emailTrim = trim((string) $raw['email']);
-        if ($emailTrim !== '') {
-            $db->runQuery('UPDATE users SET email = ? WHERE id = ?', [$emailTrim, $userId]);
-        }
+    if (!$result['success']) {
+        http_response_code(400);
+        echo json_encode($result);
+        exit;
     }
-
     echo json_encode(['success' => true, 'message' => 'Profile updated']);
 } catch (Exception $e) {
     http_response_code(500);

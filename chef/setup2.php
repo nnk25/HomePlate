@@ -1,4 +1,5 @@
 <?php
+    require_once '../includes/Auth.php';
     session_start();
     require_once '../includes/Users/Chef.php';
     require_once '../includes/Database.php';

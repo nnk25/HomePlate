@@ -43,14 +43,16 @@
                 $stmt = $this->conn->prepare($query);
                 $stmt->execute($params);
 
-                $queryType = strtoupper(strtok(trim($query), ' '));
-                if ($queryType === 'SELECT') {
+                $queryType = trim(strtoupper(strtok(trim($query),' ')));
+               
+                if ($queryType === "SELECT") {
                     $data = $stmt->fetchAll();
                     $rowCount = $stmt->rowCount();
                     return ["success" => true, "data" => $data, "rowCount" => $rowCount];
                 }
-        
-                return ["success" => true, "rowCount" => $stmt->rowCount()];
+                else {
+                    return ["success" => true, "rowCount" => $stmt->rowCount()];
+                }
                 
             } catch (PDOException $e) {
                 throw new Exception("Database query error: " . $e->getMessage());

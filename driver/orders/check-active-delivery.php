@@ -3,7 +3,7 @@ session_start();
 header('Content-Type: application/json');
 
 require_once '../../includes/Auth.php';
-require_once '../../includes/Database.php';
+require_once '../../includes/Order.php';
 
 $session = Auth::isLoggedIn('delivery_agent');
 if (!$session) {
@@ -17,34 +17,6 @@ if (!$orderNumber) {
     exit;
 }
 
-$userId = (int) $session['user_id'];
-$db = new Database();
-$result = $db->runQuery(
-    "SELECT order_status, delivery_agent_id FROM orders WHERE order_number = ? LIMIT 1",
-    [$orderNumber]
-);
-
-if (!$result['success'] || empty($result['data'])) {
-    echo json_encode(['success' => false, 'is_active' => false, 'message' => 'Order not found']);
-    exit;
-}
-
-$order = $result['data'][0];
-$assigned = isset($order['delivery_agent_id']) && $order['delivery_agent_id'] !== '' && $order['delivery_agent_id'] !== null
-    ? (int) $order['delivery_agent_id']
-    : null;
-
-if ($assigned !== $userId) {
-    echo json_encode(['success' => false, 'is_active' => false, 'message' => 'Forbidden']);
-    exit;
-}
-
-$orderStatus = $order['order_status'];
-$activeStatuses = ['pending', 'confirmed', 'preparing', 'ready', 'picked_up'];
-$isActive = in_array($orderStatus, $activeStatuses, true);
-
-echo json_encode([
-    'success' => true,
-    'is_active' => $isActive,
-    'status' => $orderStatus,
-]);
+$orderObj = new Order();
+$result = $orderObj->isActiveDeliveryForDriver((int) $session['user_id'], (string) $orderNumber);
+echo json_encode($result);

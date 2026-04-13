@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<?php require_once '../../includes/My-deliveries.php'; ?>
+<?php
+require_once '../../includes/Auth.php';
+require_once '../../includes/My-deliveries.php';
+?>
 <html lang="en">
 <head>
     <meta charset="UTF-8">

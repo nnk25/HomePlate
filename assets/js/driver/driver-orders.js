@@ -59,7 +59,7 @@
         const onumJs = String(order.order_number)
           .replace(/\\/g, '\\\\')
           .replace(/'/g, "\\'");
-        const rawPhone = (order.customer_phone || '').toString();
+        const rawPhone = (order.cook_phone || '').toString();
         const telDigits = rawPhone.replace(/[^\d+]/g, '');
         const phone = escapeHtml(rawPhone);
         const items = order.items || 'No items';
@@ -73,7 +73,6 @@
           </div>
           <div class="order-details">
             <div class="restaurant-info">
-              <img src="/placeholder.svg?height=40&width=40" alt="" class="restaurant-avatar">
               <div class="restaurant-name">${escapeHtml(order.business_name || 'Unknown Restaurant')}</div>
             </div>
             <div class="customer-info">
@@ -97,7 +96,7 @@
           <div class="order-actions">
             ${
               telDigits
-                ? `<button type="button" class="action-btn btn-secondary" onclick="window.location.href='tel:${telDigits}'">Call Customer</button>`
+                ? `<button type="button" class="action-btn btn-secondary" onclick="window.location.href='tel:${telDigits}'">Call Cook</button>`
                 : ''
             }
             ${

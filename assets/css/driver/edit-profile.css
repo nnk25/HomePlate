@@ -85,7 +85,7 @@ body {
   flex: 1;
   padding: 20px 16px;
   overflow-y: auto;
-  padding-bottom: 80px;
+  width: 100%;
 }
 
 /* Form Sections */
@@ -96,6 +96,13 @@ body {
   padding: 20px;
   margin-bottom: 16px;
   box-shadow: var(--shadow-sm);
+
+}
+
+.profile-main {
+  width: 85%;
+  padding: 2rem 6rem;
+  margin-left: 220px;
 }
 
 .section-header {
@@ -103,6 +110,17 @@ body {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
+}
+
+.form-section-container {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.form-section-container .form-section {
+  flex: 1 1 0;
+  margin-bottom: 0;
 }
 
 .section-title {
@@ -357,8 +375,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 8px 12px;
+  padding: 8px 0px;
   text-decoration: none;
   color: var(--text-secondary);
   font-size: 12px;
@@ -404,6 +421,16 @@ body {
   }
 
   .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  .form-section-container {
+    flex-direction: column;
+  }
+
+  .form-section-container .form-section {
     width: 100%;
   }
 }

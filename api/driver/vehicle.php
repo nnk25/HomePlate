@@ -3,7 +3,7 @@ session_start();
 header('Content-Type: application/json');
 
 require_once __DIR__ . '/../../includes/Auth.php';
-require_once __DIR__ . '/../../includes/Database.php';
+require_once __DIR__ . '/../../includes/Users/Driver.php';
 
 $session = Auth::isLoggedIn('delivery_agent');
 if (!$session) {
@@ -38,11 +38,13 @@ foreach ($required as $r) {
 }
 
 try {
-    $db = new Database();
-    $db->runQuery(
-        "UPDATE delivery_profiles SET vehicle_type = ?, vehicle_plate = ? WHERE user_id = ?",
-        [$input['vehicle_type'], trim((string) $input['license_plate']), $userId]
-    );
+    $driver = new Driver();
+    $result = $driver->updateVehicleInfo($userId, (string) $input['vehicle_type'], (string) $input['license_plate']);
+    if (!$result['success']) {
+        http_response_code(400);
+        echo json_encode($result);
+        exit;
+    }
     echo json_encode(['success' => true, 'message' => 'Vehicle saved']);
 } catch (Exception $e) {
     http_response_code(500);

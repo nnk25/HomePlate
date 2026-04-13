@@ -1,4 +1,17 @@
 <!DOCTYPE html>
+<?php
+session_start();
+require_once '../../includes/Auth.php';
+
+$session = Auth::isLoggedIn('delivery_agent');
+if (!$session) {
+    header('Location: ../../login/index.php');
+    exit;
+}
+
+$prefillOrderId = trim((string) ($_GET['order_id'] ?? ''));
+$flashError = $_GET['error'] ?? '';
+?>
 <html lang="en">
 
 <head>
@@ -22,7 +35,6 @@
                     <header class="header">
                         <div class="container">
                             <div class="header-content">
-                                <h1 class="page-title">Make a Complaint</h1>
                                 <a href="driver-orders.php" class="back-link">
                                     <svg class="back-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
@@ -30,6 +42,7 @@
                                     Back to Orders
                                 </a>
                             </div>
+                            <h1 class="page-title">Make a Complaint</h1>
                         </div>
                     </header>
 
@@ -47,21 +60,29 @@
                                     </div>
                                 </div>
 
+                                <?php if ($flashError !== ''): ?>
+                                    <div style="margin-bottom: 16px; color: #b42318; background: #fee4e2; border: 1px solid #fda29b; padding: 12px; border-radius: 8px;">
+                                        <?php echo htmlspecialchars($flashError); ?>
+                                    </div>
+                                <?php endif; ?>
+
                                 <form id="complaintForm" method="POST" action="submit-complaint.php" class="complaint-form">
                                     
                                     <!-- Order Reference -->
                                     <div class="form-group">
                                         <label for="order_id" class="form-label">
-                                            Order Reference (Optional)
+                                            Order Reference <span class="required">*</span>
                                         </label>
                                         <input 
                                             type="text" 
                                             id="order_id" 
                                             name="order_id" 
                                             class="form-input" 
-                                            placeholder="e.g., #1234"
+                                            placeholder="e.g., ORD-0001"
+                                            value="<?php echo htmlspecialchars($prefillOrderId); ?>"
+                                            required
                                         >
-                                        <small class="form-hint">If your complaint is related to a specific order</small>
+                                        <small class="form-hint">Enter the exact order number related to your complaint</small>
                                     </div>
 
                                     <!-- Complaint Category -->
@@ -225,24 +246,22 @@
 
         // Form validation and submission
         document.getElementById('complaintForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
             // Basic validation
             const category = document.getElementById('category').value;
             const subject = document.getElementById('subject').value;
             const description = document.getElementById('description').value;
+            const orderId = document.getElementById('order_id').value;
             const terms = document.querySelector('input[name="terms"]').checked;
 
-            if (!category || !subject || !description || !terms) {
+            if (!orderId || !category || !subject || !description || !terms) {
+                e.preventDefault();
                 alert('Please fill in all required fields and accept the terms.');
                 return;
             }
 
             // Show confirmation
-            if (confirm('Are you sure you want to submit this complaint?')) {
-                // In a real implementation, this would submit to the server
-                alert('Your complaint has been submitted successfully. Our team will review it and get back to you soon.');
-                window.location.href = 'driver-orders.php';
+            if (!confirm('Are you sure you want to submit this complaint?')) {
+                e.preventDefault();
             }
         });
     </script>

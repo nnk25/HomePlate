@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/Auth.php';
-require_once __DIR__ . '/../../includes/Database.php';
+require_once __DIR__ . '/../../includes/Users/Driver.php';
 
 function jsonResponse($data, $status = 200) {
     http_response_code($status);
@@ -32,11 +32,11 @@ foreach ($required as $r) {
     }
 }
 try {
-    $db = new Database();
-    $db->runQuery(
-        "UPDATE delivery_profiles SET vehicle_type = ?, vehicle_plate = ? WHERE user_id = ?",
-        [$input['vehicle_type'], trim((string) $input['license_plate']), $user_id]
-    );
+    $driver = new Driver();
+    $result = $driver->updateVehicleInfo($user_id, (string) $input['vehicle_type'], (string) $input['license_plate']);
+    if (!$result['success']) {
+        jsonResponse($result, 400);
+    }
     jsonResponse(['success' => true, 'message' => 'Vehicle saved']);
 } catch (Exception $e) {
     jsonResponse(['success' => false, 'message' => $e->getMessage()], 500);

@@ -1,5 +1,6 @@
 <?php
 ob_start();
+require_once '../../includes/Auth.php';
 if (!isset($_SESSION)) {
     session_start();
 }

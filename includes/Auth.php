@@ -150,4 +150,81 @@
             session_destroy();
             return true;
         }
+
+        private static function denyAccess(string $message = 'Unauthorized', int $statusCode = 401): void {
+            $path = strtolower(str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? $_SERVER['PHP_SELF'] ?? ''));
+            $isApi = strpos($path, '/api/') !== false;
+            if ($isApi) {
+                http_response_code($statusCode);
+                header('Content-Type: application/json');
+                echo json_encode(['success' => false, 'message' => $message]);
+                exit;
+            }
+            header('Location: /homeplate/login/index.php');
+            exit;
+        }
+
+        public static function requireLogin(): void {
+            if (!isset($_SESSION['user_id'])) {
+                self::denyAccess('Login required', 401);
+            }
+        }
+
+        public static function requireRole(string $role): void {
+            self::requireLogin();
+            if (($_SESSION['role'] ?? null) !== $role) {
+                self::denyAccess('Forbidden', 403);
+            }
+        }
+
+        public static function enforcePathAccess(): void {
+            static $done = false;
+            if ($done || PHP_SAPI === 'cli') {
+                return;
+            }
+            $done = true;
+
+            $path = strtolower(str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? $_SERVER['PHP_SELF'] ?? ''));
+            if ($path === '') {
+                return;
+            }
+
+            $exempt = [
+                '/homeplate/index.php',
+                '/homeplate/login/index.php',
+                '/homeplate/register/index.php',
+                '/homeplate/logout.php',
+                '/homeplate/admin/index.php',
+            ];
+            if (in_array($path, $exempt, true)) {
+                return;
+            }
+
+            $rules = [
+                '/homeplate/admin/handle/' => 'admin',
+                '/homeplate/admin/' => 'admin',
+                '/homeplate/api/driver/' => 'delivery_agent',
+                '/homeplate/driver/' => 'delivery_agent',
+                '/homeplate/api/chef/' => 'chef',
+                '/homeplate/chef/' => 'chef',
+                '/homeplate/api/customer/' => 'customer',
+                '/homeplate/meals/orders/' => 'customer',
+                '/homeplate/meals/explore/' => 'customer',
+                '/homeplate/messages/' => null,
+                '/homeplate/profile/' => null,
+            ];
+
+            foreach ($rules as $prefix => $role) {
+                if (strpos($path, $prefix) === 0) {
+                    if ($role === null) {
+                        self::requireLogin();
+                    } else {
+                        self::requireRole($role);
+                    }
+                    return;
+                }
+            }
+        }
     }
+
+    Auth::enforcePathAccess();

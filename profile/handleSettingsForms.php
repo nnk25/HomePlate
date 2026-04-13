@@ -1,5 +1,6 @@
 <?php
 
+    require_once '../includes/Auth.php';
     if($_SERVER["REQUEST_METHOD"] == "POST") {
         if(!isset($_SESSION)) session_start();
         require_once '../includes/Users/Customer.php';

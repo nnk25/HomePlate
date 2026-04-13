@@ -1,21 +1,18 @@
 <!DOCTYPE html>
 <?php
-// ===================================
-// STEP 1: Include database connection
-// ===================================
-require_once '../../includes/Database.php';
+require_once '../../includes/Auth.php';
+require_once '../../includes/Order.php';
 
 // ===================================
 // STEP 2: Get order ID from URL
 // ===================================
 // Check if order_id exists in URL
-if (isset($_GET['order_id'])) {
-    // Convert to integer number
-    $order_id = (int) $_GET['order_id'];
-} else {
-    // If no order_id, set to 0
-    $order_id = 0;
+$session = Auth::isLoggedIn('delivery_agent');
+if (!$session) {
+    header('Location: ../../login/index.php');
+    exit;
 }
+$order_id = isset($_GET['order_id']) ? (int) $_GET['order_id'] : 0;
 
 // If order_id is 0, go back to deliveries page
 if ($order_id == 0) {
@@ -23,89 +20,17 @@ if ($order_id == 0) {
     exit;
 }
 
-// ===================================
-// STEP 3: Connect to database
-// ===================================
-$db = new Database();
-$conn = $db->getConnection();
-
-// ===================================
-// STEP 4: Get order details from database
-// ===================================
-// SQL query to get order with customer info
-$sql = "SELECT o.*, 
-        cp.first_name, cp.last_name,
-        ca.address_line1, ca.address_line2, ca.city
-        FROM orders o
-        LEFT JOIN customer_profiles cp ON o.customer_id = cp.user_id
-        LEFT JOIN customer_addresses ca ON o.delivery_address_id = ca.id
-        WHERE o.id = :order_id";
-
-// Prepare the SQL statement
-$stmt = $conn->prepare($sql);
-
-// Bind the order_id value
-$stmt->bindParam(':order_id', $order_id);
-
-// Execute the query
-$stmt->execute();
-
-// Get the result
-$order = $stmt->fetch(PDO::FETCH_ASSOC);
-
-// If order not found, go back to deliveries page
-if (!$order) {
+$orderObj = new Order();
+$contextResult = $orderObj->getDriverRatingContext((int) $session['user_id'], $order_id);
+if (!$contextResult['success']) {
     header('Location: view-deliveries.php');
     exit;
 }
-
-// ===================================
-// STEP 5: Check if already rated
-// ===================================
-// SQL to check if rating exists
-$check_sql = "SELECT * FROM ratings WHERE order_id = :order_id AND reviewer_type = 'delivery_agent'";
-
-// Prepare the statement
-$check_stmt = $conn->prepare($check_sql);
-
-// Bind order_id
-$check_stmt->bindParam(':order_id', $order_id);
-
-// Execute query
-$check_stmt->execute();
-
-// Get existing rating if any
-$existing_rating = $check_stmt->fetch(PDO::FETCH_ASSOC);
-
-// ===================================
-// STEP 6: Prepare customer name
-// ===================================
-// Combine first name and last name
-$customer_name = $order['first_name'] . ' ' . $order['last_name'];
-
-// Remove extra spaces
-$customer_name = trim($customer_name);
-
-// If name is empty, use default
-if ($customer_name == '') {
-    $customer_name = 'Customer';
-}
-
-// ===================================
-// STEP 7: Prepare delivery address
-// ===================================
-// Start with address line 1
-$delivery_address = $order['address_line1'];
-
-// Add address line 2 if exists
-if ($order['address_line2'] != '' && $order['address_line2'] != null) {
-    $delivery_address = $delivery_address . ', ' . $order['address_line2'];
-}
-
-// Add city if exists
-if ($order['city'] != '' && $order['city'] != null) {
-    $delivery_address = $delivery_address . ', ' . $order['city'];
-}
+$ctx = $contextResult['data'];
+$order = $ctx['order'];
+$existing_rating = $ctx['existing_rating'];
+$customer_name = $ctx['customer_name'];
+$delivery_address = $ctx['delivery_address'];
 ?>
 <html lang="en">
 <head>

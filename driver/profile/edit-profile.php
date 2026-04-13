@@ -12,29 +12,10 @@ if (!$session) {
 
 $logged_in_user_id = $session['user_id'];
 
-require_once '../../includes/Database.php';
-
-// Get logged-in driver profile data
-$database = new Database();
-$conn = $database->getConnection();
-
-$sql = "SELECT 
-    dp.id as profile_id,
-    dp.user_id,
-    dp.first_name, 
-    dp.last_name, 
-    dp.phone,
-    dp.vehicle_type,
-    dp.vehicle_plate,
-    u.email
-FROM delivery_profiles dp
-INNER JOIN users u ON dp.user_id = u.id
-WHERE dp.user_id = ?
-LIMIT 1";
-
-$stmt = $conn->prepare($sql);
-$stmt->execute([$logged_in_user_id]);
-$profile = $stmt->fetch();
+require_once '../../includes/Users/Driver.php';
+$driver = new Driver();
+$profileRes = $driver->getProfileWithUser((int) $logged_in_user_id);
+$profile = $profileRes['data']?? null;
 
 if (!$profile) {
     die("Delivery profile not found. Please complete your profile setup.");
@@ -46,6 +27,7 @@ $last_name = $profile['last_name'] ?? '';
 $phone = $profile['phone'] ?? '';
 $email = $profile['email'] ?? '';
 $full_name = trim($first_name . ' ' . $last_name);
+$profileImageUrl = $driver->buildProfileImageUrl($profile['profile_image'] ?? null);
 ?>
 <?php
     ini_set('display_errors', 1);
@@ -65,57 +47,51 @@ $full_name = trim($first_name . ' ' . $last_name);
     <link rel="stylesheet" href="../../assets/css/driver/driver_sidebar.css">
 </head>
 <body>
-    <div class="container">
-        <!-- Header -->
-        <header class="header">
-            <div class="header-content">
-                   <a href="../profile/driver-profile.php" style="text-decoration:none; color: inherit;"><span>←</span></a>
-                </button>
-                <h1 class="header-title">Edit Profile</h1>
-                <div class="header-spacer"></div>
-            </div>
-        </header>
-
-        <!-- Main Content -->
-        
-        <main class="main-content">
-                <!-- Profile Photo Section -->
-                <section class="form-section profile-photo-section">
-                    <div class="profile-photo-container">
-                        <img id="profileImage" src="https://via.placeholder.com/120" alt="Profile Photo" class="profile-photo">
-                        <label for="photoInput" class="change-photo-btn">
-                            <span>📷</span>
-                            <span>Change Photo</span>
-                        </label>
-                        <input type="file" id="photoInput" accept="image/*" style="display: none;">
-                    </div>
-                </section>
+    <?php include '../../includes/components/navbar.php'; ?>
+    <div style="display:flex; width: 100%; gap: 12px;">
+        <?php include '../../includes/components/driver_sidebar.php'; ?>
+        <main class="profile-main">
+            <h1 class="header-title" style="text-align:left; margin-bottom: 16px;">Edit Profile</h1>
+            <section class="form-section profile-photo-section">
+                <div class="profile-photo-container">
+                    <img id="profileImage" src="<?php echo htmlspecialchars($profileImageUrl); ?>" alt="Profile Photo" class="profile-photo">
+                    <label for="photoInput" class="change-photo-btn">
+                        <span>Change Photo</span>
+                    </label>
+                    <input type="file" id="photoInput" name="profile_image" form="editProfileForm" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" style="display: none;">
+                </div>
+            </section>
+            <div class="form-section-container">
 
                 <!-- Personal Information Section -->
                 <section class="form-section">
     <?php
     // Handle form submission
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_personal_info'])) {
-        $update_user_id = $_POST['user_id'] ?? null;
         $full_name_input = trim($_POST['full_name'] ?? '');
-        $email_input = trim($_POST['email'] ?? '');
+        $name_parts = explode(' ', $full_name_input, 2);
+        $first_name_input = $name_parts[0] ?? '';
+        $last_name_input = $name_parts[1] ?? '';
         $phone_input = trim($_POST['phone'] ?? '');
-        
-        if ($update_user_id) {
-            // Split full name into first and last name
-            $name_parts = explode(' ', $full_name_input, 2);
-            $first_name_input = $name_parts[0] ?? '';
-            $last_name_input = $name_parts[1] ?? '';
-            
-            try {
-                // Update delivery_profiles table
-                $stmt = $conn->prepare("UPDATE delivery_profiles SET first_name = ?, last_name = ?, phone = ? WHERE user_id = ?");
-                $stmt->execute([$first_name_input, $last_name_input, $phone_input, $update_user_id]);
-                
-                // Update users table
-                $stmt = $conn->prepare("UPDATE users SET email = ? WHERE id = ?");
-                $stmt->execute([$email_input, $update_user_id]);
-                
+        $email_input = trim($_POST['email'] ?? '');
+        try {
+                $updateResult = $driver->updateProfileAndEmail((int) $user_id, [
+                    'first_name' => $first_name_input,
+                    'last_name' => $last_name_input,
+                    'phone' => $phone_input,
+                    'email' => $email_input
+                ]);
+                if (!$updateResult['success']) {
+                    throw new Exception($updateResult['message'] ?? 'Update failed');
+                }
+                if (isset($_FILES['profile_image']) && (int) ($_FILES['profile_image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                    $imageResult = $driver->updateProfileImage((int) $user_id, $_FILES['profile_image']);
+                    if (!$imageResult['success']) {
+                        throw new Exception($imageResult['message'] ?? 'Profile image upload failed');
+                    }
+                    $profile['profile_image'] = $imageResult['filename'] ?? ($profile['profile_image'] ?? null);
+                    $profileImageUrl = $driver->buildProfileImageUrl($profile['profile_image'] ?? null);
+                }
                 echo "<div class='alert alert-success' style='padding: 15px; margin-bottom: 20px; background: #d4edda; color: #155724; border-radius: 8px;'>✓ Profile updated successfully!</div>";
                 
                 // Refresh data
@@ -125,14 +101,13 @@ $full_name = trim($first_name . ' ' . $last_name);
                 $email = $email_input;
                 $full_name = $full_name_input;
                 
-            } catch (Exception $e) {
-                echo "<div class='alert alert-error' style='padding: 15px; margin-bottom: 20px; background: #f8d7da; color: #721c24; border-radius: 8px;'>✗ Error: " . htmlspecialchars($e->getMessage()) . "</div>";
-            }
+        } catch (Exception $e) {
+            echo "<div class='alert alert-error' style='padding: 15px; margin-bottom: 20px; background: #f8d7da; color: #721c24; border-radius: 8px;'>✗ Error: " . htmlspecialchars($e->getMessage()) . "</div>";
         }
     }
     ?>
     
-    <form action="" method="post" id="editProfileForm">
+    <form action="" method="post" id="editProfileForm" enctype="multipart/form-data">
          <input type="hidden" name="user_id" value="<?php echo htmlspecialchars($user_id); ?>">
          <input type="hidden" name="update_personal_info" value="1">
 
@@ -161,7 +136,6 @@ $full_name = trim($first_name . ' ' . $last_name);
 </section>
 
 
-
                 <!-- Vehicle Information Section -->
                 <section class="form-section">
                     <?php
@@ -170,10 +144,10 @@ $full_name = trim($first_name . ' ' . $last_name);
                         $vehiclePlateInput = trim($_POST['vehicle_plate'] ?? '');
                         if ($vehicleTypeInput !== '' && $vehiclePlateInput !== '') {
                             try {
-                                $database->runQuery(
-                                    "UPDATE delivery_profiles SET vehicle_type = ?, vehicle_plate = ? WHERE user_id = ?",
-                                    [$vehicleTypeInput, $vehiclePlateInput, $user_id]
-                                );
+                                $vehicleResult = $driver->updateVehicleInfo((int) $user_id, $vehicleTypeInput, $vehiclePlateInput);
+                                if (!$vehicleResult['success']) {
+                                    throw new Exception($vehicleResult['message'] ?? 'Update failed');
+                                }
                                 echo "<div class='alert alert-success' style='padding: 15px; margin-bottom: 20px; background: #d4edda; color: #155724; border-radius: 8px;'>✓ Vehicle information updated successfully!</div>";
                                 $profile['vehicle_type'] = $vehicleTypeInput;
                                 $profile['vehicle_plate'] = $vehiclePlateInput;
@@ -212,32 +186,12 @@ $full_name = trim($first_name . ' ' . $last_name);
                         </div>
                     </form>
                 </section>
-
-                <!-- Emergency Contact Section -->
-                <section class="form-section">
-                    <h2 class="section-title">Emergency Contact</h2>
-                    
-                    <div class="form-group">
-                        <label for="contactName" class="form-label">Contact Name</label>
-                        <input type="text" id="contactName" class="form-input" placeholder="Enter contact name">
                     </div>
+                </div>
 
-                    <div class="form-group">
-                        <label for="contactPhone" class="form-label">Contact Phone</label>
-                        <input type="tel" id="contactPhone" class="form-input" placeholder="Enter contact phone number">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="relationship" class="form-label">Relationship</label>
-                        <input type="text" id="relationship" class="form-input" placeholder="e.g., Mother, Brother, Friend">
-                    </div>
-
-                    <div class="form-actions">
-                        <button type="button" class="btn btn-secondary" onclick="window.history.back()">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
-                    </div>
-                </section>
+              
         </main>
+    </div>
 
         <!-- Footer Navigation
         <footer class="footer-nav">
@@ -258,8 +212,6 @@ $full_name = trim($first_name . ' ' . $last_name);
                 <span class="nav-label">Profile</span>
             </a>
         </footer>
-    </div>
-
     <script src="edit-profile.js"></script> -->
 </body>
 </html>

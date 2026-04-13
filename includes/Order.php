@@ -445,5 +445,342 @@
                 return ['success' => false, 'message' => $e->getMessage()];
             }
         }
+
+        public function getDriverDashboardOrders(int $agentUserId): array {
+            $instrExpr = "COALESCE(orders.delivery_instructions, '')";
+            $activeSql = "SELECT 
+                orders.id,
+                orders.order_number,
+                orders.order_status AS status,
+                orders.subtotal,
+                orders.delivery_fee,
+                orders.total_amount,
+                $instrExpr AS special_instructions,
+                orders.created_at,
+                orders.delivery_agent_id,
+                cook_profiles.business_name,
+                customer_profiles.first_name AS customer_first_name,
+                customer_profiles.last_name AS customer_last_name,
+                users.phone AS cook_phone,
+                customer_addresses.address_line1,
+                customer_addresses.address_line2,
+                customer_addresses.city,
+                customer_addresses.state,
+                GROUP_CONCAT(CONCAT(order_items.quantity, 'x ', meals.name) SEPARATOR '<br>') AS items
+            FROM orders 
+            LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id
+            LEFT JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id
+            LEFT JOIN users ON cook_profiles.user_id = users.id
+            LEFT JOIN customer_addresses ON orders.delivery_address_id = customer_addresses.id
+            LEFT JOIN order_items ON orders.id = order_items.order_id
+            LEFT JOIN meals ON order_items.meal_id = meals.id
+            WHERE orders.order_status IN ('pending', 'confirmed', 'preparing', 'ready', 'picked_up')
+              AND (
+                orders.delivery_agent_id = ?
+                OR (
+                  orders.delivery_agent_id IS NULL
+                  AND EXISTS (SELECT 1 FROM delivery_profiles dp WHERE dp.user_id = ? AND dp.is_online = 1)
+                )
+              )
+            GROUP BY orders.id
+            ORDER BY orders.created_at DESC";
+
+            $completedSql = "SELECT 
+                orders.id,
+                orders.order_number,
+                orders.order_status AS status,
+                orders.subtotal,
+                orders.delivery_fee,
+                orders.total_amount,
+                orders.created_at,
+                orders.actual_delivery_time,
+                cook_profiles.business_name,
+                customer_profiles.first_name AS customer_first_name,
+                customer_profiles.last_name AS customer_last_name,
+                GROUP_CONCAT(CONCAT(order_items.quantity, 'x ', meals.name) SEPARATOR '<br>') AS items
+            FROM orders 
+            LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id
+            LEFT JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id
+            LEFT JOIN order_items ON orders.id = order_items.order_id
+            LEFT JOIN meals ON order_items.meal_id = meals.id
+            WHERE orders.order_status IN ('delivered', 'cancelled')
+              AND orders.delivery_agent_id = ?
+            GROUP BY orders.id
+            ORDER BY orders.created_at DESC";
+
+            try {
+                $activeResult = $this->conn->runQuery($activeSql, [$agentUserId, $agentUserId]);
+                $completedResult = $this->conn->runQuery($completedSql, [$agentUserId]);
+                $onlineRes = $this->conn->runQuery('SELECT is_online FROM delivery_profiles WHERE user_id = ? LIMIT 1', [$agentUserId]);
+                return [
+                    'success' => true,
+                    'data' => [
+                        'active' => $activeResult['success'] ? $activeResult['data'] : [],
+                        'completed' => $completedResult['success'] ? $completedResult['data'] : [],
+                        'is_online' => !empty($onlineRes['data'][0]['is_online']),
+                    ],
+                ];
+            } catch (Exception $e) {
+                return ['success' => false, 'message' => $e->getMessage()];
+            }
+        }
+
+        public function getDriverOrderEvents(int $agentUserId, string $since = ''): array {
+            try {
+                if ($since === '') {
+                    $res = $this->conn->runQuery(
+                        "SELECT MAX(o.updated_at) AS max_updated FROM orders o
+                         WHERE o.order_status IN ('pending','confirmed','preparing','ready','picked_up')
+                           AND (
+                             o.delivery_agent_id = ?
+                             OR (
+                               o.delivery_agent_id IS NULL
+                               AND EXISTS (SELECT 1 FROM delivery_profiles dp WHERE dp.user_id = ? AND dp.is_online = 1)
+                             )
+                           )",
+                        [$agentUserId, $agentUserId]
+                    );
+                    $max = ($res['success'] && !empty($res['data'])) ? ($res['data'][0]['max_updated'] ?? null) : null;
+                    return ['success' => true, 'data' => ['max_updated_at' => $max, 'changes' => []]];
+                }
+
+                $res = $this->conn->runQuery(
+                    "SELECT o.order_number, o.order_status, o.updated_at, o.delivery_agent_id
+                     FROM orders o
+                     WHERE o.updated_at > ?
+                       AND o.order_status IN ('pending','confirmed','preparing','ready','picked_up','delivered','cancelled')
+                       AND (
+                         o.delivery_agent_id = ?
+                         OR (
+                           o.delivery_agent_id IS NULL
+                           AND EXISTS (SELECT 1 FROM delivery_profiles dp WHERE dp.user_id = ? AND dp.is_online = 1)
+                         )
+                       )
+                     ORDER BY o.updated_at DESC
+                     LIMIT 50",
+                    [$since, $agentUserId, $agentUserId]
+                );
+                return ['success' => true, 'data' => ['changes' => $res['success'] ? $res['data'] : []]];
+            } catch (Exception $e) {
+                return ['success' => false, 'message' => $e->getMessage()];
+            }
+        }
+
+        public function getDriverOrderDetails(int $agentUserId, string $orderNumber, bool $mustBeAssigned = false): array {
+            try {
+                $orderResult = $this->conn->runQuery(
+                    "SELECT 
+                        orders.id,
+                        orders.order_number,
+                        orders.order_status,
+                        orders.delivery_agent_id,
+                        orders.delivery_fee,
+                        orders.total_amount,
+                        orders.delivery_instructions,
+                        orders.created_at,
+                        orders.actual_delivery_time,
+                        cook_profiles.business_name,
+                        customer_profiles.first_name as customer_first_name,
+                        customer_profiles.last_name as customer_last_name,
+                        users.phone as customer_phone,
+                        customer_addresses.address_line1,
+                        customer_addresses.address_line2,
+                        customer_addresses.city,
+                        customer_addresses.state,
+                        customer_addresses.postal_code
+                    FROM orders 
+                    LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id
+                    LEFT JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id
+                    LEFT JOIN users ON customer_profiles.user_id = users.id
+                    LEFT JOIN customer_addresses ON orders.delivery_address_id = customer_addresses.id
+                    WHERE orders.order_number = ?
+                    LIMIT 1",
+                    [$orderNumber]
+                );
+                if (!$orderResult['success'] || empty($orderResult['data'])) {
+                    return ['success' => false, 'message' => 'Order not found'];
+                }
+                $order = $orderResult['data'][0];
+                $assigned = isset($order['delivery_agent_id']) && $order['delivery_agent_id'] !== '' && $order['delivery_agent_id'] !== null
+                    ? (int) $order['delivery_agent_id'] : null;
+                if ($mustBeAssigned && $assigned !== $agentUserId) {
+                    return ['success' => false, 'message' => 'Forbidden'];
+                }
+                $itemsResult = $this->conn->runQuery(
+                    "SELECT order_items.quantity, meals.name as meal_name, order_items.unit_price
+                     FROM order_items
+                     LEFT JOIN meals ON order_items.meal_id = meals.id
+                     WHERE order_items.order_id = ?",
+                    [$order['id']]
+                );
+                $order['items'] = $itemsResult['success'] ? $itemsResult['data'] : [];
+                $order['customer_name'] = trim(($order['customer_first_name'] ?? '') . ' ' . ($order['customer_last_name'] ?? ''));
+                $address = trim(($order['address_line1'] ?? '') . ' ' . ($order['address_line2'] ?? ''));
+                $order['full_address'] = trim($address . ', ' . ($order['city'] ?? '') . ', ' . ($order['state'] ?? '') . ' ' . ($order['postal_code'] ?? ''));
+                return ['success' => true, 'data' => $order];
+            } catch (Exception $e) {
+                return ['success' => false, 'message' => $e->getMessage()];
+            }
+        }
+
+        public function getDriverDeliveriesWithStats(int $agentUserId): array {
+            try {
+                $res = $this->conn->runQuery(
+                    "SELECT 
+                        o.id, o.order_number, o.order_status, o.delivery_fee, o.created_at, o.actual_delivery_time, o.updated_at,
+                        cp.first_name, cp.last_name,
+                        ca.address_line1, ca.address_line2, ca.city, ca.state, ca.postal_code,
+                        cook.business_name
+                     FROM orders o
+                     INNER JOIN customer_profiles cp ON o.customer_id = cp.user_id
+                     LEFT JOIN customer_addresses ca ON o.delivery_address_id = ca.id
+                     LEFT JOIN cook_profiles cook ON o.cook_id = cook.user_id
+                     WHERE o.delivery_agent_id = ?
+                     ORDER BY o.created_at DESC",
+                    [$agentUserId]
+                );
+                $deliveries = $res['success'] ? $res['data'] : [];
+                $active = 0;
+                $completedToday = 0;
+                $earningsToday = 0.0;
+                $today = date('Y-m-d');
+                foreach ($deliveries as &$d) {
+                    $s = $d['order_status'];
+                    if (in_array($s, ['pending','confirmed','ready','picked_up','preparing'], true)) {
+                        $active++;
+                    }
+                    if ($s === 'delivered') {
+                        $deliveryDate = $d['actual_delivery_time'] ? date('Y-m-d', strtotime($d['actual_delivery_time'])) : date('Y-m-d', strtotime($d['updated_at']));
+                        if ($deliveryDate === $today) {
+                            $completedToday++;
+                            $earningsToday += (float) ($d['delivery_fee'] ?? 0);
+                        }
+                    }
+                }
+                return ['success' => true, 'data' => [
+                    'deliveries' => $deliveries,
+                    'stats' => ['active_count' => $active, 'completed_today' => $completedToday, 'earnings_today' => $earningsToday],
+                ]];
+            } catch (Exception $e) {
+                return ['success' => false, 'message' => $e->getMessage()];
+            }
+        }
+
+        public function isActiveDeliveryForDriver(int $agentUserId, string $orderNumber): array {
+            try {
+                $result = $this->conn->runQuery(
+                    "SELECT order_status, delivery_agent_id FROM orders WHERE order_number = ? LIMIT 1",
+                    [$orderNumber]
+                );
+                if (!$result['success'] || empty($result['data'])) {
+                    return ['success' => false, 'message' => 'Order not found'];
+                }
+                $order = $result['data'][0];
+                $assigned = isset($order['delivery_agent_id']) && $order['delivery_agent_id'] !== '' && $order['delivery_agent_id'] !== null
+                    ? (int) $order['delivery_agent_id'] : null;
+                if ($assigned !== $agentUserId) {
+                    return ['success' => false, 'message' => 'Forbidden'];
+                }
+                $activeStatuses = ['pending', 'confirmed', 'preparing', 'ready', 'picked_up'];
+                return ['success' => true, 'is_active' => in_array($order['order_status'], $activeStatuses, true), 'status' => $order['order_status']];
+            } catch (Exception $e) {
+                return ['success' => false, 'message' => $e->getMessage()];
+            }
+        }
+
+        public function submitDriverRating(int $agentUserId, string $orderNumberOrId, int $customerId, int $rating, string $review): array {
+            if ($rating < 1 || $rating > 5) {
+                return ['success' => false, 'message' => 'Rating must be between 1 and 5'];
+            }
+            try {
+                $orderIdAsInt = is_numeric($orderNumberOrId) ? (int) $orderNumberOrId : 0;
+                $orderRes = $this->conn->runQuery(
+                    "SELECT id, delivery_agent_id, customer_id, order_status FROM orders WHERE (order_number = ? OR id = ?) LIMIT 1",
+                    [$orderNumberOrId, $orderIdAsInt]
+                );
+                if (!$orderRes['success'] || empty($orderRes['data'])) {
+                    return ['success' => false, 'message' => 'Order not found'];
+                }
+                $order = $orderRes['data'][0];
+                if ((int) $order['delivery_agent_id'] !== $agentUserId) {
+                    return ['success' => false, 'message' => 'You are not assigned to this order'];
+                }
+                if ((int) $order['customer_id'] !== $customerId) {
+                    return ['success' => false, 'message' => 'Customer mismatch for this order'];
+                }
+                if (($order['order_status'] ?? '') !== 'delivered') {
+                    return ['success' => false, 'message' => 'You can only rate completed deliveries'];
+                }
+                $checkRes = $this->conn->runQuery(
+                    "SELECT id FROM ratings WHERE order_id = ? AND reviewer_type = 'delivery_agent' AND reviewer_id = ? LIMIT 1",
+                    [$order['id'], $agentUserId]
+                );
+                if ($checkRes['success'] && !empty($checkRes['data'])) {
+                    return ['success' => false, 'message' => 'You have already rated this customer for this order'];
+                }
+                $this->conn->runQuery(
+                    "INSERT INTO ratings (order_id, reviewer_type, reviewer_id, reviewee_type, reviewee_id, rating, review_text, created_at)
+                     VALUES (?, 'delivery_agent', ?, 'customer', ?, ?, ?, NOW())",
+                    [$order['id'], $agentUserId, $customerId, $rating, trim($review)]
+                );
+                $this->conn->runQuery(
+                    "UPDATE customer_profiles
+                     SET rating_average = (SELECT AVG(rating) FROM ratings WHERE reviewee_type = 'customer' AND reviewee_id = ?),
+                         ratings_count = (SELECT COUNT(*) FROM ratings WHERE reviewee_type = 'customer' AND reviewee_id = ?)
+                     WHERE user_id = ?",
+                    [$customerId, $customerId, $customerId]
+                );
+                return ['success' => true, 'message' => 'Rating submitted successfully'];
+            } catch (Exception $e) {
+                return ['success' => false, 'message' => $e->getMessage()];
+            }
+        }
+
+        public function getDriverRatingContext(int $agentUserId, int $orderId): array {
+            try {
+                $orderRes = $this->conn->runQuery(
+                    "SELECT o.*, cp.first_name, cp.last_name, ca.address_line1, ca.address_line2, ca.city
+                     FROM orders o
+                     LEFT JOIN customer_profiles cp ON o.customer_id = cp.user_id
+                     LEFT JOIN customer_addresses ca ON o.delivery_address_id = ca.id
+                     WHERE o.id = ?
+                     LIMIT 1",
+                    [$orderId]
+                );
+                if (!$orderRes['success'] || empty($orderRes['data'])) {
+                    return ['success' => false, 'message' => 'Order not found'];
+                }
+                $order = $orderRes['data'][0];
+                if ((int) ($order['delivery_agent_id'] ?? 0) !== $agentUserId) {
+                    return ['success' => false, 'message' => 'Forbidden'];
+                }
+                $existing = $this->conn->runQuery(
+                    "SELECT * FROM ratings WHERE order_id = ? AND reviewer_type = 'delivery_agent' AND reviewer_id = ? LIMIT 1",
+                    [$orderId, $agentUserId]
+                );
+                $customerName = trim((string) (($order['first_name'] ?? '') . ' ' . ($order['last_name'] ?? '')));
+                if ($customerName === '') {
+                    $customerName = 'Customer';
+                }
+                $address = (string) ($order['address_line1'] ?? '');
+                if (!empty($order['address_line2'])) {
+                    $address .= ', ' . $order['address_line2'];
+                }
+                if (!empty($order['city'])) {
+                    $address .= ', ' . $order['city'];
+                }
+                return [
+                    'success' => true,
+                    'data' => [
+                        'order' => $order,
+                        'existing_rating' => ($existing['success'] && !empty($existing['data'])) ? $existing['data'][0] : null,
+                        'customer_name' => $customerName,
+                        'delivery_address' => $address,
+                    ],
+                ];
+            } catch (Exception $e) {
+                return ['success' => false, 'message' => $e->getMessage()];
+            }
+        }
         
     }

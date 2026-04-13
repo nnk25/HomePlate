@@ -23,7 +23,7 @@
     
     $logged_in_user_id = $session['user_id'];
     
-    require_once("../../includes/Database.php");
+    require_once("../../includes/Order.php");
     
     // Get order_id from URL
     $orderNumber = $_GET['order_id'] ?? null;
@@ -33,66 +33,16 @@
         exit;
     }
     
-    // Fetch order details from database
-    $db = new Database();
-    
-    $orderSql = "SELECT 
-        orders.id,
-        orders.order_number,
-        orders.order_status,
-        orders.delivery_agent_id,
-        orders.delivery_fee,
-        orders.delivery_instructions,
-        orders.created_at,
-        cook_profiles.business_name,
-        customer_profiles.first_name as customer_first_name,
-        customer_profiles.last_name as customer_last_name,
-        users.phone as customer_phone,
-        customer_addresses.address_line1,
-        customer_addresses.address_line2,
-        customer_addresses.city,
-        customer_addresses.state,
-        customer_addresses.postal_code
-    FROM orders 
-    LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id
-    LEFT JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id
-    LEFT JOIN users ON customer_profiles.user_id = users.id
-    LEFT JOIN customer_addresses ON orders.delivery_address_id = customer_addresses.id
-    WHERE orders.order_number = :order_number
-    LIMIT 1";
-    
-    $orderResult = $db->runQuery($orderSql, ['order_number' => $orderNumber]);
-    
-    if (!$orderResult['success'] || empty($orderResult['data'])) {
+    $orderObj = new Order();
+    $orderResult = $orderObj->getDriverOrderDetails((int) $logged_in_user_id, (string) $orderNumber, true);
+    if (!$orderResult['success']) {
         header('Location: driver-orders.php');
         exit;
     }
-    
-    $order = $orderResult['data'][0];
-
-    $assignedAgent = isset($order['delivery_agent_id']) && $order['delivery_agent_id'] !== '' && $order['delivery_agent_id'] !== null
-        ? (int) $order['delivery_agent_id']
-        : null;
-    if ($assignedAgent !== (int) $logged_in_user_id) {
-        header('Location: driver-orders.php');
-        exit;
-    }
-    
-    // Fetch order items
-    $itemsSql = "SELECT 
-        order_items.quantity,
-        meals.name as meal_name
-    FROM order_items
-    LEFT JOIN meals ON order_items.meal_id = meals.id
-    WHERE order_items.order_id = :order_id";
-    
-    $itemsResult = $db->runQuery($itemsSql, ['order_id' => $order['id']]);
-    $orderItems = $itemsResult['success'] ? $itemsResult['data'] : [];
-    
-    // Format address
-    $customerName = trim(($order['customer_first_name'] ?? '') . ' ' . ($order['customer_last_name'] ?? ''));
-    $address = trim(($order['address_line1'] ?? '') . ' ' . ($order['address_line2'] ?? ''));
-    $fullAddress = $address . ', ' . ($order['city'] ?? '') . ', ' . ($order['state'] ?? '') . ' ' . ($order['postal_code'] ?? '');
+    $order = $orderResult['data'];
+    $orderItems = $order['items'] ?? [];
+    $customerName = $order['customer_name'] ?? '';
+    $fullAddress = $order['full_address'] ?? '';
     
     include "../../includes/components/navbar.php"; 
     ?>
@@ -350,8 +300,8 @@
         }
 
         function makeComplaint() {
-            // Implement complaint functionality
-            window.location.href = 'make-complaints.php';
+            const orderNumber = '<?php echo htmlspecialchars($order['order_number']); ?>';
+            window.location.href = 'make-complaints.php?order_id=' + encodeURIComponent(orderNumber);
         }
 
         function markPickedUp(orderId, orderNumber, btn) {
