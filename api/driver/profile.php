@@ -5,7 +5,6 @@ header('Content-Type: application/json');
 require_once __DIR__ . '/../../includes/Auth.php';
 require_once __DIR__ . '/../../includes/Database.php';
 require_once __DIR__ . '/../../includes/Users/Driver.php';
-require_once __DIR__ . '/../../includes/Users/Vehicle.php';
 
 $session = Auth::isLoggedIn('delivery_agent');
 if (!$session) {
@@ -21,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
         $conn = $db->getConnection();
         $stmt = $conn->prepare(
-            "SELECT dp.first_name, dp.last_name, dp.phone, dp.is_online, u.email
+            "SELECT dp.first_name, dp.last_name, dp.phone, dp.is_online, dp.vehicle_type, dp.vehicle_plate, u.email
              FROM delivery_profiles dp
              INNER JOIN users u ON u.id = dp.user_id
              WHERE dp.user_id = ? LIMIT 1"
@@ -29,9 +28,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $stmt->execute([$userId]);
         $profile = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $veh = new Vehicle();
-        $vehRes = $veh->getVehiclesByAgentId($userId);
-        $vehicle = ($vehRes['success'] && !empty($vehRes['data'])) ? $vehRes['data'][0] : null;
+        $vehicle = [
+            'vehicle_type' => $profile['vehicle_type'] ?? null,
+            'license_plate' => $profile['vehicle_plate'] ?? null,
+        ];
 
         echo json_encode([
             'success' => true,

@@ -42,7 +42,7 @@
         orders.order_status,
         orders.delivery_fee,
         orders.total_amount,
-        orders.special_instructions,
+        orders.delivery_instructions,
         orders.created_at,
         orders.actual_delivery_time,
         cook_profiles.business_name,
@@ -223,11 +223,11 @@
                                     </div>
                                 </div>
 
-                                <?php if ($order['special_instructions']): ?>
+                                <?php if ($order['delivery_instructions']): ?>
                                 <!-- Special Instructions -->
                                 <div class="instructions-section">
                                     <h3 class="section-title">Special Instructions</h3>
-                                    <p class="instructions-text"><?php echo htmlspecialchars($order['special_instructions']); ?></p>
+                                    <p class="instructions-text"><?php echo htmlspecialchars($order['delivery_instructions']); ?></p>
                                 </div>
                                 <?php endif; ?>
                             </div>

@@ -24,6 +24,8 @@ $sql = "SELECT
     dp.first_name, 
     dp.last_name, 
     dp.phone,
+    dp.vehicle_type,
+    dp.vehicle_plate,
     u.email
 FROM delivery_profiles dp
 INNER JOIN users u ON dp.user_id = u.id
@@ -39,7 +41,6 @@ if (!$profile) {
 }
 
 $user_id = $profile['user_id'];
-$profile_id = $profile['profile_id'];
 $first_name = $profile['first_name'] ?? '';
 $last_name = $profile['last_name'] ?? '';
 $phone = $profile['phone'] ?? '';
@@ -164,74 +165,52 @@ $full_name = trim($first_name . ' ' . $last_name);
                 <!-- Vehicle Information Section -->
                 <section class="form-section">
                     <?php
-                    // Handle vehicle insurance expiry update
-                    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_vehicle_insurance'])) {
-                        $vehicle_id = $_POST['vehicle_id'] ?? null;
-                        $insurance_expiry = $_POST['insurance_expiry'] ?? null;
-                        
-                        if ($vehicle_id && $insurance_expiry) {
+                    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_vehicle_info'])) {
+                        $vehicleTypeInput = trim($_POST['vehicle_type'] ?? '');
+                        $vehiclePlateInput = trim($_POST['vehicle_plate'] ?? '');
+                        if ($vehicleTypeInput !== '' && $vehiclePlateInput !== '') {
                             try {
-                                $sql = "UPDATE delivery_vehicles SET insurance_expiry = ? WHERE id = ? AND delivery_agent_id = ?";
-                                $database->runQuery($sql, [$insurance_expiry, $vehicle_id, $user_id]);
-                                
-                                echo "<div class='alert alert-success' style='padding: 15px; margin-bottom: 20px; background: #d4edda; color: #155724; border-radius: 8px;'>✓ Insurance expiry date updated successfully!</div>";
+                                $database->runQuery(
+                                    "UPDATE delivery_profiles SET vehicle_type = ?, vehicle_plate = ? WHERE user_id = ?",
+                                    [$vehicleTypeInput, $vehiclePlateInput, $user_id]
+                                );
+                                echo "<div class='alert alert-success' style='padding: 15px; margin-bottom: 20px; background: #d4edda; color: #155724; border-radius: 8px;'>✓ Vehicle information updated successfully!</div>";
+                                $profile['vehicle_type'] = $vehicleTypeInput;
+                                $profile['vehicle_plate'] = $vehiclePlateInput;
                             } catch (Exception $e) {
                                 echo "<div class='alert alert-error' style='padding: 15px; margin-bottom: 20px; background: #f8d7da; color: #721c24; border-radius: 8px;'>✗ Error: " . htmlspecialchars($e->getMessage()) . "</div>";
                             }
+                        } else {
+                            echo "<div class='alert alert-error' style='padding: 15px; margin-bottom: 20px; background: #f8d7da; color: #721c24; border-radius: 8px;'>✗ Vehicle type and plate are required.</div>";
                         }
                     }
                     ?>
-                    
+
                     <h2 class="section-title">Vehicle Information</h2>
-                    <?php
-                          require_once '../../includes/Database.php'; // Adjusted path to include the correct directory
-                          $db = new Database();
-                    ?>
-                    <div id="vehiclesList" class="vehicles-list">
-                        <?php
-                            // Fetch only ONE vehicle per delivery agent (LIMIT 1)
-                            $sql = "SELECT * FROM delivery_vehicles WHERE delivery_agent_id=? LIMIT 1";
-                            $result = $database->runQuery($sql, [$user_id]);
-                            if($result["success"] && count($result["data"]) > 0)  {
-                                $vehicle = $result["data"][0]; // Get the first (and only) vehicle
-                                echo "
-                                <div class='vehicle-info' id='v{$vehicle['id']}'>
-                                    <div class='vehicle-detail'><strong>Vehicle Make:</strong> {$vehicle['vehicle_make']}</div>
-                                    <div class='vehicle-detail'><strong>License Plate:</strong> {$vehicle['license_plate']}</div>
-                                    <div class='vehicle-detail'><strong>Vehicle Type:</strong> {$vehicle['vehicle_type']}</div>
-                                    <div class='vehicle-detail'><strong>Insurance Number:</strong> {$vehicle['insurance_number']}</div>
-                                </div>
-                                
-                                <form action='' method='post' style='margin-top: 20px;'>
-                                    <input type='hidden' name='vehicle_id' value='{$vehicle['id']}'>
-                                    <input type='hidden' name='update_vehicle_insurance' value='1'>
-                                    
-                                    <div class='form-group'>
-                                        <label for='insurance_expiry' class='form-label'>Insurance Expiry Date</label>
-                                        <input type='date' id='insurance_expiry' name='insurance_expiry' class='form-input' value='{$vehicle['insurance_expiry']}' required>
-                                    </div>
-                                    
-                                    <div class='form-actions'>
-                                        <button type='submit' class='btn btn-primary'>Update Insurance Expiry</button>
-                                    </div>
-                                </form>";
-                            } else {
-                                echo "<p style='color: #666; padding: 15px;'>No vehicle information found. Please contact administrator to add your vehicle.</p>";
-                            }
-                        ?>
-
-
-                    <!-- <div class="vehicle-info">
-                <div class="vehicle-make">${vehicle.make}</div>
-                <div class="vehicle-plate">${vehicle.plate}</div>
-            </div>
-            <div class="vehicle-actions">
-                <button type="button" class="vehicle-btn vehicle-edit-btn" onclick="editVehicle(${index})">Edit</button>
-                <button type="button" class="vehicle-btn vehicle-delete-btn" onclick="deleteVehicle(${index})">Delete</button>
-            </div> -->
-                    </div>
-                    
-
+                    <form action="" method="post">
+                        <input type="hidden" name="update_vehicle_info" value="1">
+                        <div class="form-group">
+                            <label for="vehicle_type" class="form-label">Vehicle Type</label>
+                            <select id="vehicle_type" name="vehicle_type" class="form-input" required>
+                                <option value="">Select vehicle type</option>
+                                <?php
+                                $currentVehicleType = $profile['vehicle_type'] ?? '';
+                                $vehicleTypes = ['car' => 'Car', 'motorcycle' => 'Motorcycle', 'bicycle' => 'Bicycle', 'scooter' => 'Scooter'];
+                                foreach ($vehicleTypes as $typeValue => $typeLabel) {
+                                    $selected = ($currentVehicleType === $typeValue) ? 'selected' : '';
+                                    echo "<option value='{$typeValue}' {$selected}>{$typeLabel}</option>";
+                                }
+                                ?>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicle_plate" class="form-label">Vehicle Plate Number</label>
+                            <input type="text" id="vehicle_plate" name="vehicle_plate" class="form-input" value="<?php echo htmlspecialchars($profile['vehicle_plate'] ?? ''); ?>" required>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save Vehicle Info</button>
+                        </div>
+                    </form>
                 </section>
 
                 <!-- Emergency Contact Section -->

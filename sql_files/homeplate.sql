@@ -282,25 +282,6 @@ CREATE TABLE `delivery_profiles` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `delivery_vehicles`
---
-
-CREATE TABLE `delivery_vehicles` (
-  `id` int NOT NULL,
-  `delivery_agent_id` int NOT NULL,
-  `vehicle_type` enum('bicycle','motorcycle','car','scooter') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `vehicle_make` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `vehicle_model` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `license_plate` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `insurance_number` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `insurance_expiry` date DEFAULT NULL,
-  `is_active` tinyint(1) DEFAULT '1',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `meals`
 --
 
@@ -644,13 +625,6 @@ ALTER TABLE `delivery_profiles`
   ADD KEY `user_id` (`user_id`);
 
 --
--- Indexes for table `delivery_vehicles`
---
-ALTER TABLE `delivery_vehicles`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `delivery_agent_id` (`delivery_agent_id`);
-
---
 -- Indexes for table `meals`
 --
 ALTER TABLE `meals`
@@ -842,12 +816,6 @@ ALTER TABLE `delivery_profiles`
   MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `delivery_vehicles`
---
-ALTER TABLE `delivery_vehicles`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
-
---
 -- AUTO_INCREMENT for table `meals`
 --
 ALTER TABLE `meals`
@@ -998,12 +966,6 @@ ALTER TABLE `delivery_earnings`
 --
 ALTER TABLE `delivery_profiles`
   ADD CONSTRAINT `delivery_profiles_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `delivery_vehicles`
---
-ALTER TABLE `delivery_vehicles`
-  ADD CONSTRAINT `delivery_vehicles_ibfk_1` FOREIGN KEY (`delivery_agent_id`) REFERENCES `delivery_profiles` (`user_id`) ON DELETE CASCADE ON UPDATE RESTRICT;
 
 --
 -- Constraints for table `meals`

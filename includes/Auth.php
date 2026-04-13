@@ -43,8 +43,18 @@
                 throw new Exception("Account is inactive");
             }
             $this->createSession($userData);
+            if (($userData['user_role'] ?? null) === 'delivery_agent') {
+                $this->setDeliveryAgentOnlineStatus((int) $userData['id'], 1);
+            }
 
             return true;
+        }
+
+        private function setDeliveryAgentOnlineStatus(int $userId, int $isOnline): void {
+            $this->conn->runQuery(
+                "UPDATE delivery_profiles SET is_online = ? WHERE user_id = ?",
+                [$isOnline, $userId]
+            );
         }
 
         public function createSession($userData) {
@@ -97,7 +107,6 @@
 
                     case 'delivery_agent':
                         include_once __DIR__.'/Users/Driver.php';
-                        include_once __DIR__.'/Users/Vehicle.php';
                         $driver = new Driver();
                         $driver->createDriver($userId, [
                             "first_name" => $additionalData['first_name'] ?? '',
@@ -105,18 +114,16 @@
                             "phone" => $additionalData['phone'] ?? null
                         ]);
                         
-                        // Create vehicle if vehicle data provided (delivery_agent_id = users.id / delivery_profiles.user_id)
+                        // Save vehicle details directly on delivery_profiles.
                         if (!empty($additionalData['vehicleType'])) {
-                            $vehicle = new Vehicle();
-                            $vehicle->addVehicle([
-                                "delivery_agent_id" => $userId,
-                                "vehicle_type" => $additionalData['vehicleType'],
-                                "vehicle_make" => $additionalData['vehicleMake'] ?? '',
-                                "vehicle_model" => $additionalData['vehicleModel'] ?? '',
-                                "license_plate" => $additionalData['licensePlate'] ?? '',
-                                "insurance_number" => $additionalData['insuranceNumber'] ?? '',
-                                "insurance_expiry" => $additionalData['insuranceExpiry'] ?? null
-                            ]);
+                            $this->conn->runQuery(
+                                "UPDATE delivery_profiles SET vehicle_type = ?, vehicle_plate = ? WHERE user_id = ?",
+                                [
+                                    $additionalData['vehicleType'],
+                                    $additionalData['licensePlate'] ?? '',
+                                    $userId,
+                                ]
+                            );
                         }
                         break;
 
@@ -133,6 +140,12 @@
         }
 
         public function logout() {
+            if (
+                isset($_SESSION['role'], $_SESSION['user_id']) &&
+                $_SESSION['role'] === 'delivery_agent'
+            ) {
+                $this->setDeliveryAgentOnlineStatus((int) $_SESSION['user_id'], 0);
+            }
             session_unset();
             session_destroy();
             return true;

@@ -37,6 +37,13 @@ if (!$session) {
                         <div class="container">
                             <div class="header-content">
                                 <h1 class="page-title">Orders</h1>
+                                <div class="status-toggle" style="display:flex;align-items:center;gap:8px;">
+                                    <label class="switch">
+                                        <input type="checkbox" id="ordersStatusToggle">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <span class="status-text" id="ordersStatusText">Offline</span>
+                                </div>
                                 <div class="filter-tabs">
                                     <button class="filter-tab active" onclick="filterOrders('active')">Active</button>
                                     <button class="filter-tab" onclick="filterOrders('completed')">Completed</button>

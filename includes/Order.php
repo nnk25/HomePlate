@@ -336,6 +336,15 @@
             $this->conn->beginTransaction();
             try {
                 if ($action === 'accept') {
+                    $onlineRes = $this->conn->runQuery(
+                        "SELECT is_online FROM delivery_profiles WHERE user_id = ? LIMIT 1",
+                        [$agentUserId]
+                    );
+                    $isOnline = !empty($onlineRes['data']) ? (int) ($onlineRes['data'][0]['is_online'] ?? 0) : 0;
+                    if ($isOnline !== 1) {
+                        $this->conn->rollBack();
+                        return ['success' => false, 'message' => 'Set your status to online before accepting orders'];
+                    }
                     if ($this->countActiveDeliveriesForAgent($agentUserId) > 0) {
                         $this->conn->rollBack();
                         return ['success' => false, 'message' => 'You already have an active delivery. Complete it before accepting another.'];

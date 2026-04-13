@@ -94,7 +94,10 @@ if ($row) {
         <!-- Profile Card -->
         <div class="profile-card">
             <div class="profile-header-content">
-                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop" alt="Deliverer Avatar" class="profile-avatar">
+                <div class="profile-avatar" style="width: 110px; height: 110px; border-radius: 50%; background: #e0e0e0; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #bbb;">
+                    <span style="display:none;">Avatar</span>
+                </div>
+           
                 <div class="profile-info">
                 <h2><?php echo htmlspecialchars($first_name . ' ' . $last_name); ?></h2>
                 <p>Professional Delivery Partner</p>

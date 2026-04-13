@@ -42,7 +42,7 @@
         orders.order_status,
         orders.delivery_agent_id,
         orders.delivery_fee,
-        orders.special_instructions,
+        orders.delivery_instructions,
         orders.created_at,
         cook_profiles.business_name,
         customer_profiles.first_name as customer_first_name,
@@ -132,7 +132,6 @@
                                         <div class="info-item">
                                             <div class="info-label">Restaurant</div>
                                             <div class="info-value">
-                                                <img src="/placeholder.svg?height=32&width=32" alt="Restaurant" class="avatar-small">
                                                 <span><?php echo htmlspecialchars($order['business_name'] ?? 'Unknown Restaurant'); ?></span>
                                             </div>
                                         </div>
@@ -285,12 +284,6 @@
                                         </svg>
                                         Call Customer
                                     </button>
-                                    <button class="action-btn btn-secondary" onclick="openNavigation()">
-                                        <svg class="btn-icon" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                                        </svg>
-                                        Navigate
-                                    </button>
                                     <button class="action-btn btn-secondary" onclick="makeComplaint()">
                                         <svg class="btn-icon" fill="currentColor" viewBox="0 0 24 24">
                                             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
@@ -304,12 +297,6 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                                             </svg>
                                             Mark as Picked Up
-                                        </button>
-                                        <button class="action-btn btn-secondary" onclick="cancelOrder('<?php echo htmlspecialchars($order['order_number']); ?>')" style="background: transparent !important; color: #dc3545 !important; border: 2px solid #dc3545 !important; margin-top: 10px;">
-                                            <svg class="btn-icon" fill="#dc3545" viewBox="0 0 24 24">
-                                                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
-                                            </svg>
-                                            Cancel Order
                                         </button>
                                     <?php endif; ?>
                                     
@@ -348,9 +335,9 @@
         window.addEventListener('DOMContentLoaded', function() {
             const activeDelivery = sessionStorage.getItem('activeDelivery');
             if (!activeDelivery) {
-                // If no active delivery, redirect back to orders page
-                alert('No active delivery found. Please start a delivery first.');
-                window.location.href = 'driver-orders.php';
+                // Recover session state for refresh/direct navigation.
+                sessionStorage.setItem('activeDelivery', '<?php echo htmlspecialchars($order['order_number']); ?>');
+                sessionStorage.setItem('deliveryStartTime', new Date().toISOString());
             }
         });
 
@@ -362,43 +349,9 @@
             }
         }
 
-        function openNavigation() {
-            // Implement navigation functionality
-            alert('Opening navigation...');
-        }
-
         function makeComplaint() {
             // Implement complaint functionality
             window.location.href = 'make-complaints.php';
-        }
-
-        function cancelOrder(orderNumber) {
-            // Confirm cancellation
-            if (confirm('Are you sure you want to cancel Order #' + orderNumber + '? This action cannot be undone.')) {
-                // Send cancellation request to server
-                fetch('../../api/driver/order-action.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ order_number: orderNumber, action: 'cancel' })
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        alert('Order #' + orderNumber + ' has been cancelled successfully.');
-                        // Clear active delivery from session
-                        sessionStorage.removeItem('activeDelivery');
-                        sessionStorage.removeItem('deliveryStartTime');
-                        // Redirect back to orders page
-                        window.location.href = 'driver-orders.php';
-                    } else {
-                        alert('Failed to cancel order: ' + (data.message || 'Unknown error'));
-                    }
-                })
-                .catch(error => {
-                    console.error('Error cancelling order:', error);
-                    alert('An error occurred while cancelling the order. Please try again.');
-                });
-            }
         }
 
         function markPickedUp(orderId, orderNumber, btn) {
