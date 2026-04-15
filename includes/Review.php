@@ -19,7 +19,7 @@
 
         public function getReviewsByRevieweeId($userId) {
             try {
-                return $this->conn->runQuery("SELECT * FROM ratings WHERE reviewee_id = ?", [$userId]);
+                return $this->conn->runQuery("SELECT * FROM ratings WHERE reviewee_id = ?", [$userId]); 
             } catch(Exception $e) {
                 throw new Exception("Error fetching reviews: " . $e->getMessage());
             }
@@ -27,7 +27,7 @@
 
         public function getReviewsByMealId($mealId) {
             try {
-                return $this->conn->runQuery("SELECT * FROM ratings WHERE meal_id = ?", [$mealId]);
+                return $this->conn->runQuery("SELECT * FROM ratings WHERE reviewee_id = ? AND reviewee_type = 'meal'", [$mealId]);
             } catch(Exception $e) {
                 throw new Exception("Error fetching reviews: " . $e->getMessage());
             }

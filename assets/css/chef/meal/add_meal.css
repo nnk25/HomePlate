@@ -24,7 +24,7 @@
 }
 
 .add-meal-form{
-    width: 1000px;
+    width: min(1000px, 96vw);
     height: 700px;
     background-color: white;
     display: flex;
@@ -38,7 +38,9 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    width: 500px;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
     height: 100%;
     position: relative;
     padding: 10px;
@@ -47,8 +49,13 @@
 .input-section{
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     gap: 10px;
+}
+
+.input-section > label,
+.form-label {
+    font-size: 14px;
+    font-weight: 500;
 }
 
 input, textarea{
@@ -84,7 +91,8 @@ input::placeholder, textarea::placeholder{
 
 
 .file-upload{
-    width: 450px;
+    width: 100%;
+    max-width: 450px;
     height: 220px;
     border-radius: 10px;
     display: block;
@@ -112,7 +120,8 @@ input::placeholder, textarea::placeholder{
 }
 
 #name, #price, #category, #daily-limit{
-    width: 450px;
+    width: 100%;
+    max-width: 450px;
     height: 40px;
     border-radius: 2px;
     background-color: #f6f6f6;
@@ -120,25 +129,32 @@ input::placeholder, textarea::placeholder{
 }
 
 #description{
-    width: 450px; 
+    width: 100%;
+    max-width: 450px;
     height: 150px;
 }
 
-.days-grid{
+.available-days.input-section{
     display: flex;
-    flex-wrap: wrap;
-    width: 450px;
+    flex-direction: column;
+    gap: 10px;
 }
 
-.day-checkbox{
+.days-grid{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;   
+    margin: 0 auto;
+    justify-items: center;
+}
+
+.day-option{
     border: 1px solid rgba(0, 0, 0, 0.1);
-    padding: 5px;
-    width: 200px;
-    margin: 3px;
+    padding: 8px 10px;
+    width: 100%;
     background-color: #f6f6f6;
-    border-radius: 5px;
-    padding-left: 10px;
-    align-items: center;
+    border-radius: 5px;    
     display: flex;
     gap: 10px;
 }
@@ -146,20 +162,20 @@ input::placeholder, textarea::placeholder{
 .check-box{
     width: 17px;
     height: 17px;
-
 }
 
 .day-label{
     font-size: 16px;
     opacity: 0.7;
-    text-align: left;
-    margin-left: 20px;
+    text-align: center;
+    margin-left: 0;
 }
 
 .submit-meal{
     position: absolute;
     bottom: 10px;
-    width: 450px;
+    width: 100%;
+    max-width: 450px;
     height: 40px;
 }
 

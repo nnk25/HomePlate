@@ -53,7 +53,7 @@
 
         public function getOrdersRevenueByChefId($chefId, $startDate = null , $endDate = null){
             try {
-                $query = "SELECT SUM(total_amount) AS total_earnings FROM orders WHERE cook_id = :chef_id AND order_status IN ('delivered') AND created_at BETWEEN :start_date AND :end_date";
+                $query = "SELECT SUM(subtotal) AS total_earnings FROM orders WHERE cook_id = :chef_id AND order_status IN ('delivered') AND created_at >= :start_date AND created_at < DATE_ADD(:end_date, INTERVAL 1 DAY)";
                 $params = ['chef_id' => $chefId, 'start_date' => $startDate, 'end_date' => $endDate];
                 return $this->conn->runQuery($query, $params);
             } catch(Exception $e) {
@@ -63,7 +63,7 @@
 
         public function getOrdersCountByChefId($chefId, $startDate = null, $endDate = null) {
             try {
-                $query = "SELECT COUNT(*) AS total_orders FROM orders WHERE cook_id = :chef_id AND order_status IN ('delivered') AND created_at BETWEEN :start_date AND :end_date";
+                $query = "SELECT COUNT(*) AS total_orders FROM orders WHERE cook_id = :chef_id AND order_status IN ('delivered') AND created_at >= :start_date AND created_at < DATE_ADD(:end_date, INTERVAL 1 DAY)";
                 $params = ['chef_id' => $chefId, 'start_date' => $startDate, 'end_date' => $endDate];
                 return $this->conn->runQuery($query, $params);
             } catch(Exception $e) {

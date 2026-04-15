@@ -18,6 +18,7 @@
     display: none;
 }
 
+
 .edit-profile-info-main-container.show {
     display: flex;
     z-index: 9999;
@@ -32,13 +33,16 @@
     background-color: white;
     padding: 20px;
     border-radius: 20px;
+    overflow-y: auto;
 }
+
 
 .edit-profile-info-title {
     font-size: 20px;
     font-weight: 600;
     margin-bottom: 30px;
 }
+
 
 .edit-profile-edit-icon, .edit-profile-edit-icon-textarea{
     width: 15px;
@@ -63,12 +67,21 @@
     position: relative;
     height: 40px;
     padding-left: 10px;
+    align-items: center;
 }
+
 
 .inline-edit-input{
     width: 100%;
-    height: 100%;  
+    height: 100%;
+    border: none;
+    background: transparent;
+    padding: 8px 10px;
+    font-size: 14px;
+    outline: none;
+    font-family: inherit;
 }
+
 
 .edit-address-box {
     width: 100%;
@@ -76,9 +89,20 @@
     border: 1px solid rgba(0, 0, 0, 0.2);
     border-radius: 5px;
     position: relative;
+    padding: 10px;
 }
 
 
+.edit-address-box .inline-edit-input {
+    height: calc(100% - 20px);
+    resize: none;
+}
+
+.edit-profile-edit-icon-textarea {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+}
 
 .edit-bio-box {
     width: 100%;
@@ -86,11 +110,12 @@
     border: 1px solid rgba(0, 0, 0, 0.2);
     border-radius: 5px;
     position: relative;
+    padding: 10px;
 }
 
-.edit-profile-edit-icon-textarea {
-    position: absolute;
-    right: 10px;
-    top: 10px;
+
+.edit-bio-box .inline-edit-input {
+    height: calc(100% - 20px);
+    resize: none;
 }
 

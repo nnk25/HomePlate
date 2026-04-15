@@ -111,7 +111,7 @@
                                     $available_days_data = $mealObj->getAvailabilityByMealId($meal_id);
                                     $imageUrl = $mealObj->getMealImageByMealId($meal_id);
                                     $rating = htmlspecialchars($meal['rating_average']);
-                                    $reviewsData = $reviewObj->getReviewsByRevieweeId($meal_id);
+                                    $reviewsData = $reviewObj->getReviewsByMealId($meal_id);
                                     $is_active = htmlspecialchars($meal['is_active']);
                                     $daily_limit = htmlspecialchars($meal['daily_limit']);
                                     $prepare_start_time = htmlspecialchars($meal['prep_start_time']);

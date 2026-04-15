@@ -20,6 +20,7 @@
     $chefData = $chef->getChefById($chef_id);
     $orders = new Order($db);
     $customer = new Customer($db);
+    $customer_address_object = new CustomerAddress($db);
     $meal = new Meal($db);
     $pendingCount = 0;
     $preparingCount = 0;
@@ -158,10 +159,14 @@
         return $renderGroups;
     }
 
-    function renderOrder($order, $orders, $customer, $meal, $orderItemsData = null, $timeLabel = null, $displayStatus = null, $groupMeta = null) {
+    function renderOrder($order, $orders, $customer, $customer_address_object, $meal, $orderItemsData = null, $timeLabel = null, $displayStatus = null, $groupMeta = null) {
         $customer_id = htmlspecialchars($order['customer_id'] ?? '');
         $customer_data = $customer->getById($customer_id);
+        $customer_profile_image = htmlspecialchars($customer_data['data'][0]['profile_image'] ?? '');
+        $customer_profile_image_url = $customer_profile_image ? '../uploads/chef/profile_images/' . basename($customer_profile_image) : '../assets/img/Customer/customer-default-profile-image.png';
         $customer_name = htmlspecialchars($customer_data['data'][0]['first_name']) . ' ' . htmlspecialchars($customer_data['data'][0]['last_name']);
+        $customer_address_data = $customer_address_object->getAddresses($customer_id);
+        $customer_address = !empty($customer_address_data['data']) && is_array($customer_address_data['data']) ? htmlspecialchars($customer_address_data['data'][0]['address_line1']) . ', ' . htmlspecialchars($customer_address_data['data'][0]['address_line2']) . ', ' . htmlspecialchars($customer_address_data['data'][0]['city']) : 'No address';
         $order_id = (int) ($order['id'] ?? 0);
         $order_type = htmlspecialchars($order['order_type'] ?? '');
         $resolvedStatus = $displayStatus ?? ($order['order_status'] ?? 'pending');
@@ -202,6 +207,7 @@
         $order_data = json_encode([
             'order_id' => $order_id,
             'customer_name' => $customer_name,
+            'customer_address' => $customer_address,
             'status' => $resolvedStatus,
             'type' => $order_type,
             'time_label' => $timeLabel,
@@ -217,7 +223,7 @@
         <div class="order" data-order='<?php echo $order_data; ?>' onclick="showOrderPopup(this)">
             <div class="order-request">
                 <div class="profile-image">
-                    <img src="../uploads/meal_images/profile-image.jpg" alt="Profile Image" class="profile-image">
+                    <img src="<?php echo $customer_profile_image_url; ?>" alt="Profile Image" class="profile-image">
                 </div>
                 <div class="customer-name-order">
                     <div class="customer-name"><?php echo $customer_name; ?></div>
@@ -307,14 +313,14 @@
                                         continue;
                                     }
 
-                                    renderOrder($order, $orders, $customer, $meal, ['data' => $group['items']], $group['time_label'], $group['display_status'], $group['group_meta']);
+                                    renderOrder($order, $orders, $customer, $customer_address_object, $meal, ['data' => $group['items']], $group['time_label'], $group['display_status'], $group['group_meta']);
                                     $hasOrders = true;
                                 }
                             }
                         }
 
                         if (!$hasOrders) {
-                            echo '<span class="no-pending-orders"> No pending orders</span>';
+                            echo '<div class="no-orders"> No pending orders</div>';
                         }
                     ?>
                 </div>
@@ -331,13 +337,13 @@
                                         continue;
                                     }
 
-                                    renderOrder($order, $orders, $customer, $meal, ['data' => $group['items']], $group['time_label'], $group['display_status'], $group['group_meta']);
+                                    renderOrder($order, $orders, $customer, $customer_address_object, $meal, ['data' => $group['items']], $group['time_label'], $group['display_status'], $group['group_meta']);
                                     $hasOrders = true;
                                 }
                             }
                         }
                         if (!$hasOrders) {
-                            echo '<span class="no-pending-orders"> No preparing meals</span>';
+                            echo '<div class="no-orders"> No preparing meals</div>';
                         }
                     ?>
                 </div>
@@ -354,13 +360,13 @@
                                         continue;
                                     }
 
-                                    renderOrder($order, $orders, $customer, $meal, ['data' => $group['items']], $group['time_label'], $group['display_status'], $group['group_meta']);
+                                    renderOrder($order, $orders, $customer, $customer_address_object, $meal, ['data' => $group['items']], $group['time_label'], $group['display_status'], $group['group_meta']);
                                     $hasOrders = true;
                                 }
                             }
                         }
                         if (!$hasOrders) {
-                            echo '<span class="no-pending-orders"> No ready orders</span>';
+                            echo '<div class="no-orders"> No ready orders</div>';
                         }
                     ?>
                 </div>
@@ -377,13 +383,13 @@
                                         continue;
                                     }
 
-                                    renderOrder($order, $orders, $customer, $meal, ['data' => $group['items']], $group['time_label'], $group['display_status'], $group['group_meta']);
+                                    renderOrder($order, $orders, $customer, $customer_address_object, $meal, ['data' => $group['items']], $group['time_label'], $group['display_status'], $group['group_meta']);
                                     $hasOrders = true;
                                 }
                             }
                         }
                         if (!$hasOrders) {
-                            echo '<span class="no-pending-orders"> No picked up orders</span>';
+                            echo '<div class="no-orders"> No picked up orders</div>';
                         }
                     ?>
                 </div>
@@ -400,13 +406,13 @@
                                         continue;
                                     }
 
-                                    renderOrder($order, $orders, $customer, $meal, ['data' => $group['items']], $group['time_label'], $group['display_status'], $group['group_meta']);
+                                    renderOrder($order, $orders, $customer, $customer_address_object, $meal, ['data' => $group['items']], $group['time_label'], $group['display_status'], $group['group_meta']);
                                     $hasOrders = true;
                                 }
                             }
                         }
                         if (!$hasOrders) {
-                            echo '<span class="no-pending-orders"> No delivered orders</span>';
+                            echo '<div class="no-orders"> No delivered orders</div>';
                         }
                     ?>
                 </div>

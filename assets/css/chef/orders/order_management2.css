@@ -373,6 +373,11 @@
     margin-bottom: 5px;
 }
 
+.order-btn:hover {
+    background-color: #3bb44a;
+    color: white;
+}
+
 .reject-btn {
     background-color:indianred;
     color: white;
