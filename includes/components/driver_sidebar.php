@@ -20,6 +20,11 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 </a>
             </li>
             <li class="nav-item">
+                <a href="../../messages/index.php">
+                    Messages
+                </a>
+            </li>
+            <li class="nav-item">
                 <a href="../../logout.php">
                     Logout
                 </a>

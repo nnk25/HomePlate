@@ -96,20 +96,20 @@
                         break;
 
                     case 'delivery_agent':
-                        include_once __DIR__.'/Users/driver.php';
+                        include_once __DIR__.'/Users/Driver.php';
                         include_once __DIR__.'/Users/Vehicle.php';
                         $driver = new Driver();
-                        $deliveryProfileId = $driver->createDriver($userId, [
+                        $driver->createDriver($userId, [
                             "first_name" => $additionalData['first_name'] ?? '',
                             "last_name" => $additionalData['last_name'] ?? '',
                             "phone" => $additionalData['phone'] ?? null
                         ]);
                         
-                        // Create vehicle if vehicle data provided
+                        // Create vehicle if vehicle data provided (delivery_agent_id = users.id / delivery_profiles.user_id)
                         if (!empty($additionalData['vehicleType'])) {
                             $vehicle = new Vehicle();
                             $vehicle->addVehicle([
-                                "delivery_agent_id" => $deliveryProfileId,
+                                "delivery_agent_id" => $userId,
                                 "vehicle_type" => $additionalData['vehicleType'],
                                 "vehicle_make" => $additionalData['vehicleMake'] ?? '',
                                 "vehicle_model" => $additionalData['vehicleModel'] ?? '',

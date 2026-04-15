@@ -2,7 +2,6 @@
 require_once __DIR__ . '/../../includes/Users/Vehicle.php';
 require_once __DIR__ . '/../../includes/Auth.php';
 
-// Basic JSON response helper
 function jsonResponse($data, $status = 200) {
     http_response_code($status);
     header('Content-Type: application/json');
@@ -10,14 +9,13 @@ function jsonResponse($data, $status = 200) {
     exit;
 }
 
-$auth = new Auth();
-if (!$auth->isLoggedIn()) {
+$session = Auth::isLoggedIn('delivery_agent');
+if (!$session) {
     jsonResponse(['success' => false, 'message' => 'Unauthorized'], 401);
 }
 
-$user_id = $_SESSION['user_id'];
+$user_id = (int) $session['user_id'];
 
-// Accept POST as JSON or form-encoded
 $input = $_POST;
 if (empty($input)) {
     $raw = file_get_contents('php://input');
@@ -34,19 +32,19 @@ foreach ($required as $r) {
     }
 }
 
+$vehicleData = [
+    'vehicle_type' => $input['vehicle_type'],
+    'vehicle_make' => $input['vehicle_make'],
+    'vehicle_model' => $input['vehicle_model'] ?? '',
+    'license_plate' => $input['license_plate'],
+    'insurance_number' => $input['insurance_number'],
+    'insurance_expiry' => $input['insurance_expiry'],
+];
+
 $vehicleModel = new Vehicle();
 try {
-    $vehicleModel->addVehicle([
-        'delivery_agent_id' => $user_id,
-        'vehicle_type' => $input['vehicle_type'],
-        'vehicle_make' => $input['vehicle_make'],
-        'vehicle_model' => $input['vehicle_model'] ?? '',
-        'license_plate' => $input['license_plate'],
-        'insurance_number' => $input['insurance_number'],
-        'insurance_expiry' => $input['insurance_expiry']
-    ]);
-
-    jsonResponse(['success' => true, 'message' => 'Vehicle added']);
+    $vehicleModel->replaceVehicleForAgent($user_id, $vehicleData, null);
+    jsonResponse(['success' => true, 'message' => 'Vehicle saved']);
 } catch (Exception $e) {
     jsonResponse(['success' => false, 'message' => $e->getMessage()], 500);
 }

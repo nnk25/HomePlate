@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once '../../includes/Auth.php';
 require_once '../../includes/Database.php';
 
 header('Content-Type: application/json');
@@ -9,16 +10,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$data = json_decode(file_get_contents('php://input'), true);
-$is_online = isset($data['is_online']) ? (int)$data['is_online'] : 0;
-
-// Get user_id from session
-$user_id = $_SESSION['user_id'] ?? null;
-
-if (!$user_id) {
+$session = Auth::isLoggedIn('delivery_agent');
+if (!$session) {
     echo json_encode(['success' => false, 'message' => 'Not authenticated']);
     exit;
 }
+
+$data = json_decode(file_get_contents('php://input'), true);
+$is_online = isset($data['is_online']) ? (int)$data['is_online'] : 0;
+
+$user_id = (int) $session['user_id'];
 
 try {
     $database = new Database();

@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../includes/Auth.php';
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../includes/Database.php';
 require_once __DIR__ . '/../../includes/Users/User.php';
-require_once __DIR__ . '/../../includes/Users/driver.php';
+require_once __DIR__ . '/../../includes/Users/Driver.php';
 
 header('Content-Type: application/json');
 

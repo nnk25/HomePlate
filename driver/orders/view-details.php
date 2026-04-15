@@ -17,7 +17,7 @@
     // Check authentication
     $session = Auth::isLoggedIn('delivery_agent');
     if (!$session) {
-        header('Location: ../../login.php');
+        header('Location: ../../login/index.php');
         exit;
     }
     

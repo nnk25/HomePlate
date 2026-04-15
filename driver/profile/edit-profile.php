@@ -6,7 +6,7 @@ require_once '../../includes/Auth.php';
 // Check authentication
 $session = Auth::isLoggedIn('delivery_agent');
 if (!$session) {
-    header('Location: ../../login.php');
+    header('Location: ../../login/index.php');
     exit;
 }
 
@@ -172,7 +172,7 @@ $full_name = trim($first_name . ' ' . $last_name);
                         if ($vehicle_id && $insurance_expiry) {
                             try {
                                 $sql = "UPDATE delivery_vehicles SET insurance_expiry = ? WHERE id = ? AND delivery_agent_id = ?";
-                                $database->runQuery($sql, [$insurance_expiry, $vehicle_id, $profile_id]);
+                                $database->runQuery($sql, [$insurance_expiry, $vehicle_id, $user_id]);
                                 
                                 echo "<div class='alert alert-success' style='padding: 15px; margin-bottom: 20px; background: #d4edda; color: #155724; border-radius: 8px;'>✓ Insurance expiry date updated successfully!</div>";
                             } catch (Exception $e) {
@@ -191,7 +191,7 @@ $full_name = trim($first_name . ' ' . $last_name);
                         <?php
                             // Fetch only ONE vehicle per delivery agent (LIMIT 1)
                             $sql = "SELECT * FROM delivery_vehicles WHERE delivery_agent_id=? LIMIT 1";
-                            $result = $database->runQuery($sql, [$profile_id]);
+                            $result = $database->runQuery($sql, [$user_id]);
                             if($result["success"] && count($result["data"]) > 0)  {
                                 $vehicle = $result["data"][0]; // Get the first (and only) vehicle
                                 echo "

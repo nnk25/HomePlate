@@ -250,7 +250,7 @@
                     </thead>
                     <tbody>
                         <?php
-                            require_once __DIR__ . '/../includes/Users/driver.php';
+                            require_once __DIR__ . '/../includes/Users/Driver.php';
                             $driver = new Driver();
                             $result = $driver->getAllDrivers();
                             

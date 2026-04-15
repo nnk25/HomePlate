@@ -376,5 +376,144 @@
                 throw new Exception("Error cancelling order: " . $e->getMessage());
             }
         }
+
+        public function countActiveDeliveriesForAgent(int $agentUserId): int {
+            $r = $this->conn->runQuery(
+                "SELECT COUNT(*) AS c FROM orders WHERE delivery_agent_id = ? AND order_status IN ('ready','picked_up')",
+                [$agentUserId]
+            );
+            if (!$r['success'] || empty($r['data'])) {
+                return 0;
+            }
+            return (int) ($r['data'][0]['c'] ?? 0);
+        }
+
+        /**
+         * Delivery agent actions: accept, pickup, complete, cancel.
+         * Uses order_number as public identifier (matches existing driver UI).
+         */
+        public function performDeliveryAgentAction(int $agentUserId, string $orderNumber, string $action): array {
+            $action = strtolower(trim($action));
+            $allowed = ['accept', 'pickup', 'complete', 'cancel'];
+            if (!in_array($action, $allowed, true)) {
+                return ['success' => false, 'message' => 'Invalid action'];
+            }
+
+            $orderRes = $this->conn->runQuery(
+                "SELECT id, order_number, order_status, delivery_fee, delivery_agent_id FROM orders WHERE order_number = ? LIMIT 1",
+                [$orderNumber]
+            );
+            if (!$orderRes['success'] || empty($orderRes['data'])) {
+                return ['success' => false, 'message' => 'Order not found'];
+            }
+            $order = $orderRes['data'][0];
+            $orderPk = (int) $order['id'];
+            $status = $order['order_status'];
+            $rawAgent = $order['delivery_agent_id'] ?? null;
+            $assigned = ($rawAgent !== null && $rawAgent !== '') ? (int) $rawAgent : null;
+
+            $this->conn->beginTransaction();
+            try {
+                if ($action === 'accept') {
+                    if ($this->countActiveDeliveriesForAgent($agentUserId) > 0) {
+                        $this->conn->rollBack();
+                        return ['success' => false, 'message' => 'You already have an active delivery. Complete it before accepting another.'];
+                    }
+                    if ($assigned !== null) {
+                        $this->conn->rollBack();
+                        return ['success' => false, 'message' => 'Order is already assigned to another driver'];
+                    }
+                    $poolStatuses = ['pending', 'confirmed', 'preparing', 'ready'];
+                    if (!in_array($status, $poolStatuses, true)) {
+                        $this->conn->rollBack();
+                        return ['success' => false, 'message' => 'Order is not available to accept'];
+                    }
+                    $upd = $this->conn->runQuery(
+                        "UPDATE orders SET order_status = 'ready', delivery_agent_id = ?, updated_at = NOW()
+                         WHERE order_number = ? AND delivery_agent_id IS NULL",
+                        [$agentUserId, $orderNumber]
+                    );
+                    if (($upd['rowCount'] ?? 0) < 1) {
+                        $this->conn->rollBack();
+                        return ['success' => false, 'message' => 'Order not found or already assigned'];
+                    }
+                    $newStatus = 'ready';
+                    $notes = 'Driver accepted the delivery';
+                } elseif ($action === 'pickup') {
+                    if ($assigned !== $agentUserId) {
+                        $this->conn->rollBack();
+                        return ['success' => false, 'message' => 'This order is not assigned to you'];
+                    }
+                    if ($status !== 'ready') {
+                        $this->conn->rollBack();
+                        return ['success' => false, 'message' => 'Order must be ready before pickup'];
+                    }
+                    $upd = $this->conn->runQuery(
+                        "UPDATE orders SET order_status = 'picked_up', updated_at = NOW()
+                         WHERE order_number = ? AND delivery_agent_id = ? AND order_status = 'ready'",
+                        [$orderNumber, $agentUserId]
+                    );
+                    if (($upd['rowCount'] ?? 0) < 1) {
+                        $this->conn->rollBack();
+                        return ['success' => false, 'message' => 'Could not update order status'];
+                    }
+                    $newStatus = 'picked_up';
+                    $notes = 'Order picked up from restaurant';
+                } elseif ($action === 'complete') {
+                    if ($assigned !== $agentUserId) {
+                        $this->conn->rollBack();
+                        return ['success' => false, 'message' => 'This order is not assigned to you'];
+                    }
+                    if ($status !== 'picked_up') {
+                        $this->conn->rollBack();
+                        return ['success' => false, 'message' => 'Order must be picked up before completion'];
+                    }
+                    $upd = $this->conn->runQuery(
+                        "UPDATE orders SET order_status = 'delivered', actual_delivery_time = NOW(), updated_at = NOW()
+                         WHERE order_number = ? AND delivery_agent_id = ? AND order_status = 'picked_up'",
+                        [$orderNumber, $agentUserId]
+                    );
+                    if (($upd['rowCount'] ?? 0) < 1) {
+                        $this->conn->rollBack();
+                        return ['success' => false, 'message' => 'Could not complete delivery'];
+                    }
+                    $deliveryFee = $order['delivery_fee'] ?? 0;
+                    $this->conn->runQuery(
+                        "UPDATE delivery_profiles SET total_deliveries = total_deliveries + 1,
+                            account_balance = account_balance + ? WHERE user_id = ?",
+                        [$deliveryFee, $agentUserId]
+                    );
+                    $newStatus = 'delivered';
+                    $notes = 'Delivery completed by driver';
+                } else { // cancel
+                    if ($assigned !== $agentUserId) {
+                        $this->conn->rollBack();
+                        return ['success' => false, 'message' => 'This order is not assigned to you'];
+                    }
+                    $upd = $this->conn->runQuery(
+                        "UPDATE orders SET order_status = 'pending', delivery_agent_id = NULL, updated_at = NOW()
+                         WHERE order_number = ? AND delivery_agent_id = ?",
+                        [$orderNumber, $agentUserId]
+                    );
+                    if (($upd['rowCount'] ?? 0) < 1) {
+                        $this->conn->rollBack();
+                        return ['success' => false, 'message' => 'Could not cancel assignment'];
+                    }
+                    $newStatus = 'pending';
+                    $notes = 'Driver released the order';
+                }
+
+                $this->conn->runQuery(
+                    "INSERT INTO order_status_history (order_id, status, notes, created_at) VALUES (?, ?, ?, NOW())",
+                    [$orderPk, $newStatus, $notes]
+                );
+
+                $this->conn->commit();
+                return ['success' => true, 'message' => 'OK', 'new_status' => $newStatus];
+            } catch (Exception $e) {
+                $this->conn->rollBack();
+                return ['success' => false, 'message' => $e->getMessage()];
+            }
+        }
         
     }

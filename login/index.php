@@ -35,8 +35,8 @@ ob_start();
                 exit;
             }
 
-            if($auth->isLoggedIn('driver')) {
-                header("Location: ../driver/profile/driver-profile.php");
+            if($auth->isLoggedIn('delivery_agent')) {
+                header("Location: ../driver/orders/driver-orders.php");
                 exit;
             }
 

@@ -1,46 +1,50 @@
 <?php
-// This file checks if an order is still active (not delivered or cancelled)
+session_start();
 header('Content-Type: application/json');
 
+require_once '../../includes/Auth.php';
 require_once '../../includes/Database.php';
 
-// Get order_id from URL parameter
-$orderNumber = $_GET['order_id'] ?? null;
+$session = Auth::isLoggedIn('delivery_agent');
+if (!$session) {
+    echo json_encode(['success' => false, 'is_active' => false, 'message' => 'Not authenticated']);
+    exit;
+}
 
-// If no order ID provided
+$orderNumber = $_GET['order_id'] ?? null;
 if (!$orderNumber) {
     echo json_encode(['success' => false, 'is_active' => false, 'message' => 'No order ID provided']);
     exit;
 }
 
-// Connect to database
+$userId = (int) $session['user_id'];
 $db = new Database();
+$result = $db->runQuery(
+    "SELECT order_status, delivery_agent_id FROM orders WHERE order_number = ? LIMIT 1",
+    [$orderNumber]
+);
 
-// Query to check if order is still active
-$sql = "SELECT order_status 
-        FROM orders 
-        WHERE order_number = :order_number 
-        LIMIT 1";
-
-$result = $db->runQuery($sql, ['order_number' => $orderNumber]);
-
-// Check if query was successful and order exists
 if (!$result['success'] || empty($result['data'])) {
     echo json_encode(['success' => false, 'is_active' => false, 'message' => 'Order not found']);
     exit;
 }
 
 $order = $result['data'][0];
+$assigned = isset($order['delivery_agent_id']) && $order['delivery_agent_id'] !== '' && $order['delivery_agent_id'] !== null
+    ? (int) $order['delivery_agent_id']
+    : null;
+
+if ($assigned !== $userId) {
+    echo json_encode(['success' => false, 'is_active' => false, 'message' => 'Forbidden']);
+    exit;
+}
+
 $orderStatus = $order['order_status'];
-
-// Check if order status is active (not delivered or cancelled)
 $activeStatuses = ['pending', 'confirmed', 'preparing', 'ready', 'picked_up'];
-$isActive = in_array($orderStatus, $activeStatuses);
+$isActive = in_array($orderStatus, $activeStatuses, true);
 
-// Return result
 echo json_encode([
     'success' => true,
     'is_active' => $isActive,
-    'status' => $orderStatus
+    'status' => $orderStatus,
 ]);
-?>

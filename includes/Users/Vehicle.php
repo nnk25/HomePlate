@@ -102,4 +102,52 @@ class Vehicle {
             throw new Exception("Error deleting vehicle: " . $e->getMessage());
         }
     }
+
+    /**
+     * Ensures at most one vehicle row per agent (delivery_agent_id = users.id).
+     * @param string|null $vehiclePhotoRelative path under web root e.g. uploads/drivers/xyz.jpg
+     */
+    public function replaceVehicleForAgent(int $agentUserId, array $vehicleData, ?string $vehiclePhotoRelative = null) {
+        try {
+            $this->conn->runQuery(
+                "DELETE FROM delivery_vehicles WHERE delivery_agent_id = ?",
+                [$agentUserId]
+            );
+            if ($vehiclePhotoRelative !== null && $vehiclePhotoRelative !== '') {
+                $this->conn->runQuery(
+                    "INSERT INTO delivery_vehicles 
+                     (delivery_agent_id, vehicle_type, vehicle_make, vehicle_model, license_plate, insurance_number, insurance_expiry, vehicle_photo) 
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    [
+                        $agentUserId,
+                        $vehicleData['vehicle_type'],
+                        $vehicleData['vehicle_make'],
+                        $vehicleData['vehicle_model'] ?? '',
+                        $vehicleData['license_plate'],
+                        $vehicleData['insurance_number'],
+                        $vehicleData['insurance_expiry'],
+                        $vehiclePhotoRelative,
+                    ]
+                );
+            } else {
+                $this->conn->runQuery(
+                    "INSERT INTO delivery_vehicles 
+                     (delivery_agent_id, vehicle_type, vehicle_make, vehicle_model, license_plate, insurance_number, insurance_expiry) 
+                     VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    [
+                        $agentUserId,
+                        $vehicleData['vehicle_type'],
+                        $vehicleData['vehicle_make'],
+                        $vehicleData['vehicle_model'] ?? '',
+                        $vehicleData['license_plate'],
+                        $vehicleData['insurance_number'],
+                        $vehicleData['insurance_expiry'],
+                    ]
+                );
+            }
+            return $this->conn->lastInsertId();
+        } catch (Exception $e) {
+            throw new Exception("Error saving vehicle: " . $e->getMessage());
+        }
+    }
 }
