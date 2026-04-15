@@ -7,7 +7,7 @@ require_once '../../includes/Order.php';
 // STEP 2: Get order ID from URL
 // ===================================
 // Check if order_id exists in URL
-$session = Auth::isLoggedIn('delivery_agent');
+$session = Auth::isLoggedIn('driver');
 if (!$session) {
     header('Location: ../../login/index.php');
     exit;

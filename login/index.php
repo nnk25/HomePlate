@@ -35,7 +35,7 @@ ob_start();
                 exit;
             }
 
-            if($auth->isLoggedIn('delivery_agent')) {
+            if($auth->isLoggedIn('driver')) {
                 header("Location: ../driver/orders/driver-orders.php");
                 exit;
             }
@@ -65,7 +65,7 @@ ob_start();
                             header("Location: ../chef/setup1.php");
                         }
                         exit;
-                    }else if($role === 'delivery_agent'){
+                    }else if($role === 'driver'){
                         header("Location: ../driver/orders/driver-orders.php");
                         exit; 
                     } else if($role === 'customer') {

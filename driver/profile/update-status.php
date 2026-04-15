@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$session = Auth::isLoggedIn('delivery_agent');
+$session = Auth::isLoggedIn('driver');
 if (!$session) {
     echo json_encode(['success' => false, 'message' => 'Not authenticated']);
     exit;

@@ -712,7 +712,7 @@
                     return ['success' => false, 'message' => 'You can only rate completed deliveries'];
                 }
                 $checkRes = $this->conn->runQuery(
-                    "SELECT id FROM ratings WHERE order_id = ? AND reviewer_type = 'delivery_agent' AND reviewer_id = ? LIMIT 1",
+                    "SELECT id FROM ratings WHERE order_id = ? AND reviewer_type IN ('driver', 'delivery_agent') AND reviewer_id = ? LIMIT 1",
                     [$order['id'], $agentUserId]
                 );
                 if ($checkRes['success'] && !empty($checkRes['data'])) {
@@ -720,7 +720,7 @@
                 }
                 $this->conn->runQuery(
                     "INSERT INTO ratings (order_id, reviewer_type, reviewer_id, reviewee_type, reviewee_id, rating, review_text, created_at)
-                     VALUES (?, 'delivery_agent', ?, 'customer', ?, ?, ?, NOW())",
+                     VALUES (?, 'driver', ?, 'customer', ?, ?, ?, NOW())",
                     [$order['id'], $agentUserId, $customerId, $rating, trim($review)]
                 );
                 $this->conn->runQuery(
@@ -755,7 +755,7 @@
                     return ['success' => false, 'message' => 'Forbidden'];
                 }
                 $existing = $this->conn->runQuery(
-                    "SELECT * FROM ratings WHERE order_id = ? AND reviewer_type = 'delivery_agent' AND reviewer_id = ? LIMIT 1",
+                    "SELECT * FROM ratings WHERE order_id = ? AND reviewer_type IN ('driver', 'delivery_agent') AND reviewer_id = ? ORDER BY id DESC LIMIT 1",
                     [$orderId, $agentUserId]
                 );
                 $customerName = trim((string) (($order['first_name'] ?? '') . ' ' . ($order['last_name'] ?? '')));

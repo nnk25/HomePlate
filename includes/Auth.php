@@ -5,6 +5,7 @@
     require_once __DIR__."/Database.php";
     class Auth {
         private $conn = null;
+        private const DRIVER_ROLE_ALIASES = ['driver', 'delivery_agent'];
 
         public function __construct() {
            
@@ -12,13 +13,44 @@
         }
 
         public static function isLoggedIn($role=null) {
+            self::normalizeSessionRole();
             if(isset($_SESSION['user_id'])) {
-                if(!$role || $_SESSION["role"] === $role) {
+                if(!$role || self::rolesMatch($_SESSION["role"] ?? null, $role)) {
                     return $_SESSION;
                 } 
             }
             return false;
         }   
+
+        private static function normalizeSessionRole(): void {
+            if (!isset($_SESSION['role'])) {
+                return;
+            }
+            $originalRole = $_SESSION['role'];
+            $normalizedRole = self::normalizeRole($originalRole);
+            if ($originalRole === 'delivery_agent') {
+                error_log('Auth: normalized legacy session role delivery_agent to driver');
+            }
+            $_SESSION['role'] = $normalizedRole;
+        }
+
+        private static function isDriverRole(?string $role): bool {
+            return in_array($role, self::DRIVER_ROLE_ALIASES, true);
+        }
+
+        private static function normalizeRole(?string $role): ?string {
+            if ($role === null) {
+                return null;
+            }
+            return self::isDriverRole($role) ? 'driver' : $role;
+        }
+
+        private static function rolesMatch(?string $sessionRole, string $requiredRole): bool {
+            if ($sessionRole === $requiredRole) {
+                return true;
+            }
+            return self::isDriverRole($sessionRole) && self::isDriverRole($requiredRole);
+        }
 
         public function userExists($email) {
             $checkUser = $this->conn->runQuery("SELECT * FROM users WHERE email=:email LIMIT 1", ["email"=>$email]);
@@ -43,7 +75,7 @@
                 throw new Exception("Account is inactive");
             }
             $this->createSession($userData);
-            if (($userData['user_role'] ?? null) === 'delivery_agent') {
+            if (self::isDriverRole($userData['user_role'] ?? null)) {
                 $this->setDeliveryAgentOnlineStatus((int) $userData['id'], 1);
             }
 
@@ -58,7 +90,7 @@
         }
 
         public function createSession($userData) {
-            $_SESSION["role"] = $userData["user_role"];
+            $_SESSION["role"] = self::normalizeRole($userData["user_role"] ?? null);
             $_SESSION["user_id"] = $userData["id"];
             $_SESSION["email"] = $userData["email"];
             $_SESSION["username"] = $userData["username"];
@@ -67,6 +99,7 @@
         }
 
         public function createLogin($email, $password, $role = 'customer', $additionalData = []) { 
+            $role = self::normalizeRole($role);
             if($this->userExists($email)) {
                 throw new Error("Account already exists");
             }
@@ -105,7 +138,7 @@
                         // $chef->createChef($userId, $additionalData['kitchenName'] ? $additionalData['kitchenName'] : "");
                         break;
 
-                    case 'delivery_agent':
+                    case 'driver':
                         include_once __DIR__.'/Users/Driver.php';
                         $driver = new Driver();
                         $driver->createDriver($userId, [
@@ -142,7 +175,7 @@
         public function logout() {
             if (
                 isset($_SESSION['role'], $_SESSION['user_id']) &&
-                $_SESSION['role'] === 'delivery_agent'
+                self::isDriverRole($_SESSION['role'])
             ) {
                 $this->setDeliveryAgentOnlineStatus((int) $_SESSION['user_id'], 0);
             }
@@ -168,11 +201,12 @@
             if (!isset($_SESSION['user_id'])) {
                 self::denyAccess('Login required', 401);
             }
+            self::normalizeSessionRole();
         }
 
         public static function requireRole(string $role): void {
             self::requireLogin();
-            if (($_SESSION['role'] ?? null) !== $role) {
+            if (!self::rolesMatch($_SESSION['role'] ?? null, $role)) {
                 self::denyAccess('Forbidden', 403);
             }
         }
@@ -203,8 +237,8 @@
             $rules = [
                 '/homeplate/admin/handle/' => 'admin',
                 '/homeplate/admin/' => 'admin',
-                '/homeplate/api/driver/' => 'delivery_agent',
-                '/homeplate/driver/' => 'delivery_agent',
+                '/homeplate/api/driver/' => 'driver',
+                '/homeplate/driver/' => 'driver',
                 '/homeplate/api/chef/' => 'chef',
                 '/homeplate/chef/' => 'chef',
                 '/homeplate/api/customer/' => 'customer',

@@ -5,7 +5,7 @@ require_once '../../includes/Order.php';
 
 header('Content-Type: application/json');
 
-$session = Auth::isLoggedIn('delivery_agent');
+$session = Auth::isLoggedIn('driver');
 if (!$session) {
     echo json_encode(['success' => false, 'message' => 'Not authenticated']);
     exit;

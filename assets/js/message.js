@@ -49,13 +49,14 @@ function loadOrderRoles(orderNumber, node) {
             const select = document.getElementById("orderNumbers");
             select.innerHTML = ''
             const clientRole = messageArea.dataset.clientType
+            const normalizedClientRole = clientRole === 'delivery_agent' ? 'driver' : clientRole
             const roles = [
                 { role: 'customer', label: 'Customer', id: data.data[0].customer_id },
                 { role: 'chef', label: 'Chef', id: data.data[0].cook_id },
-                { role: 'delivery_agent', label: 'Delivery', id: data.data[0].delivery_agent_id }
+                { role: 'driver', label: 'Delivery', id: data.data[0].delivery_agent_id }
             ]
             roles.forEach(roleInfo => {
-                if (roleInfo.id && roleInfo.role !== clientRole) {
+                if (roleInfo.id && roleInfo.role !== normalizedClientRole) {
                     const option = document.createElement("option");
                     option.value = roleInfo.id;
                     option.textContent = roleInfo.label;

@@ -80,7 +80,7 @@ switch ($action) {
           'username' => $_POST['first_name'] ?? '',
           'email' => $_POST['email'] ?? '',
           'phone' => $_POST['phone'] ?? '',
-          'role' => 'delivery_agent'
+          'role' => 'driver'
         ]);
 
         $user_id = $db->lastInsertId();

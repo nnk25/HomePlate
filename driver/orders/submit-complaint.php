@@ -5,7 +5,7 @@ require_once '../../includes/Auth.php';
 require_once '../../includes/Order.php';
 require_once '../../includes/Database.php';
 
-$session = Auth::isLoggedIn('delivery_agent');
+$session = Auth::isLoggedIn('driver');
 if (!$session) {
     header('Location: ../../login/index.php');
     exit;

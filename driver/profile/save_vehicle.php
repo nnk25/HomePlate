@@ -9,7 +9,7 @@ function jsonResponse($data, $status = 200) {
     exit;
 }
 
-$session = Auth::isLoggedIn('delivery_agent');
+$session = Auth::isLoggedIn('driver');
 if (!$session) {
     jsonResponse(['success' => false, 'message' => 'Unauthorized'], 401);
 }

@@ -365,7 +365,7 @@ CREATE TABLE `messages` (
 CREATE TABLE `notifications` (
   `id` int NOT NULL,
   `user_id` int NOT NULL,
-  `user_role` enum('customer','cook','delivery_agent','admin') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `user_role` enum('customer','cook','driver','admin') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `type` enum('order_update','payment','message','promotion','system') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `message` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
@@ -448,7 +448,7 @@ CREATE TABLE `order_status_history` (
 CREATE TABLE `ratings` (
   `id` int NOT NULL,
   `order_number` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `reviewer_type` enum('customer','cook','delivery_agent') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `reviewer_type` enum('customer','cook','delivery_agent','driver') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `reviewer_id` int NOT NULL,
   `reviewee_type` enum('customer','cook','driver','meal') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `reviewee_id` int NOT NULL,

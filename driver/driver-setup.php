@@ -2,7 +2,7 @@
 session_start();
 require_once __DIR__ . '/../includes/Auth.php';
 
-if (!Auth::isLoggedIn('delivery_agent')) {
+if (!Auth::isLoggedIn('driver')) {
     header('Location: ../login/index.php');
     exit;
 }

@@ -8,7 +8,7 @@ header('Content-Type: application/json');
 // STEP 2: Get data from JavaScript
 // ===================================
 // When JavaScript sends data, we read it here
-$session = Auth::isLoggedIn('delivery_agent');
+$session = Auth::isLoggedIn('driver');
 if (!$session) {
     http_response_code(401);
     echo json_encode(['success' => false, 'message' => 'Unauthorized']);

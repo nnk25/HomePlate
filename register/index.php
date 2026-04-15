@@ -50,8 +50,8 @@
                         </div>
                     </label>
                     <label class="role-option">
-                        <input type="radio" name="role" value="delivery_agent"
-                            <?php echo (isset($_GET["role"]) && $_GET["role"] === "delivery_agent") ? "checked" : ""; ?>>
+                        <input type="radio" name="role" value="driver"
+                            <?php echo (isset($_GET["role"]) && $_GET["role"] === "driver") ? "checked" : ""; ?>>
                         <div class="role-content">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2">
@@ -176,10 +176,13 @@
     } else {
         if($_SERVER["REQUEST_METHOD"] == "POST") {
             if(!empty($_POST["username"]) && !empty($_POST["password"]) && !empty($_POST["cpassword"]) && isset($_POST["role"])) {
+                if ($_POST["role"] === "delivery_agent") {
+                    $_POST["role"] = "driver";
+                }
                 if($_POST["password"] !== $_POST["cpassword"]) {
                     $result["error"] = "Passwords don't match";
                 } else {
-                    if($_POST["role"] != "customer" && $_POST["role"] != "chef" && $_POST["role"] != "delivery_agent") {
+                    if($_POST["role"] != "customer" && $_POST["role"] != "chef" && $_POST["role"] != "driver") {
                         $result["error"] = "Invalid role";
                     } else {
                         try {
@@ -194,7 +197,7 @@
                                         header("Location: ../chef/setup1.php");
                                         break;
     
-                                    case 'delivery_agent':
+                                    case 'driver':
                                         header("Location: ../driver/driver-setup.php");
                                         break;
     
@@ -238,7 +241,7 @@
     document.addEventListener("DOMContentLoaded", () => {
         const selectedRole = document.querySelector('input[name="role"]:checked').value
         chefFields.style.display = selectedRole === "chef" ? "flex" : "none"
-        driverFields.style.display = selectedRole === "delivery_agent" ? "flex" : "none"
+        driverFields.style.display = selectedRole === "driver" ? "flex" : "none"
     })
 
     // Role selection handler
@@ -247,14 +250,14 @@
             const role = e.target.value
 
             chefFields.style.display = role === "chef" ? "flex" : "none"
-            driverFields.style.display = role === "delivery_agent" ? "flex" : "none"
+            driverFields.style.display = role === "driver" ? "flex" : "none"
 
             // Clear role-specific fields when switching roles
             if (role !== "chef") {
                 document.getElementById("kitchenName").value = ""
                 document.getElementById("cuisine").value = ""
             }
-            if (role !== "delivery_agent") {
+            if (role !== "driver") {
                 document.getElementById("vehicleType").value = ""
                 document.getElementById("licensePlate").value = ""
             }
