@@ -27,6 +27,14 @@
                 </div>
             </div>
             <div class="add-meal-column">
+                <div class="add-meal-daily-limit  input-section">
+                    <label for="daily-limit">Daily Limit</label>
+                    <input type="number" name="meal-daily-limit" id="daily-limit" placeholder="Daily Limit" required>
+                </div>
+                <div class="add-meal-prepare-start-time input-section">
+                    <label for="prepare-start-time">Prepare Start Time</label>
+                    <input type="time" name="meal-prepare-start-time" id="prepare-start-time" placeholder="Prepare Start Time" required>                    
+                </div>
                 <div class="meal-category input-section">
                     <label for="category">Category</label>
                     <select class="dropdown" name="meal-category" id="category">
@@ -39,7 +47,7 @@
                                 echo "<option value=\"$category_id\">$category_name</option>";
                             }
                         ?>
-                    </select>
+                    </select> 
                 </div>
                 <div class="available-days input-section">
                     <label class="form-label" for="availableDays">Available Days *</label>

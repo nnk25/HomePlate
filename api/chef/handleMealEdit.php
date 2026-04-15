@@ -6,6 +6,13 @@ session_start();
 
 require_once '../../includes/Database.php';
 require_once '../../includes/Meal.php';
+require_once '../../includes/Users/Chef.php';
+
+$db = new Database();
+$chefObf = new Chef($db);
+$chefData = $chefObf->getChefById($_SESSION['user_id']);
+$chef_online_status = $chefData['data'][0]['is_online'] ?? false;
+
 
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
@@ -63,7 +70,7 @@ try {
             break;
 
         case 'is_active':
-            $isActive = intval($value) === 1 ? true : false;
+            $isActive = (intval($value) === 1 && $chef_online_status) ? true : false;
             $mealObj->setMealActive($meal_id, $isActive);
             break;
 
@@ -85,6 +92,27 @@ try {
             }
             $mealObj->setMealAvailabilityDays($meal_id, $daysArray);
             break;
+
+        case 'daily-limit':
+            if(!is_numeric($value) || $value <= 0) {
+                echo json_encode(['status' => 'error', 'message' => 'Daily limit must be a positive number']);
+                exit();
+            }
+            $mealObj->updateMealDailyLimit($meal_id, intval($value));
+            break;
+
+        case 'prepare_start_time':
+            $timeStr = is_string($value) ? trim($value) : '';
+            $dt = DateTime::createFromFormat('H:i:s', $timeStr);
+            if (!$dt) {
+                $dt = DateTime::createFromFormat('H:i', $timeStr);
+            }
+            if (!$dt) {
+                echo json_encode(['status' => 'error', 'message' => 'Invalid prepare start time']);
+                exit();
+            }
+            $mealObj->updateMealPrepareStartTime($meal_id, $dt->format('H:i:s'));
+            break;
             
         default:
             echo json_encode(['status' => 'error', 'message' => 'Invalid field']);
@@ -102,7 +130,7 @@ try {
 
 // Helper function to sanitize field names
 function sanitizeField($field) {
-    $allowed_fields = ['name', 'description', 'price', 'is_active', 'available_days'];
+    $allowed_fields = ['name', 'description', 'price', 'is_active', 'available_days', 'daily-limit', 'prepare_start_time'];
     return in_array($field, $allowed_fields) ? $field : '';
 }
 

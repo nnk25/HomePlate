@@ -17,7 +17,7 @@
         $_SESSION['firstName'] = $_POST['firstName'] ?? '';
         $_SESSION['lastName'] = $_POST['lastName'] ?? '';
         $_SESSION['bio'] = $_POST['bio'] ?? '';
-        $_SESSION['experience'] = $_POST['experience'] ?? '';
+        // $_SESSION['experience'] = $_POST['experience'] ?? '';
 
         header('Location: setup2.php');
         exit;
@@ -79,7 +79,7 @@
                     <input type="number" id="experience" name="experience" placeholder="Enter your years of experience" min="0" max="50">
                 </div> -->
 
-                <div class="form-group">
+                <!-- <div class="form-group">
                     <label for="specialty">Specialty Cuisine Type(s)</label>
                     <select id="specialty" name="specialty" required>
                         <option value="">Select your specialty</option>
@@ -87,7 +87,7 @@
                             <option value="<?php echo htmlspecialchars($category['id']); ?>"><?php echo htmlspecialchars($category['name']); ?></option>
                         <?php endforeach; ?>
                     </select>
-                </div>
+                </div> -->
             </div>
 
             <button type="submit" class="save-button"><a>Save and Continue</a></button>

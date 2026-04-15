@@ -49,13 +49,29 @@
                 <div class="meal-availability-days-container">
                     <span class="availability-title">Available on: </span>
                     <div class="available-days">
-                        <label><input type="checkbox" class="day-checkbox" value="monday"> Monday</label>
-                        <label><input type="checkbox" class="day-checkbox" value="tuesday"> Tuesday</label>
-                        <label><input type="checkbox" class="day-checkbox" value="wednesday"> Wednesday</label>
-                        <label><input type="checkbox" class="day-checkbox" value="thursday"> Thursday</label>
-                        <label><input type="checkbox" class="day-checkbox" value="friday"> Friday</label>
-                        <label><input type="checkbox" class="day-checkbox" value="saturday"> Saturday</label>
-                        <label><input type="checkbox" class="day-checkbox" value="sunday"> Sunday</label>
+                        <label class="available-day"><input type="checkbox" class="day-checkbox" value="monday"> <span>Monday</span></label>
+                        <label class="available-day"><input type="checkbox" class="day-checkbox" value="tuesday"> <span>Tuesday</span></label>
+                        <label class="available-day"><input type="checkbox" class="day-checkbox" value="wednesday"> <span>Wednesday</span></label>
+                        <label class="available-day"><input type="checkbox" class="day-checkbox" value="thursday"> <span>Thursday</span></label>
+                        <label class="available-day"><input type="checkbox" class="day-checkbox" value="friday"> <span>Friday</span></label>
+                        <label class="available-day"><input type="checkbox" class="day-checkbox" value="saturday"> <span>Saturday</span></label>
+                        <label class="available-day"><input type="checkbox" class="day-checkbox" value="sunday"> <span>Sunday</span></label>
+                    </div>
+                </div>
+                <div class="daily-limit-prepare-start-time-container">
+                    <div class="meal-daily-limit-container">
+                        <span class="title">Daily Limit</span>
+                        <div class="meal-daily-limit-box editable-field" data-field="daily-limit" data-type="number">
+                            <span class="modal-meal-daily-limit text">daily limit</span>
+                            <img class="modal-edit-meal" src="/homeplate/assets/img/icons/edit_pencil.png">
+                        </div>
+                    </div>
+                    <div class="meal-prepare-start-time-container">
+                        <span class="title">Prepare Start Time</span>
+                        <div class="meal-prepare-start-time-box editable-field" data-field="prepare_start_time" data-type="time">
+                            <span class="modal-meal-prepare-start-time text" step="60">Prepare start time</span>
+                            <img class="modal-edit-meal" src="/homeplate/assets/img/icons/edit_pencil.png">
+                        </div>
                     </div>
                 </div>
                 <div class="meal-rating-container">
@@ -73,7 +89,7 @@
                 </div>
                 <div class="delete-meal-container">
                     <a href="">
-                        <div class="delete-meal"></div>
+                        <div class="delete-meal">Delete Meal</div>
                     </a>
                 </div>
             </div>

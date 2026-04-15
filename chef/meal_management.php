@@ -15,11 +15,34 @@
     $reviewObj = new Review($db);
     $mealCategories = $mealObj->getMealCategories();
     $cookData = $cookObj->getChefById($cook_id);
+    $cookOnlineStatus = $cookData['data'][0]['is_online'] ?? false;
     $hygiene_status = $cookData['data'][0]['hygiene_inspection_status'] ?? 'null';
     $hygiene_data = json_encode([
         'hygiene_status' => $hygiene_status
     ]);
 
+    if($hygiene_status !== 'approved') {
+        foreach($meals['data'] as $meal) {
+            $mealObj->setActiveStatus($meal['id'], false);
+        }
+
+        // Re-fetch the meals data after updating the active status
+        $meals = $mealObj->getMealsByFilter(['cook_id' => $cook_id]);
+    }
+
+    $activeCount = 0;
+    $inactiveCount = 0;
+
+    if(!empty($meals['data']) && is_array($meals['data'])) {
+        foreach($meals['data'] as $meal) {
+            $isMealActive = !empty($meal['is_active']) && $hygiene_status === 'approved';
+            if($isMealActive) {
+                $activeCount++;            
+            }else{
+                $inactiveCount++;
+            }
+        }
+    }
     
 
 ?>
@@ -41,25 +64,42 @@
         <div class="content">
 
             <div class="page-title">Meal Management</div>
-            <div class="page-description">This page shows all the meals you have posted on your chef profile. From here,
-                 you can easily manage your dishes by adding, editing, or removing meals that customers can order from you.
+            
+            <div class="search-meals-meal-count">
+                <div class="search-meals">
+                    <input type="text" id="search-bar" class="search-bar" placeholder="search meals">
+                    <div id="result"></div>
+                </div>
+                <div class="meal-counts">
+                    <div class="meal-count active">
+                        <span class="active-meal-count">Active</span>
+                        <span class="meal-count-number active-count"><?php echo $activeCount; ?></span>
+                    </div>
+                    <div class="meal-count inactive">
+                        <span class="inactive-meal-count">Inactive</span>
+                        <span class="meal-count-number inactive-count"><?php echo $inactiveCount; ?></span>
+                    </div>
+                </div>                
             </div>
     
-            <div class="search-meals">
-                <input type="text" id="search-bar" class="search-bar" placeholder="search meals">
-                <div id="result"></div>
-                <!-- <button id="search-button" class="search-button">
-                     <span class="search-icon">Search</span>
-                </button> -->
-            </div>
     
             <div class="meals">
                 <div class="meals-container">
-                    <div class="meals-header">Meals</div>
+                    <div class="meals-header-add-meal">
+                        <div class="meals-header">Meals</div>
+                        <div class="add-meal">            
+                            <button class="add-meal-button" hygiene-data = '<?php echo $hygiene_data; ?>'>+</button>           
+                        </div>
+                    </div>
                     <div class="meal-cards">
                         <?php
-                            if (empty($meals)) {
-                                echo '<p class="no-meals-added">No meals added yet. Click + to create your first meal</p>';
+                            if (empty($meals['data'])) {
+                                echo '
+                                    <div class="no-meals-container">
+                                        <img class="no-meals-image" src="../assets/img/icons/no-meals-default.png" alt="No meals">
+                                        <p class="no-meals-added-text">Click + to create your first meal</p>
+                                    </div>
+                                ';
                             } else {
                                 foreach($meals['data'] as $meal) {
                                     $name = htmlspecialchars($meal['name'] ?? '');
@@ -73,6 +113,8 @@
                                     $rating = htmlspecialchars($meal['rating_average']);
                                     $reviewsData = $reviewObj->getReviewsByRevieweeId($meal_id);
                                     $is_active = htmlspecialchars($meal['is_active']);
+                                    $daily_limit = htmlspecialchars($meal['daily_limit']);
+                                    $prepare_start_time = htmlspecialchars($meal['prep_start_time']);
 
                                     $available_days_string = $available_days_data['data'][0]['available_days'] ?? '';
                                     $available_days = $mealObj->getAvailableDays($available_days_string);
@@ -87,7 +129,10 @@
                                         'rating' => $rating,
                                         'is_active' => $is_active,
                                         'reviews' => $reviewsData['data'],
-                                        'available_days' => $available_days
+                                        'available_days' => $available_days,
+                                        'daily_limit' => $daily_limit,
+                                        'prepare_start_time' => $prepare_start_time,
+                                        'cook_online_status' => $cookOnlineStatus
                                     ]);
                                     
                                     ?>
@@ -100,12 +145,14 @@
                                                 <div class="meal-name"><?php echo $name;?></div>
                                                 <div class="meal-price">Rs. <?php echo number_format($price, 2);?></div>
                                             </div>
-                                            <div class="meal-rating"><?php echo $rating ?> ⭐</div>
-                                            <?php if ($meal['is_active'] && $hygiene_status === 'approved'): ?>
-                                                <div class="meal-active">Active</div>
-                                            <?php else: ?>
-                                                <div class="meal-inactive">Inactive</div>
-                                            <?php endif; ?>
+                                            <div class="meal-rating-active-status-container">
+                                                <div class="meal-rating"><?php echo $rating ?> ⭐</div>
+                                                <?php if ($meal['is_active'] && $hygiene_status === 'approved'): ?>
+                                                    <div class="meal-active">Active</div>
+                                                <?php else: ?>
+                                                    <div class="meal-inactive">Inactive</div>
+                                                <?php endif; ?>
+                                            </div>
                                             <div class="meal-caption"><?php echo $description;?></div>
                                         </div>
                                     </a>
@@ -117,9 +164,9 @@
                 </div>
             </div>
         </div>
-        <div class="add-meal">            
+        <!-- <div class="add-meal">            
             <button class="add-meal-button" hygiene-data = '<?php echo $hygiene_data; ?>'>+</button>           
-        </div>
+        </div> -->
         <?php include 'meal/add_meal2.php'; ?>
         <?php include 'meal/view&edit_meal_modal.php'; ?>
         <?php include '../includes/components/footer.php'; ?>

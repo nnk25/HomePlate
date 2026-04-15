@@ -18,6 +18,8 @@
     $db = new Database();
     $chef = new Chef();
     $reviews = new Review();
+    $orders = new Order($db);
+    $ordersData = $orders->getOrdersByChefId($cook_id);
 
     //get chef Id
     $chefData= $chef->getChefById($cook_id);
@@ -32,25 +34,56 @@
     $cancelledOrderCount;
     $acceptenceRate;
 
+    if(!isset($_SESSION['chef_start_date'])) {
+        $_SESSION['chef_start_date'] = date('Y-m-d', strtotime('-1 month'));
+        $_SESSION['chef_end_date'] = date('Y-m-d');
+    }
+
+    $startDate = $_SESSION['chef_start_date'];
+    $endDate = $_SESSION['chef_end_date'];
+
     if(isset($_POST['submit'])) {
         if(!empty($_POST['startDate']) && !empty($_POST['endDate'])){
+            $_SESSION['chef_start_date'] = $_POST['startDate'];
+            $_SESSION['chef_end_date'] = $_POST['endDate'];
+
             $startDate = $_POST['startDate'];
             $endDate = $_POST['endDate'];
-            $startDateTime = new DateTime($_POST['startDate'] . ' 00:00:00');
-            $endDateTime = new DateTime($_POST['endDate'] . ' 23:59:59');
-
-            header("Location: dashboard.php?startDate=$startDate&endDate=$endDate");
-            exit();
         }
     }
 
     if(isset($_GET['startDate']) && isset($_GET['endDate'])) {
+        $_SESSION['chef_start_date'] = $_GET['startDate'];
+        $_SESSION['chef_end_date'] = $_GET['endDate'];
         $startDate = $_GET['startDate'];
         $endDate = $_GET['endDate'];
-        $startDateTime = new DateTime($_GET['startDate'] . ' 00:00:00');
-        $endDateTime = new DateTime($_GET['endDate'] . ' 23:59:59');
+    }
+        
+    $startDateTime = new DateTime($startDate . ' 00:00:00');
+    $endDateTime = new DateTime($endDate . ' 23:59:59');
+
+    $filteredReviewCount = 0;
+    $reviewRatingSum = 0;
+
+    if (!empty($reviewsData) && isset($reviewsData['data']) && !empty($reviewsData['data'])) {
+        foreach ($reviewsData['data'] as $review) {
+            if (empty($review['created_at']) || !isset($review['rating'])) {
+                continue;
+            }
+
+            $reviewDateTime = new DateTime($review['created_at']);
+            if ($reviewDateTime < $startDateTime || $reviewDateTime > $endDateTime) {
+                continue;
+            }
+
+            $reviewRatingSum += (float) $review['rating'];
+            $filteredReviewCount++;
+        }
     }
 
+    $averageReviewRating = $filteredReviewCount > 0
+        ? round($reviewRatingSum / $filteredReviewCount, 1)
+        : 0;
 
 ?>
 
@@ -73,13 +106,8 @@
                     <div class="page-title">Chef Dashboard</div>
                     <div class="page-description">Welcome to your dashboard. Here you can monitor your orders and meals.</div>
                 </div>
-                <div class="account-balance">
-                    <div class="balance-label">Account Balance</div>
-                    <div class="balance-amount">Rs. <?php echo $chefData['data'][0]['account_balance']; ?></div>
-                    <button class="withdraw-btn" type="button">Withdraw</button>
-                </div>
             </div>
-
+            
             <div class="section-two">
                 <div class="date-filter">
                     <span class="monitor-by-date">Monitor By Date</span>
@@ -92,39 +120,107 @@
                         </div>
                     </form>
                 </div>
+                <div class="account-balance">
+                    <div class="balance-label">Account Balance</div>
+                    <div class="balance-amount">Rs. <?php echo $chefData['data'][0]['account_balance']; ?></div>
+                </div>
             </div>
 
             <div class="section-three">
-                <span class="section-title">Orders And Earnings</span>
+                <span class="section-title">Dashboard Overview</span>
                 <div class="stat-cards">
                     <div class="stat-card accepted-orders">
                         <?php 
-                            $accpetedOrdersEarnings = $chef->getChefNetEarnings($cook_id, $startDate ?? null, $endDate ?? null);
-                            $acceptedOrderCount = $chef->getSoldOrdersCount($cook_id, $startDate ?? null, $endDate ?? null);
-                         ?>
-                        <span class="accepted-icon">Accepted</span>
-                        <span class="stat-number accepted-earnings">Rs. <?php echo $accpetedOrdersEarnings['data'][0]['total_earnings'] ?? 0; ?></span>
-                        <span class="stat-number accepted-orders-number">Orders <?php echo $acceptedOrderCount['data'][0]['sold_orders'] ?? 0; ?></span>
+                            $ordersRevenue = $orders->getOrdersRevenueByChefId($cook_id, $startDate ?? null, $endDate ?? null);
+                        ?>
+                        <span class="accepted-icon">Revenue</span>
+                        <span class="stat-number accepted-earnings">Rs. <?php echo $ordersRevenue['data'][0]['total_earnings'] ?? 0; ?></span>
+                        <!-- <span class="stat-number accepted-orders-number">Orders <?php echo $acceptedOrderCount['data'][0]['sold_orders'] ?? 0; ?></span> -->
                     </div>
                     <div class="stat-card rejected-orders">
                         <?php
-                            $cancelledOrderLostEarnings = $chef->getCancelledOrdersLostEarnings($cook_id, $startDate ?? null, $endDate ?? null);
-                            $cancelledOrderCount = $chef->getCancelledOrdersCount($cook_id, $startDate ?? null, $endDate ?? null); ?>
-                        <span class="rejected-icon">Rejected</span>
-                        <span class="stat-number rejected-earnings">Rs.<?php echo $cancelledOrderLostEarnings['data'][0]['lost_earnings'] ?? 0; ?></span>
-                        <span class="stat-number rejected-orders-number">Orders <?php echo $cancelledOrderCount['data'][0]['cancelled_orders'] ?? 0; ?></span>
+                            $totalOrders = $orders->getOrdersCountByChefId($cook_id, $startDate ?? null, $endDate ?? null);
+                        ?>                            
+                        <span class="rejected-icon">Orders</span>
+                        <span class="stat-number rejected-earnings"><?php echo $totalOrders['data'][0]['total_orders'] ?? 0; ?></span>
                     </div>
                     <div class="stat-card acceptence-rate">
                         <?php
-                            $acceptenceRate = $acceptedOrderCount['data'][0]['sold_orders'] * 100 / max(1, ($acceptedOrderCount['data'][0]['sold_orders'] + $cancelledOrderCount['data'][0]['cancelled_orders']));
+                            $totalReviews = $reviews->getReviewsCountByRevieweeId($cook_id, $startDate ?? null, $endDate ?? null);
                         ?>
-                        <span class="acceptence-icon">Acceptance Rate</span>
-                        <span class="stat-number acceptence-rate-number"><?php echo round($acceptenceRate, 2) ?? 0; ?>%</span>
+                        <span class="acceptence-icon">Reviews</span>
+                        <span class="stat-number acceptence-rate-number"><?php echo $totalReviews['data'][0]['review_count'] ?? 0; ?></span>
                     </div>
                 </div> 
 
+                <div class="order-history-title">Order History</div>
                 <div class="order-history">
-                    
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Order Items</th>
+                                <th>Total Price</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php 
+                                $orders = new Order($db);
+                                $ordersData = $orders->getOrdersByChefId($cook_id);
+                                
+                                if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
+                                    foreach($ordersData['data'] as $order) {
+                                        $orderDateTime = new DateTime($order['created_at']);
+                                        
+                                        // Filter by date range
+                                        if ($orderDateTime < $startDateTime || $orderDateTime > $endDateTime) {
+                                            continue;
+                                        }
+                                        
+                                        $customer_id = $order['customer_id'];
+                                        $customer = new Customer($db);
+                                        $customerData = $customer->getById($customer_id);
+                                        $customerName = htmlspecialchars($customerData['data'][0]['first_name'] ?? 'Unknown') . ' ' . htmlspecialchars($customerData['data'][0]['last_name'] ?? '');
+                                        $orderId = htmlspecialchars($order['id'] ?? '');
+                                        $orderItems = $orders->getOrderItemsByOrderId($orderId);
+                                        $totalPrice = htmlspecialchars($order['subtotal'] ?? '0');
+                                        $orderStatus = htmlspecialchars($order['order_status'] ?? '');
+                                        $orderDate = date('Y-m-d', strtotime($order['created_at']));
+                                        
+                                        ?>
+                                        <tr>
+                                            <td>#<?php echo $orderId; ?></td>
+                                            <td>
+                                                <?php
+                                                    if(!empty($orderItems) && isset($orderItems['data']) && !empty($orderItems['data'])) {
+                                                        foreach($orderItems['data'] as $item) {
+                                                            $mealId = $item['meal_id'];
+                                                            $meal = new Meal($db);
+                                                            $mealData = $meal->getMealById($mealId);
+                                                            $mealName = htmlspecialchars($mealData['data'][0]['name'] ?? 'Unknow Meal');
+                                                            echo '<div class="order-item">' . $mealName . ' x ' . $item['quantity'] . '</div>';
+                                                        }
+                                                    }
+                                                ?>
+                                            </td>
+                                            <td>Rs. <?php echo number_format($totalPrice, 2); ?></td>
+                                            <td><span class="status-badge status-<?php echo $orderStatus; ?>"><?php echo ucfirst(str_replace('_', ' ', $orderStatus)); ?></span></td>
+                                            <td><?php echo $orderDate; ?></td>
+                                        </tr>
+                                        <?php
+                                    }
+                                } else {
+                                    ?>
+                                    <tr>
+                                        <td colspan="5" style="text-align: center; padding: 20px; color: #999;">No orders found</td>
+                                    </tr>
+                                    <?php
+                                }
+                            ?>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
@@ -132,10 +228,10 @@
                 <span class="section-title">Customer Feedback</span>
                 <div>
                     <span class="rating-rating">Ratings</span>
-                    <span class="rating"><?php echo $chefData['data'][0]['rating_average'] ?? 0; ?> ⭐</span>
+                    <span class="rating"><?php echo $averageReviewRating; ?> ⭐</span>
                     <div class="rating-additional">
                         <span class="rating-star"></span>
-                        <span class="total-ratings"><?php echo $chefData['data'][0]['total_ratings'] ?? 0; ?> ratings</span>
+                        <span class="total-ratings"><?php echo $filteredReviewCount; ?> ratings</span>
                     </div>
                 </div>
                 <div class="customer-reviews">

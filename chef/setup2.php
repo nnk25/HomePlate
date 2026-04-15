@@ -12,9 +12,9 @@
         $kitchenName = $_POST['kitchenName'];
         $addressLine1 = $_POST['addressLine1'];
         $addressLine2 = $_POST['addressLine2'];
-        $address = $addressLine1 . ', ' . $addressLine2;
+        $address = $addressLine1 . ', ' . $addressLine2; 
         $city = $_POST['city'];
-        $postalCode = $_POST['postalCode'];
+        // $postalCode = $_POST['postalCode'];
         // $delivery_radius = $_POST['deliveryRadius'];
 
         $db = new Database();
@@ -70,16 +70,16 @@
                     <input type="text" id="city" name="city" placeholder="Enter your city" required>
                 </div>
 
-                <div class="form-row">
+                <!-- <div class="form-row">
                     <div class="form-group">
                         <label for="postalCode">Postal Code</label>
                         <input type="text" id="postalCode" name="postalCode" placeholder="Enter postal code" required>
-                    </div>
+                    </div> -->
                     <!-- <div class="form-group">
                         <label for="deliveryRadius">Delivery Radius (miles)</label>
                         <input type="number" id="deliveryRadius" name="deliveryRadius" placeholder="Enter delivery radius" min="1" max="50" required>
                     </div> -->
-                </div>
+                <!-- </div> -->
 
                 <!-- <div class="form-group">
                     <label>Upload Food License <span class="optional-label">(Optional)</span></label>
