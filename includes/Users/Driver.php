@@ -1,11 +1,12 @@
 <?php
 require_once __DIR__ . '/../Database.php';
+require_once __DIR__ . '/../../config.php';
 
 class Driver {
     private $conn;
     private const PROFILE_IMAGE_DIR = __DIR__ . '/../../uploads/driver/profile_pics';
-    private const PROFILE_IMAGE_WEB_PATH = '/homeplate/uploads/driver/profile_pics/';
-    private const PROFILE_IMAGE_FALLBACK = '/homeplate/assets/img/icons/user.png';
+    private const PROFILE_IMAGE_WEB_PATH = APP_BASE_PATH . '/uploads/driver/profile_pics/';
+    private const PROFILE_IMAGE_FALLBACK = APP_BASE_PATH . '/assets/img/icons/user.png';
     private const MAX_PROFILE_IMAGE_BYTES = 5242880;
 
     public function __construct() {

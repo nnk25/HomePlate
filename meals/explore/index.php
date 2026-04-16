@@ -73,7 +73,7 @@
                     <!-- <button type="button" class="delivery">Delivery</button> -->
                     <!-- <button type="button" class="pickup">Pick up</button> -->
                     <button class="pickup filter-trigger" onclick="showFilterPanel(this)">
-                        <img src="/homeplate/assets/img/icons/filter-icon.png" alt="">
+                        <img src="<?= asset_url('img/icons/filter-icon.png') ?>" alt="">
                         Filter
                     </button>
                 </div>

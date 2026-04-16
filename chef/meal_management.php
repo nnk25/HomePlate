@@ -171,7 +171,7 @@
         <?php include 'meal/view&edit_meal_modal.php'; ?>
         <?php include '../includes/components/footer.php'; ?>
     </div>
-    <script src="/homeplate/assets/js/chef/chef-meal-modal.js"></script>
+    <script src="<?= asset_url('js/chef/chef-meal-modal.js') ?>"></script>
 </body>
 </html>
 

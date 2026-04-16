@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sidebar Navigation</title>
-    <link rel="stylesheet" href="/homeplate/assets/css/chef/chef_sidebar.css">
+    <?php require_once __DIR__ . '/../../config.php'; ?>
+    <link rel="stylesheet" href="<?= asset_url('css/chef/chef_sidebar.css') ?>">
+    <script>window.APP_CONFIG = <?= app_js_config() ?>;</script>
 </head>
 <body>
     <?php

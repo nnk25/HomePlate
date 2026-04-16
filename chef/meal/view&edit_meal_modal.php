@@ -1,6 +1,6 @@
-
-    <link rel="stylesheet" href="/homeplate/assets/css/chef/meal/view&edit_meal_modal.css">
-    <!-- <script src="/homeplate/assets/js/chef/chef-meal-modal.js"></script> -->
+    <?php require_once __DIR__ . '/../../config.php'; ?>
+    <link rel="stylesheet" href="<?= asset_url('css/chef/meal/view&edit_meal_modal.css') ?>">
+    <!-- <script src="<?= asset_url('js/chef/chef-meal-modal.js') ?>"></script> -->
 
     <div class="meal-modal-main-container">
         <button class="meal-modal-main-container-close-btn" onclick="closeChefMealModal()">&times;</button>
@@ -17,14 +17,14 @@
                     <span class="title">Meal Name </span>
                     <div class="meal-name-box editable-field" data-field="name" data-type="text">
                         <span class="modal-meal-name text"></span>
-                        <img class="modal-edit-meal" src="/homeplate/assets/img/icons/edit_pencil.png">
+                        <img class="modal-edit-meal" src="<?= asset_url('img/icons/edit_pencil.png') ?>">
                     </div>
                 </div>
                 <div class="meal-description-container">
                     <span class="title">Meal Description </span> 
                     <div class="meal-description-box editable-field" data-field="description" data-type="textarea">
                         <span class="modal-meal-description text">description</span>
-                        <img class="modal-edit-meal" src="/homeplate/assets/img/icons/edit_pencil.png">
+                        <img class="modal-edit-meal" src="<?= asset_url('img/icons/edit_pencil.png') ?>">
 
                     </div>
                 </div>
@@ -33,7 +33,7 @@
                     <div class="meal-price-box editable-field" data-field="price" data-type="number">
                         <span class="price-currency">Rs</span>
                         <span class="modal-meal-price text">price</span>
-                        <img class="modal-edit-meal" src="/homeplate/assets/img/icons/edit_pencil.png">
+                        <img class="modal-edit-meal" src="<?= asset_url('img/icons/edit_pencil.png') ?>">
                     </div>
                 </div>
             </div>
@@ -63,14 +63,14 @@
                         <span class="title">Daily Limit</span>
                         <div class="meal-daily-limit-box editable-field" data-field="daily-limit" data-type="number">
                             <span class="modal-meal-daily-limit text">daily limit</span>
-                            <img class="modal-edit-meal" src="/homeplate/assets/img/icons/edit_pencil.png">
+                            <img class="modal-edit-meal" src="<?= asset_url('img/icons/edit_pencil.png') ?>">
                         </div>
                     </div>
                     <div class="meal-prepare-start-time-container">
                         <span class="title">Prepare Start Time</span>
                         <div class="meal-prepare-start-time-box editable-field" data-field="prepare_start_time" data-type="time">
                             <span class="modal-meal-prepare-start-time text" step="60">Prepare start time</span>
-                            <img class="modal-edit-meal" src="/homeplate/assets/img/icons/edit_pencil.png">
+                            <img class="modal-edit-meal" src="<?= asset_url('img/icons/edit_pencil.png') ?>">
                         </div>
                     </div>
                 </div>
