@@ -1,3 +1,6 @@
+const APP_BASE_PATH = (window.APP_CONFIG && window.APP_CONFIG.basePath) ? window.APP_CONFIG.basePath : '/homeplate';
+const appPath = (path) => `${APP_BASE_PATH}${path.startsWith('/') ? path : '/' + path}`;
+
 if(localStorage.getItem('showCartPopup') === 'true') {
     console.log('showing cart popup');
     toggleCartPopup();
@@ -25,7 +28,7 @@ function addToCartBtn(mealId, deliverDate = null, deliverTime = null, event) {
      if(deliverTime) {
         bodyParams.set('deliver_time', deliverTime);
      }
-     fetch('/homeplate/meals/explore/handleMealRequest.php', {
+     fetch(appPath('/meals/explore/handleMealRequest.php'), {
         method: 'POST',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',

@@ -1,7 +1,5 @@
-
-
-
-    <link rel="stylesheet" href="/homeplate/assets/css/chef/meal/add_meal.css">
+    <?php require_once __DIR__ . '/../../config.php'; ?>
+    <link rel="stylesheet" href="<?= asset_url('css/chef/meal/add_meal.css') ?>">
 
     <div class="add-meal-main-container">
         <form action="" class="add-meal-form" id="add-meal-form" enctype="multipart/form-data" method="POST">

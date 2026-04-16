@@ -52,6 +52,7 @@
 }
 </style>
 
+<?php require_once __DIR__ . '/../../config.php'; ?>
 
 <div class="cart-popup">
     <div class="cart-popup-container">
@@ -73,7 +74,7 @@
                             $mealInfo = $meal["data"][0];
                             $mealImg = $mealInfo["image"] ?? 'default-meal.png';
                             $subTotal += $mealInfo["price"] * $item["count"];
-                            echo '<img src="/homeplate/uploads/meals/'.$mealImg.'" alt="'.$mealInfo["name"].'" style="width:50px; height:50px; object-fit:cover; border-radius:5px; margin-right:10px;">';
+                            echo '<img src="'.base_path('uploads/meals/'.$mealImg).'" alt="'.$mealInfo["name"].'" style="width:50px; height:50px; object-fit:cover; border-radius:5px; margin-right:10px;">';
                             echo '<div style="text-align:left; width: 40%;">';
                             echo '<span style="font-weight:bold;">'.$mealInfo["name"].'</span><br>';
                             echo '<div style="text-align:left;">';
@@ -99,14 +100,14 @@
 
     <div style="text-align:center;padding: 10px 0;">Subtotal: Rs. <?php echo $subTotal; ?>/=</div>
     <?php
-                echo '<a href="/homeplate/meals/orders/checkout.php?cartId='.$customerId.'">
+                echo '<a href="'.base_path('meals/orders/checkout.php?cartId='.$customerId).'">
                 <button class="meal-modal__place-order-btn cart-checkout-btn" style="border-radius: 0 0 10px 10px; background: black;">Checkout</button></a>';
             ?>
 </div>
 
 <script>
 function removeFromCart(cartItemId) {
-    fetch('/homeplate/meals/explore/handleMealRequest.php', {
+    fetch((window.APP_CONFIG?.basePath || '/homeplate') + '/meals/explore/handleMealRequest.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',

@@ -1,9 +1,11 @@
-  <link rel="stylesheet" href="/homeplate/assets/css/nav.css" />
+  <?php require_once __DIR__ . '/../../config.php'; ?>
+  <link rel="stylesheet" href="<?= asset_url('css/nav.css') ?>" />
 
-  <script src="/homeplate/assets/js/utils.js"></script>
+  <script>window.APP_CONFIG = <?= app_js_config() ?>;</script>
+  <script src="<?= asset_url('js/utils.js') ?>"></script>
 
   <div class="navbar">
-            <div class="navbar-logo-section"><a href="/homeplate"><img class="navbar-logo" src="/homeplate/assets/img/logo.png" alt="logo"/></a></div>
+            <div class="navbar-logo-section"><a href="<?= base_path() ?>"><img class="navbar-logo" src="<?= asset_url('img/logo.png') ?>" alt="logo"/></a></div>
             <div class="navbar-button-section">
                 <?php
                     require_once __DIR__.'/../Auth.php';
@@ -12,13 +14,13 @@
                         echo '
                             <div class="nav-user" onclick="showNavPopup()">
                                 <span>Welcome, '.$result["username"].'</span>
-                                <img src="/homeplate/assets/img/icons/user.png" alt="">
+                                <img src="'.asset_url('img/icons/user.png').'" alt="">
                             </div>
                         ';
                     } else {
                         echo '
-                        <a href="/homeplate/register"><button class="navbar-btn btn-white">Signup</button></a>
-                <a href="/homeplate/login"><button class="navbar-btn btn-black">Login</button></a>';
+                        <a href="'.base_path('register').'"><button class="navbar-btn btn-white">Signup</button></a>
+                <a href="'.base_path('login').'"><button class="navbar-btn btn-black">Login</button></a>';
                     }
                 ?>
             
