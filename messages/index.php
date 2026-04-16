@@ -44,18 +44,6 @@
                 } else {
                     $orders = $orders["data"];
                     foreach($orders as $order) {
-                        $otherPartyId = null;//us
-                        $otherPartyRole = null;//us
-                        if($_SESSION['role'] === 'customer') {
-                            $otherPartyId = $order['cook_id'];
-                            $otherPartyRole = 'cook';
-                        } elseif($_SESSION['role'] === 'cook') {
-                            $otherPartyId = $order['customer_id'];
-                            $otherPartyRole = 'customer';
-                        } elseif($_SESSION['role'] === 'delivery') {
-                            $otherPartyId = $order['customer_id'];
-                            $otherPartyRole = 'customer';
-                        }
                         echo '<div class="message-item" onclick="loadOrderRoles(\''.$order['order_number'].'\', this)" data-order-number="'.$order['order_number'].'">
                                 <div class="message-item-pic"><img src="../assets/img/icons/user.png" alt=""></div>
                                 <div class="message-item-text">Order - '.$order['order_number'].'
@@ -72,8 +60,6 @@
             </div>
 
         </div>
-
-        .
     </div>
     </div>
     <script src="../assets/js/message.js"></script>

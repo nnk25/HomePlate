@@ -15,15 +15,15 @@
     require_once '../../includes/Auth.php';
     
     // Check authentication
-    $session = Auth::isLoggedIn('delivery_agent');
+    $session = Auth::isLoggedIn('driver');
     if (!$session) {
-        header('Location: ../../login.php');
+        header('Location: ../../login/index.php');
         exit;
     }
     
     $logged_in_user_id = $session['user_id'];
     
-    require_once("../../includes/Database.php");
+    require_once("../../includes/Order.php");
     
     // Get order_id from URL
     $orderNumber = $_GET['order_id'] ?? null;
@@ -33,60 +33,16 @@
         exit;
     }
     
-    // Fetch order details from database
-    $db = new Database();
-    
-    $orderSql = "SELECT 
-        orders.id,
-        orders.order_number,
-        orders.order_status,
-        orders.delivery_fee,
-        orders.total_amount,
-        orders.special_instructions,
-        orders.created_at,
-        orders.actual_delivery_time,
-        cook_profiles.business_name,
-        customer_profiles.first_name as customer_first_name,
-        customer_profiles.last_name as customer_last_name,
-        users.phone as customer_phone,
-        customer_addresses.address_line1,
-        customer_addresses.address_line2,
-        customer_addresses.city,
-        customer_addresses.state,
-        customer_addresses.postal_code
-    FROM orders 
-    LEFT JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id
-    LEFT JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id
-    LEFT JOIN users ON customer_profiles.user_id = users.id
-    LEFT JOIN customer_addresses ON orders.delivery_address_id = customer_addresses.id
-    WHERE orders.order_number = :order_number
-    LIMIT 1";
-    
-    $orderResult = $db->runQuery($orderSql, ['order_number' => $orderNumber]);
-    
-    if (!$orderResult['success'] || empty($orderResult['data'])) {
+    $orderObj = new Order();
+    $orderResult = $orderObj->getDriverOrderDetails((int) $logged_in_user_id, (string) $orderNumber, false);
+    if (!$orderResult['success']) {
         header('Location: driver-orders.php');
         exit;
     }
-    
-    $order = $orderResult['data'][0];
-    
-    // Fetch order items
-    $itemsSql = "SELECT 
-        order_items.quantity,
-        meals.name as meal_name,
-        order_items.unit_price
-    FROM order_items
-    LEFT JOIN meals ON order_items.meal_id = meals.id
-    WHERE order_items.order_id = :order_id";
-    
-    $itemsResult = $db->runQuery($itemsSql, ['order_id' => $order['id']]);
-    $orderItems = $itemsResult['success'] ? $itemsResult['data'] : [];
-    
-    // Format address
-    $customerName = trim(($order['customer_first_name'] ?? '') . ' ' . ($order['customer_last_name'] ?? ''));
-    $address = trim(($order['address_line1'] ?? '') . ' ' . ($order['address_line2'] ?? ''));
-    $fullAddress = $address . ', ' . ($order['city'] ?? '') . ', ' . ($order['state'] ?? '') . ' ' . ($order['postal_code'] ?? '');
+    $order = $orderResult['data'];
+    $orderItems = $order['items'] ?? [];
+    $customerName = $order['customer_name'] ?? '';
+    $fullAddress = $order['full_address'] ?? '';
     
     // Get status display
     function getStatusText($status) {
@@ -115,14 +71,14 @@
                     <header class="header">
                         <div class="container">
                             <div class="header-content">
-                                <button class="back-btn" onclick="window.location.href='driver-orders.php'">
+                                <button class="back-btn" onclick="window.location.href='view-deliveries.php'">
                                     <svg fill="currentColor" viewBox="0 0 24 24" width="20" height="20">
                                         <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
                                     </svg>
                                     Back to Orders
                                 </button>
-                                <h1 class="page-title">Order Details</h1>
                             </div>
+                            <h1>Order Details</h1>
                         </div>
                     </header>
 
@@ -218,16 +174,16 @@
                                         </div>
                                         <div class="earnings-row total">
                                             <span class="earnings-label">Total Earnings</span>
-                                            <span class="earnings-value">Rs <?php echo number_format($order['total_amount'] ?? 0, 2); ?></span>
+                                            <span class="earnings-value">Rs <?php echo number_format($order['delivery_fee'] ?? 0, 2); ?></span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <?php if ($order['special_instructions']): ?>
+                                <?php if ($order['delivery_instructions']): ?>
                                 <!-- Special Instructions -->
                                 <div class="instructions-section">
                                     <h3 class="section-title">Special Instructions</h3>
-                                    <p class="instructions-text"><?php echo htmlspecialchars($order['special_instructions']); ?></p>
+                                    <p class="instructions-text"><?php echo htmlspecialchars($order['delivery_instructions']); ?></p>
                                 </div>
                                 <?php endif; ?>
                             </div>

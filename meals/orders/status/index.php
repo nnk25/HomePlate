@@ -1,4 +1,5 @@
 <?php
+    require_once '../../../includes/Auth.php';
     if(empty($_SESSION)) session_start();
     if(empty($_GET['orderNumber'])) {
         header("Location: ../history.php");
@@ -81,8 +82,8 @@
         <!-- Main Content -->
         <div class="main-content">
             <!-- Map Section -->
-            <div class="map-section">
-                <!-- <div class="map-placeholder">
+            <!-- <div class="map-section">
+                <div class="map-placeholder">
                     <div class="pickup-pin" title="Chef's Kitchen">🏠</div>
                     <div class="driver-pin" title="Driver Location">🚗</div>
                     <div class="dropoff-pin" title="Your Location">📍</div>
@@ -91,19 +92,19 @@
                         <p>Your driver is on the way!</p>
                     </div>
                 </div> -->
-                <iframe width="100%" height="100%" src="https://www.openstreetmap.org/export/embed.html?bbox=79.91431474685669%2C7.399281050376314%2C79.9419093132019%2C7.413665412519378&amp;layer=mapnik&amp;marker=7.406473290127292%2C79.9281120300293" style="border: 1px solid black"></iframe><br/><small><a href="https://www.openstreetmap.org/?mlat=7.40647&amp;mlon=79.92811#map=16/7.40647/79.92811">View Larger Map</a></small>
-            </div>
+                <!-- <iframe width="100%" height="100%" src="https://www.openstreetmap.org/export/embed.html?bbox=79.91431474685669%2C7.399281050376314%2C79.9419093132019%2C7.413665412519378&amp;layer=mapnik&amp;marker=7.406473290127292%2C79.9281120300293" style="border: 1px solid black"></iframe><br/><small><a href="https://www.openstreetmap.org/?mlat=7.40647&amp;mlon=79.92811#map=16/7.40647/79.92811">View Larger Map</a></small>
+                </div> -->
 
 
             <!-- Sidebar -->
-            <div class="sidebar">
                 <!-- Driver Card -->
                 <div class="driver-card">
+                    <h3>Delivery Agent</h3>
                     <div class="driver-info">
                         <div class="driver-avatar">
                             <?php
                                 $deliveryAgentId = $orderDetails["delivery_agent_id"] ?? null;
-                                require_once '../../../includes/Users/Driver.php';
+                                require_once __DIR__ . '/../../../includes/Users/Driver.php';
                                 $deliveryAgentObj = new Driver();
                                 $agentInfo = $deliveryAgentObj->getDriverById($deliveryAgentId);
                                 if($deliveryAgentId) {
@@ -120,7 +121,7 @@
                                         $agentInfo = $agentInfo["data"][0];
                                         echo '
                                         <h3>'.htmlspecialchars($agentInfo["first_name"]).' '.htmlspecialchars($agentInfo["last_name"]).'</h3>
-                                        <p>'.htmlspecialchars($agentInfo["vehicle_label"]).' • '.htmlspecialchars($agentInfo["vehicle_plate"]).'</p>
+                                        <p>'.htmlspecialchars(strtoupper($agentInfo["vehicle_plate"])).'</p>
                                         ';
                                     } 
                                 }

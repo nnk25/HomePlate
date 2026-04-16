@@ -23,7 +23,7 @@ if(orderNumberParam) {
 setInterval(() => loadMessages(globalData.orderNumber, globalData.userId), 2000);
 
 function loadOrderRoles(orderNumber, node) {
-    fetch('/homeplate/api/handleMessage.php',
+    fetch('../api/handleMessage.php',
         {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -36,6 +36,10 @@ function loadOrderRoles(orderNumber, node) {
         }
     ).then(res => res.json())
         .then(data => {
+            if (!data.data || !data.data[0]) {
+                alert("Order not found.");
+                return;
+            }
             const container = document.querySelector(".container")
             container.querySelector(".message-input")?.remove();
             const range = document.createRange();
@@ -45,13 +49,14 @@ function loadOrderRoles(orderNumber, node) {
             const select = document.getElementById("orderNumbers");
             select.innerHTML = ''
             const clientRole = messageArea.dataset.clientType
+            const normalizedClientRole = clientRole === 'delivery_agent' ? 'driver' : clientRole
             const roles = [
                 { role: 'customer', label: 'Customer', id: data.data[0].customer_id },
                 { role: 'chef', label: 'Chef', id: data.data[0].cook_id },
-                { role: 'delivery_agent', label: 'Delivery', id: data.data[0].delivery_agent_id }
+                { role: 'driver', label: 'Delivery', id: data.data[0].delivery_agent_id }
             ]
             roles.forEach(roleInfo => {
-                if (roleInfo.id && roleInfo.role !== clientRole) {
+                if (roleInfo.id && roleInfo.role !== normalizedClientRole) {
                     const option = document.createElement("option");
                     option.value = roleInfo.id;
                     option.textContent = roleInfo.label;
@@ -76,7 +81,7 @@ function loadOrderRoles(orderNumber, node) {
 
 function loadMessages(orderNumber, userId) {
     if (orderNumber && userId) {
-        fetch('/homeplate/api/handleMessage.php',
+        fetch('../api/handleMessage.php',
             {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -132,7 +137,7 @@ function prepareMessage(orderNumber) {
 }
 
 function sendMessage(orderNumber, userId, messageText) {
-    fetch('/homeplate/api/handleMessage.php',
+    fetch('../api/handleMessage.php',
         {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

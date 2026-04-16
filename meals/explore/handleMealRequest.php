@@ -1,4 +1,5 @@
 <?php
+    require_once '../../includes/Auth.php';
     if($_SERVER["REQUEST_METHOD"] != "POST") {
         exit;
     }

@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<?php require_once '../../includes/My-deliveries.php'; ?>
+<?php
+require_once '../../includes/Auth.php';
+require_once '../../includes/My-deliveries.php';
+?>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -111,15 +114,18 @@
                 </div>
 
                 <div class="delivery-actions">
-                    <?php if (in_array($delivery['order_status'], ['pending', 'confirmed'])): ?>
-                        <button class="action-btn btn-primary accept-delivery-btn" data-order-id="<?php echo $delivery['id']; ?>">Accept Delivery</button>
+                    <?php if (in_array($delivery['order_status'], ['pending', 'confirmed', 'preparing', 'ready'])): ?>
+                        <button class="action-btn btn-primary accept-delivery-btn" data-order-number="<?php echo htmlspecialchars($delivery['order_number']); ?>">Accept Delivery</button>
                         <button class="action-btn btn-secondary" onclick="window.location.href='view-details.php?order_id=<?php echo $delivery['order_number']; ?>'">View Details</button>
-                    <?php elseif (in_array($delivery['order_status'], ['ready', 'picked_up'])): ?>
-                        <button class="action-btn btn-primary complete-delivery-btn" data-order-id="<?php echo $delivery['id']; ?>">Complete Delivery</button>
+                    <?php elseif ($delivery['order_status'] === 'picked_up'): ?>
+                        <button class="action-btn btn-primary complete-delivery-btn" data-order-number="<?php echo htmlspecialchars($delivery['order_number']); ?>">Complete Delivery</button>
+                        <button class="action-btn btn-secondary" onclick="window.location.href='view-details.php?order_id=<?php echo $delivery['order_number']; ?>'">View Details</button>
+                    <?php elseif ($delivery['order_status'] === 'ready'): ?>
+                        <button class="action-btn btn-primary pickup-delivery-btn" data-order-number="<?php echo htmlspecialchars($delivery['order_number']); ?>">Mark Picked Up</button>
                         <button class="action-btn btn-secondary" onclick="window.location.href='view-details.php?order_id=<?php echo $delivery['order_number']; ?>'">View Details</button>
                     <?php elseif ($delivery['order_status'] == 'delivered'): ?>
                         <button class="action-btn btn-secondary" onclick="window.location.href='view-details.php?order_id=<?php echo $delivery['order_number']; ?>'">View Details</button>
-                        <button class="action-btn btn-secondary" onclick="window.location.href='rate-customer.php?order_id=<?php echo $delivery['id']; ?>'">Rate Customer</button>
+                        <!-- <button class="action-btn btn-secondary" onclick="window.location.href='rate-customer.php?order_id=<?php echo urlencode($delivery['order_number']); ?>'">Rate Customer</button> -->
                     <?php else: ?>
                         <button class="action-btn btn-secondary" onclick="window.location.href='view-details.php?order_id=<?php echo $delivery['order_number']; ?>'">View Details</button>
                     <?php endif; ?>
@@ -196,21 +202,28 @@
         // Handle Accept Delivery button clicks
         document.addEventListener('click', function(e) {
             if (e.target.classList.contains('accept-delivery-btn')) {
-                const orderId = e.target.getAttribute('data-order-id');
-                handleDeliveryAction(orderId, 'accept', e.target);
+                const orderNumber = e.target.getAttribute('data-order-number');
+                handleDeliveryAction(orderNumber, 'accept', e.target);
             }
             
+            if (e.target.classList.contains('pickup-delivery-btn')) {
+                const orderNumber = e.target.getAttribute('data-order-number');
+                handleDeliveryAction(orderNumber, 'pickup', e.target);
+            }
+
             if (e.target.classList.contains('complete-delivery-btn')) {
-                const orderId = e.target.getAttribute('data-order-id');
-                handleDeliveryAction(orderId, 'complete', e.target);
+                const orderNumber = e.target.getAttribute('data-order-number');
+                handleDeliveryAction(orderNumber, 'complete', e.target);
             }
         });
 
-        function handleDeliveryAction(orderId, action, button) {
+        function handleDeliveryAction(orderNumber, action, button) {
             // Show confirmation
             const confirmMessage = action === 'accept' 
                 ? 'Are you sure you want to accept this delivery?' 
-                : 'Are you sure you want to mark this delivery as completed?';
+                : (action === 'pickup'
+                    ? 'Confirm that you have picked up this order?'
+                    : 'Are you sure you want to mark this delivery as completed?');
             
             if (!confirm(confirmMessage)) {
                 return;
@@ -221,32 +234,32 @@
             button.textContent = 'Processing...';
             
             // Send request to backend
-            fetch('handle-delivery-action.php', {
+            fetch('../../api/driver/order-action.php', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    order_id: orderId,
+                    order_number: orderNumber,
                     action: action
                 })
             })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    alert(data.message);
+                    alert(data.message || 'Order updated');
                     // Reload the page to show updated status
                     window.location.reload();
                 } else {
                     alert('Error: ' + data.message);
                     button.disabled = false;
-                    button.textContent = action === 'accept' ? 'Accept Delivery' : 'Complete Delivery';
+                    button.textContent = action === 'accept' ? 'Accept Delivery' : (action === 'pickup' ? 'Mark Picked Up' : 'Complete Delivery');
                 }
             })
             .catch(error => {
                 alert('Error: Could not process the request');
                 button.disabled = false;
-                button.textContent = action === 'accept' ? 'Accept Delivery' : 'Complete Delivery';
+                button.textContent = action === 'accept' ? 'Accept Delivery' : (action === 'pickup' ? 'Mark Picked Up' : 'Complete Delivery');
             });
         }
 

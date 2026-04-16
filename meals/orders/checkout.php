@@ -1,4 +1,5 @@
 <?php ob_start(); ?>
+<?php require_once '../../includes/Auth.php'; ?>
 <?php if(!isset($_SESSION)) { session_start(); } ?>
 <?php
 // Include all required files at the top

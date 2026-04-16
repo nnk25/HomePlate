@@ -4,9 +4,9 @@ session_start();
 require_once '../../includes/Auth.php';
 
 // Check authentication
-$session = Auth::isLoggedIn('delivery_agent');
+$session = Auth::isLoggedIn('driver');
 if (!$session) {
-    header('Location: ../../login.php');
+    header('Location: ../../login/index.php');
     exit;
 }
 
@@ -45,28 +45,11 @@ ini_set('display_errors', 1);
 
 <?php
 
-require_once '../../includes/Database.php';
+require_once '../../includes/Users/Driver.php';
 
-// Fetch driver profile data with email from users table for the logged-in driver
-$sql = "SELECT 
-    dp.first_name, 
-    dp.last_name, 
-    dp.phone,
-    dp.total_deliveries,
-    dp.account_balance,
-    dp.rating_average,
-    dp.is_online,
-    u.email
-FROM delivery_profiles dp
-INNER JOIN users u ON dp.user_id = u.id
-WHERE dp.user_id = ?
-LIMIT 1";
-
-$database = new Database();
-$conn = $database->getConnection();
-$stmt = $conn->prepare($sql);
-$stmt->execute([$logged_in_user_id]);
-$row = $stmt->fetch();
+$driver = new Driver();
+$result = $driver->getProfileWithUser((int) $logged_in_user_id);
+$row = $result['data'] ?? null;
 
 if ($row) {
     $first_name = $row['first_name'];
@@ -77,6 +60,7 @@ if ($row) {
     $account_balance = $row['account_balance'];
     $rating_average = $row['rating_average'];
     $is_online = $row['is_online'] ?? 0;
+    $profile_image = $row['profile_image'] ?? null;
     $full_address = 'Not Available'; // Address fields don't exist in delivery_profiles table
 } else {
     $first_name = "No";
@@ -88,36 +72,30 @@ if ($row) {
     $rating_average = 0.00;
     $full_address = "Not Available";
     $is_online = 0;
+    $profile_image = null;
 }
+$profileImageUrl = $driver->buildProfileImageUrl($profile_image);
 ?>
 
         <!-- Profile Card -->
         <div class="profile-card">
             <div class="profile-header-content">
-                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop" alt="Deliverer Avatar" class="profile-avatar">
+                <img class="profile-avatar" src="<?php echo htmlspecialchars($profileImageUrl); ?>" alt="Driver Avatar" style="width: 110px; height: 110px; border-radius: 50%; object-fit: cover;">
+           
                 <div class="profile-info">
                 <h2><?php echo htmlspecialchars($first_name . ' ' . $last_name); ?></h2>
                 <p>Professional Delivery Partner</p>
-                <div class="status-toggle">
-                    <label class="switch">
-                        <input type="checkbox" id="statusToggle" <?php echo $is_online == 1 ? 'checked' : ''; ?>>
-                        <span class="slider"></span>
-                    </label>
-                    <span class="status-text" id="statusText"><?php echo $is_online == 1 ? 'Online' : 'Offline'; ?></span>
-                </div>
-                <p>📍 No:<?php echo htmlspecialchars($full_address); ?></p>
+          
                 <p>📧 <?php echo htmlspecialchars($email); ?></p>
                 <p>📱 <?php echo htmlspecialchars($phone); ?></p>
         </div>
             </div>
             <div class="action-buttons">
-            <a href="../orders/view-deliveries.php" class="action-btn action-btn-primary">📦 View Deliveries</a>
+            <a href="../orders/view-deliveries.php" class="action-btn action-btn-primary">View Past Deliveries</a>
             <a href="edit-profile.php">
-            <button class="action-btn action-btn-secondary" onclick="editProfile()">✏️ Edit Profile</button>
+            <button class="action-btn action-btn-secondary" onclick="editProfile()">Edit Profile</button>
             </a>
-            <a href="../earnings/driver-earnings.php">
-            <button class="action-btn action-btn-secondary" onclick="withdrawEarnings()">💸 Withdraw Earnings</button>
-</a>
+          
         </div>
         </div>
 
@@ -173,32 +151,7 @@ if ($row) {
             // window.location.href = 'withdraw.php';
         }
 
-        document.getElementById('statusToggle').addEventListener('change', function() {
-            const isOnline = this.checked;
-            const statusText = document.getElementById('statusText');
-            
-            fetch('update-status.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ is_online: isOnline ? 1 : 0 })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    statusText.textContent = isOnline ? 'Online' : 'Offline';
-                } else {
-                    alert('Failed to update status');
-                    this.checked = !isOnline;
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Error updating status');
-                this.checked = !isOnline;
-            });
-        });
+    
     </script>
 </body>
 </html>
