@@ -348,7 +348,7 @@
                 $fileHandler = new File();
 
                 // Target upload directory (absolute path)
-                $uploadDir = __DIR__ . '/../../homeplate/uploads/meal_images/';
+                $uploadDir = __DIR__ . '/../uploads/meal_images/';
 
                 // Create folder if not exists
                 if (!is_dir($uploadDir)) {
@@ -455,7 +455,7 @@
                 $fileHandler = new File();
 
                 // Target upload directory (absolute path)
-                $uploadDir = __DIR__ . '/../../homeplate/uploads/meal_images/';
+                $uploadDir = __DIR__ . '/../uploads/meal_images/';
 
                 // Create folder if not exists
                 if (!is_dir($uploadDir)) {
@@ -512,7 +512,7 @@
                 $fileHandler = new File();
 
                 // Target upload directory (absolute path)
-                $uploadDir = __DIR__ . '/../../homeplate/uploads/meal_images/';
+                $uploadDir = __DIR__ . '/../uploads/meal_images/';
 
                 // Create folder if not exists
                 if (!is_dir($uploadDir)) {

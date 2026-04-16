@@ -1,3 +1,6 @@
+const APP_BASE_PATH = (window.APP_CONFIG && window.APP_CONFIG.basePath) ? window.APP_CONFIG.basePath : '/homeplate';
+const appPath = (path) => `${APP_BASE_PATH}${path.startsWith('/') ? path : '/' + path}`;
+
 let currentMealAvailableDays = '1111111';
 
 function normalizeAvailableDays(bits) {
@@ -135,7 +138,7 @@ function addToCart(btn, ev) {
     if (deliverTime) {
         params.deliver_time = deliverTime;
     }
-    fetch('/homeplate/meals/explore/handleMealRequest.php', {
+    fetch(appPath('/meals/explore/handleMealRequest.php'), {
         method: 'POST',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -253,7 +256,7 @@ function showModal(id = null, clickedElem = null) {
         params.set('mealId', id);
         url.search = params.toString();
         history.replaceState(null, '', url.href);
-        fetch('/homeplate/meals/explore/handleMealRequest.php', {
+        fetch(appPath('/meals/explore/handleMealRequest.php'), {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
@@ -305,7 +308,7 @@ function showModal(id = null, clickedElem = null) {
                     meal.images.forEach((imgUrl, index) => {
                         const slideImg = slidesImage.cloneNode();
                         const slideIndicator = slidesIndicator.cloneNode();
-                        slideImg.src = `/homeplate/uploads/meals/${imgUrl}`;
+                        slideImg.src = `${APP_BASE_PATH}/uploads/meals/${imgUrl}`;
                         slideIndicator.onclick = () => currentSlide(index);
                         if (index === 0) {
                             slideImg.classList.add('active');

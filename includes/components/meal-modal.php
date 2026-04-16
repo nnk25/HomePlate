@@ -1,5 +1,6 @@
-<link rel="stylesheet" href="/homeplate/assets/css/customer/meal-modal.css">
-<script src="/homeplate/assets/js/customer/meals-modal.js"></script>
+<?php require_once __DIR__ . '/../../config.php'; ?>
+<link rel="stylesheet" href="<?= asset_url('css/customer/meal-modal.css') ?>">
+<script src="<?= asset_url('js/customer/meals-modal.js') ?>"></script>
 <div class="meal-modal__overlay" onclick="if (event.target === this) closeModal()">
     <div class="meal-modal__container">
         <!-- Close Button -->
