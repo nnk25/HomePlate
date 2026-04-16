@@ -168,7 +168,7 @@
             <button class="add-meal-button" hygiene-data = '<?php echo $hygiene_data; ?>'>+</button>           
         </div> -->
         <?php include 'meal/add_meal.php'; ?>
-        <?php include 'meal/view&edit_meal_modal.php'; ?>
+        <?php include 'meal/chef_meal_modal.php'; ?>
         <?php include '../includes/components/footer.php'; ?>
     </div>
     <script src="<?= asset_url('js/chef/chef-meal-modal.js') ?>"></script>
