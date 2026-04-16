@@ -1,11 +1,10 @@
 <?php
 require_once __DIR__ . '/../../config.php';
-echo '
 <link rel="stylesheet" href="' . asset_url('css/styles.css') . '"/>
 
 <div class="footer">
             <div class="footer-logo">
-                <img src="./assets/img/logo_black.png" alt="">
+                <img src="<?= asset_url('img/logo_black.png') ?>" alt="">
             </div>
             <div class="footer-content">
                 <div class="footer-links">
@@ -25,6 +24,4 @@ echo '
                     <p>© 2025 HomePlate. All rights reserved</p>
                 </div>
             </div>
-        </div>';
-
-        ?>
+        </div>

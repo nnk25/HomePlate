@@ -5,6 +5,7 @@
         private $db_name;
         private $username;
         private $password;
+        private $port;
         public $conn;
 
         public function __construct() {
