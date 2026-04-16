@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/../../config.php'; ?>
+<?php require_once __DIR__ . '/../../config.php'; require_once __DIR__.'/../Auth.php'; ?>
 <link rel="stylesheet" href="<?= asset_url('css/vars.css') ?>" />
 <link rel="stylesheet" href="<?= asset_url('css/nav.css') ?>" />
 
@@ -29,13 +29,13 @@
     </div>
     <div class="navbar-button-section">
         <div style="position:relative;">
-            <img onclick="toggleCartPopup()" class="nav-cart" src="<?= asset_url('img/icons/cart.svg') ?>" alt="cart">
-            <?php include 'cart-popup.php'; ?>
+            <?php if(Auth::isLoggedIn("customer")): ?>
+                <img onclick="toggleCartPopup()" class="nav-cart" src="<?= asset_url('img/icons/cart.svg') ?>" alt="cart">
+                <?php include 'cart-popup.php'; ?>
+            <?php endif; ?>
         </div>
         <?php
-                    require_once __DIR__.'/../Auth.php';
-                    $auth = new Auth();
-                    if($result = $auth->isLoggedIn()) {
+                    if($result = Auth::isLoggedIn()) {
                         echo '
                             <div class="nav-user" onclick="showNavPopup()">
                                 <span>Welcome, '.$result["username"].'</span>
