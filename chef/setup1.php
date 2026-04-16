@@ -42,7 +42,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <img class="brand-logo" src="../assets/img/green-logo.svg">
+            <img class="brand-logo" src="/homeplate/assets/img/green-logo.svg">
             <p>Tell us about yourself</p>
         </div>
 

@@ -1,7 +1,6 @@
 <?php
-require_once __DIR__ . '/../../config.php';
 echo '
-<link rel="stylesheet" href="' . asset_url('css/styles.css') . '"/>
+<link rel="stylesheet" href="/homeplate/assets/css/styles.css"/>
 
 <div class="footer">
             <div class="footer-logo">

@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
-<?php require_once __DIR__ . '/../../config.php'; ?>
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meal Filter Sidebar</title>
-    <link rel="stylesheet" href="<?= asset_url('css/customer/filter-panel.css') ?>" />
+    <link rel="stylesheet" href="/homeplate/assets/css/customer/filter-panel.css" />
 
 </head>
 

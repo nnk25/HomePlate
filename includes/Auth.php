@@ -2,7 +2,6 @@
     if(!isset($_SESSION)) {
         session_start();
     }
-    require_once __DIR__ . '/../config.php';
     require_once __DIR__."/Database.php";
     class Auth {
         private $conn = null;
@@ -194,7 +193,7 @@
                 echo json_encode(['success' => false, 'message' => $message]);
                 exit;
             }
-            header('Location: ' . base_path('login/index.php'));
+            header('Location: /homeplate/login/index.php');
             exit;
         }
 
@@ -224,30 +223,29 @@
                 return;
             }
 
-            $basePath = strtolower(app_base_path());
             $exempt = [
-                $basePath . '/login/index.php',
-                $basePath . '/register/index.php',
-                $basePath . '/logout.php',
-                $basePath . '/admin/login.php',
+                '/homeplate/login/index.php',
+                '/homeplate/register/index.php',
+                '/homeplate/logout.php',
+                '/homeplate/admin/login.php',
             ];
             if (in_array($path, $exempt, true)) {
                 return;
             }
 
             $rules = [
-                $basePath . '/index.php' => 'customer',
-                $basePath . '/admin/handle/' => 'admin',
-                $basePath . '/admin/' => 'admin',
-                $basePath . '/api/driver/' => 'driver',
-                $basePath . '/driver/' => 'driver',
-                $basePath . '/api/chef/' => 'chef',
-                $basePath . '/chef/' => 'chef',
-                $basePath . '/api/customer/' => 'customer',
-                $basePath . '/meals/orders/' => 'customer',
-                $basePath . '/meals/explore/' => 'customer',
-                $basePath . '/messages/' => null,
-                $basePath . '/profile/' => null,
+                '/homeplate/index.php' => 'customer',
+                '/homeplate/admin/handle/' => 'admin',
+                '/homeplate/admin/' => 'admin',
+                '/homeplate/api/driver/' => 'driver',
+                '/homeplate/driver/' => 'driver',
+                '/homeplate/api/chef/' => 'chef',
+                '/homeplate/chef/' => 'chef',
+                '/homeplate/api/customer/' => 'customer',
+                '/homeplate/meals/orders/' => 'customer',
+                '/homeplate/meals/explore/' => 'customer',
+                '/homeplate/messages/' => null,
+                '/homeplate/profile/' => null,
             ];
 
             foreach ($rules as $prefix => $role) {

@@ -1,10 +1,8 @@
-<?php require_once __DIR__ . '/../../config.php'; ?>
-<link rel="stylesheet" href="<?= asset_url('css/vars.css') ?>" />
-<link rel="stylesheet" href="<?= asset_url('css/nav.css') ?>" />
+<link rel="stylesheet" href="/homeplate/assets/css/vars.css" />
+<link rel="stylesheet" href="/homeplate/assets/css/nav.css" />
 
-<script>window.APP_CONFIG = <?= app_js_config() ?>;</script>
-<script src="<?= asset_url('js/utils.js') ?>"></script>
-<script src="<?= asset_url('js/nav.js') ?>"></script>
+<script src="/homeplate/assets/js/utils.js"></script>
+<script src="/homeplate/assets/js/nav.js"></script>
 <style>
 .active {
     display: flex;
@@ -14,22 +12,22 @@
 <!-- <div class="cart-overlay"></div> -->
 
 <div class="navbar">
-    <div class="navbar-logo-section"><a href="<?= base_path() ?>"><img class="navbar-logo" src="<?= asset_url('img/logo.png') ?>"
+    <div class="navbar-logo-section"><a href="/homeplate/"><img class="navbar-logo" src="/homeplate/assets/img/logo.png"
                 alt="logo"></a></div>
     <div class="nav-search">
-        <form action="<?= base_path('meals/explore/index.php') ?>" method="get">
+        <form action="/homeplate/meals/explore/index.php" method="get">
         <input type="text" class="search-input" placeholder="Search by meal, chef or location" name="search" value="<?php 
                 if(isset($_GET["search"])) {
                     echo $_GET["search"];
                 }
             ?>">
-        <button><img src="<?= asset_url('img/icons/search.svg') ?>"></button>
+        <button><img src="/homeplate/assets/img/icons/search.svg"></button>
         </form>
 
     </div>
     <div class="navbar-button-section">
         <div style="position:relative;">
-            <img onclick="toggleCartPopup()" class="nav-cart" src="<?= asset_url('img/icons/cart.svg') ?>" alt="cart">
+            <img onclick="toggleCartPopup()" class="nav-cart" src="/homeplate/assets/img/icons/cart.svg" alt="cart">
             <?php include 'cart-popup.php'; ?>
         </div>
         <?php
@@ -39,13 +37,13 @@
                         echo '
                             <div class="nav-user" onclick="showNavPopup()">
                                 <span>Welcome, '.$result["username"].'</span>
-                                <img src="'.asset_url('img/icons/user.png').'" alt="">
+                                <img src="/homeplate/assets/img/icons/user.png" alt="">
                             </div>
                         ';
                     } else {
                         echo '
-                        <a href="'.base_path('register').'"><button class="navbar-btn btn-white">Signup</button></a>
-                <a href="'.base_path('login').'"><button class="navbar-btn btn-black">Login</button></a>';
+                        <a href="/homeplate/register"><button class="navbar-btn btn-white">Signup</button></a>
+                <a href="/homeplate/login"><button class="navbar-btn btn-black">Login</button></a>';
                     }
         ?>
         <?php
