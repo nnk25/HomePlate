@@ -53,7 +53,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meal Management</title>
-    <link rel="stylesheet" href="../assets/css/chef/meal/meal_management2.css">
+    <link rel="stylesheet" href="../assets/css/chef/meal/meal_management.css">
 </head>
 <body>
     <?php include '../includes/components/navbar.php'?>
@@ -167,7 +167,7 @@
         <!-- <div class="add-meal">            
             <button class="add-meal-button" hygiene-data = '<?php echo $hygiene_data; ?>'>+</button>           
         </div> -->
-        <?php include 'meal/add_meal2.php'; ?>
+        <?php include 'meal/add_meal.php'; ?>
         <?php include 'meal/view&edit_meal_modal.php'; ?>
         <?php include '../includes/components/footer.php'; ?>
     </div>

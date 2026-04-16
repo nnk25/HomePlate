@@ -30,7 +30,7 @@ ob_start();
                 if(!empty($chefData['data'])) {
                     header("Location: ../chef/order_management.php");
                 }else {
-                    header("Location: ../chef/setup1.php");
+                    header("Location: ../chef/setup.php");
                 }
                 exit;
             }
@@ -69,7 +69,7 @@ ob_start();
                         if(!empty($chefData['data'])) {
                             header("Location: ../chef/order_management.php");
                         } else {
-                            header("Location: ../chef/setup1.php");
+                            header("Location: ../chef/setup.php");
                         }
                         exit;
                     }else if($role === 'driver'){

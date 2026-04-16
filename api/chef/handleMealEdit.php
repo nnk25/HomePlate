@@ -1,9 +1,6 @@
 <?php
-
 header('Content-Type: application/json');
 require_once '../../includes/Auth.php';
-session_start();
-
 
 require_once '../../includes/Database.php';
 require_once '../../includes/Meal.php';
@@ -94,7 +91,7 @@ try {
             $mealObj->setMealAvailabilityDays($meal_id, $daysArray);
             break;
 
-        case 'daily-limit':
+        case 'daily_limit':
             if(!is_numeric($value) || $value <= 0) {
                 echo json_encode(['status' => 'error', 'message' => 'Daily limit must be a positive number']);
                 exit();
@@ -131,7 +128,7 @@ try {
 
 // Helper function to sanitize field names
 function sanitizeField($field) {
-    $allowed_fields = ['name', 'description', 'price', 'is_active', 'available_days', 'daily-limit', 'prepare_start_time'];
+    $allowed_fields = ['name', 'description', 'price', 'is_active', 'available_days', 'daily_limit', 'prepare_start_time'];
     return in_array($field, $allowed_fields) ? $field : '';
 }
 
