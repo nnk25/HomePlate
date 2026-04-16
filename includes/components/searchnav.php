@@ -18,11 +18,7 @@
                 alt="logo"></a></div>
     <div class="nav-search">
         <form action="<?= base_path('meals/explore/index.php') ?>" method="get">
-        <input type="text" class="search-input" placeholder="Search by meal, chef or location" name="search" value="<?php 
-                if(isset($_GET["search"])) {
-                    echo $_GET["search"];
-                }
-            ?>">
+        <input type="text" class="search-input" placeholder="Search by meal, chef or location" name="search" value="<?= htmlspecialchars($_GET["search"] ?? "") ?>">
         <button><img src="<?= asset_url('img/icons/search.svg') ?>"></button>
         </form>
 
