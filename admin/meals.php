@@ -155,7 +155,7 @@
                                             <td>{$cookName}</td>
                                             <td>{$categoryName}</td>
                                             <td>Rs. {$row['price']}</td>
-                                            <td>{$row['prep_time']} min</td>
+                                            <td>{$row['prep_start_time']} min</td>
                                             <td><span class='rating'>{$row['rating_average']}</span></td>
                                             <td>{$row['total_orders']}</td>
                                             <td><span class='status-badge $statusClass status-toggle-btn' data-id='{$row['id']}' data-active='{$row['is_active']}' style='cursor: pointer;'>$statusText</span></td>

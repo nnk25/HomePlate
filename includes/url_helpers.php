@@ -14,7 +14,7 @@ if (!function_exists('app_base_path')) {
 }
 
 if (!function_exists('base_path')) {
-    function_ basepath(string $path = ''): string
+    function base_path(string $path = ''): string
     {
         $base = app_base_path();
         $suffix = ltrim($path, '/');
