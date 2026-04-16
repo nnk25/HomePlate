@@ -1,8 +1,9 @@
 <?php
-$host = "127.0.0.1";
-$dbName = "homeplate";
-$username = "root";
-$password = "";
+const DBHOST = "localhost";
+const DBPORT = "3306";
+const DBNAME = "homeplate";
+const DBUSERNAME = "root";
+const DBPASSWORD = "";
 
 if (!defined('APP_SCHEME')) {
     define('APP_SCHEME', 'http');

@@ -1,5 +1,5 @@
 <?php
-
+    require_once __DIR__.'/../config.php';
     class Database {
         private $host;
         private $db_name;
@@ -8,12 +8,13 @@
         public $conn;
 
         public function __construct() {
-            $this->host = "127.0.0.1";
-            $this->db_name = "homeplate";
-            $this->username = "root";
-            $this->password = ""; 
+            $this->host = DBHOST;
+            $this->port = DBPORT;
+            $this->db_name = DBNAME;
+            $this->username = DBUSERNAME;
+            $this->password = DBPASSWORD;
 
-            $ds = "mysql:host=$this->host;dbname=$this->db_name";
+            $ds = "mysql:host=$this->host;port=$this->port;dbname=$this->db_name";
             $options = [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_PERSISTENT => true,
