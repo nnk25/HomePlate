@@ -19,12 +19,14 @@
         'description' => $_POST['meal-description'] ?? '',
         'price' => $_POST['meal-price'] ?? '',
         'image' => $_FILES['image'] ?? null,
+        'daily_limit' => $_POST['meal-daily-limit'] ?? null,
+        'prepare_start_time' => $_POST['meal-prepare-start-time'] ?? null,
         'category_id' => $_POST['meal-category'] ?? '',
         'available_days' => $_POST['available_days'] ?? []
     ];
 
     // Validate required fields
-    if (empty($mealData['name']) || empty($mealData['description']) || empty($mealData['price']) || empty($mealData['category_id']) || empty($mealData['available_days'])) {
+    if (empty($mealData['name']) || empty($mealData['description']) || empty($mealData['price']) || empty($mealData['category_id']) || empty($mealData['available_days']) || empty($mealData['prepare_start_time']) ) {
         echo json_encode(['status' => 'error', 'message' => 'Missing required fields']);
         exit();
     }

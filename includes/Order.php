@@ -50,6 +50,26 @@
                 throw new Exception("Error fetching orders: " . $e->getMessage());
             }
         }
+
+        public function getOrdersRevenueByChefId($chefId, $startDate = null , $endDate = null){
+            try {
+                $query = "SELECT SUM(subtotal) AS total_earnings FROM orders WHERE cook_id = :chef_id AND order_status IN ('delivered') AND created_at >= :start_date AND created_at < DATE_ADD(:end_date, INTERVAL 1 DAY)";
+                $params = ['chef_id' => $chefId, 'start_date' => $startDate, 'end_date' => $endDate];
+                return $this->conn->runQuery($query, $params);
+            } catch(Exception $e) {
+                throw new Exception("Error fetching orders revenue: " . $e->getMessage());
+            }
+        }
+
+        public function getOrdersCountByChefId($chefId, $startDate = null, $endDate = null) {
+            try {
+                $query = "SELECT COUNT(*) AS total_orders FROM orders WHERE cook_id = :chef_id AND order_status IN ('delivered') AND created_at >= :start_date AND created_at < DATE_ADD(:end_date, INTERVAL 1 DAY)";
+                $params = ['chef_id' => $chefId, 'start_date' => $startDate, 'end_date' => $endDate];
+                return $this->conn->runQuery($query, $params);
+            } catch(Exception $e) {
+                throw new Exception("Error fetching orders count: " . $e->getMessage());
+            }
+        }
         
 
         public function getOrdersByChefId($chefId) {
@@ -184,6 +204,32 @@
             }
         }
 
+        public function getScheduledOrderItemsByOrderId($orderId , $todayDate, $currentTime) {
+            try {
+                return $this->conn->runQuery("SELECT order_items.*, meals.name AS meal_name, meals.price AS meal_price FROM order_items INNER JOIN meals ON meals.id=order_items.meal_id WHERE order_id=? AND deliver_date = ? AND deliver_time > ?", [$orderId, $todayDate, $currentTime]);
+            } catch(Exception $e) {
+                throw new Exception("Error selecting scheduled order items: ". $e->getMessage());
+
+            }
+        }
+
+        public function getScheduledOrderItemsByOrderIdAndStatus($orderId, $todayDate, $currentTime, $status) {
+            try {
+                return $this->conn->runQuery(
+                    "SELECT order_items.*, meals.name AS meal_name, meals.price AS meal_price
+                     FROM order_items
+                     INNER JOIN meals ON meals.id = order_items.meal_id
+                     WHERE order_id = ?
+                       AND deliver_date = ?
+                       AND deliver_time > ?
+                       AND COALESCE(order_item_status, 'pending') = ?",
+                    [$orderId, $todayDate, $currentTime, $status]
+                );
+            } catch(Exception $e) {
+                throw new Exception("Error selecting scheduled order items by status: " . $e->getMessage());
+            }
+        }
+
         public function logOrderStatus($orderId, $status) {
             try {
                 $this->conn->runQuery("INSERT INTO order_status_history (order_id, status) VALUES (:order_id, :status)", ['order_id' => $orderId, 'status' => $status]);
@@ -197,6 +243,39 @@
                 return $this->conn->runQuery("UPDATE orders SET order_status = :order_status WHERE id = :order_id", ['order_status' => $status, 'order_id' => $orderId]);
             } catch(Exception $e) {
                 throw new Exception("Error updating order status: " . $e->getMessage());
+            }
+        }
+
+        public function updateOrderItemsStatusByOrderId($orderId, $status) {
+            try {
+                return $this->conn->runQuery(
+                    "UPDATE order_items SET order_item_status = :order_item_status WHERE order_id = :order_id",
+                    ['order_item_status' => $status, 'order_id' => $orderId]
+                );
+            } catch(Exception $e) {
+                throw new Exception("Error updating order item statuses by order: " . $e->getMessage());
+            }
+        }
+
+        public function updateScheduledOrderItemsStatusBySlot($orderId, $deliverDate, $deliverTime, $fromStatus, $toStatus) {
+            try {
+                return $this->conn->runQuery(
+                    "UPDATE order_items
+                     SET order_item_status = :to_status
+                     WHERE order_id = :order_id
+                       AND deliver_date = :deliver_date
+                       AND deliver_time = :deliver_time
+                       AND COALESCE(order_item_status, 'pending') = :from_status",
+                    [
+                        'to_status' => $toStatus,
+                        'order_id' => $orderId,
+                        'deliver_date' => $deliverDate,
+                        'deliver_time' => $deliverTime,
+                        'from_status' => $fromStatus
+                    ]
+                );
+            } catch(Exception $e) {
+                throw new Exception("Error updating scheduled order item statuses: " . $e->getMessage());
             }
         }
 

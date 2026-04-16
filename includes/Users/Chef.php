@@ -185,6 +185,74 @@
             }
         }
 
+        /**
+         * Saves chef cover image as cover_image_<hex>.<ext> under uploads/chef/cover_images/.
+         * Removes the previous cover file when replacing.
+         */
+        public function addCoverImage($cook_id, $image) {
+            try {
+                require_once __DIR__ . '/../File.php';
+                $fileHandler = new File();
+
+                if (!is_array($image['name'])) {
+                    $image = [
+                        'name' => [$image['name']],
+                        'type' => [$image['type']],
+                        'tmp_name' => [$image['tmp_name']],
+                        'error' => [$image['error']],
+                        'size' => [$image['size']]
+                    ];
+                }
+
+                $existing = $this->conn->runQuery("SELECT cover_image FROM cook_profiles WHERE user_id = ?", [$cook_id]);
+                $existingName = $existing['data'][0]['cover_image'] ?? null;
+
+                foreach ($image['name'] as $i => $originalName) {
+                    if ($image['error'][$i] !== UPLOAD_ERR_OK) {
+                        throw new Exception('Upload error for file: ' . $originalName);
+                    }
+
+                    $tempFilePath = $image['tmp_name'][$i];
+                    if (!$fileHandler->isImage($tempFilePath)) {
+                        throw new Exception('Invalid image file: ' . $originalName);
+                    }
+
+                    $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+                    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                        throw new Exception('Invalid image extension');
+                    }
+
+                    $hash = bin2hex(random_bytes(16));
+                    $newFileName = 'cover_image_' . $hash . '.' . $ext;
+                    $uploadDir = __DIR__ . '/../../uploads/chef/cover_images/';
+                    if (!is_dir($uploadDir)) {
+                        mkdir($uploadDir, 0755, true);
+                    }
+
+                    $fullPath = $uploadDir . $newFileName;
+                    if (!move_uploaded_file($tempFilePath, $fullPath)) {
+                        throw new Exception('Failed to move uploaded file');
+                    }
+
+                    if ($existingName) {
+                        $oldPath = $uploadDir . $existingName;
+                        if (file_exists($oldPath)) {
+                            unlink($oldPath);
+                        }
+                    }
+
+                    $this->conn->runQuery(
+                        "UPDATE cook_profiles SET cover_image = ? WHERE user_id = ?",
+                        [$newFileName, $cook_id]
+                    );
+                }
+
+                return true;
+            } catch (Exception $e) {
+                throw new Exception('Error adding cover image: ' . $e->getMessage());
+            }
+        }
+
 
         public function setOnlineStatus($cook_id, $isOnline) {
             try {
