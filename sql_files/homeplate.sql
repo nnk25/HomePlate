@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Apr 13, 2026 at 12:27 PM
+-- Generation Time: Apr 16, 2026 at 09:56 AM
 -- Server version: 8.0.30
 -- PHP Version: 8.1.10
 
@@ -53,6 +53,19 @@ CREATE TABLE `categories` (
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `categories`
+--
+
+INSERT INTO `categories` (`id`, `name`, `description`, `image`, `is_active`, `created_at`) VALUES
+(1, 'Italian', 'Authentic Italian cuisine', 'category_1.png', 1, '2025-12-29 06:01:09'),
+(2, 'Asian', 'Asian fusion dishes', 'category_1.png', 1, '2025-12-29 06:01:09'),
+(3, 'American', 'Classic American comfort food', 'category_1.png', 1, '2025-12-29 06:01:09'),
+(4, 'Mexican', 'Traditional Mexican dishes', 'category_1.png', 1, '2025-12-29 06:01:09'),
+(5, 'Desserts', 'Sweet treats and desserts', 'category_1.png', 1, '2025-12-29 06:01:09'),
+(6, 'Healthy', 'Nutritious and diet-friendly meals', 'category_1.png', 1, '2025-12-29 06:01:09'),
+(7, 'Indian', 'Traditional Indian cuisine', 'category_1.png', 1, '2025-12-29 06:01:09');
+
 -- --------------------------------------------------------
 
 --
@@ -73,6 +86,18 @@ CREATE TABLE `complaints` (
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `complaints`
+--
+
+INSERT INTO `complaints` (`id`, `complainant_id`, `complaint_against_type`, `complaint_against_id`, `order_id`, `description`, `status`, `admin_notes`, `resolved_by`, `resolved_at`, `created_at`, `updated_at`) VALUES
+(1, 2, 'cook', 4, 'ORD20251229001', 'sdfsd', 'open', NULL, NULL, NULL, '2026-01-28 13:48:48', '2026-01-28 13:48:48'),
+(2, 2, 'cook', 4, 'ORD20251229001', 'dfsd', 'open', NULL, NULL, NULL, '2026-01-28 13:49:13', '2026-01-28 13:49:13'),
+(3, 2, 'cook', 5, 'ORD-BEDF', 'ciom=plaint', 'open', NULL, NULL, NULL, '2026-02-04 14:39:59', '2026-02-04 14:39:59'),
+(4, 2, 'meal', 3, 'ORD-BEDF', 'ygygy', 'open', NULL, NULL, NULL, '2026-02-11 06:47:15', '2026-02-11 06:47:15'),
+(5, 2, 'meal', 3, 'ORD-BEDF', 'sdfsfdf', 'open', NULL, NULL, NULL, '2026-04-13 06:51:51', '2026-04-13 06:51:51'),
+(6, 43, 'driver', NULL, 'ORD-3543', 'Category: payment_issue\nPriority: medium\nContact method: email\nSubject: b nv\n\nhhm', 'open', NULL, NULL, NULL, '2026-04-13 17:26:37', '2026-04-13 17:26:37');
 
 -- --------------------------------------------------------
 
@@ -124,13 +149,14 @@ CREATE TABLE `cook_profiles` (
   `first_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `last_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `profile_image` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `cover_image` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `bio` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
   `specialties` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
   `experience_years` int DEFAULT NULL,
   `kitchen_address` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
   `is_online` tinyint(1) DEFAULT '0',
   `account_balance` decimal(10,2) DEFAULT '0.00',
-  `hygiene_inspection_status` enum('pending','approved','rejected','expired') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT 'pending',
+  `hygiene_inspection_status` enum('pending','approved','rejected','expired') COLLATE utf8mb4_general_ci DEFAULT NULL,
   `hygiene_inspection_date` date DEFAULT NULL,
   `hygiene_certificate` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `rating_average` decimal(3,2) DEFAULT '0.00',
@@ -139,6 +165,15 @@ CREATE TABLE `cook_profiles` (
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `cook_profiles`
+--
+
+INSERT INTO `cook_profiles` (`id`, `user_id`, `business_name`, `first_name`, `last_name`, `profile_image`, `cover_image`, `bio`, `specialties`, `experience_years`, `kitchen_address`, `is_online`, `account_balance`, `hygiene_inspection_status`, `hygiene_inspection_date`, `hygiene_certificate`, `rating_average`, `ratings_count`, `total_orders`, `created_at`, `updated_at`) VALUES
+(1, 4, 'Mario\'s Italian Kitchen', 'Mario', 'Rossi', 'default_kitchen_pic.jpg', NULL, 'Authentic Italian chef with 15 years of experience', 'Italian, Pasta, Pizza', 15, 'Homagama', 1, 0.00, 'approved', NULL, NULL, 4.00, 1, 0, '2025-12-29 06:01:09', '2026-02-04 14:39:01'),
+(2, 5, 'Emma\'s Asian Fusion', 'Emma', 'Chen', 'default_kitchen_pic.jpg', NULL, 'Specializing in Asian fusion cuisine', 'Chinese, Thai, Japanese', 10, 'Maharagama', 1, 0.00, 'approved', NULL, NULL, 3.00, 1, 0, '2025-12-29 06:01:09', '2026-02-11 06:47:43'),
+(18, 40, 'sdfsdf', 'sdfs', 'fsdfs', NULL, NULL, '', NULL, 21, 'sdfsfdf, sfsdf', 0, 0.00, 'pending', NULL, NULL, 0.00, 0, 0, '2026-02-04 16:07:57', '2026-02-04 16:07:57');
 
 -- --------------------------------------------------------
 
@@ -161,6 +196,15 @@ CREATE TABLE `customer_addresses` (
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `customer_addresses`
+--
+
+INSERT INTO `customer_addresses` (`id`, `customer_id`, `address_line1`, `address_line2`, `city`, `state`, `postal_code`, `country`, `latitude`, `longitude`, `is_default`, `created_at`) VALUES
+(1, 2, '789 Main Street', 'Apt 4B', 'Food City', 'FC', '12345', 'USA', 40.74880000, -73.98560000, 1, '2025-12-29 06:01:09'),
+(2, 2, '321 Oak Avenue', NULL, 'Food City', 'FC', '12346', 'USA', 40.75890000, -73.98510000, 0, '2025-12-29 06:01:09'),
+(3, 3, '555 Elm Street', 'Suite 200', 'Food City', 'FC', '12347', 'USA', 40.73080000, -73.99750000, 1, '2025-12-29 06:01:09');
+
 -- --------------------------------------------------------
 
 --
@@ -176,6 +220,13 @@ CREATE TABLE `customer_cart` (
   `deliver_time` time DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `customer_cart`
+--
+
+INSERT INTO `customer_cart` (`id`, `customer_id`, `meal_id`, `count`, `deliver_date`, `deliver_time`, `created_at`) VALUES
+(176, 2, 2, 1, NULL, NULL, '2026-04-16 07:17:06');
 
 -- --------------------------------------------------------
 
@@ -215,6 +266,15 @@ CREATE TABLE `customer_profiles` (
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `customer_profiles`
+--
+
+INSERT INTO `customer_profiles` (`id`, `user_id`, `first_name`, `last_name`, `profile_image`, `date_of_birth`, `created_at`, `updated_at`) VALUES
+(1, 2, 'Nisura', 'Karunarthne', NULL, '1990-05-15', '2025-12-29 06:01:09', '2026-01-05 04:54:26'),
+(2, 3, 'Sarah', 'Johnson', NULL, '1985-08-22', '2025-12-29 06:01:09', '2025-12-29 06:01:09'),
+(11, 36, NULL, NULL, NULL, NULL, '2026-02-04 15:57:26', '2026-02-04 15:57:26');
+
 -- --------------------------------------------------------
 
 --
@@ -251,6 +311,16 @@ CREATE TABLE `delivery_fee_rates` (
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `delivery_fee_rates`
+--
+
+INSERT INTO `delivery_fee_rates` (`id`, `distance_from_km`, `distance_to_km`, `base_fee`, `per_km_fee`, `is_active`, `created_at`) VALUES
+(1, 0.00, 3.00, 2.99, 0.00, 1, '2025-12-29 06:01:09'),
+(2, 3.01, 5.00, 3.99, 0.50, 1, '2025-12-29 06:01:09'),
+(3, 5.01, 10.00, 4.99, 0.75, 1, '2025-12-29 06:01:09'),
+(4, 10.01, 999.99, 6.99, 1.00, 1, '2025-12-29 06:01:09');
+
 -- --------------------------------------------------------
 
 --
@@ -279,6 +349,32 @@ CREATE TABLE `delivery_profiles` (
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `delivery_profiles`
+--
+
+INSERT INTO `delivery_profiles` (`id`, `user_id`, `first_name`, `last_name`, `profile_image`, `phone`, `vehicle_type`, `vehicle_plate`, `vehicle_label`, `insuarance_number`, `is_online`, `current_latitude`, `current_longitude`, `account_balance`, `rating_average`, `ratings_count`, `total_deliveries`, `created_at`, `updated_at`) VALUES
+(6, 43, 'Nisura', 'Karunarathne', 'drv_43_ee053f08aa5e3c3e.png', '1231121', 'motorcycle', '1212', NULL, NULL, 0, NULL, NULL, 600.00, 2.00, 1, 2, '2026-04-13 12:48:03', '2026-04-16 07:31:34');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `delivery_vehicles`
+--
+
+CREATE TABLE `delivery_vehicles` (
+  `id` int NOT NULL,
+  `delivery_agent_id` int NOT NULL,
+  `vehicle_type` enum('bicycle','motorcycle','car','scooter') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `vehicle_make` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `vehicle_model` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `license_plate` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `insurance_number` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `insurance_expiry` date DEFAULT NULL,
+  `is_active` tinyint(1) DEFAULT '1',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 -- --------------------------------------------------------
 
 --
@@ -293,7 +389,7 @@ CREATE TABLE `meals` (
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
   `image` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `price` decimal(8,2) NOT NULL,
-  `prep_time` int NOT NULL,
+  `prep_start_time` time DEFAULT NULL,
   `serves` int DEFAULT '1',
   `available_days` varchar(7) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '1111111',
   `max_orders` int DEFAULT NULL,
@@ -309,6 +405,27 @@ CREATE TABLE `meals` (
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `meals`
+--
+
+INSERT INTO `meals` (`id`, `cook_id`, `category_id`, `name`, `description`, `image`, `price`, `prep_start_time`, `serves`, `available_days`, `max_orders`, `is_active`, `is_featured`, `featured_until`, `daily_limit`, `current_orders_count`, `rating_average`, `ratings_count`, `total_orders`, `boost_expires_at`, `created_at`, `updated_at`) VALUES
+(1, 4, 1, 'Spaghetti Carbonara', 'Classic Italian pasta with creamy egg sauce and crispy bacon', 'Grilled-Chicken.jpg', 14.99, '00:00:25', 2, '1000001', 20, 1, 1, NULL, 15, 0, 4.00, 1, 0, NULL, '2025-12-29 06:01:09', '2026-03-31 09:42:26'),
+(2, 4, 1, 'Margherita Pizza', 'Traditional pizza with fresh mozzarella, tomatoes, and basil', 'grilled-salmon.jpg', 12.99, '00:00:20', 2, '0000001', 25, 1, 0, NULL, 20, 0, 4.00, 1, 0, NULL, '2025-12-29 06:01:09', '2026-04-16 06:35:57'),
+(3, 5, 2, 'Pad Thai', 'Stir-fried rice noodles with shrimp, tofu, and peanuts', 'mashed-potatoes.jpg', 13.50, '00:00:20', 2, '0000001', 15, 1, 1, NULL, 12, 0, 4.00, 1, 0, NULL, '2025-12-29 06:01:09', '2026-03-31 09:42:10'),
+(4, 5, 2, 'Chicken Teriyaki Bowl', 'Grilled chicken with teriyaki glaze over steamed rice', 'meal_1.png', 11.99, '00:00:18', 1, '0000001', 20, 1, 0, NULL, 18, 0, 2.40, 0, 0, NULL, '2025-12-29 06:01:09', '2026-03-31 09:42:10'),
+(5, 4, 5, 'Tiramisu', 'Classic Italian dessert with coffee-soaked ladyfingers', 'meal_2.png', 7.99, '00:00:15', 4, '0000001', 10, 1, 0, NULL, 8, 0, 4.95, 0, 0, NULL, '2025-12-29 06:01:09', '2026-03-31 09:42:10'),
+(16, 4, 1, 'Seafood Fried Rice', 'Aromatic fried rice with prawns, squid, and fish, tossed with vegetables and spices', 'Spaghetti-carbonara.jpg', 650.00, '00:00:20', 1, '0000001', 12, 1, 1, NULL, 10, 0, 4.70, 18, 52, NULL, '2026-01-05 06:29:43', '2026-03-31 09:42:10'),
+(17, 4, 1, 'Chicken Biriyani', 'Fragrant basmati rice cooked with tender chicken pieces, aromatic spices, and saffron', 'triple-chocolate-cake-4.jpg', 700.00, '00:00:45', 2, '0000001', 15, 1, 0, NULL, 12, 0, 4.80, 42, 120, NULL, '2026-01-05 06:29:43', '2026-03-31 09:42:10'),
+(18, 5, 2, 'Sweet & Sour Chicken', 'Crispy chicken pieces in tangy sweet and sour sauce with bell peppers and pineapple', 'VegetableStirFry_9.jpg', 580.00, '00:00:25', 1, '0000001', 10, 1, 0, NULL, 8, 0, 4.30, 15, 38, NULL, '2026-01-05 06:29:43', '2026-03-31 09:42:10'),
+(19, 5, 2, 'Vegetable Chow Mein', 'Stir-fried noodles with mixed vegetables in savory soy sauce', NULL, 420.00, '00:00:20', 1, '0000001', 15, 1, 0, NULL, 12, 0, 3.00, 1, 67, NULL, '2026-01-05 06:29:43', '2026-03-31 09:42:10'),
+(20, 4, 3, 'Margherita Pizza', 'Classic pizza with tomato sauce, fresh mozzarella, basil, and olive oil', NULL, 850.00, '00:00:30', 2, '0000001', 8, 1, 1, NULL, 6, 0, 4.50, 28, 78, NULL, '2026-01-05 06:29:43', '2026-03-31 09:42:10'),
+(21, 5, 3, 'Spaghetti Carbonara', 'Creamy pasta with bacon, parmesan cheese, and black pepper', NULL, 720.00, '00:00:25', 1, '0000001', 10, 1, 0, NULL, 8, 0, 4.60, 31, 89, NULL, '2026-01-05 06:29:43', '2026-03-31 09:42:10'),
+(22, 4, 1, 'Fish Ambul Thiyal', 'Traditional Sri Lankan sour fish curry with goraka and spices', NULL, 680.00, '00:00:35', 1, '0000001', 8, 1, 0, NULL, 6, 0, 4.85, 12, 35, NULL, '2026-01-05 06:29:43', '2026-03-31 09:42:10'),
+(23, 5, 1, 'String Hoppers with Curry', 'Steamed rice noodles served with chicken curry and coconut sambol', NULL, 380.00, '00:00:25', 1, '0000001', 20, 1, 0, NULL, 15, 0, 4.40, 38, 95, NULL, '2026-01-05 06:29:43', '2026-03-31 09:42:10'),
+(24, 4, 2, 'Kung Pao Chicken', 'Spicy stir-fried chicken with peanuts, vegetables, and chili peppers', NULL, 620.00, '00:00:25', 1, '0000001', 12, 1, 0, NULL, 10, 0, 4.55, 27, 71, NULL, '2026-01-05 06:29:43', '2026-03-31 09:42:10'),
+(25, 5, 1, 'Egg Hoppers Set', 'Crispy bowl-shaped pancakes with egg, served with lunu miris and seeni sambol', NULL, 320.00, '00:00:20', 1, '0000001', 25, 1, 0, NULL, 20, 0, 4.35, 45, 112, NULL, '2026-01-05 06:29:43', '2026-03-31 09:42:10');
 
 -- --------------------------------------------------------
 
@@ -340,6 +457,19 @@ CREATE TABLE `meal_options` (
   `is_multi_valued` tinyint NOT NULL DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `meal_options`
+--
+
+INSERT INTO `meal_options` (`option_id`, `meal_id`, `option_group_name`, `option_label`, `option_value`, `is_currency_adjustment`, `is_multi_valued`) VALUES
+(1, 1, 'Portion Size', 'Regular', NULL, 0, 0),
+(2, 1, 'Portion Size', 'Large', '3.00', 1, 0),
+(3, 1, 'Add-ons', 'Extra Parmesan', '1.50', 1, 0),
+(4, 2, 'Size', '10 inch', NULL, 0, 0),
+(5, 2, 'Size', '14 inch', '5.00', 1, 0),
+(6, 3, 'Spice Level', 'Mild', NULL, 0, 0),
+(7, 3, 'Spice Level', 'Medium', NULL, 0, 0);
+
 -- --------------------------------------------------------
 
 --
@@ -356,6 +486,13 @@ CREATE TABLE `messages` (
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `messages`
+--
+
+INSERT INTO `messages` (`id`, `sender_id`, `receiver_id`, `order_number`, `message_text`, `is_read`, `created_at`) VALUES
+(68, 2, 4, 'ORD-4CA5', 'sdf', 0, '2026-04-12 06:32:21');
+
 -- --------------------------------------------------------
 
 --
@@ -365,7 +502,7 @@ CREATE TABLE `messages` (
 CREATE TABLE `notifications` (
   `id` int NOT NULL,
   `user_id` int NOT NULL,
-  `user_role` enum('customer','cook','driver','admin') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `user_role` enum('customer','cook','delivery_agent','admin') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `type` enum('order_update','payment','message','promotion','system') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `message` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
@@ -373,6 +510,15 @@ CREATE TABLE `notifications` (
   `order_id` int DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `notifications`
+--
+
+INSERT INTO `notifications` (`id`, `user_id`, `user_role`, `type`, `title`, `message`, `is_read`, `order_id`, `created_at`) VALUES
+(1, 3, 'customer', 'order_update', 'Order Confirmed', 'Your order ORD20251229002 has been confirmed by the chef', 0, 2, '2025-12-29 06:01:09'),
+(2, 5, 'cook', 'order_update', 'New Order', 'You have received a new order', 1, 2, '2025-12-29 06:01:09'),
+(3, 3, 'customer', 'promotion', 'Special Offer', 'Get 20% off on your next order above $30!', 0, NULL, '2025-12-29 06:01:09');
 
 -- --------------------------------------------------------
 
@@ -406,6 +552,16 @@ CREATE TABLE `orders` (
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `orders`
+--
+
+INSERT INTO `orders` (`id`, `order_number`, `customer_id`, `cook_id`, `delivery_agent_id`, `delivery_address_id`, `order_type`, `deliver_date`, `deliver_time`, `delivery_method`, `payment_method`, `order_status`, `subtotal`, `delivery_fee`, `total_amount`, `delivery_instructions`, `estimated_delivery_time`, `actual_delivery_time`, `lead_time_minutes`, `is_paid`, `payment_id`, `created_at`, `updated_at`) VALUES
+(50, 'ORD-8EEB', 2, 4, 43, 1, 'one_time', NULL, NULL, 'pickup', 'cash', 'delivered', 12.99, 300.00, 312.99, '', NULL, '2026-04-13 13:14:51', NULL, 0, NULL, '2026-04-13 12:52:27', '2026-04-13 13:14:51'),
+(51, 'ORD-3543', 2, 4, 43, 1, 'one_time', NULL, NULL, 'pickup', 'cash', 'delivered', 12.99, 300.00, 312.99, '', NULL, '2026-04-13 19:28:36', NULL, 0, NULL, '2026-04-13 16:56:37', '2026-04-13 19:28:36'),
+(52, 'ORD-1BD0', 2, 4, NULL, 1, 'one_time', NULL, NULL, 'pickup', 'cash', 'cancelled', 12.99, 300.00, 312.99, '', NULL, NULL, NULL, 0, NULL, '2026-04-16 05:50:37', '2026-04-16 05:59:53'),
+(53, 'ORD-9E71', 2, 4, NULL, 1, 'one_time', NULL, NULL, 'pickup', 'cash', 'pending', 12.99, 300.00, 312.99, '', NULL, NULL, NULL, 0, NULL, '2026-04-16 09:54:37', '2026-04-16 09:54:37');
+
 -- --------------------------------------------------------
 
 --
@@ -422,8 +578,19 @@ CREATE TABLE `order_items` (
   `subtotal` decimal(10,2) NOT NULL,
   `deliver_date` date DEFAULT NULL,
   `deliver_time` time DEFAULT NULL,
+  `order_item_status` enum('pending','preparing','ready','picked_up','delivered') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'pending',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `order_items`
+--
+
+INSERT INTO `order_items` (`id`, `order_id`, `meal_id`, `quantity`, `unit_price`, `customization_requests`, `subtotal`, `deliver_date`, `deliver_time`, `order_item_status`, `created_at`) VALUES
+(65, 50, 2, 1, 12.99, '', 12.99, NULL, NULL, 'pending', '2026-04-13 12:52:27'),
+(66, 51, 2, 1, 12.99, '', 12.99, NULL, NULL, 'pending', '2026-04-13 16:56:37'),
+(67, 52, 2, 1, 12.99, '', 12.99, NULL, NULL, 'pending', '2026-04-16 05:50:37'),
+(68, 53, 2, 1, 12.99, '', 12.99, NULL, NULL, 'pending', '2026-04-16 09:54:37');
 
 -- --------------------------------------------------------
 
@@ -439,6 +606,22 @@ CREATE TABLE `order_status_history` (
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `order_status_history`
+--
+
+INSERT INTO `order_status_history` (`id`, `order_id`, `status`, `notes`, `created_at`) VALUES
+(44, 50, 'pending', NULL, '2026-04-13 12:52:27'),
+(45, 50, 'ready', 'Driver accepted the delivery', '2026-04-13 13:12:09'),
+(46, 50, 'picked_up', 'Order picked up from restaurant', '2026-04-13 13:14:34'),
+(47, 50, 'delivered', 'Delivery completed by driver', '2026-04-13 13:14:51'),
+(48, 51, 'pending', NULL, '2026-04-13 16:56:37'),
+(49, 51, 'ready', 'Driver accepted the delivery', '2026-04-13 17:07:33'),
+(50, 51, 'picked_up', 'Order picked up from restaurant', '2026-04-13 19:27:19'),
+(51, 51, 'delivered', 'Delivery completed by driver', '2026-04-13 19:28:36'),
+(52, 52, 'pending', NULL, '2026-04-16 05:50:37'),
+(53, 53, 'pending', NULL, '2026-04-16 09:54:37');
+
 -- --------------------------------------------------------
 
 --
@@ -448,7 +631,7 @@ CREATE TABLE `order_status_history` (
 CREATE TABLE `ratings` (
   `id` int NOT NULL,
   `order_number` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `reviewer_type` enum('customer','cook','delivery_agent','driver') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `reviewer_type` enum('customer','cook','driver') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `reviewer_id` int NOT NULL,
   `reviewee_type` enum('customer','cook','driver','meal') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `reviewee_id` int NOT NULL,
@@ -456,6 +639,15 @@ CREATE TABLE `ratings` (
   `review_text` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `ratings`
+--
+
+INSERT INTO `ratings` (`id`, `order_number`, `reviewer_type`, `reviewer_id`, `reviewee_type`, `reviewee_id`, `rating`, `review_text`, `created_at`) VALUES
+(77, 'ORD-3543', 'customer', 2, 'meal', 2, 4, '', '2026-04-16 06:26:20'),
+(78, 'ORD-3543', 'customer', 2, 'cook', 4, 4, '', '2026-04-16 06:26:26'),
+(79, 'ORD-3543', 'customer', 2, 'driver', 43, 2, '', '2026-04-16 06:26:27');
 
 -- --------------------------------------------------------
 
@@ -493,6 +685,17 @@ CREATE TABLE `system_settings` (
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `system_settings`
+--
+
+INSERT INTO `system_settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_by`, `updated_at`) VALUES
+(1, 'commission_rate_cook', '0.15', 'Commission rate for cooks (15%)', 1, '2025-12-29 06:01:09'),
+(2, 'commission_rate_delivery', '0.10', 'Commission rate for delivery agents (10%)', 1, '2025-12-29 06:01:09'),
+(3, 'default_delivery_fee', '300', 'Default delivery fee', 1, '2026-02-04 17:04:29'),
+(4, 'free_delivery_threshold', '25.00', 'Minimum order amount for free delivery', 1, '2025-12-29 06:01:09'),
+(5, 'max_delivery_distance', '10.00', 'Maximum delivery distance in kilometers', 1, '2025-12-29 06:01:09');
+
 -- --------------------------------------------------------
 
 --
@@ -513,6 +716,22 @@ CREATE TABLE `users` (
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`id`, `email`, `username`, `password_hash`, `phone`, `user_role`, `is_active`, `is_banned`, `is_setup`, `created_at`, `updated_at`) VALUES
+(1, 'admin@homeplate.com', 'admin', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0001', 'admin', 1, 0, 1, '2025-12-29 06:01:09', '2025-12-29 06:01:09'),
+(2, 'nisura@mail.com', 'nisura', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0002', 'customer', 1, 0, 1, '2025-12-29 06:01:09', '2026-01-19 07:38:24'),
+(3, 'kalana@mail.com', 'david', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0003', 'customer', 1, 0, 1, '2025-12-29 06:01:09', '2026-01-05 04:53:19'),
+(4, 'radeesh@mail.com', 'chefmario', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0004', 'chef', 1, 0, 1, '2025-12-29 06:01:09', '2026-01-05 04:53:28'),
+(5, 'radeesh2@mail.com', 'chefemma', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0005', 'chef', 1, 0, 1, '2025-12-29 06:01:09', '2026-01-05 04:53:35'),
+(6, 'kasun@mail.com', 'drivermike', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0006', 'driver', 1, 0, 1, '2025-12-29 06:01:09', '2026-04-13 19:31:18'),
+(7, 'kasun2@mail.com', 'driverlisa', '$2a$12$EfKiqwhVs3a.d/7xxQnmCeVqtJpqglxiiDXHzhGdyyPOekL8u.A0u', '555-0007', 'driver', 1, 0, 1, '2025-12-29 06:01:09', '2026-04-13 19:31:22'),
+(36, 'cus2@mail.com', 'cus2', '$2y$10$LoqzrIXN4zwiuLbNa0p8guSqzeO8sX4ZBwZau2WocbiQUN88Yt56q', NULL, 'customer', 1, 0, 0, '2026-02-04 15:57:26', '2026-02-04 15:57:26'),
+(40, 'chef@mail.com', 'chef', '$2y$10$.xW1Ov7znUJCpCJOrgzMWOKk8bCiIsI36DHyA4WXFtmk0LtbS4JcO', NULL, 'chef', 1, 0, 0, '2026-02-04 16:06:37', '2026-02-04 16:06:37'),
+(43, 'driver@mail.com', 'driver', '$2y$10$8W.3H2rfjJzzuIKiGseKVe4LPX1fmLkujBlmivSjK5f/ZjTZvzYoK', NULL, 'driver', 1, 0, 0, '2026-04-13 12:48:03', '2026-04-13 19:31:25');
+
 -- --------------------------------------------------------
 
 --
@@ -526,6 +745,19 @@ CREATE TABLE `user_roles` (
   `is_active` tinyint(1) DEFAULT '1',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `user_roles`
+--
+
+INSERT INTO `user_roles` (`id`, `user_id`, `role`, `is_active`, `created_at`) VALUES
+(1, 1, 'admin', 1, '2025-12-29 06:01:09'),
+(2, 2, 'customer', 1, '2025-12-29 06:01:09'),
+(3, 3, 'customer', 1, '2025-12-29 06:01:09'),
+(4, 4, 'cook', 1, '2025-12-29 06:01:09'),
+(5, 5, 'cook', 1, '2025-12-29 06:01:09'),
+(6, 6, 'driver', 1, '2025-12-29 06:01:09'),
+(7, 7, 'driver', 1, '2025-12-29 06:01:09');
 
 --
 -- Indexes for dumped tables
@@ -623,6 +855,13 @@ ALTER TABLE `delivery_fee_rates`
 ALTER TABLE `delivery_profiles`
   ADD PRIMARY KEY (`id`),
   ADD KEY `user_id` (`user_id`);
+
+--
+-- Indexes for table `delivery_vehicles`
+--
+ALTER TABLE `delivery_vehicles`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `delivery_agent_id` (`delivery_agent_id`);
 
 --
 -- Indexes for table `meals`
@@ -747,13 +986,13 @@ ALTER TABLE `admin_activity_logs`
 -- AUTO_INCREMENT for table `categories`
 --
 ALTER TABLE `categories`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `complaints`
 --
 ALTER TABLE `complaints`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `cook_availability`
@@ -771,19 +1010,19 @@ ALTER TABLE `cook_earnings`
 -- AUTO_INCREMENT for table `cook_profiles`
 --
 ALTER TABLE `cook_profiles`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `customer_addresses`
 --
 ALTER TABLE `customer_addresses`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `customer_cart`
 --
 ALTER TABLE `customer_cart`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=177;
 
 --
 -- AUTO_INCREMENT for table `customer_payment_methods`
@@ -795,7 +1034,7 @@ ALTER TABLE `customer_payment_methods`
 -- AUTO_INCREMENT for table `customer_profiles`
 --
 ALTER TABLE `customer_profiles`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `delivery_earnings`
@@ -807,91 +1046,97 @@ ALTER TABLE `delivery_earnings`
 -- AUTO_INCREMENT for table `delivery_fee_rates`
 --
 ALTER TABLE `delivery_fee_rates`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `delivery_profiles`
 --
 ALTER TABLE `delivery_profiles`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `delivery_vehicles`
+--
+ALTER TABLE `delivery_vehicles`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `meals`
 --
 ALTER TABLE `meals`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT for table `meal_images`
 --
 ALTER TABLE `meal_images`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `meal_options`
 --
 ALTER TABLE `meal_options`
-  MODIFY `option_id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `option_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `messages`
 --
 ALTER TABLE `messages`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=69;
 
 --
 -- AUTO_INCREMENT for table `notifications`
 --
 ALTER TABLE `notifications`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=54;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=69;
 
 --
 -- AUTO_INCREMENT for table `order_status_history`
 --
 ALTER TABLE `order_status_history`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=54;
 
 --
 -- AUTO_INCREMENT for table `ratings`
 --
 ALTER TABLE `ratings`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=85;
 
 --
 -- AUTO_INCREMENT for table `subscription_plans`
 --
 ALTER TABLE `subscription_plans`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `system_settings`
 --
 ALTER TABLE `system_settings`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
 
 --
 -- AUTO_INCREMENT for table `user_roles`
 --
 ALTER TABLE `user_roles`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- Constraints for dumped tables
@@ -966,6 +1211,12 @@ ALTER TABLE `delivery_earnings`
 --
 ALTER TABLE `delivery_profiles`
   ADD CONSTRAINT `delivery_profiles_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `delivery_vehicles`
+--
+ALTER TABLE `delivery_vehicles`
+  ADD CONSTRAINT `delivery_vehicles_ibfk_1` FOREIGN KEY (`delivery_agent_id`) REFERENCES `delivery_profiles` (`user_id`) ON DELETE CASCADE ON UPDATE RESTRICT;
 
 --
 -- Constraints for table `meals`
