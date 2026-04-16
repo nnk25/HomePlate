@@ -44,7 +44,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profile</title>
-    <link rel="stylesheet" href="../assets/css/chef/newprofile.css">
+    <link rel="stylesheet" href="../assets/css/chef/profile.css">
     
 </head>
 <body>
@@ -83,7 +83,6 @@
                                 <img class="add-profile-image-add" src="/homeplate/assets/img/icons/plus-sign.png" alt="">
                             </div>
                         </label>
-                        <!-- <img class="profile-image"  src="../uploads/meal_images/profile-image.jpg"> -->
                     </div>
                     <div class="profile-details">
                         <div class="username-rating">

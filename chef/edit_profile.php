@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="../assets/css/chef/profile/edit_profile.css">
+<link rel="stylesheet" href="../assets/css/chef/edit_profile.css">
 <div id="edit-profile" class="edit-profile-info-main-container">
     <div class="edit-profile-info-container">
         <span class="edit-profile-info-title">Edit Information</span>

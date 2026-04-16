@@ -3,7 +3,7 @@
     <!-- <script src="/homeplate/assets/js/chef/chef-meal-modal.js"></script> -->
 
     <div class="meal-modal-main-container">
-        <button class="meal-modal-main-container-close-btn" onclick="closeChefMealModal()">&times;</button>
+        <!-- <button class="meal-modal-main-container-close-btn" onclick="closeChefMealModal()">&times;</button> -->
         <div class="meal-modal-box"> 
             <div class="column">
                 <div class="meal-image-container">
@@ -61,7 +61,7 @@
                 <div class="daily-limit-prepare-start-time-container">
                     <div class="meal-daily-limit-container">
                         <span class="title">Daily Limit</span>
-                        <div class="meal-daily-limit-box editable-field" data-field="daily-limit" data-type="number">
+                        <div class="meal-daily-limit-box editable-field" data-field="daily_limit" data-type="number">
                             <span class="modal-meal-daily-limit text">daily limit</span>
                             <img class="modal-edit-meal" src="/homeplate/assets/img/icons/edit_pencil.png">
                         </div>

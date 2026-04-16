@@ -137,6 +137,8 @@ function startInlineEdit(fieldBox) {
     const currentValue = textElement.textContent;
     const fieldType = fieldBox.getAttribute('data-type');
     const fieldName = fieldBox.getAttribute('data-field');
+    console.log('fieldName', fieldName);
+    console.log('fieldType', fieldType);
     
     let inputElement;
     
@@ -211,6 +213,12 @@ function saveEdit(fieldBox, inputElement, textElement, fieldName) {
     }
     
     isSaving = true;
+
+    console.log({
+        meal_id: current_meal_id,
+        field: fieldName,
+        value: newValue
+    })
     
     // Send to server
     fetch('/homeplate/api/chef/handleMealEdit.php', {
