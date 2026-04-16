@@ -12,7 +12,7 @@ if (!$session) {
     header('Location: ../../login/index.php');
     exit;
 }
-$order_id = isset($_GET['order_id']) ? (int) $_GET['order_id'] : 0;
+$order_id = isset($_GET['order_id']) ? $_GET['order_id'] : 0;
 
 // If order_id is 0, go back to deliveries page
 if ($order_id == 0) {
@@ -23,7 +23,8 @@ if ($order_id == 0) {
 $orderObj = new Order();
 $contextResult = $orderObj->getDriverRatingContext((int) $session['user_id'], $order_id);
 if (!$contextResult['success']) {
-    header('Location: view-deliveries.php');
+    // header('Location: view-deliveries.php');
+    print_r($contextResult);
     exit;
 }
 $ctx = $contextResult['data'];

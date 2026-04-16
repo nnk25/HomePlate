@@ -9,7 +9,7 @@
 /* ===== Sidebar Base ===== */
 .sidebar {
   
-  top: 110px;
+  top: 95px;
   left: 0;
   width: 220px;
   height: calc(100vh - 110px);
@@ -19,7 +19,7 @@
   display: flex;
   flex-direction: column;
   transition: all 0.3s ease;
-  z-index: 900;
+  z-index: 80;
   overflow-y: auto;
   position:fixed;
 }

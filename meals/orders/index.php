@@ -82,7 +82,7 @@
                             <p class='order-items'>".implode(", ", $itemNames)."</p>
                             <div class='order-footer'>
                                 <span class='order-price'>Rs.{$pendingOrder["total_amount"]}</span>
-                                <button class='btn-action-small danger' onclick=\"cancelOrder('{$pendingOrder["order_number"]}', event)\">Cancel</button>
+                                <button class='btn-action-small danger' onclick=\"cancelOrder('{$pendingOrder["id"]}', event)\">Cancel</button>
                             </div>
                         </div>
                         <div class='order-data' style='display:none;' data-order='{\"id\":\"{$pendingOrder['order_number']}\",\"items\":\"".implode(", ", $itemNames)."\",\"chef\":\"{$pendingOrder['cook_name']}\",\"status\":\"Pending\",\"subtotal\":{$pendingOrder['subtotal']},\"delivery\": {$pendingOrder['delivery_fee']},\"total\":{$pendingOrder['total_amount']}}'></div>

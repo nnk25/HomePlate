@@ -48,23 +48,6 @@ $profileImageUrl = $driver->buildProfileImageUrl($profile['profile_image'] ?? nu
 </head>
 <body>
     <?php include '../../includes/components/navbar.php'; ?>
-    <div style="display:flex; width: 100%; gap: 12px;">
-        <?php include '../../includes/components/driver_sidebar.php'; ?>
-        <main class="profile-main">
-            <h1 class="header-title" style="text-align:left; margin-bottom: 16px;">Edit Profile</h1>
-            <section class="form-section profile-photo-section">
-                <div class="profile-photo-container">
-                    <img id="profileImage" src="<?php echo htmlspecialchars($profileImageUrl); ?>" alt="Profile Photo" class="profile-photo">
-                    <label for="photoInput" class="change-photo-btn">
-                        <span>Change Photo</span>
-                    </label>
-                    <input type="file" id="photoInput" name="profile_image" form="editProfileForm" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" style="display: none;">
-                </div>
-            </section>
-            <div class="form-section-container">
-
-                <!-- Personal Information Section -->
-                <section class="form-section">
     <?php
     // Handle form submission
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_personal_info'])) {
@@ -92,7 +75,7 @@ $profileImageUrl = $driver->buildProfileImageUrl($profile['profile_image'] ?? nu
                     $profile['profile_image'] = $imageResult['filename'] ?? ($profile['profile_image'] ?? null);
                     $profileImageUrl = $driver->buildProfileImageUrl($profile['profile_image'] ?? null);
                 }
-                echo "<div class='alert alert-success' style='padding: 15px; margin-bottom: 20px; background: #d4edda; color: #155724; border-radius: 8px;'>✓ Profile updated successfully!</div>";
+                echo "<div class='alert alert-success' style='padding: 15px; margin-bottom: 20px; background: #d4edda; color: #155724; border-radius: 8px;position:relative;z-index:90'>✓ Profile updated successfully!</div>";
                 
                 // Refresh data
                 $first_name = $first_name_input;
@@ -107,6 +90,24 @@ $profileImageUrl = $driver->buildProfileImageUrl($profile['profile_image'] ?? nu
     }
     ?>
     
+    <div style="display:flex; width: 100%; gap: 12px;">
+        <?php include '../../includes/components/driver_sidebar.php'; ?>
+        <main class="profile-main">
+            <h1 class="header-title" style="text-align:left; margin-bottom: 16px;">Edit Profile</h1>
+            <section class="form-section profile-photo-section">
+                <div class="profile-photo-container">
+                    <img id="profileImage" src="<?php echo htmlspecialchars($profileImageUrl); ?>" alt="Profile Photo" class="profile-photo">
+                    <label for="photoInput" class="change-photo-btn">
+                        <span>Change Photo</span>
+                    </label>
+                    <input type="file" id="photoInput" name="profile_image" form="editProfileForm" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" style="display: none;">
+                </div>
+            </section>
+            <div class="form-section-container">
+
+                <!-- Personal Information Section -->
+                <section class="form-section">
+ 
     <form action="" method="post" id="editProfileForm" enctype="multipart/form-data">
          <input type="hidden" name="user_id" value="<?php echo htmlspecialchars($user_id); ?>">
          <input type="hidden" name="update_personal_info" value="1">

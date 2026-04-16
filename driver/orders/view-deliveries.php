@@ -125,7 +125,7 @@ require_once '../../includes/My-deliveries.php';
                         <button class="action-btn btn-secondary" onclick="window.location.href='view-details.php?order_id=<?php echo $delivery['order_number']; ?>'">View Details</button>
                     <?php elseif ($delivery['order_status'] == 'delivered'): ?>
                         <button class="action-btn btn-secondary" onclick="window.location.href='view-details.php?order_id=<?php echo $delivery['order_number']; ?>'">View Details</button>
-                        <button class="action-btn btn-secondary" onclick="window.location.href='rate-customer.php?order_id=<?php echo urlencode($delivery['order_number']); ?>'">Rate Customer</button>
+                        <!-- <button class="action-btn btn-secondary" onclick="window.location.href='rate-customer.php?order_id=<?php echo urlencode($delivery['order_number']); ?>'">Rate Customer</button> -->
                     <?php else: ?>
                         <button class="action-btn btn-secondary" onclick="window.location.href='view-details.php?order_id=<?php echo $delivery['order_number']; ?>'">View Details</button>
                     <?php endif; ?>

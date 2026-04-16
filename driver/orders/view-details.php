@@ -174,7 +174,7 @@
                                         </div>
                                         <div class="earnings-row total">
                                             <span class="earnings-label">Total Earnings</span>
-                                            <span class="earnings-value">Rs <?php echo number_format($order['total_amount'] ?? 0, 2); ?></span>
+                                            <span class="earnings-value">Rs <?php echo number_format($order['delivery_fee'] ?? 0, 2); ?></span>
                                         </div>
                                     </div>
                                 </div>
