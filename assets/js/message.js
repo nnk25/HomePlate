@@ -1,3 +1,5 @@
+const MESSAGE_INTERVAL = 2000
+
 let globalData = {
     orderNumber: null,
     userId: null,
@@ -20,7 +22,7 @@ if(orderNumberParam) {
 }
 
 
-setInterval(() => loadMessages(globalData.orderNumber, globalData.userId), 2000);
+setInterval(() => loadMessages(globalData.orderNumber, globalData.userId), MESSAGE_INTERVAL);
 
 function loadOrderRoles(orderNumber, node) {
     fetch('../api/handleMessage.php',

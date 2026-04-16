@@ -129,12 +129,12 @@
                                 </div>                      
                             </div>
                             <div class="form-group">
-                                <label class="form-label">State</label>
+                                <label class="form-label">Province</label>
                                 <input type="text" class="form-input" name="state" value="">
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Country</label>
-                                <input type="text" class="form-input" name="country" value="">
+                                <input type="text" class="form-input" name="country" value="LK">
                             </div>
                             <input type="submit" class="btn" name="update_address" value="Save Changes"/>
                             <input type="button" class="btn btn-danger" name="discard_update" value="Discard Changes" onclick="discardChange('address')" />
