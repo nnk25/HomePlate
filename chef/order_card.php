@@ -14,6 +14,10 @@
                 <span class="card-title">Order Summary</span>
                 <button class="close-order-card">x</button>
             </div>
+            <div class="order-type-placed-time">
+                <span class="order-type">Scheduled Order</span>
+                <span class="placed-time">Deliver at 12:30 PM</span>
+            </div>
             <div class="order-id-customer-address">
                 <div class="order-id-customer">
                     <div class="customer-name-container">Customer

@@ -27,6 +27,14 @@
                 </div>
             </div>
             <div class="add-meal-column">
+                <div class="add-meal-daily-limit  input-section">
+                    <label for="daily-limit">Daily Limit</label>
+                    <input type="number" name="meal-daily-limit" id="daily-limit" placeholder="Daily Limit" required>
+                </div>
+                <div class="add-meal-prepare-start-time input-section">
+                    <label for="prepare-start-time">Prepare Start Time</label>
+                    <input type="time" name="meal-prepare-start-time" id="prepare-start-time" placeholder="Prepare Start Time" required>                    
+                </div>
                 <div class="meal-category input-section">
                     <label for="category">Category</label>
                     <select class="dropdown" name="meal-category" id="category">
@@ -39,37 +47,37 @@
                                 echo "<option value=\"$category_id\">$category_name</option>";
                             }
                         ?>
-                    </select>
+                    </select> 
                 </div>
                 <div class="available-days input-section">
                     <label class="form-label" for="availableDays">Available Days *</label>
                     <div class="days-grid">
-                        <label class="day-checkbox" for="monday">
-                            <input class="check-box" type="checkbox" name="available_days[]" value="Monday">
+                        <label class="day-option" for="monday">
+                            <input id="monday" class="check-box" type="checkbox" name="available_days[]" value="Monday">
                             <span class="day-label">Monday</span>
                         </label>
-                        <label class="day-checkbox" for="tuesday">
-                            <input class="check-box" type="checkbox" name="available_days[]" value="Tuesday">
+                        <label class="day-option" for="tuesday">
+                            <input id="tuesday" class="check-box" type="checkbox" name="available_days[]" value="Tuesday">
                             <span class="day-label">Tuesday</span>
                         </label>
-                        <label class="day-checkbox" for="wednesday">
-                            <input class="check-box" type="checkbox" name="available_days[]" value="Wednesday">
+                        <label class="day-option" for="wednesday">
+                            <input id="wednesday" class="check-box" type="checkbox" name="available_days[]" value="Wednesday">
                             <span class="day-label">Wednesday</span>
                         </label>
-                        <label class="day-checkbox" for="thursday">
-                            <input class="check-box" type="checkbox" name="available_days[]" value="Thursday">
+                        <label class="day-option" for="thursday">
+                            <input id="thursday" class="check-box" type="checkbox" name="available_days[]" value="Thursday">
                             <span class="day-label">Thursday</span>
                         </label>
-                        <label class="day-checkbox" for="friday">
-                            <input class="check-box" type="checkbox" name="available_days[]" value="Friday">
+                        <label class="day-option" for="friday">
+                            <input id="friday" class="check-box" type="checkbox" name="available_days[]" value="Friday">
                             <span class="day-label">Friday</span>
                         </label>
-                        <label class="day-checkbox" for="saturday">
-                            <input class="check-box" type="checkbox" name="available_days[]" value="Saturday">
+                        <label class="day-option" for="saturday">
+                            <input id="saturday" class="check-box" type="checkbox" name="available_days[]" value="Saturday">
                             <span class="day-label">Saturday</span>
                         </label>
-                        <label class="day-checkbox" for="sunday">
-                            <input class="check-box" type="checkbox" name="available_days[]" value="Sunday">
+                        <label class="day-option" for="sunday">
+                            <input id="sunday" class="check-box" type="checkbox" name="available_days[]" value="Sunday">
                             <span class="day-label">Sunday</span>
                         </label>
                     </div>

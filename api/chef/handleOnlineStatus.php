@@ -4,6 +4,7 @@
 
     require_once '../../includes/Database.php';
     require_once '../../includes/Users/Chef.php';
+    require_once '../../includes/Meal.php';
     require_once '../../includes/Auth.php';
     
     // Check if user is logged in
@@ -20,6 +21,11 @@
         $db = new Database();
         $chef = new Chef($db);
         $chef->setOnlineStatus($cook_id, $isOnline);
+
+        if ($isOnline === 0) {
+            $mealObj = new Meal();
+            $mealObj->setAllMealsInactiveForCook($cook_id);
+        }
 
         echo json_encode(['status' => 'success', 'message' => 'Online status updated']);
     } catch (Exception $e) {

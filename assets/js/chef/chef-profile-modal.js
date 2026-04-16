@@ -10,63 +10,94 @@ let isSaving = false;
 
 document.addEventListener('DOMContentLoaded', () =>{
     const profileInput = document.getElementById('add-profile-image');
-
-    console.log('Profile container:', profileContainer);
+    const coverInput = document.getElementById('add-profile-cover-image');
 
     if(!profileContainer) {
         console.error('Profile container not found.');
         return;
     }
 
-    console.log('Profile data attribute:', profileDataAttr);
-
-    let cook_id = null; 
+    let cook_id = null;
     try {
         cook_id = profileData.cook_id;
-        console.log('Cook ID:', cook_id);
     } catch (e) {
         console.error('Failed to parse profile data:', e);
-        console.error('Raw attribute value:', profileDataAttr);
         return;
     }
 
-    if (!profileInput || !cook_id) {
-        console.error('Profile input or cook Id not found.');
+    if (!cook_id) {
+        console.error('Cook id not found.');
         return;
     }
 
-    profileInput.addEventListener('change', () => {
-        const file = profileInput.files[0];
-        if (!file) return;
+    if (profileInput) {
+        profileInput.addEventListener('change', () => {
+            const file = profileInput.files[0];
+            if (!file) return;
 
-        if(!file.type.startsWith('image/')) {
-            alert('Please select a valid image file.');
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append('cook_id', cook_id);
-        formData.append('profile_image', file);
-
-        fetch('/homeplate/api/chef/handleProfile.php', {
-            method: 'POST',
-            body: formData            
-        })
-        .then(response => response.json())
-        .then(data => {
-            console.log('Server response:', data);
-            if(data.status === 'success') {
-                location.reload();
-
-            }else {
-                alert('Error uploading profile image: ' + data.message);
+            if(!file.type.startsWith('image/')) {
+                alert('Please select a valid image file.');
+                return;
             }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('upload failed.');
-        })
-    });
+
+            const formData = new FormData();
+            formData.append('cook_id', cook_id);
+            formData.append('profile_image', file);
+
+            fetch('/homeplate/api/chef/handleProfile.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    location.reload();
+                } else {
+                    alert('Error uploading profile image: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('upload failed.');
+            });
+        });
+    }
+
+    if (coverInput) {
+        coverInput.addEventListener('change', () => {
+            const file = coverInput.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                alert('Please select a valid image file.');
+                coverInput.value = '';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('cover_image', file);
+
+            fetch('/homeplate/api/chef/handleCoverImage.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    location.reload();
+                } else {
+                    alert('Error uploading cover image: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Cover upload failed.');
+            })
+            .finally(() => {
+                coverInput.value = '';
+            });
+        });
+    }
 });
 
 const onlineToggle = document.getElementById('onlineToggle');
