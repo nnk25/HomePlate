@@ -171,6 +171,7 @@
                                 <div class='order-footer'>
                                     <span class='order-price'>Rs.{$deliveredOrder["total_amount"]}</span>
                                     <div>
+                                        <button class='btn-action-small' onclick=\"openRatingModal('{$deliveredOrder["order_number"]}', event)\">Rate</button>
                                         <button class='btn-action-small' onclick=\"openComplaintModal('{$deliveredOrder["order_number"]}', event)\">Make a complaint</button>
                                         <button class='btn-action-small' onclick=\"reOrder('{$deliveredOrder["order_number"]}', event)\">Reorder</button>
                                     </div>
@@ -268,35 +269,50 @@
                         <span id="modalTotal">Rs. 0.00</span>
                     </div>
                 </div>
-                <div class="detail-section" id="ratingSection" style="display:none;">
-                    <h3>Rate Your Experience</h3>
-                  
-                    <div class="rating-group">
-                        <span class="rating-label">Chef</span>
-                        <div class="star-rating" id="chefRating" data-rating="chef" data-chef-id="">
-                            <span class="star" data-value="1">★</span>
-                            <span class="star" data-value="2">★</span>
-                            <span class="star" data-value="3">★</span>
-                            <span class="star" data-value="4">★</span>
-                            <span class="star" data-value="5">★</span>
-                        </div>
-                        <p style="text-align:center; color: #3BB44A; font-size: 12px;" id="chef-rating-notifier"></p>
-                    </div>
-                    <div class="rating-group">
-                        <span class="rating-label">Delivery Driver</span>
-                        <div class="star-rating" id="driverRating" data-rating="driver" data-driver-id="">
-                            <span class="star" data-value="1">★</span>
-                            <span class="star" data-value="2">★</span>
-                            <span class="star" data-value="3">★</span>
-                            <span class="star" data-value="4">★</span>
-                            <span class="star" data-value="5">★</span>
-                        </div>
-                        <p style="text-align:center; color: #3BB44A; font-size: 12px;" id="driver-rating-notifier"></p>
-                    </div>
-                </div>
             </div>
             <div class="modal-footer">
                 <button class="btn-secondary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="ratingModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeRatingModal">&times;</button>
+            <div class="modal-header">
+                <h2>Rate Your Experience</h2>
+                <p class="modal-order-id" id="ratingOrderId"></p>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h3>Chef</h3>
+                    <div class="star-rating" id="chefRating" data-rating="chef" data-chef-id="">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                    </div>
+                    <p style="text-align:center; color: #3BB44A; font-size: 12px;" id="chef-rating-notifier"></p>
+                </div>
+                <div class="detail-section">
+                    <h3>Delivery Driver</h3>
+                    <div class="star-rating" id="driverRating" data-rating="driver" data-driver-id="">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                    </div>
+                    <p style="text-align:center; color: #3BB44A; font-size: 12px;" id="driver-rating-notifier"></p>
+                </div>
+                <div class="detail-section">
+                    <h3>Meals</h3>
+                    <div id="mealRatingList" class="item-list"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeRatingModal()">Close</button>
             </div>
         </div>
     </div>

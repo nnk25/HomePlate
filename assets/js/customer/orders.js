@@ -38,6 +38,8 @@ function initModal() {
   const closeBtn = document.getElementById('closeModal');
   const complaintModal = document.getElementById('complaintModal');
   const complaintCloseBtn = document.getElementById('closeComplaintModal');
+  const ratingModal = document.getElementById('ratingModal');
+  const ratingCloseBtn = document.getElementById('closeRatingModal');
 
   closeBtn.addEventListener('click', closeModal);
   modal.addEventListener('click', (e) => {
@@ -48,6 +50,11 @@ function initModal() {
   complaintModal.addEventListener('click', (e) => {
     if (e.target === complaintModal) closeComplaintModal();
   });
+
+  ratingCloseBtn.addEventListener('click', closeRatingModal);
+  ratingModal.addEventListener('click', (e) => {
+    if (e.target === ratingModal) closeRatingModal();
+  });
 }
 
 function openModal(cardElement) {
@@ -55,8 +62,6 @@ function openModal(cardElement) {
   document.getElementById('modalTitle').textContent = `Order #${orderData.id}`;
   const modalItems = document.getElementById('modalItems')
   modalItems.innerHTML = '';
-  const meals = orderData.items.split(", ")
-  console.log(meals)
 
   document.getElementById('modalChef').textContent = orderData.chef;
   // document.getElementById('modalAddress').textContent = orderData.address;
@@ -64,36 +69,45 @@ function openModal(cardElement) {
   document.getElementById('modalDelivery').textContent = `Rs. ${orderData.delivery.toFixed(2)}`;
   document.getElementById('modalTotal').textContent = `Rs. ${orderData.total.toFixed(2)}`;
 
-  // Show rating section only for completed orders
-  const ratingSection = document.getElementById('ratingSection');
-  if (orderData.status === 'Completed') {
-    document.getElementById('chefRating').setAttribute('data-chef-id', `${orderData.chefId}`);
-    document.getElementById('driverRating').setAttribute('data-driver-id', `${orderData.driverId}`);
-    ratingSection.style.display = 'block';
-
-    const mealIds = orderData.mealIds.split(",")
-    meals.forEach((meal, i) => {
-      const div = document.createElement('div');
-      div.textContent = meal;
-      const ratingSection = ` <div class="star-rating" id="mealRating" data-rating="meal" data-meal-id="${mealIds[i]}">
-                            <span class="star" data-value="1">★</span>
-                            <span class="star" data-value="2">★</span>
-                            <span class="star" data-value="3">★</span>
-                            <span class="star" data-value="4">★</span>
-                            <span class="star" data-value="5">★</span>
-                        </div>`
-      const range = document.createRange();
-      const frag = range.createContextualFragment(ratingSection);
-      div.appendChild(frag);
-      modalItems.appendChild(div);
-    })
-    starRatings(); // Placeholder for initStarRatings function
-  } else {
-    ratingSection.style.display = 'none';
-    document.getElementById('modalItems').textContent = orderData.items;
-  }
+  document.getElementById('modalItems').textContent = orderData.items;
 
   document.getElementById('orderModal').classList.add('active');
+}
+
+function openRatingModal(orderId, event) {
+  event.stopPropagation();
+  const orderData = JSON.parse(document.querySelector(`[data-order-id="${orderId}"].order-data`).getAttribute('data-order'));
+  document.getElementById('ratingOrderId').textContent = `Order #${orderId}`;
+  document.getElementById('chefRating').setAttribute('data-chef-id', `${orderData.chefId}`);
+  document.getElementById('driverRating').setAttribute('data-driver-id', `${orderData.driverId}`);
+  document.getElementById('chef-rating-notifier').textContent = '';
+  document.getElementById('driver-rating-notifier').textContent = '';
+  document.getElementById('chef-rating-notifier').style.color = '#3BB44A';
+  document.getElementById('driver-rating-notifier').style.color = '#3BB44A';
+
+  const mealRatingList = document.getElementById('mealRatingList');
+  mealRatingList.innerHTML = '';
+  const mealIds = orderData.mealIds.split(',');
+  const mealNames = orderData.items.split(', ');
+  mealNames.forEach((mealName, i) => {
+    const mealRow = document.createElement('div');
+    mealRow.classList.add('meal-rating-row');
+    mealRow.innerHTML = `
+      <span>${mealName}</span>
+      <div class="star-rating" data-rating="meal" data-meal-id="${mealIds[i]}">
+        <span class="star" data-value="1">★</span>
+        <span class="star" data-value="2">★</span>
+        <span class="star" data-value="3">★</span>
+        <span class="star" data-value="4">★</span>
+        <span class="star" data-value="5">★</span>
+      </div>
+      <p style="text-align:center; color: #3BB44A; font-size: 12px;" class="rating-notifier"></p>
+    `;
+    mealRatingList.appendChild(mealRow);
+  });
+
+  starRatings();
+  document.getElementById('ratingModal').classList.add('active');
 }
 
 function openComplaintModal(orderId, event) {
@@ -121,6 +135,10 @@ function closeModal() {
 function closeComplaintModal() {
   document.getElementById('complaintModal').classList.remove('active');
   document.getElementById('complaintMealSection').querySelector('select').innerHTML = ''
+}
+
+function closeRatingModal() {
+  document.getElementById('ratingModal').classList.remove('active');
 }
 
 function makeComplaint() {
@@ -241,7 +259,7 @@ function setStarRating(ratingElement, value) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        orderId: document.getElementById('modalTitle').textContent.replace('Order #', ''),
+        orderId: document.getElementById('ratingOrderId').textContent.replace('Order #', ''),
         ratingType: ratingElement.getAttribute('data-rating'),
         ratedId: parseInt(ratingElement.getAttribute(`data-${ratingElement.getAttribute('data-rating')}-id`)),
         ratingValue: parseInt(value)
@@ -249,11 +267,17 @@ function setStarRating(ratingElement, value) {
     })
     .then(response => response.json())
     .then(data => {
+      const ratingType = ratingElement.getAttribute('data-rating');
+      const notifier = ratingType === 'meal'
+        ? ratingElement.closest('.meal-rating-row').querySelector('.rating-notifier')
+        : document.getElementById(`${ratingType}-rating-notifier`);
+
       if (data.success) {
-        document.getElementById(`${ratingElement.getAttribute('data-rating')}-rating-notifier`) .textContent = 'Rating submitted successfully!';
+        notifier.style.color = '#3BB44A';
+        notifier.textContent = 'Rating submitted successfully!';
       } else {
-        document.getElementById(`${ratingElement.getAttribute('data-rating')}-rating-notifier`).style.color = 'red';
-        document.getElementById(`${ratingElement.getAttribute('data-rating')}-rating-notifier`).textContent = 'Error submitting rating. Please try again.';
+        notifier.style.color = 'red';
+        notifier.textContent = 'Error submitting rating. Please try again.';
       }
     })
 }
