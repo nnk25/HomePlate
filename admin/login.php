@@ -15,7 +15,7 @@
         // Handle logout
         if(isset($_GET['logout'])) {
             $auth->logout();
-            header("Location: index.php");
+            header("Location: login.php");
             exit;
         }
         
