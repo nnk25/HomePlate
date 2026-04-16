@@ -8,7 +8,7 @@
             <a href="<?= base_path('chef/profile.php') ?>">Profile</a> 
             <a href="<?= base_path('logout.php') ?>">Logout</a>
         <?php elseif($role === 'admin'): ?>
-            <a href="<?= base_path('admin/index.php?logout=1') ?>">Logout</a>
+            <a href="<?= base_path('logout.php') ?>">Logout</a>
         <?php elseif($role === 'driver'): ?>
             <a href="<?= base_path('driver/orders/driver-orders.php') ?>">Orders</a>
             <a href="<?= base_path('driver/earnings/driver-earnings.php') ?>">Earnings</a>

@@ -4,7 +4,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <aside class="sidebar">
         <nav>
             <ul>
-                <li><a href="dashboard.php" <?php echo ($current_page == 'dashboard.php') ? 'class="active"' : ''; ?>>Dashboard</a></li>
+                <li><a href="index.php" <?php echo ($current_page == 'index.php') ? 'class="active"' : ''; ?>>Dashboard</a></li>
                 <li><a href="users.php" <?php echo ($current_page == 'users.php') ? 'class="active"' : ''; ?>>Users</a></li>
                 <li><a href="orders.php" <?php echo ($current_page == 'orders.php') ? 'class="active"' : ''; ?>>Orders</a></li>
                 <li><a href="meals.php" <?php echo ($current_page == 'meals.php') ? 'class="active"' : ''; ?>>Meals</a></li>
