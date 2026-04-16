@@ -230,13 +230,13 @@
                 $basePath . '/register/index.php',
                 $basePath . '/logout.php',
                 $basePath . '/admin/login.php',
+                $basePath . '/index.php'
             ];
             if (in_array($path, $exempt, true)) {
                 return;
             }
 
             $rules = [
-                $basePath . '/index.php' => 'customer',
                 $basePath . '/admin/handle/' => 'admin',
                 $basePath . '/admin/' => 'admin',
                 $basePath . '/api/driver/' => 'driver',

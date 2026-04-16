@@ -22,17 +22,18 @@
                 <input type="submit" class="hero-btn" value="Browse Meals"/>
             </form>
         </div>
-
+        <? require_once 'config.php'; ?>
         <div class="landing-cards">
-            <div class="card">
-                <div class="overlay"></div>
-                <h4><b>Browse Our Meals</b></h4>
+            
+            <div class="card" onclick="window.location.href = '<?= base_path('meals/explore/index.php'); ?>'">
+                    <div class="overlay"></div>
+                    <h4><b>Browse Our Meals</b></h4>
             </div>
-            <div class="card">
+            <div class="card" onclick="window.location.href = '<?= base_path('register/?role=chef'); ?>'">
                 <div class="overlay"></div>
                 <h4><b>Become a Chef</b></h4>
             </div>
-            <div class="card">
+            <div class="card" onclick="window.location.href = '<?= base_path('register/?role=driver'); ?>'">
                 <div class="overlay"></div>
                 <h4><b>Drive With HomePlate</b></h4>
             </div>
@@ -72,8 +73,8 @@
             <h4>Every plate we serve is a warm hug in the form of food with locally sourced ingredients and recipes 
                 crafted with care.  we bring the comforting flavors of home to your table.</h4>
             <div class="cta-btn-section">
-                <button class="cta-btn btn-black">Order your first meal</button>
-                <button class="cta-btn btn-primary">Learn About Cooking With Us</button>
+                <button class="cta-btn btn-black" onclick="window.location.href='<?= base_path('meals/explore/index.php'); ?>'">Order your first meal</button>
+                <button class="cta-btn btn-primary" onclick="window.location.href='<?= base_path('about-us.php'); ?>'">Learn about cooking with us</button>
             </div>
         </div>
 
