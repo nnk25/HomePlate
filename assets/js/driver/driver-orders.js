@@ -1,5 +1,7 @@
 (function () {
   const API = '../../api/driver';
+  const toggleEl = document.getElementById('ordersStatusToggle');
+  const toggleTextEl = document.getElementById('ordersStatusText');
 
   const statusMap = {
     pending: { text: 'Order Placed', className: 'status-pickup' },
@@ -54,8 +56,10 @@
           `${address ? address + ', ' : ''}${order.city || ''}, ${order.state || ''}`
         );
         const onum = escapeHtml(order.order_number);
-        const onumJs = JSON.stringify(order.order_number);
-        const rawPhone = (order.customer_phone || '').toString();
+        const onumJs = String(order.order_number)
+          .replace(/\\/g, '\\\\')
+          .replace(/'/g, "\\'");
+        const rawPhone = (order.cook_phone || '').toString();
         const telDigits = rawPhone.replace(/[^\d+]/g, '');
         const phone = escapeHtml(rawPhone);
         const items = order.items || 'No items';
@@ -69,7 +73,6 @@
           </div>
           <div class="order-details">
             <div class="restaurant-info">
-              <img src="/placeholder.svg?height=40&width=40" alt="" class="restaurant-avatar">
               <div class="restaurant-name">${escapeHtml(order.business_name || 'Unknown Restaurant')}</div>
             </div>
             <div class="customer-info">
@@ -93,13 +96,13 @@
           <div class="order-actions">
             ${
               telDigits
-                ? `<button type="button" class="action-btn btn-secondary" onclick="window.location.href='tel:${telDigits}'">Call Customer</button>`
+                ? `<button type="button" class="action-btn btn-secondary" onclick="window.location.href='tel:${telDigits}'">Call Cook</button>`
                 : ''
             }
             ${
-              order.status === 'picked_up'
-                ? `<button type="button" class="action-btn btn-primary" onclick="window.HomePlateDriver.continueDelivery(${onumJs})">Continue Delivery</button>`
-                : `<button type="button" class="action-btn btn-primary" onclick="window.HomePlateDriver.startDelivery(${onumJs})">Accept Order</button>`
+              order.status === 'picked_up' || (order.status === 'ready' && order.delivery_agent_id)
+                ? `<button type="button" class="action-btn btn-primary" onclick="window.HomePlateDriver.continueDelivery('${onumJs}')">Continue Delivery</button>`
+                : `<button type="button" class="action-btn btn-primary" onclick="window.HomePlateDriver.startDelivery('${onumJs}')">Accept Order</button>`
             }
           </div>
         </div>`;
@@ -134,7 +137,6 @@
           </div>
           <div class="order-details">
             <div class="restaurant-info">
-              <img src="/placeholder.svg?height=40&width=40" alt="" class="restaurant-avatar">
               <div class="restaurant-name">${escapeHtml(order.business_name || 'Unknown Restaurant')}</div>
             </div>
             <div class="customer-info">
@@ -169,8 +171,43 @@
       lastSnapshot = snap;
       renderActiveOrders(data.active || []);
       renderCompletedOrders(data.completed || []);
+      if (toggleEl && data.meta) {
+        const online = !!Number(data.meta.is_online);
+        toggleEl.checked = online;
+        if (toggleTextEl) {
+          toggleTextEl.textContent = online ? 'Online' : 'Offline';
+        }
+      }
       checkActiveDelivery();
     }
+  }
+
+  function bindOnlineToggle() {
+    if (!toggleEl) return;
+    toggleEl.addEventListener('change', function () {
+      const isOnline = this.checked;
+      fetch(API + '/online.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_online: isOnline ? 1 : 0 }),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success) {
+            if (toggleTextEl) {
+              toggleTextEl.textContent = isOnline ? 'Online' : 'Offline';
+            }
+            loadOrders();
+          } else {
+            this.checked = !isOnline;
+            alert('Failed to update status');
+          }
+        })
+        .catch(() => {
+          this.checked = !isOnline;
+          alert('Error updating status');
+        });
+    });
   }
 
   function checkActiveDelivery() {
@@ -278,6 +315,7 @@
   };
 
   window.addEventListener('DOMContentLoaded', function () {
+    bindOnlineToggle();
     loadOrders();
     setInterval(loadOrders, 12000);
     checkActiveDelivery();

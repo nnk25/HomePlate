@@ -32,7 +32,7 @@
                     case 'chef':
                         $filter['cook_id'] = $clientId;
                         break;
-                    case 'delivery_agent':
+                    case 'driver':
                         $filter['delivery_agent_id'] = $clientId;
                         break;
                 }

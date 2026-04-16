@@ -1,7 +1,7 @@
 <?php
 session_start();
 require_once '../../includes/Auth.php';
-require_once '../../includes/Database.php';
+require_once '../../includes/Users/Driver.php';
 
 header('Content-Type: application/json');
 
@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$session = Auth::isLoggedIn('delivery_agent');
+$session = Auth::isLoggedIn('driver');
 if (!$session) {
     echo json_encode(['success' => false, 'message' => 'Not authenticated']);
     exit;
@@ -22,20 +22,9 @@ $is_online = isset($data['is_online']) ? (int)$data['is_online'] : 0;
 $user_id = (int) $session['user_id'];
 
 try {
-    $database = new Database();
-    $conn = $database->getConnection();
-
-    // Update is_online status: 1 = online, 0 = offline
-    $sql = "UPDATE delivery_profiles SET is_online = :is_online WHERE user_id = :user_id";
-    $stmt = $conn->prepare($sql);
-    $stmt->bindParam(':is_online', $is_online, PDO::PARAM_INT);
-    $stmt->bindParam(':user_id', $user_id, PDO::PARAM_INT);
-
-    if ($stmt->execute()) {
-        echo json_encode(['success' => true, 'is_online' => $is_online]);
-    } else {
-        echo json_encode(['success' => false, 'message' => 'Database error']);
-    }
+    $driver = new Driver();
+    $result = $driver->setOnlineStatus($user_id, $is_online);
+    echo json_encode($result);
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => 'Server error: ' . $e->getMessage()]);
 }

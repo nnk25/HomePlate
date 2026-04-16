@@ -3,7 +3,7 @@ session_start();
 require_once("../../includes/Auth.php");
 
 // Check authentication
-$session = Auth::isLoggedIn('delivery_agent');
+$session = Auth::isLoggedIn('driver');
 if (!$session) {
     header('Location: ../../login/index.php');
     exit;
@@ -36,7 +36,9 @@ if (!$session) {
                     <header class="header">
                         <div class="container">
                             <div class="header-content">
+                            <div class="profile-header">
                                 <h1 class="page-title">Orders</h1>
+                            </div>
                                 <div class="filter-tabs">
                                     <button class="filter-tab active" onclick="filterOrders('active')">Active</button>
                                     <button class="filter-tab" onclick="filterOrders('completed')">Completed</button>
@@ -44,7 +46,7 @@ if (!$session) {
                             </div>
                         </div>
                     </header>
-
+                    
                     <!-- Active Delivery Notice -->
                     <div id="activeDeliveryNotice" class="active-delivery-notice" style="display: none;">
                         <div class="container">

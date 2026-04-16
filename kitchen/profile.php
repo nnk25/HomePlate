@@ -1,8 +1,7 @@
-<?php session_start(); 
-    if (!isset($_SESSION['user_id'])) {
-        header('Location: ../login/');
-        exit();
-    }
+<?php
+    session_start();
+    require_once '../includes/Auth.php';
+    Auth::requireLogin();
     if(empty($_GET['chef_id'])) {
         header('Location: ../index.php');
         exit();

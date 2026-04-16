@@ -1,4 +1,7 @@
-<?php session_start(); ?>
+<?php
+require_once '../../includes/Auth.php';
+session_start();
+?>
 <!DOCTYPE html>
 <html lang="en">
 

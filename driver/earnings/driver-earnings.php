@@ -3,7 +3,7 @@ session_start();
 require_once '../../includes/Auth.php';
 
 // Check authentication
-$session = Auth::isLoggedIn('delivery_agent');
+$session = Auth::isLoggedIn('driver');
 if (!$session) {
     header('Location: ../../login/index.php');
     exit;
@@ -15,190 +15,22 @@ $logged_in_user_id = $session['user_id'];
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Step 1: Connect to database
-require_once '../../includes/Database.php';
-$database = new Database();
-$conn = $database->getConnection();
-
-// Step 2: Get the logged-in driver's profile and account balance
-// Note: delivery_agent_id references delivery_profiles.user_id, so we use user_id as driver_id
-$driver_id = $logged_in_user_id;
-
-$sql = "SELECT account_balance FROM delivery_profiles WHERE user_id = ? LIMIT 1";
-$stmt = $conn->prepare($sql);
-$stmt->execute([$driver_id]);
-$driver_profile = $stmt->fetch();
-
-// Check if driver profile exists
-if (!$driver_profile) {
-    die("Delivery profile not found. Please complete your profile setup.");
+require_once '../../includes/Users/Driver.php';
+$driverObj = new Driver();
+$summaryResult = $driverObj->getEarningsSummary((int) $logged_in_user_id);
+if (!$summaryResult['success']) {
+    die($summaryResult['message'] ?? 'Unable to load earnings');
 }
-
-// Get account balance from delivery_profiles table
-$account_balance = $driver_profile['account_balance'];
-
-// If account balance is null, set to 0
-if ($account_balance == null) {
-    $account_balance = 0;
-}
-
-// Step 3: Fetch recent completed deliveries for this driver
-$sql = "SELECT 
-    o.id,
-    o.order_number,
-    o.delivery_fee,
-    o.order_status,
-    o.created_at,
-    o.actual_delivery_time,
-    CONCAT(cp.first_name, ' ', cp.last_name) as customer_name,
-    ckp.business_name as restaurant_name
-FROM orders o
-LEFT JOIN customer_profiles cp ON o.customer_id = cp.user_id
-LEFT JOIN cook_profiles ckp ON o.cook_id = ckp.user_id
-WHERE o.delivery_agent_id = ?
-AND o.order_status = 'delivered'
-ORDER BY o.actual_delivery_time DESC
-LIMIT 10";
-
-$stmt = $conn->prepare($sql);
-$stmt->execute([$driver_id]);
-$recent_deliveries = $stmt->fetchAll();
-
-// Step 4: Calculate today's statistics
-// First, get today's date (example: 2026-02-01)
-$today_date = date('Y-m-d');
-
-// Query to count deliveries and sum earnings for today only
-$sql = "SELECT 
-    COUNT(*) as deliveries_count,
-    SUM(o.delivery_fee) as total_earnings
-FROM orders o
-WHERE o.delivery_agent_id = ?
-AND o.order_status = 'delivered'
-AND DATE(o.actual_delivery_time) = ?";
-
-// Execute the query
-$stmt = $conn->prepare($sql);
-$stmt->execute([$driver_id, $today_date]);
-$today_stats = $stmt->fetch();
-
-// Get number of deliveries today
-$today_deliveries = $today_stats['deliveries_count'];
-
-// Get total earnings today
-$today_earnings = $today_stats['total_earnings'];
-
-// If no deliveries today, earnings will be null, so set to 0
-if ($today_earnings == null) {
-    $today_earnings = 0;
-}
-
-// Tips are not stored in database yet
-// So we set tips to 0 for now
-$today_tips = 0;
-$tips_from_customers = 0;
-
-// Step 5: Get weekly earnings (last 7 days)
-// Initialize array to store earnings for each day
-$week_earnings = [];
-
-// Loop through last 7 days
-for ($i = 6; $i >= 0; $i--) {
-    // Calculate the date for each day
-    $date = date('Y-m-d', strtotime("-$i days"));
-    
-    // Get day name (Mon, Tue, Wed, etc.)
-    $day_name = date('D', strtotime("-$i days"));
-    
-    // Query to get earnings for this specific day
-    $sql = "SELECT SUM(o.delivery_fee) as day_earnings
-            FROM orders o
-            WHERE o.delivery_agent_id = ?
-            AND o.order_status = 'delivered'
-            AND DATE(o.actual_delivery_time) = ?";
-    
-    $stmt = $conn->prepare($sql);
-    $stmt->execute([$driver_id, $date]);
-    $result = $stmt->fetch();
-    
-    // Get earnings for this day (if null, set to 0)
-    $day_earnings = $result['day_earnings'];
-    if ($day_earnings == null) {
-        $day_earnings = 0;
-    }
-    
-    // Add to week earnings array
-    $week_earnings[] = [
-        'label' => $day_name,
-        'value' => $day_earnings
-    ];
-}
-
-// Step 6: Get monthly earnings (last 4 weeks)
-$month_earnings = [];
-
-for ($i = 3; $i >= 0; $i--) {
-    // Calculate start and end date for each week
-    $week_start = date('Y-m-d', strtotime("-" . (($i + 1) * 7) . " days"));
-    $week_end = date('Y-m-d', strtotime("-" . ($i * 7) . " days"));
-    
-    // Query to get earnings for this week
-    $sql = "SELECT SUM(o.delivery_fee) as week_earnings
-            FROM orders o
-            WHERE o.delivery_agent_id = ?
-            AND o.order_status = 'delivered'
-            AND DATE(o.actual_delivery_time) BETWEEN ? AND ?";
-    
-    $stmt = $conn->prepare($sql);
-    $stmt->execute([$driver_id, $week_start, $week_end]);
-    $result = $stmt->fetch();
-    
-    // Get earnings for this week (if null, set to 0)
-    $week_earnings_value = $result['week_earnings'];
-    if ($week_earnings_value == null) {
-        $week_earnings_value = 0;
-    }
-    
-    // Add to month earnings array
-    $month_earnings[] = [
-        'label' => 'Week ' . (4 - $i),
-        'value' => $week_earnings_value
-    ];
-}
-
-// Step 7: Get yearly earnings (last 12 months)
-$year_earnings = [];
-
-for ($i = 11; $i >= 0; $i--) {
-    // Calculate year and month
-    $year_month = date('Y-m', strtotime("-$i months"));
-    
-    // Get month name (Jan, Feb, Mar, etc.)
-    $month_name = date('M', strtotime("-$i months"));
-    
-    // Query to get earnings for this month
-    $sql = "SELECT SUM(o.delivery_fee) as month_earnings
-            FROM orders o
-            WHERE o.delivery_agent_id = ?
-            AND o.order_status = 'delivered'
-            AND DATE_FORMAT(o.actual_delivery_time, '%Y-%m') = ?";
-    
-    $stmt = $conn->prepare($sql);
-    $stmt->execute([$driver_id, $year_month]);
-    $result = $stmt->fetch();
-    
-    // Get earnings for this month (if null, set to 0)
-    $month_earnings_value = $result['month_earnings'];
-    if ($month_earnings_value == null) {
-        $month_earnings_value = 0;
-    }
-    
-    // Add to year earnings array
-    $year_earnings[] = [
-        'label' => $month_name,
-        'value' => $month_earnings_value
-    ];
-}
+$summary = $summaryResult['data'];
+$account_balance = $summary['account_balance'];
+$recent_deliveries = $summary['recent_deliveries'];
+$today_deliveries = $summary['today_deliveries'];
+$today_earnings = $summary['today_earnings'];
+$today_tips = $summary['today_tips'];
+$tips_from_customers = $summary['tips_from_customers'];
+$week_earnings = $summary['week_earnings'];
+$month_earnings = $summary['month_earnings'];
+$year_earnings = $summary['year_earnings'];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -278,28 +110,11 @@ for ($i = 11; $i >= 0; $i--) {
                         <div style="font-size: 42px; font-weight: bold; margin: 10px 0;">Rs. <?php echo number_format($account_balance, 2); ?></div>
                         <p style="margin: 10px 0 0 0; opacity: 0.9; font-size: 14px;">Available for withdrawal</p>
                     </div>
-                    <div style="text-align: right;">
-                        <button style="background: rgba(255,255,255,0.2); border: 2px solid white; color: white; padding: 12px 24px; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: 600; transition: all 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">
-                            Withdraw Funds
-                        </button>
-                    </div>
+                   
                 </div>
             </div>
 
-            <!-- Earnings Overview -->
-            <div class="earnings-section">
-                <h2 class="section-title">Earnings Overview</h2>
-                
-                <div class="time-period-buttons">
-                    <button class="period-btn active" onclick="updateChart('week')">This Week</button>
-                    <button class="period-btn" onclick="updateChart('month')">This Month</button>
-                    <button class="period-btn" onclick="updateChart('year')">This Year</button>
-                </div>
-    
-                <div class="chart-container" id="chartContainer">
-                    <!-- Chart bars will be generated by JavaScript -->
-                </div>
-            </div>
+
     
             <!-- Recent Deliveries -->
             <div class="recent-deliveries">
@@ -397,32 +212,7 @@ for ($i = 11; $i >= 0; $i--) {
                 </div>
             </div>
     
-            <!-- Payment Information -->
-            <div class="payment-info">
-                <h2 class="section-title">Payment Information</h2>
-                
-                <div class="payment-grid">
-                    <div class="payment-card">
-                        <div class="payment-card-label">Bank Account Number</div>
-                        <div class="payment-card-value">****-****-****-4829</div>
-                        <div class="payment-details">
-                            <p><strong>Bank Name:</strong> First National Bank</p>
-                            <p><strong>Account Type:</strong> Checking</p>
-                            <p><strong>Account Holder:</strong> John Anderson</p>
-                        </div>
-                    </div>
-    
-                    <div class="payment-card">
-                        <div class="payment-card-label">Routing Number</div>
-                        <div class="payment-card-value">021000021</div>
-                        <div class="payment-details">
-                            <p><strong>Last Updated:</strong> Jan 15, 2024</p>
-                            <p><strong>Status:</strong> Verified</p>
-                            <p><a href="#" style="color: #fff; text-decoration: underline;">Update Payment Method</a></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+           
         </div>
 
     </div>

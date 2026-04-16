@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/../../includes/Users/Vehicle.php';
 require_once __DIR__ . '/../../includes/Auth.php';
+require_once __DIR__ . '/../../includes/Users/Driver.php';
 
 function jsonResponse($data, $status = 200) {
     http_response_code($status);
@@ -9,7 +9,7 @@ function jsonResponse($data, $status = 200) {
     exit;
 }
 
-$session = Auth::isLoggedIn('delivery_agent');
+$session = Auth::isLoggedIn('driver');
 if (!$session) {
     jsonResponse(['success' => false, 'message' => 'Unauthorized'], 401);
 }
@@ -25,25 +25,18 @@ if (empty($input)) {
     }
 }
 
-$required = ['vehicle_type', 'vehicle_make', 'license_plate', 'insurance_number', 'insurance_expiry'];
+$required = ['vehicle_type', 'license_plate'];
 foreach ($required as $r) {
     if (empty($input[$r])) {
         jsonResponse(['success' => false, 'message' => "Missing field: $r"], 400);
     }
 }
-
-$vehicleData = [
-    'vehicle_type' => $input['vehicle_type'],
-    'vehicle_make' => $input['vehicle_make'],
-    'vehicle_model' => $input['vehicle_model'] ?? '',
-    'license_plate' => $input['license_plate'],
-    'insurance_number' => $input['insurance_number'],
-    'insurance_expiry' => $input['insurance_expiry'],
-];
-
-$vehicleModel = new Vehicle();
 try {
-    $vehicleModel->replaceVehicleForAgent($user_id, $vehicleData, null);
+    $driver = new Driver();
+    $result = $driver->updateVehicleInfo($user_id, (string) $input['vehicle_type'], (string) $input['license_plate']);
+    if (!$result['success']) {
+        jsonResponse($result, 400);
+    }
     jsonResponse(['success' => true, 'message' => 'Vehicle saved']);
 } catch (Exception $e) {
     jsonResponse(['success' => false, 'message' => $e->getMessage()], 500);

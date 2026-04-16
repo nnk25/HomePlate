@@ -10,8 +10,8 @@
             <a href="/homeplate/admin/index.php?logout=1">Logout</a>
         <?php elseif($role === 'driver'): ?>
             <a href="/homeplate/driver/orders/driver-orders.php">Orders</a>
-            <a href="/homeplate/driver/orders/driver-earnings.php">Earnings</a>
-            <a href="/homeplate/driver/orders/driver-profile.php">Profile</a>
+            <a href="/homeplate/driver/earnings/driver-earnings.php">Earnings</a>
+            <a href="/homeplate/driver/profile/driver-profile.php">Profile</a>
             <a href="/homeplate/logout.php">Logout</a>
         <?php elseif($role === "customer"): ?>
             <a href="/homeplate/meals/orders/">Orders</a>

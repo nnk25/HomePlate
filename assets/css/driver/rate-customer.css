@@ -29,8 +29,8 @@ body {
 /* Main Container */
 .main-container {
   flex: 1;
-  padding: 2rem;
-  max-width: 1400px;
+  padding: 0rem;
+  /* max-width: 1400px; */
   margin: 0 auto;
   width: 100%;
 }
@@ -38,6 +38,11 @@ body {
 /* Page Header */
 .page-header {
   margin-bottom: 2rem;
+  z-index:90;
+  position: relative;
+  padding: 2rem;
+  margin-left: 230px;
+  background:white;
 }
 
 .header-left {
