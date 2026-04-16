@@ -28,12 +28,12 @@
 
     $profileImageFile = $chefData['data'][0]['profile_image'] ?? '';
     $profileImageUrl = $profileImageFile
-        ? base_path("uploads/chef/profile_images/" . rawurlencode($profileImageFile))
-        : asset_url("img/icons/profileDefault.png");
+        ? "/homeplate/uploads/chef/profile_images/" . rawurlencode($profileImageFile)
+        : "/homeplate/assets/img/icons/profileDefault.png";
 
     $coverImageFile = $chefData['data'][0]['cover_image'] ?? '';
     $coverImageUrl = $coverImageFile
-        ? base_path("uploads/chef/cover_images/" . rawurlencode($coverImageFile))
+        ? "/homeplate/uploads/chef/cover_images/" . rawurlencode($coverImageFile)
         : '';
     
 ?>
@@ -80,7 +80,7 @@
                         <label class="add-profile-image-label" for="add-profile-image">
                             <input type="file" id="add-profile-image" accept="image/*" hidden>
                             <div class="profile-image-add-sign-container">
-                                <img class="add-profile-image-add" src="<?= asset_url('img/icons/plus-sign.png') ?>" alt="">
+                                <img class="add-profile-image-add" src="/homeplate/assets/img/icons/plus-sign.png" alt="">
                             </div>
                         </label>
                         <!-- <img class="profile-image"  src="../uploads/meal_images/profile-image.jpg"> -->
@@ -124,7 +124,7 @@
                     <div class="view-upload-hygiene-report">
                         <div class="view-reupload-hygiene-report">
                             <?php if ($chefData['data'][0]['hygiene_certificate'] && $chefData['data'][0]['hygiene_inspection_status'] !== NULL && $chefData['data'][0]['hygiene_inspection_status'] !== 'rejected'): ?>
-                                <a class="view-hygiene-report-view" href="<?= base_path('uploads/chef/hygiene_reports/' . rawurlencode($chefData['data'][0]['hygiene_certificate'])) ?>" target="_blank">View Hygiene Report</a>
+                                <a class="view-hygiene-report-view" href="/homeplate/uploads/chef/hygiene_reports/<?php echo rawurlencode($chefData['data'][0]['hygiene_certificate']); ?>" target="_blank">View Hygiene Report</a>
                             <?php elseif ($chefData['data'][0]['hygiene_inspection_status'] === 'rejected'): ?>
                                 <span class="hygiene-report-status-description hygiene-report-rejected">Hygiene report rejected. Please reupload.</span>
                             <?php else: ?>
@@ -163,6 +163,6 @@
         </div>
     </div>
     <?php include 'edit_profile.php'; ?>
-    <script src="<?= asset_url('js/chef/chef-profile-modal.js') ?>"></script>
+    <script src="/homeplate/assets/js/chef/chef-profile-modal.js"></script>
 </body>
 </html>

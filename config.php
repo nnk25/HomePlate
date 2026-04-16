@@ -1,24 +1,10 @@
 <?php
-$host = "127.0.0.1";
-$dbName = "homeplate";
-$username = "root";
-$password = "";
+$host="127.0.0.1";
+$db="homeplate";
+$username="root";
+$password="";
 
-if (!defined('APP_SCHEME')) {
-    define('APP_SCHEME', 'http');
-}
-if (!defined('APP_HOST')) {
-    define('APP_HOST', $_SERVER['HTTP_HOST'] ?? 'localhost');
-}
-if (!defined('APP_BASE_PATH')) {
-    define('APP_BASE_PATH', '/homeplate');
-}
-if (!defined('APP_BASE_URL')) {
-    define('APP_BASE_URL', APP_SCHEME . '://' . APP_HOST . APP_BASE_PATH);
-}
+require_once 'includes/Database.php';
 
-require_once __DIR__ . '/includes/Database.php';
-require_once __DIR__ . '/includes/url_helpers.php';
-
-$db = new Database();
+$db = new Database($host, $db, $username, $password);
 ?>

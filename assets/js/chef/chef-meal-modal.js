@@ -1,6 +1,3 @@
-const APP_BASE_PATH = (window.APP_CONFIG && window.APP_CONFIG.basePath) ? window.APP_CONFIG.basePath : '/homeplate';
-const appPath = (path) => `${APP_BASE_PATH}${path.startsWith('/') ? path : '/' + path}`;
-
 let current_meal_id = null;
 let isSaving = false;
 let initialAvailabilityDays = [];
@@ -24,7 +21,7 @@ function showChefMealModal (element) {
     mealModal.classList.add('show');
     current_meal_id = mealData.meal_id;
 
-    document.querySelector('.modal-meal-image').src = appPath('/uploads/meal_images/') + mealData.imageUrl;
+    document.querySelector('.modal-meal-image').src = '/homeplate/uploads/meal_images/' + mealData.imageUrl;
     document.querySelector('.modal-meal-name').textContent = mealData.name;
     document.querySelector('.modal-meal-description').textContent = mealData.description;
     document.querySelector('.modal-meal-price').textContent= mealData.price;
@@ -48,7 +45,7 @@ function showChefMealModal (element) {
     let reviewsHTML = '';
     if (mealData.reviews && mealData.reviews.length > 0) {
         mealData.reviews.forEach(review => {
-            fetch(`${APP_BASE_PATH}/api/chef/handleMealReviewer.php?reviewer_id=${review.reviewer_id}`)
+            fetch(`/homeplate/api/chef/handleMealReviewer.php?reviewer_id=${review.reviewer_id}`)
                 .then(response => response.json())
                 .then(data => {
                     const reviewerName = data.status === 'success' ? data.reviewer_name : 'Anonymous';
@@ -112,7 +109,7 @@ document.addEventListener('change', function(e){
         // convert to lowercase
         const selectedDaysLower = selectedDays.map(day => day.toLowerCase());
 
-        fetch(appPath('/api/chef/handleMealEdit.php'), {
+        fetch('/homeplate/api/chef/handleMealEdit.php', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({
@@ -216,7 +213,7 @@ function saveEdit(fieldBox, inputElement, textElement, fieldName) {
     isSaving = true;
     
     // Send to server
-    fetch(appPath('/api/chef/handleMealEdit.php'), {
+    fetch('/homeplate/api/chef/handleMealEdit.php', {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json'
@@ -265,7 +262,7 @@ document.addEventListener('change', function (e) {
     if (e.target.id === 'onlineToggle') {
         const isActive = e.target.checked ? 1 : 0;
 
-        fetch(appPath('/api/chef/handleMealEdit.php'), {
+        fetch('/homeplate/api/chef/handleMealEdit.php', {
             method: 'POST',
             headers: {
                 'Content-Type' : 'application/json'
@@ -301,7 +298,7 @@ document.addEventListener('click', function (e) {
         const confirmDelete = confirm('Are you sure you want to delete this meal? This action cannot be undone.');
         if (!confirmDelete) return;
 
-        fetch(appPath('/api/chef/handleMealDelete.php'), {
+        fetch('/homeplate/api/chef/handleMealDelete.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -366,7 +363,7 @@ document.addEventListener('change', function(e) {
         formData.append('meal_id', current_meal_id);
         formData.append('image', file);
 
-        fetch(appPath('/api/chef/handleMealEdit.php'), {
+        fetch('/homeplate/api/chef/handleMealEdit.php', {
             method: 'POST',
             body: formData
         })
@@ -374,7 +371,7 @@ document.addEventListener('change', function(e) {
         .then(data => {
             if(data.status === 'success') {
                 alert('Meal image updated successfully.');
-                document.querySelector('.modal-meal-image').src = appPath('/uploads/meal_images/') + data.newImageUrl + '?t=' + new Date().getTime();
+                document.querySelector('.modal-meal-image').src = '/homeplate/uploads/meal_images/' + data.newImageUrl + '?t=' + new Date().getTime();
                 document.getElementById('edit-meal-image-input').value = '';
             } else {
                 alert('Failed to update meal image: ' + (data.message || 'Unknown error'));
@@ -416,7 +413,7 @@ document.addEventListener('click', function (e) {
     
             const formData = new FormData(addMealForm);
     
-            fetch(appPath('/api/chef/handleMealCreate.php'), {
+            fetch('/homeplate/api/chef/handleMealCreate.php', {
                 method: 'POST',
                 body: formData
             })

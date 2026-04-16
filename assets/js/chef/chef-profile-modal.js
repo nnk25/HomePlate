@@ -1,6 +1,3 @@
-const APP_BASE_PATH = (window.APP_CONFIG && window.APP_CONFIG.basePath) ? window.APP_CONFIG.basePath : '/homeplate';
-const appPath = (path) => `${APP_BASE_PATH}${path.startsWith('/') ? path : '/' + path}`;
-
 const hygieneReportUpload = document.getElementById('hygiene-report-upload');
 const hygieneReportReUpload = document.getElementById('hygiene-report-reupload');
 const profileContainer = document.querySelector('.profile-info-container');
@@ -47,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () =>{
             formData.append('cook_id', cook_id);
             formData.append('profile_image', file);
 
-            fetch(appPath('/api/chef/handleProfile.php'), {
+            fetch('/homeplate/api/chef/handleProfile.php', {
                 method: 'POST',
                 body: formData
             })
@@ -80,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () =>{
             const formData = new FormData();
             formData.append('cover_image', file);
 
-            fetch(appPath('/api/chef/handleCoverImage.php'), {
+            fetch('/homeplate/api/chef/handleCoverImage.php', {
                 method: 'POST',
                 body: formData
             })
@@ -111,7 +108,7 @@ if(onlineToggle) {
         const formData = new FormData();
         formData.append('is_online', isOnline);
 
-        fetch(appPath('/api/chef/handleOnlineStatus.php'), {
+        fetch('/homeplate/api/chef/handleOnlineStatus.php', {
             method: 'POST',
             body: formData
         })
@@ -157,7 +154,7 @@ const handleHygieneUpload = (inputElement) => {
         formData.append('hygiene_report', file);
         formData.append('cook_id', profileData.cook_id);
         
-        fetch(appPath('/api/chef/handleHygieneUpload.php'), {
+        fetch('/homeplate/api/chef/handleHygieneUpload.php', {
             method: 'POST',
             body: formData
         })
@@ -282,7 +279,7 @@ function saveEdit(fieldBox, inputElement, textElement, fieldName) {
     isSaving = true;
 
     //send to server 
-    fetch(appPath('/api/chef/handleProfileEdit.php'), {
+    fetch('/homeplate/api/chef/handleProfileEdit.php', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
