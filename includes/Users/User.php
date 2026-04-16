@@ -1,9 +1,14 @@
 <?php
 
+    require_once __DIR__ . '/../Database.php';
+
     class User {
         private $conn;
-        public function __construct() {
-            $this->conn = new Database();
+        /**
+         * @param Database|null $dbConnection Optional injected DB connection
+         */
+        public function __construct($dbConnection = null) {
+            $this->conn = $dbConnection ?: new Database();
         }
         public function allUsers(){
             $result = $this->conn->runQuery("SELECT COUNT(*) AS total_users FROM user_roles WHERE role != 'admin'", []);

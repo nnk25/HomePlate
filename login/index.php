@@ -41,7 +41,7 @@ ob_start();
             }
 
             if($auth->isLoggedIn('admin')) {
-                header("Location: ../admin/login.php");
+                header("Location: ../admin/index.php");
                 exit;
             }
 

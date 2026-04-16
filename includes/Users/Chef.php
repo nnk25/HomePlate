@@ -4,8 +4,11 @@
     class Chef {
         private $conn;
         
-        public function __construct() {
-            $this->conn = new Database();
+        /**
+         * @param Database|null $dbConnection Optional injected DB connection
+         */
+        public function __construct($dbConnection = null) {
+            $this->conn = $dbConnection ?: new Database();
         }
 
         public function getChefs() {
