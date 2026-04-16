@@ -10,9 +10,80 @@
             $this->conn = new Database();
         }
 
-        public function getMeals() {
-            $result = $this->conn->runQuery("SELECT * FROM meals", []);
-            return $result;
+        /**
+         * Admin-friendly meals query with optional filters and pagination.
+         *
+         * @param array $filters Supported keys: q, category_id, is_active, is_featured
+         * @param int $limit
+         * @param int $offset
+         */
+        public function getMeals(array $filters = [], int $limit = 0, int $offset = 0) {
+            $sql = "SELECT * FROM meals WHERE 1=1";
+            $params = [];
+
+            $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+            if ($q !== '') {
+                $sql .= " AND (name LIKE ? OR description LIKE ?)";
+                $like = '%' . $q . '%';
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            if (isset($filters['category_id']) && $filters['category_id'] !== '' && $filters['category_id'] !== null) {
+                $sql .= " AND category_id = ?";
+                $params[] = (int) $filters['category_id'];
+            }
+
+            if (isset($filters['is_active']) && ($filters['is_active'] === '0' || $filters['is_active'] === '1' || is_numeric($filters['is_active']))) {
+                $sql .= " AND is_active = ?";
+                $params[] = (int) $filters['is_active'];
+            }
+
+            if (isset($filters['is_featured']) && ($filters['is_featured'] === '0' || $filters['is_featured'] === '1' || is_numeric($filters['is_featured']))) {
+                $sql .= " AND is_featured = ?";
+                $params[] = (int) $filters['is_featured'];
+            }
+
+            $sql .= " ORDER BY id DESC";
+
+            $limit = (int) $limit;
+            $offset = (int) $offset;
+            if ($limit > 0) {
+                $sql .= " LIMIT " . max(0, $limit) . " OFFSET " . max(0, $offset);
+            }
+
+            return $this->conn->runQuery($sql, $params);
+        }
+
+        public function countMeals(array $filters = []): int {
+            $sql = "SELECT COUNT(*) AS c FROM meals WHERE 1=1";
+            $params = [];
+
+            $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+            if ($q !== '') {
+                $sql .= " AND (name LIKE ? OR description LIKE ?)";
+                $like = '%' . $q . '%';
+                $params[] = $like;
+                $params[] = $like;
+            }
+            if (isset($filters['category_id']) && $filters['category_id'] !== '' && $filters['category_id'] !== null) {
+                $sql .= " AND category_id = ?";
+                $params[] = (int) $filters['category_id'];
+            }
+            if (isset($filters['is_active']) && ($filters['is_active'] === '0' || $filters['is_active'] === '1' || is_numeric($filters['is_active']))) {
+                $sql .= " AND is_active = ?";
+                $params[] = (int) $filters['is_active'];
+            }
+            if (isset($filters['is_featured']) && ($filters['is_featured'] === '0' || $filters['is_featured'] === '1' || is_numeric($filters['is_featured']))) {
+                $sql .= " AND is_featured = ?";
+                $params[] = (int) $filters['is_featured'];
+            }
+
+            $r = $this->conn->runQuery($sql, $params);
+            if (!($r['success'] ?? false) || empty($r['data'])) {
+                return 0;
+            }
+            return (int) ($r['data'][0]['c'] ?? 0);
         }
 
         public function getMealById($id) {

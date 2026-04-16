@@ -32,8 +32,15 @@
         // Load settings from database
         require_once __DIR__ . '/../includes/Settings.php';
         $settingsObj = new Settings();
-        $settingsResult = $settingsObj->getAllSettings();
-        $settingsData = $settingsResult['success'] ? $settingsResult['data'] : [];
+        $limit = 20;
+        $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int) $_GET['page'] : 1;
+        $page = max(1, $page);
+        $offset = ($page - 1) * $limit;
+        $filters = ['q' => $_GET['q'] ?? ''];
+        $totalRows = $settingsObj->countAllSettings($filters);
+
+        $settingsResult = $settingsObj->getAllSettings($filters, $limit, $offset);
+        $settingsData = $settingsResult['success'] ? ($settingsResult['data'] ?? []) : [];
     ?>
 
         <!-- Main Content -->
@@ -52,7 +59,7 @@
                     <div class="controls">
                         <div class="search-filter">
                             <div class="search-box">
-                                <input type="text" placeholder="Search settings...">
+                                <input type="text" id="searchSettings" placeholder="Search settings...">
                             </div>
                         </div>
                     </div>
@@ -144,7 +151,18 @@
         </div>
     </div>
 
-
+<script src="../assets/js/admin/table-filters.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof window.initTableFilters !== 'function') return;
+        window.initTableFilters({
+            bindings: [
+                { selector: '#searchSettings', param: 'q' }
+            ],
+            debounceMs: 350
+        });
+    });
+</script>
 <script src="../assets/js/admin/admin-settings.js"></script>
 </body>
 </html>

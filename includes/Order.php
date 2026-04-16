@@ -36,19 +36,130 @@
             }
         }
 
-        public function getAllOrders() {
+        /**
+         * Admin orders list with optional filters and pagination.
+         *
+         * Supported filters: q, order_status, is_paid, from, to
+         */
+        public function getAllOrders(array $filters = [], int $limit = 0, int $offset = 0) {
             try {
-                return $this->conn->runQuery("SELECT orders.*, 
-                customer_profiles.first_name AS customer_name, 
-                cook_profiles.first_name AS cook_name, 
-                delivery_profiles.first_name AS delivery_agent_name FROM orders
-                INNER JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id 
-                INNER JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id 
+                $sql = "SELECT orders.*,
+                    customer_profiles.first_name AS customer_name,
+                    cook_profiles.first_name AS cook_name,
+                    delivery_profiles.first_name AS delivery_agent_name
+                FROM orders
+                INNER JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id
+                INNER JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id
                 LEFT JOIN delivery_profiles ON orders.delivery_agent_id = delivery_profiles.user_id
-                WHERE 1=1", []);
+                WHERE 1=1";
+                $params = [];
+
+                $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+                if ($q !== '') {
+                    $sql .= " AND (
+                        orders.order_number LIKE ?
+                        OR customer_profiles.first_name LIKE ?
+                        OR customer_profiles.last_name LIKE ?
+                        OR cook_profiles.first_name LIKE ?
+                        OR cook_profiles.last_name LIKE ?
+                    )";
+                    $like = '%' . $q . '%';
+                    $params[] = $like;
+                    $params[] = $like;
+                    $params[] = $like;
+                    $params[] = $like;
+                    $params[] = $like;
+                }
+
+                $status = isset($filters['order_status']) ? trim((string) $filters['order_status']) : '';
+                if ($status !== '') {
+                    $sql .= " AND orders.order_status = ?";
+                    $params[] = $status;
+                }
+
+                if (isset($filters['is_paid']) && ($filters['is_paid'] === '0' || $filters['is_paid'] === '1' || is_numeric($filters['is_paid']))) {
+                    $sql .= " AND orders.is_paid = ?";
+                    $params[] = (int) $filters['is_paid'];
+                }
+
+                $from = isset($filters['from']) ? trim((string) $filters['from']) : '';
+                if ($from !== '') {
+                    $sql .= " AND DATE(orders.created_at) >= ?";
+                    $params[] = $from;
+                }
+                $to = isset($filters['to']) ? trim((string) $filters['to']) : '';
+                if ($to !== '') {
+                    $sql .= " AND DATE(orders.created_at) <= ?";
+                    $params[] = $to;
+                }
+
+                $sql .= " ORDER BY orders.created_at DESC";
+
+                $limit = (int) $limit;
+                $offset = (int) $offset;
+                if ($limit > 0) {
+                    $sql .= " LIMIT " . max(0, $limit) . " OFFSET " . max(0, $offset);
+                }
+
+                return $this->conn->runQuery($sql, $params);
             } catch(Exception $e) {
                 throw new Exception("Error fetching orders: " . $e->getMessage());
             }
+        }
+
+        public function countAllOrders(array $filters = []): int {
+            $sql = "SELECT COUNT(*) AS c
+                FROM orders
+                INNER JOIN customer_profiles ON orders.customer_id = customer_profiles.user_id
+                INNER JOIN cook_profiles ON orders.cook_id = cook_profiles.user_id
+                LEFT JOIN delivery_profiles ON orders.delivery_agent_id = delivery_profiles.user_id
+                WHERE 1=1";
+            $params = [];
+
+            $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+            if ($q !== '') {
+                $sql .= " AND (
+                    orders.order_number LIKE ?
+                    OR customer_profiles.first_name LIKE ?
+                    OR customer_profiles.last_name LIKE ?
+                    OR cook_profiles.first_name LIKE ?
+                    OR cook_profiles.last_name LIKE ?
+                )";
+                $like = '%' . $q . '%';
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            $status = isset($filters['order_status']) ? trim((string) $filters['order_status']) : '';
+            if ($status !== '') {
+                $sql .= " AND orders.order_status = ?";
+                $params[] = $status;
+            }
+
+            if (isset($filters['is_paid']) && ($filters['is_paid'] === '0' || $filters['is_paid'] === '1' || is_numeric($filters['is_paid']))) {
+                $sql .= " AND orders.is_paid = ?";
+                $params[] = (int) $filters['is_paid'];
+            }
+
+            $from = isset($filters['from']) ? trim((string) $filters['from']) : '';
+            if ($from !== '') {
+                $sql .= " AND DATE(orders.created_at) >= ?";
+                $params[] = $from;
+            }
+            $to = isset($filters['to']) ? trim((string) $filters['to']) : '';
+            if ($to !== '') {
+                $sql .= " AND DATE(orders.created_at) <= ?";
+                $params[] = $to;
+            }
+
+            $r = $this->conn->runQuery($sql, $params);
+            if (!($r['success'] ?? false) || empty($r['data'])) {
+                return 0;
+            }
+            return (int) ($r['data'][0]['c'] ?? 0);
         }
 
         public function getOrdersRevenueByChefId($chefId, $startDate = null , $endDate = null){

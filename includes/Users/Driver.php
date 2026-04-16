@@ -16,17 +16,86 @@ class Driver {
     /**
      * Get all delivery agents with their user data.
      */
-    public function getAllDrivers() {
+    /**
+     * Admin list of delivery agents with optional search + pagination.
+     *
+     * Supported filters: q
+     */
+    public function getAllDrivers(array $filters = [], int $limit = 0, int $offset = 0) {
         try {
-            return $this->conn->runQuery(
-                "SELECT users.*, delivery_profiles.*
+            $sql = "SELECT users.*, delivery_profiles.*
                  FROM delivery_profiles
-                 INNER JOIN users ON delivery_profiles.user_id = users.id",
-                []
-            );
+                 INNER JOIN users ON delivery_profiles.user_id = users.id
+                 WHERE 1=1";
+            $params = [];
+
+            $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+            if ($q !== '') {
+                $sql .= " AND (
+                    users.email LIKE ?
+                    OR users.username LIKE ?
+                    OR users.phone LIKE ?
+                    OR delivery_profiles.first_name LIKE ?
+                    OR delivery_profiles.last_name LIKE ?
+                    OR delivery_profiles.vehicle_type LIKE ?
+                    OR delivery_profiles.vehicle_plate LIKE ?
+                )";
+                $like = '%' . $q . '%';
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            $sql .= " ORDER BY users.id DESC";
+            $limit = (int) $limit;
+            $offset = (int) $offset;
+            if ($limit > 0) {
+                $sql .= " LIMIT " . max(0, $limit) . " OFFSET " . max(0, $offset);
+            }
+
+            return $this->conn->runQuery($sql, $params);
         } catch (Exception $e) {
             throw new Exception("Error fetching all drivers: " . $e->getMessage());
         }
+    }
+
+    public function countAllDrivers(array $filters = []): int {
+        $sql = "SELECT COUNT(*) AS c
+            FROM delivery_profiles
+            INNER JOIN users ON delivery_profiles.user_id = users.id
+            WHERE 1=1";
+        $params = [];
+
+        $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+        if ($q !== '') {
+            $sql .= " AND (
+                users.email LIKE ?
+                OR users.username LIKE ?
+                OR users.phone LIKE ?
+                OR delivery_profiles.first_name LIKE ?
+                OR delivery_profiles.last_name LIKE ?
+                OR delivery_profiles.vehicle_type LIKE ?
+                OR delivery_profiles.vehicle_plate LIKE ?
+            )";
+            $like = '%' . $q . '%';
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+        }
+
+        $r = $this->conn->runQuery($sql, $params);
+        if (!($r['success'] ?? false) || empty($r['data'])) {
+            return 0;
+        }
+        return (int) ($r['data'][0]['c'] ?? 0);
     }
 
     /**

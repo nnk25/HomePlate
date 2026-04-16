@@ -8,9 +8,61 @@
             $this->conn = new Database();
         }
 
-        public function getAll() {
-            $result = $this->conn->runQuery("SELECT * FROM categories", []);
-            return $result;
+        /**
+         * Admin list of categories with optional search + status filter + pagination.
+         *
+         * Supported filters: q, is_active
+         */
+        public function getAll(array $filters = [], int $limit = 0, int $offset = 0) {
+            $sql = "SELECT * FROM categories WHERE 1=1";
+            $params = [];
+
+            $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+            if ($q !== '') {
+                $sql .= " AND (name LIKE ? OR description LIKE ?)";
+                $like = '%' . $q . '%';
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            if (isset($filters['is_active']) && ($filters['is_active'] === '0' || $filters['is_active'] === '1' || is_numeric($filters['is_active']))) {
+                $sql .= " AND is_active = ?";
+                $params[] = (int) $filters['is_active'];
+            }
+
+            $sql .= " ORDER BY id DESC";
+
+            $limit = (int) $limit;
+            $offset = (int) $offset;
+            if ($limit > 0) {
+                $sql .= " LIMIT " . max(0, $limit) . " OFFSET " . max(0, $offset);
+            }
+
+            return $this->conn->runQuery($sql, $params);
+        }
+
+        public function countAll(array $filters = []): int {
+            $sql = "SELECT COUNT(*) AS c FROM categories WHERE 1=1";
+            $params = [];
+
+            $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+            if ($q !== '') {
+                $sql .= " AND (name LIKE ? OR description LIKE ?)";
+                $like = '%' . $q . '%';
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            if (isset($filters['is_active']) && ($filters['is_active'] === '0' || $filters['is_active'] === '1' || is_numeric($filters['is_active']))) {
+                $sql .= " AND is_active = ?";
+                $params[] = (int) $filters['is_active'];
+            }
+
+            $r = $this->conn->runQuery($sql, $params);
+            if (!($r['success'] ?? false) || empty($r['data'])) {
+                return 0;
+            }
+            return (int) ($r['data'][0]['c'] ?? 0);
         }
 
         public function getById($id) {

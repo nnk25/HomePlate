@@ -36,36 +36,34 @@
             <div class="search-filters">
                 <div class="search-row">
                     <div class="search-box">
-                        <input type="text" placeholder="Search by subject, complainant name, or order ID...">
+                        <input type="text" id="searchOrders" placeholder="Search by order number, customer, or cook...">
                     </div>
                     <div class="filter-group">
                         <label>Status:</label>
-                        <select>
-                            <<option value="">All Status</option>
+                        <select id="filterOrderStatus">
+                            <option value="">All Status</option>
                             <option value="pending">Pending</option>
                             <option value="confirmed">Confirmed</option>
                             <option value="preparing">Preparing</option>
                             <option value="ready">Ready</option>
-                            <option value="picked-up">Picked Up</option>
+                            <option value="picked_up">Picked Up</option>
                             <option value="delivered">Delivered</option>
                             <option value="cancelled">Cancelled</option>
                         </select>
                     </div>
                     <div class="filter-group">
                         <label>Payment Status:</label>
-                        <select>
+                        <select id="filterPaymentStatus">
                             <option value="">All</option>
-                            <option value="low">Low</option>
-                            <option value="medium">Medium</option>
-                            <option value="high">High</option>
-                            <option value="urgent">Urgent</option>
+                            <option value="1">Paid</option>
+                            <option value="0">Unpaid</option>
                         </select>
                     </div>
                     <div class="filter-group">
                         <label>From:</label>
-                        <input type="date">
+                        <input type="date" id="filterFrom">
                         <label>To:</label>
-                        <input type="date">
+                        <input type="date" id="filterTo">
                     </div>
                 </div>
             </div>
@@ -93,7 +91,21 @@
                         require_once __DIR__.'/../config.php'; 
                         require_once __DIR__.'/../includes/Order.php';
                             $order = new Order();
-                            $orders = $order->getAllOrders();
+                            $limit = 20;
+                            $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int) $_GET['page'] : 1;
+                            $page = max(1, $page);
+                            $offset = ($page - 1) * $limit;
+
+                            $filters = [
+                                'q' => $_GET['q'] ?? '',
+                                'order_status' => $_GET['order_status'] ?? '',
+                                'is_paid' => $_GET['is_paid'] ?? '',
+                                'from' => $_GET['from'] ?? '',
+                                'to' => $_GET['to'] ?? '',
+                            ];
+
+                            $totalRows = $order->countAllOrders($filters);
+                            $orders = $order->getAllOrders($filters, $limit, $offset);
 
                             if($orders['success']){
                                 foreach($orders['data'] as $row){
@@ -160,6 +172,22 @@
     </div>
 
 
+<script src="../assets/js/admin/table-filters.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof window.initTableFilters !== 'function') return;
+        window.initTableFilters({
+            bindings: [
+                { selector: '#searchOrders', param: 'q' },
+                { selector: '#filterOrderStatus', param: 'order_status' },
+                { selector: '#filterPaymentStatus', param: 'is_paid' },
+                { selector: '#filterFrom', param: 'from' },
+                { selector: '#filterTo', param: 'to' }
+            ],
+            debounceMs: 350
+        });
+    });
+</script>
 <script src="../assets/js/admin/admin-orders.js"></script>
 
 </body>

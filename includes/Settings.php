@@ -11,12 +11,53 @@ class Settings {
     /**
      * Get all system settings
      */
-    public function getAllSettings() {
+    public function getAllSettings(array $filters = [], int $limit = 0, int $offset = 0) {
         try {
-            $query = "SELECT * FROM system_settings ORDER BY id ASC";
-            return $this->conn->runQuery($query, []);
+            $query = "SELECT * FROM system_settings WHERE 1=1";
+            $params = [];
+
+            $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+            if ($q !== '') {
+                $query .= " AND (setting_key LIKE ? OR description LIKE ?)";
+                $like = '%' . $q . '%';
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            $query .= " ORDER BY id ASC";
+
+            $limit = (int) $limit;
+            $offset = (int) $offset;
+            if ($limit > 0) {
+                $query .= " LIMIT " . max(0, $limit) . " OFFSET " . max(0, $offset);
+            }
+
+            return $this->conn->runQuery($query, $params);
         } catch(Exception $e) {
             return ['success' => false, 'message' => 'Error fetching settings: ' . $e->getMessage()];
+        }
+    }
+
+    public function countAllSettings(array $filters = []): int {
+        try {
+            $query = "SELECT COUNT(*) AS c FROM system_settings WHERE 1=1";
+            $params = [];
+
+            $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+            if ($q !== '') {
+                $query .= " AND (setting_key LIKE ? OR description LIKE ?)";
+                $like = '%' . $q . '%';
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            $r = $this->conn->runQuery($query, $params);
+            if (!($r['success'] ?? false) || empty($r['data'])) {
+                return 0;
+            }
+            return (int) ($r['data'][0]['c'] ?? 0);
+        } catch (Exception $e) {
+            return 0;
         }
     }
 
