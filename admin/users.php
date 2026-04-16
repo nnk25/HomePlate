@@ -459,7 +459,10 @@
     </div>
 
     <script>
-    function showTab(tabId, btn) {
+    function showTab(tabId, btn, options) {
+        options = options || {};
+        var navigate = options.navigate !== false;
+
         // Hide all content and remove active class
         const contents = document.querySelectorAll('.tab-content');
         contents.forEach(tab => {
@@ -481,27 +484,29 @@
         // Highlight active button
         if (btn) btn.classList.add('active');
 
-        // Persist tab in URL (server-side filtering expects this param)
-        const url = new URL(window.location);
-        url.search = ""
-        url.searchParams.set('tab', tabId);
-        // Reset to first page whenever tab changes
-        url.searchParams.set('page', '1');
-        window.location.href = url.toString();
+        if (navigate) {
+            // Persist tab in URL (server-side filtering expects this param)
+            const url = new URL(window.location);
+            url.search = ""
+            url.searchParams.set('tab', tabId);
+            // Reset to first page whenever tab changes
+            url.searchParams.set('page', '1');
+            window.location.href = url.toString();
+        }
     }
 
-        
-        ["customer","cook", "delivery", "admin"].map((elem) => {document.getElementById(elem).onClick = function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const tab = urlParams.get('tab');
-            if (tab) {
-                const btn = document.querySelector('.tabs button[data-tab="' + tab + '"]');
-                if (btn) { showTab(tab, btn); return; }
-            }
-            const firstButton = document.querySelector('.tabs button');
-            if (firstButton) showTab(firstButton.getAttribute('data-tab'), firstButton);
-        }})
-</script>
+    // Show default tab on page load without re-navigating (avoids refresh loop)
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+        if (tab) {
+            const btn = document.querySelector('.tabs button[data-tab="' + tab + '"]');
+            if (btn) { showTab(tab, btn, { navigate: false }); return; }
+        }
+        const firstButton = document.querySelector('.tabs button');
+        if (firstButton) showTab(firstButton.getAttribute('data-tab'), firstButton, { navigate: false });
+    };
+    </script>
 <script src="../assets/js/admin/table-filters.js"></script>
 <script>
 
