@@ -121,14 +121,14 @@ ob_start();
                     <?php echo $result["error"]; ?>
                 </div>
                 <?php endif; ?>
-
+<!-- 
                 <div class="form-options">
                     <label class="remember-me">
                         <input type="checkbox" name="remember">
                         <span>Remember me</span>
                     </label>
                     <a href="/forgot-password" class="forgot-password">Forgot password?</a>
-                </div>
+                </div> -->
 
                 <button type="submit" class="login-button">Sign In</button>
             </form>

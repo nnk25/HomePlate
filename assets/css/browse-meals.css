@@ -152,11 +152,11 @@ body {
 }
 
 .offers {
-    flex: 1;
     display: flex;
     flex-direction: row;
     gap: 15px;
-    margin-right: 20px;
+    justify-content: right;
+    margin-right: 4rem;
 }
 
 .offer-1, .offer-2 {

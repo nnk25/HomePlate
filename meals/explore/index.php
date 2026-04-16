@@ -64,6 +64,11 @@
             <div class="navigate"><img src="../../assets/img/Customer/index page/forward-arrow.png" alt="navigate-right"
                     class="navigate-icon"></div>
         </div>
+        <?php if(!empty($_GET["category"])): ?>
+            <div style="text-align:center; width: 100vw;cursor: pointer; color: gray; font-weight: semibold" onclick="window.location.href=window.location.href.split('?')[0]">
+                Reset filter
+            </div>
+        <?php endif; ?>
 
         <?php include '../../includes/components/filter-panel.php'; ?>
         <div class="meal-card-body">
@@ -89,15 +94,13 @@
                     </div>
                 </div>
                 <div class="offers">
-                    <div class="offer-1">
+                    <!-- <div class="offer-1">
                         <h3 class="offer-1-note">Flat 10% off every Friday to Sunday</h3>
                         <img src="../../assets/img/Customer/index page/discount.png" alt="Discount-image">
-                    </div>
-                    <div class="offer-2">
-                        <h3 class="offer-2-note">Get 40% offer for your first 2 orders above Rs.1000</h3>
-                        <button type="button" class="offer-code">Use code #34jj53lls</button>
-                        <img src="../../assets/img/Customer/index page/offer-giftbox.png" alt="gift-box">
-                    </div>
+                    </div> -->
+                        <!-- <h3 class="offer-2-note">Get 40% offer for your first 2 orders above Rs.1000</h3>
+                        <button type="button" class="offer-code">Use code #34jj53lls</button> -->
+                        <img src="../../assets/img/icons/no-meals-default.png" alt="gift-box">
                 </div>
             </div>
 
