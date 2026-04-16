@@ -253,7 +253,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order Management</title>
-    <link rel="stylesheet" href="../assets/css/chef/orders/order_management2.css">
+    <link rel="stylesheet" href="../assets/css/chef/order_management.css">
 </head>
 <body>
     <div class="main-container">
@@ -427,5 +427,10 @@
     </div>
     <?php include '../includes/components/footer.php'; ?>
     <script src="../assets/js/chef/handle-orders.js"></script>
+    <script>
+        setInterval(function() {
+            window.location.reload();
+        }, 60000);
+    </script>
 </body>
 </html>
