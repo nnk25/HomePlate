@@ -224,17 +224,17 @@
             }
 
             $exempt = [
-                '/homeplate/index.php',
                 '/homeplate/login/index.php',
                 '/homeplate/register/index.php',
                 '/homeplate/logout.php',
-                '/homeplate/admin/index.php',
+                '/homeplate/admin/login.php',
             ];
             if (in_array($path, $exempt, true)) {
                 return;
             }
 
             $rules = [
+                '/homeplate/index.php' => 'customer',
                 '/homeplate/admin/handle/' => 'admin',
                 '/homeplate/admin/' => 'admin',
                 '/homeplate/api/driver/' => 'driver',

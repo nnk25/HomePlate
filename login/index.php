@@ -40,6 +40,13 @@ ob_start();
                 exit;
             }
 
+            if($auth->isLoggedIn('admin')) {
+                header("Location: ../admin/login.php");
+                exit;
+            }
+
+            
+
     if($auth->isLoggedIn()) {
         header("Location: ../index.php");
         exit;
@@ -71,7 +78,7 @@ ob_start();
                     } else if($role === 'customer') {
                         header("Location: ../meals/explore/index.php");
                     } else if($role ==='admin'){
-                        header("Location: ../admin/index.php");
+                        header("Location: ../admin/users.php");
                     }
                     exit;
                 }  

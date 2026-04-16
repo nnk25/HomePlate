@@ -36,9 +36,9 @@
         }
     ?>
     <div class="login-container">
-        <h1>Welcome to <img src="../assets/img/green-logo.svg" alt=""></h1>
+        <h1><img src="../assets/img/green-logo.svg" alt=""> Admin Portal</h1>
         <form class="form-container" action="" method="post">
-            <input type="text" name="username" placeholder="Username" id="username" value=""/><br>
+            <input type="text" name="username" placeholder="Admin Email" id="username" value=""/><br>
             <input type="password" name="password" placeholder="Password" id="password" value=""/><br>
             <div id="error"><?php echo (isset($result["error"])) ? $result["error"]:"" ?></div>
             <p class="error"><?php (isset($result["error"])) ? $result["error"] : "" ?></p>

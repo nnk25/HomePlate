@@ -5,14 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HomePlate - Home-made food delivery system</title>
     <link rel="stylesheet" href="./assets/css/styles.css">
-    <?php 
-        require_once 'includes/Auth.php';
-
-        if(!Auth::isLoggedIn("customer")) {
-            header("Location: login/index.php");
-            exit();
-        }
-    ?>
 </head>
 <body>
 <?php
