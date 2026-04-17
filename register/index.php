@@ -253,10 +253,10 @@
             driverFields.style.display = role === "driver" ? "flex" : "none"
 
             // Clear role-specific fields when switching roles
-            if (role !== "chef") {
-                document.getElementById("kitchenName").value = ""
-                document.getElementById("cuisine").value = ""
-            }
+            // if (role !== "chef") {
+            //     document.getElementById("kitchenName").value = ""
+            //     document.getElementById("cuisine").value = ""
+            // }
             if (role !== "driver") {
                 document.getElementById("vehicleType").value = ""
                 document.getElementById("licensePlate").value = ""
