@@ -87,11 +87,11 @@
                         Profile
                     </a>
                 </li>
-                <li class="nav-item">
+                <!-- <li class="nav-item">
                     <a href="profile.php" class="<?php echo ($current_page == 'profile.php') ? 'active' : ''; ?>">
                         Complaints
                     </a>
-                </li>
+                </li> -->
     
             </ul>
         </nav>

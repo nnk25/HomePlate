@@ -216,10 +216,7 @@
                                         <span class="earnings-label">Delivery Fee</span>
                                         <span class="earnings-value">Rs <?php echo number_format($order['delivery_fee'], 2); ?></span>
                                     </div>
-                                    <div class="earnings-row">
-                                        <span class="earnings-label">Tips (if any)</span>
-                                        <span class="earnings-value pending">Pending</span>
-                                    </div>
+                                  
                                     <div class="earnings-row total">
                                         <span class="earnings-label">Total Earnings</span>
                                         <span class="earnings-value">Rs <?php echo number_format($order['delivery_fee'], 2); ?>+</span>
@@ -346,7 +343,7 @@
                     if (data.success) {
                         sessionStorage.removeItem('activeDelivery');
                         sessionStorage.removeItem('deliveryStartTime');
-                        window.location.href = 'rate-customer.php?order_id=' + orderNumber;
+                        window.location.href = 'view-deliveries.php';
                     } else {
                         alert('Error: ' + (data.message || 'Failed to mark as delivered'));
                         btn.disabled = false;
