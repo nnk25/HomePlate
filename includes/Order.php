@@ -878,14 +878,14 @@
             }
         }
 
-        public function submitDriverRating(int $agentUserId, string $orderNumberOrId, int $customerId, int $rating, string $review): array {
+        public function submitCustomerRating(int $agentUserId, string $orderNumberOrId, int $customerId, int $rating, string $review): array {
             if ($rating < 1 || $rating > 5) {
                 return ['success' => false, 'message' => 'Rating must be between 1 and 5'];
             }
             try {
                 $orderIdAsInt = is_numeric($orderNumberOrId) ? (int) $orderNumberOrId : 0;
                 $orderRes = $this->conn->runQuery(
-                    "SELECT id, delivery_agent_id, customer_id, order_status FROM orders WHERE (order_number = ? OR id = ?) LIMIT 1",
+                    "SELECT id, order_number, delivery_agent_id, customer_id, order_status FROM orders WHERE (order_number = ? OR id = ?) LIMIT 1",
                     [$orderNumberOrId, $orderIdAsInt]
                 );
                 if (!$orderRes['success'] || empty($orderRes['data'])) {
@@ -893,32 +893,34 @@
                 }
                 $order = $orderRes['data'][0];
                 if ((int) $order['delivery_agent_id'] !== $agentUserId) {
-                    return ['success' => false, 'message' => 'You are not assigned to this order'];
+                    return ['success' => false, 'message' => 'Driver mismatch for this order'];
                 }
                 if ((int) $order['customer_id'] !== $customerId) {
-                    return ['success' => false, 'message' => 'Customer mismatch for this order'];
+                    return ['success' => false, 'message' => 'This is not your order'];
                 }
                 if (($order['order_status'] ?? '') !== 'delivered') {
                     return ['success' => false, 'message' => 'You can only rate completed deliveries'];
                 }
+                // Ensure we check ratings by the public order_number (e.g. ORD-1234)
                 $checkRes = $this->conn->runQuery(
-                "SELECT id FROM ratings WHERE order_number = ? AND reviewer_type IN ('driver', 'delivery_agent') AND reviewer_id = ? LIMIT 1",
-                    [$order['id'], $agentUserId]
+                    "SELECT id FROM ratings WHERE order_number = ? AND reviewer_type IN ('customer') AND reviewer_id = ? LIMIT 1",
+                    [$order['order_number'], $customerId]
                 );
                 if ($checkRes['success'] && !empty($checkRes['data'])) {
                     return ['success' => false, 'message' => 'You have already rated this customer for this order'];
                 }
+                // Insert rating referencing the public order_number (foreign key)
                 $this->conn->runQuery(
                     "INSERT INTO ratings (order_number, reviewer_type, reviewer_id, reviewee_type, reviewee_id, rating, review_text, created_at)
-                     VALUES (?, 'driver', ?, 'customer', ?, ?, ?, NOW())",
-                    [$order['id'], $agentUserId, $customerId, $rating, trim($review)]
+                     VALUES (?, 'customer', ?, 'driver', ?, ?, ?, NOW())",
+                    [$order['order_number'], $customerId, $agentUserId, $rating, trim($review)]
                 );
                 $this->conn->runQuery(
-                    "UPDATE customer_profiles
-                     SET rating_average = (SELECT AVG(rating) FROM ratings WHERE reviewee_type = 'customer' AND reviewee_id = ?),
-                         ratings_count = (SELECT COUNT(*) FROM ratings WHERE reviewee_type = 'customer' AND reviewee_id = ?)
+                    "UPDATE delivery_profiles
+                     SET rating_average = (SELECT AVG(rating) FROM ratings WHERE reviewee_type = 'driver' AND reviewee_id = ?),
+                         ratings_count = (SELECT COUNT(*) FROM ratings WHERE reviewee_type = 'driver' AND reviewee_id = ?)
                      WHERE user_id = ?",
-                    [$customerId, $customerId, $customerId]
+                    [$agentUserId, $agentUserId, $agentUserId]
                 );
                 return ['success' => true, 'message' => 'Rating submitted successfully'];
             } catch (Exception $e) {

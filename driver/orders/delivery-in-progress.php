@@ -152,7 +152,7 @@
                                                 <?php endif; ?>
                                             </div>
                                             <div class="timeline-content">
-                                                <div class="timeline-title">Picked up from Restaurant</div>
+                                                <div class="timeline-title">Picked up from Chef</div>
                                                 <div class="timeline-time"><?php echo ($order['order_status'] === 'picked_up' || $order['order_status'] === 'delivered') ? 'Completed' : 'Pending'; ?></div>
                                             </div>
                                         </div>
