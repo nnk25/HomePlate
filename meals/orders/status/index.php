@@ -142,7 +142,6 @@
                 <div class="order-summary">
                     <div class="summary-header">    
                         <h3>Order Summary</h3>
-                        <button class="toggle-btn">Hide ▲</button>
                     </div>
 
                     <div class="order-items">
@@ -159,7 +158,7 @@
                                 $mealInfo = $mealInfo["data"][0];
                                 echo '
                                 <div class="order-item">
-                                    <div style="height:50px; width: 50px; background: #dddddd; margin: 10px; border-radius: 100%;"></div>
+                                    <img src="../../../assets/img/icons/default-meal.png" alt="Meal Image" height="50" width="50">
                                     <div class="item-info">
                                         <div class="item-name">'.$mealInfo['name'].'</div>
                                         <div class="item-quantity">Quantity: '.$item["quantity"].'</div>
@@ -201,7 +200,7 @@
                         </div>
                     </div>
 
-                    <button class="btn btn-primary" style="width: 100%;">Reorder</button>
+                    <button class="btn btn-primary" style="width: 100%;" onClick="reorder('<?= $_GET["orderNumber"] ?>')">Reorder</button>
                 </div>
             </div>
         </div>
@@ -213,6 +212,30 @@
             <button class="btn btn-outline">Help</button>
         </div>
     </div>
+    <script>
+        setInterval(() => window.location.reload(), 10000);
+        function reorder(orderNumber) {
+            fetch('../../../api/customer/handleReOrder.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ order_number: orderNumber })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log(data);
+                if (data.success) {
+                    window.location.href = '../checkout.php?cartId=' + data.cartId;
+                } else {
+                    alert('Failed to reorder: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while trying to reorder. Please try again later.');
+            });
+        }
+    </script>
 </body>
-
 </html>

@@ -433,7 +433,7 @@
     <script>
     setInterval(function() {
         window.location.reload();
-    }, 60000);
+    }, 10000);
     </script>
 </body>
 

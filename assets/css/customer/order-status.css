@@ -265,7 +265,7 @@ body {
 .driver-info {
     display: flex;
     align-items: center;
-    margin-bottom: 16px;
+    margin:20px 0;
 }
 
 .driver-avatar {
@@ -367,6 +367,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     padding: 8px 0;
     border-bottom: 1px solid #f1f3f4;
 }

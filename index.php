@@ -9,6 +9,18 @@
 <body>
 <?php
         include 'includes/components/navbar.php';
+        require_once 'includes/Auth.php';
+        $userSession = Auth::isLoggedIn();
+        if($userSession) {
+            $role = $userSession['role'];
+            if($role == 'chef') {
+                header("Location: chef/order_management.php?tab=pending");
+                exit();
+            } else if($role == 'driver') {
+                header("Location: driver/orders/driver-orders.php");
+                exit();
+            }
+        }
         ?>
     <div class="main">
         <div class="hero">

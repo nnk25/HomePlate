@@ -360,7 +360,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     </div>
 
                     <!-- Card Details (shown when card is selected) -->
-                    <div id="card-details" class="card-details active">
+                    <div id="card-details" class="card-details">
                         <input type="hidden" name="card_payment" value="0">
                         <div class="form-group">
                             <label for="card-name">Cardholder Name</label>
@@ -449,7 +449,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                        <span class="item-name">'.$meal['name'].'</span>
                                        <span class="item-qty">x '.$meal['quantity'].'</span>
                                        <div class="item-edit" onclick="showRequestEditBox('.$meal['id'].')">
-                                            <img src="../../assets/img/icons/pencil.png" class="item-edit-icon" title="Edit customization request"> <br/>
+                                            <img src="../../assets/img/icons/edit_pencil.png" class="item-edit-icon" title="Edit customization request"> <br/>
                                         </div>
                                     </div>
                                     <span class="item-price">Rs. '.$meal['price'] * $meal['quantity'].'</span>
