@@ -6,6 +6,7 @@ services:
     volumes:
       - ./:/var/www/html/homeplate
       - ./nginx.conf:/etc/nginx/server-conf.d/default.conf
+      - ./nginx-redirect.php:/var/www/html/index.php
     depends_on:
       - db
     restart: unless-stopped
@@ -18,6 +19,7 @@ services:
     volumes:
       - ./:/var/www/html/homeplate
       - ./nginx.conf:/etc/nginx/server-conf.d/default.conf
+      - ./nginx-redirect.php:/var/www/html/index.php
     depends_on:
       - db
     restart: unless-stopped
@@ -29,6 +31,7 @@ services:
     volumes:
       - ./:/var/www/html/homeplate
       - ./nginx.conf:/etc/nginx/server-conf.d/default.conf
+      - ./nginx-redirect.php:/var/www/html/index.php
     depends_on:
       - db
     restart: unless-stopped
@@ -40,6 +43,7 @@ services:
     volumes:
       - ./:/var/www/html/homeplate
       - ./nginx.conf:/etc/nginx/server-conf.d/default.conf
+      - ./nginx-redirect.php:/var/www/html/index.php
     depends_on:
       - db
     restart: unless-stopped

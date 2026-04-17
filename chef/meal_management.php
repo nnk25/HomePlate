@@ -109,7 +109,7 @@
                                     $category = $mealObj->getCategoryByCategoryId($category_id);
                                     $meal_id = htmlspecialchars($meal['id'] ?? '');
                                     $available_days_data = $mealObj->getAvailabilityByMealId($meal_id);
-                                    $imageUrl = $mealObj->getMealImageByMealId($meal_id);
+                                    $imageUrl = $mealObj->getMealImageByMealId($meal_id) ?? 'default-meal.png';
                                     $rating = htmlspecialchars($meal['rating_average']);
                                     $reviewsData = $reviewObj->getReviewsByMealId($meal_id);
                                     $is_active = htmlspecialchars($meal['is_active']);
