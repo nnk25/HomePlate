@@ -220,41 +220,43 @@
         ]);
 
         ?>
-        <div class="order" data-order='<?php echo $order_data; ?>' onclick="showOrderPopup(this)">
-            <div class="order-request">
-                <div class="profile-image">
-                    <img src="<?php echo $customer_profile_image_url; ?>" alt="Profile Image" class="profile-image">
-                </div>
-                <div class="customer-name-order">
-                    <div class="customer-name"><?php echo $customer_name; ?></div>
-                    <div class="order-details">
-                        <?php foreach($renderableItems as $order_item) {
+<div class="order" data-order='<?php echo $order_data; ?>' onclick="showOrderPopup(this)">
+    <div class="order-request">
+        <div class="profile-image">
+            <img src="<?php echo $customer_profile_image_url; ?>" alt="Profile Image" class="profile-image">
+        </div>
+        <div class="customer-name-order">
+            <div class="customer-name"><?php echo $customer_name; ?></div>
+            <div class="order-details">
+                <?php foreach($renderableItems as $order_item) {
                             $meal_id = htmlspecialchars($order_item['meal_id']);
                             $meal_data = $meal->getMealById($meal_id);
                             $meal_name = htmlspecialchars($meal_data['data'][0]['name']);
                             $quantity = (int) ($order_item['quantity'] ?? 0);
                         ?>
-                            <p class="order-item"><?php echo $meal_name; ?> x <?php echo $quantity; ?>, </p>
-                        <?php } ?>
-                    </div>
-                </div>
+                <p class="order-item"><?php echo $meal_name; ?> x <?php echo $quantity; ?>, </p>
+                <?php } ?>
             </div>
-            <div class="time"><?php echo htmlspecialchars($timeLabel); ?></div>
-            <div class="order-item-quantity">Qty: <?php echo $sub_quantity; ?></div>
-            <div class="order-total">Rs. <?php echo number_format($sub_total, 2); ?></div>
         </div>
-        <?php
+    </div>
+    <div class="time"><?php echo htmlspecialchars($timeLabel); ?></div>
+    <div class="order-item-quantity">Qty: <?php echo $sub_quantity; ?></div>
+    <div class="order-total">Rs. <?php echo number_format($sub_total, 2); ?></div>
+</div>
+<?php
     }
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order Management</title>
     <link rel="stylesheet" href="../assets/css/chef/order_management.css">
 </head>
+
 <body>
     <div class="main-container">
         <?php include '../includes/components/navbar.php' ?>
@@ -267,30 +269,31 @@
             </div>
             <div class="page-description">
                 <span class="page-description">Manage all customer orders in one place. View order details,
-                     track preparation and delivery status, and update orders easily to ensure timely and accurate homemade food delivery.
+                    track preparation and delivery status, and update orders easily to ensure timely and accurate
+                    homemade food delivery.
                 </span>
             </div>
 
             <!-- Status tabs -->
 
             <div class="tab-box">
-                <div class="tab">
+                <div class="tab" id="pendingTab">
                     <button class="tab-button active">Pending</button>
                     <div class="order-count-notify"><?php echo $pendingCount; ?></div>
                 </div>
-                <div class="tab">
+                <div class="tab" id="preparingTab">
                     <button class="tab-button">Preparing</button>
                     <div class="order-count-notify"><?php echo $preparingCount; ?></div>
                 </div>
-                <div class="tab">
+                <div class="tab" id="readyTab">
                     <button class="tab-button">Ready</button>
                     <div class="order-count-notify"><?php echo $finishedCount; ?></div>
                 </div>
-                <div class="tab">
+                <div class="tab" id="pickedUpTab">
                     <button class="tab-button">Picked Up</button>
                     <div class="order-count-notify"><?php echo $pickedUpCount; ?></div>
                 </div>
-                <div class="tab">
+                <div class="tab" id="deliveredTab">
                     <button class="tab-button">Delivered</button>
                     <div class="order-count-notify"><?php echo $deliveredCount; ?></div>
                 </div>
@@ -298,7 +301,7 @@
 
             <div class="content-box">
                 <!--Pending orders-->
-                <div class="content active">
+                <div class="content active" id="pendingContent">
                     <?php
                         $hasOrders = false;
                         if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
@@ -326,7 +329,7 @@
                 </div>
 
                 <!--Preparing-->
-                <div class="content">
+                <div class="content" id="preparingContent">
                     <?php
                         $hasOrders = false;
                         if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
@@ -349,7 +352,7 @@
                 </div>
 
                 <!--Ready-->
-                <div class="content">
+                <div class="content" id="readyContent">
                     <?php
                         $hasOrders = false;
                         if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
@@ -372,7 +375,7 @@
                 </div>
 
                 <!--Picked Up-->
-                <div class="content">
+                <div class="content" id="pickedupContent">
                     <?php
                         $hasOrders = false;
                         if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
@@ -395,7 +398,7 @@
                 </div>
 
                 <!--Delivered-->
-                <div class="content">
+                <div class="content" id="deliveredContent">
                     <?php
                         $hasOrders = false;
                         if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
@@ -428,9 +431,10 @@
     <?php include '../includes/components/footer.php'; ?>
     <script src="../assets/js/chef/handle-orders.js"></script>
     <script>
-        setInterval(function() {
-            window.location.reload();
-        }, 60000);
+    setInterval(function() {
+        window.location.reload();
+    }, 60000);
     </script>
 </body>
+
 </html>

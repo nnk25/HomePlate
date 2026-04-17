@@ -1,6 +1,10 @@
 
 const tabs = document.querySelectorAll('.tab-button');
-const all_content = document.querySelectorAll('.content');    
+const all_content = document.querySelectorAll('.content');   
+const tabParam = new URLSearchParams(window.location.search)
+
+
+
 let currentPopupOrderData = null;
 const statusToTabIndex = {
     pending: 0,
@@ -17,9 +21,23 @@ tabs.forEach((tab, index) => {
 
         all_content.forEach(content=>{content.classList.remove('active')});
         all_content[index].classList.add('active');
+        const label = tab.textContent.trim().split(" ").join("").toLowerCase();
+        if(label) {
+            const newUrl = new URL(window.location);
+            newUrl.searchParams.set('tab', label);
+            window.history.pushState({}, '', newUrl);
+        }
     })
     
 })
+
+if (tabParam.get("tab")) {
+    const tab = document.getElementById(tabParam.get("tab") + "Tab").querySelector('.tab-button');
+    if (tab) {
+        console.log('Activating tab:', tab);
+        tab.click();
+    }
+}
 
 function showOrderPopup(element) {
     const orderData = JSON.parse(element.getAttribute('data-order'));
