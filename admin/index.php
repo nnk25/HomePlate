@@ -44,20 +44,14 @@
             $admin = new Admin();
             $ordersPd = $admin->ordersPerDay();
             
-
             if($ordersPd['success'] ) {
-
                 $ordersPerDay = $ordersPd["data"];
                     echo         "<!-- Dashboard Stats Section -->
                                             <div class='dashboard-stats'>
                                                 <!-- Orders Per Day Card -->
                                                 <div class='stat-card'>
                                                     <div class='stat-icon orders-icon'>
-                                                        <svg width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
-                                                            <circle cx='9' cy='21' r='1'></circle>
-                                                            <circle cx='20' cy='21' r='1'></circle>
-                                                            <path d='M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6'></path>
-                                                        </svg>
+                                                        <img src='../assets/img/icons/orders.svg' height='32' width='32'>
                                                     </div>
                                                     <div class='stat-content'>
                                                         <h3 class='stat-title'>Orders Per Day</h3>
@@ -66,7 +60,6 @@
                                                     </div>
                                                 </div>";
             }
-
             $totalRv = $admin->totalRevenue();
             if($totalRv['success'] ) {
                 $totalRevenue = $totalRv["data"];
@@ -74,10 +67,7 @@
                                     echo        "<!-- Payment Info Card -->
                                                 <div class='stat-card'>
                                                     <div class='stat-icon payment-icon'>
-                                                        <svg width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
-                                                            <rect x='1' y='4' width='22' height='16' rx='2' ry='2'></rect>
-                                                            <line x1='1' y1='10' x2='23' y2='10'></line>
-                                                        </svg>
+                                                        <img src='../assets/img/icons/payment.svg' height='32' width='32'>
                                                     </div>
                                                     <div class='stat-content'>
                                                         <h3 class='stat-title'>Total Revenue</h3>
@@ -86,26 +76,18 @@
                                                     </div>
                                                 </div>";
             }
-
             $hotMl = $admin->hotMeal();
             if($hotMl['success'] ) {
                 $hotMeal = $hotMl["data"];
-
                 require_once __DIR__ . '/../includes/Meal.php';
-
                 $meal = new Meal();
                 $mealInfo = $meal->getMealById($hotMeal[0]['meal_id']);
-
                 if($mealInfo['success']) {
                     $mealIf = $mealInfo['data'];
                                     echo "<!-- Hot Meals Card -->
                                                 <div class='stat-card'>
                                                     <div class='stat-icon hotmeals-icon'>
-                                                        <svg width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
-                                                            <path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z'></path>
-                                                            <line x1='12' y1='6' x2='12' y2='12'></line>
-                                                            <line x1='12' y1='12' x2='15.5' y2='15.5'></line>
-                                                        </svg>
+                                                        <img src='../assets/img/icons/hotmeal.svg' height='32' width='32'>
                                                     </div>
                                                     <div class='stat-content'>
                                                         <h3 class='stat-title'>Hot Meal</h3>
@@ -115,42 +97,14 @@
                                                 </div>";
                 }
             }                      
-
-            $repeatCu = $admin->reapetCustomers();
-            if($repeatCu['success'] ) {
-                $repeatCustomers = $repeatCu['data'];                                                
-
-            echo "                                   <!-- Repeat Customers Card -->
-                                                <div class='stat-card'>
-                                                    <div class='stat-icon repeat-icon'>
-                                                        <svg width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
-                                                            <path d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'></path>
-                                                            <circle cx='12' cy='7' r='4'></circle>
-                                                            <path d='M16.5 3.5a2 2 0 1 1 0 4'></path>
-                                                        </svg>
-                                                    </div>
-                                                    <div class='stat-content'>
-                                                        <h3 class='stat-title'>Repeat Customers</h3>
-                                                        <p class='stat-value' id='repeat-customers'>{$repeatCustomers[0]['repeat_customers']}</p>
-                                                        <p class='stat-label'>Loyal users</p>
-                                                    </div>
-                                                </div>
-            ";
-            }
-
+            
             $deliveryStatus = $admin->activeDeliveries();
             if($deliveryStatus['success']) {
                 $deliveryStatus = $deliveryStatus['data'];
                 echo "                                   <!-- Delivery Status Card -->
                                                 <div class='stat-card'>
                                                     <div class='stat-icon delivery-icon'>
-                                                        <svg width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
-                                                            <rect x='2' y='6' width='20' height='12' rx='2'></rect>
-                                                            <path d='M6 9v6'></path>
-                                                            <path d='M18 9v6'></path>
-                                                            <circle cx='6' cy='19' r='1'></circle>
-                                                            <circle cx='18' cy='19' r='1'></circle>
-                                                        </svg>
+                                                        <img src='../assets/img/icons/delivery.svg' height='32' width='32'>
                                                     </div>
                                                     <div class='stat-content'>
                                                         <h3 class='stat-title'>Active Deliveries</h3>
@@ -160,9 +114,7 @@
                                                 </div>
                                             ";
                                 }
-
             require_once "../includes/Users/User.php";
-
             $user = new User();
             $allUsers = $user->allUsers();
             if($allUsers['success']) {
@@ -171,12 +123,7 @@
                                     echo "        <!-- Total Users Card -->
                                                 <div class='stat-card'>
                                                     <div class='stat-icon users-icon'>
-                                                        <svg width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
-                                                            <path d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2'></path>
-                                                            <circle cx='9' cy='7' r='4'></circle>
-                                                            <path d='M23 21v-2a4 4 0 0 0-3-3.87'></path>
-                                                            <path d='M16 3.13a4 4 0 0 1 0 7.75'></path>
-                                                        </svg>
+                                                        <img src='../assets/img/icons/users.svg' height='32' width='32'>
                                                     </div>
                                                     <div class='stat-content'>
                                                         <h3 class='stat-title'>Total Users</h3>
@@ -192,7 +139,6 @@
             $custStats = $admin->getCustomerStats();
             $topMealName = isset($mealIf[0]['name']) ? $mealIf[0]['name'] : 'N/A';
             $repeatCustCount = isset($repeatCustomers[0]['repeat_customers']) ? $repeatCustomers[0]['repeat_customers'] : 0;
-
             $businessStats = [
                 'revenue' => $revStats['success'] ? $revStats['data'] : ['today'=>0, 'weekly'=>0, 'monthly'=>0],
                 'orders' => $ordStats['success'] ? $ordStats['data'] : ['today'=>0, 'completed'=>0, 'pending'=>0, 'avg_value'=>0],
@@ -207,88 +153,48 @@
                 <h2 class="section-title">Admin Actions</h2>
                 <div class="action-buttons">
                     <button class="btn-download" id="set-delivery-fee-btn">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="12" y1="8" x2="12" y2="16"></line>
-                            <line x1="8" y1="12" x2="16" y2="12"></line>
-                        </svg>
+                        <img src='../assets/img/icons/plus.svg' height='18' width='18'>
                         Set Delivery Fee
                     </button>
                     <button class="btn-download" id="download-stats-btn">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="7 10 12 15 17 10"></polyline>
-                            <line x1="12" y1="15" x2="12" y2="3"></line>
-                        </svg>
+                        <img src='../assets/img/icons/download.svg' height='18' width='18'>
                         Export Stats
                     </button>
                     <button class="btn-download" id="view-server-health-btn">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                            <rect x="4" y="6" width="8" height="12"></rect>
-                            <circle cx="15.5" cy="12" r="1.5"></circle>
-                            <circle cx="19.5" cy="12" r="1.5"></circle>
-                        </svg>
+                        <img src='../assets/img/icons/server.svg' height='18' width='18'>
                         Server Health
                     </button>
                     <button class="btn-download" id="view-business-summary-btn">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="3" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="14" width="7" height="7"></rect>
-                            <rect x="3" y="14" width="7" height="7"></rect>
-                        </svg>
+                        <img src='../assets/img/icons/grid.svg' height='18' width='18'>
                         Business Summary
                     </button>
                 </div>
             </div>
-
             <!-- Recent Activity Section -->
             <div class="recent-activity-section">
                 <!-- ... (unchanged) ... -->
                 <h2 class="section-title">Quick Links</h2>
                 <div class="quick-links">
                     <a href="users.php" class="quick-link-btn">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
+                        <img src='../assets/img/icons/users.svg' height='20' width='20'>
                         Manage Users
                     </a>
                      <a href="orders.php" class="quick-link-btn">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="9" cy="21" r="1"></circle>
-                            <circle cx="20" cy="21" r="1"></circle>
-                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                        </svg>
+                        <img src='../assets/img/icons/orders.svg' height='20' width='20'>
                         View Orders
                     </a>
                     <a href="deliveries.php" class="quick-link-btn">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
-                            <path d="M6 9v6"></path>
-                            <path d="M18 9v6"></path>
-                            <circle cx="6" cy="19" r="1"></circle>
-                            <circle cx="18" cy="19" r="1"></circle>
-                        </svg>
+                        <img src='../assets/img/icons/delivery.svg' height='20' width='20'>
                         View Deliveries
                     </a>
                     <a href="categories.php" class="quick-link-btn">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="3" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="14" width="7" height="7"></rect>
-                            <rect x="3" y="14" width="7" height="7"></rect>
-                        </svg>
+                        <img src='../assets/img/icons/grid.svg' height='20' width='20'>
                         Manage Categories
                     </a>
                 </div>
             </div>
         </main>
     </div>
-
     <script>
         // Global close modal function
         window.closeModal = function(modal) {
@@ -300,7 +206,6 @@
         
         // Pass PHP stats to JS
         const businessStatsData = <?php echo json_encode($businessStats); ?>;
-
         document.addEventListener('DOMContentLoaded', function() {
             // Load dashboard stats
             loadDashboardStats();
@@ -310,18 +215,15 @@
             const statsBtn = document.getElementById('download-stats-btn');
             const healthBtn = document.getElementById('view-server-health-btn');
             const summaryBtn = document.getElementById('view-business-summary-btn');
-
             if (deliveryFeeBtn) deliveryFeeBtn.addEventListener('click', openDeliveryFeeModal);
             if (statsBtn) statsBtn.addEventListener('click', showExportStatsModal);
             if (healthBtn) healthBtn.addEventListener('click', viewServerHealth);
             if (summaryBtn) summaryBtn.addEventListener('click', viewBusinessSummary);
         });
-
         function loadDashboardStats() {
             // Stats already set in HTML with default values
             // Update these when connecting to backend
         }
-
         // Helper to create modals
         function createModal(title, content, isLarge = false) {
             const modal = document.createElement('div');
@@ -350,7 +252,6 @@
             
             return modal;
         }
-
         // Show export stats modal with preview and download options
         function showExportStatsModal() {
             const date = new Date().toLocaleDateString();
@@ -363,7 +264,6 @@
                 'Active Deliveries': document.getElementById('active-deliveries').textContent,
                 'Total Users': document.getElementById('total-users').textContent
             };
-
             const content = `
                 <div class="report-preview">
                     <div class="preview-section">
@@ -393,7 +293,6 @@
             
             createModal('Export Statistics Report', content, true);
         }
-
         // Download stats as CSV
         function downloadStatsCSV() {
             const stats = {
@@ -425,7 +324,6 @@
             const modal = document.querySelector('.modal-overlay');
             if (modal) closeModal(modal);
         }
-
         // Open delivery fee modal
         function openDeliveryFeeModal() {
             const currentFee = <?php echo json_encode($currentDeliveryFee); ?>;
@@ -477,7 +375,6 @@
                 });
             }
         }
-
         // View server health
         function viewServerHealth() {
             const content = `
@@ -522,7 +419,6 @@
             
             createModal('Server Health Status', content, true);
         }
-
         // View business summary
         function viewBusinessSummary() {
             // Using real data from businessStatsData
@@ -547,7 +443,6 @@
                             </div>
                         </div>
                     </div>
-
                     <div class="summary-section">
                         <h3>Order Statistics</h3>
                         <div class="summary-grid">
@@ -569,7 +464,6 @@
                             </div>
                         </div>
                     </div>
-
                     <div class="summary-section">
                         <h3>Customer Metrics</h3>
                         <div class="summary-grid">
@@ -597,7 +491,6 @@
                             </div>
                          </div>
                     </div>
-
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn-primary" onclick="alert('Business summary exported as PDF!')">Export as PDF</button>

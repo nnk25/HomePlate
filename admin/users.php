@@ -34,6 +34,13 @@
 
             <!-- Tabs -->
             <?php $activeTab = $_GET['tab'] ?? 'customer'; ?>
+            <?php
+                $q = $_GET['qCustomer'] ?? $_GET['qCook'] ?? $_GET['qDelivery'] ?? $_GET['qAdmin'] ?? '';
+                $limit = 20;
+                $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int) $_GET['page'] : 1;
+                $page = max(1, $page);
+                $offset = ($page - 1) * $limit;
+            ?>
             <div class="tabs">
                 <button class="tab <?php echo $activeTab === 'customer' ? 'active' : ''; ?>" data-tab="customer" onclick="showTab('customer', this)">Customers</button>
                 <button class="tab <?php echo $activeTab === 'cook' ? 'active' : ''; ?>" data-tab="cook" onclick="showTab('cook', this)">Cooks</button>
@@ -44,7 +51,7 @@
             <!-- Customers Tab -->
             <div id="customer" class="tab-content <?php echo $activeTab === 'customer' ? 'active' : ''; ?>" style="<?php echo $activeTab === 'customer' ? 'display: block;' : 'display: none;'; ?>">
                 <div class="table-controls">
-                    <input type="text" class="search-box" placeholder="Search customers...">
+                    <input type="text" id="searchUsersCustomer" class="search-box" placeholder="Search customers..." value="<?= $_GET['q'] ?? ''?>">
                     <button class="btn-primary" id="btn-add-customer" type="button">Add Customer</button>
                 </div>
 
@@ -66,7 +73,13 @@
                                 require_once __DIR__ . '/../config.php';
                                 require_once __DIR__ . '/../includes/Users/Customer.php';
                                 $admin = new Customer();
-                                $result = $admin->getAll();
+                                if ($activeTab === 'customer') {
+                                    $filters = ['q' => $q];
+                                    $totalRows = $admin->countAll($filters);
+                                    $result = $admin->getAll($filters, $limit, $offset);
+                                } else {
+                                    $result = ['success' => true, 'data' => []];
+                                }
                                 if ($result['success']) {
                                     $i = 0;
                                     $result = $result["data"];
@@ -124,14 +137,16 @@
                 </table>
 
                 <?php   
-                include "../includes/components/pagination.php";
+                if ($activeTab === 'customer') {
+                    include "../includes/components/pagination.php";
+                }
                 ?>
             </div>
 
             <!-- Cooks Tab -->
             <div id="cook" class="tab-content <?php echo $activeTab === 'cook' ? 'active' : ''; ?>" style="<?php echo $activeTab === 'cook' ? 'display: block;' : 'display: none;'; ?>">
                 <div class="table-controls">
-                    <input type="text" class="search-box" placeholder="Search cooks...">
+                    <input type="text" id="searchUsersCook" class="search-box" placeholder="Search cooks...">
                     <button class="btn-primary">Add Cook</button>
                 </div>
 
@@ -156,7 +171,13 @@
                         <?php
                             require_once __DIR__ . '/../includes/Users/Chef.php';
                             $chef = new Chef();
-                            $result = $chef->getAllChefs();
+                            if ($activeTab === 'cook') {
+                                $filters = ['q' => $q];
+                                $totalRows = $chef->countAllChefs($filters);
+                                $result = $chef->getAllChefsFiltered($filters, $limit, $offset);
+                            } else {
+                                $result = ['success' => true, 'data' => []];
+                            }
                             if ($result['success']) {
                                 $result = $result["data"];
                                 foreach($result as $row) {
@@ -221,14 +242,16 @@
                 </table>
 
                <?php
-                include "../includes/components/pagination.php";
+                if ($activeTab === 'cook') {
+                    include "../includes/components/pagination.php";
+                }
                 ?>
             </div>
 
             <!-- Delivery Agents Tab -->
             <div id="delivery" class="tab-content <?php echo $activeTab === 'delivery' ? 'active' : ''; ?>" style="<?php echo $activeTab === 'delivery' ? 'display: block;' : 'display: none;'; ?>">
                 <div class="table-controls">
-                    <input type="text" class="search-box" placeholder="Search delivery agents...">
+                    <input type="text" id="searchUsersDelivery" class="search-box" placeholder="Search delivery agents...">
                     <button class="btn-primary" id="btn-add-delivery">Add Delivery Agent</button>
                 </div>
 
@@ -252,7 +275,13 @@
                         <?php
                             require_once __DIR__ . '/../includes/Users/Driver.php';
                             $driver = new Driver();
-                            $result = $driver->getAllDrivers();
+                            if ($activeTab === 'delivery') {
+                                $filters = ['q' => $q];
+                                $totalRows = $driver->countAllDrivers($filters);
+                                $result = $driver->getAllDrivers($filters, $limit, $offset);
+                            } else {
+                                $result = ['success' => true, 'data' => []];
+                            }
                             
                             if ($result['success']) {
                                 foreach ($result['data'] as $row) {
@@ -308,7 +337,9 @@
                 </table>
 
                 <?php
-                include "../includes/components/pagination.php";
+                if ($activeTab === 'delivery') {
+                    include "../includes/components/pagination.php";
+                }
                 ?>
             </div>
 
@@ -318,7 +349,7 @@
             <!-- Admins Tab -->
              <div id="admin" class="tab-content <?php echo $activeTab === 'admin' ? 'active' : ''; ?>" style="<?php echo $activeTab === 'admin' ? 'display: block;' : 'display: none;'; ?>">
                 <div class="table-controls">
-                    <input type="text" class="search-box" placeholder="Search admins...">
+                    <input type="text" id="searchUsersAdmin" class="search-box" placeholder="Search admins...">
                     <button class="btn-primary" id="btn-add-admin" type="button" onclick="showModal('addAdminModal')">Add Admin</button>
                 </div>
 
@@ -336,7 +367,13 @@
                         <?php
                           require_once __DIR__ . '/../includes/Users/Admin.php';
                           $admin = new Admin();
-                                $result = $admin->getAllAdminProfiles();
+                                if ($activeTab === 'admin') {
+                                    $filters = ['q' => $q];
+                                    $totalRows = $admin->countAllAdminProfiles($filters);
+                                    $result = $admin->getAllAdminProfiles($filters, $limit, $offset);
+                                } else {
+                                    $result = ['success' => true, 'data' => []];
+                                }
                                 if ($result['success']) {
                                     $i = 0;
                                     $result = $result["data"];
@@ -378,7 +415,9 @@
                 </table>
 
                 <?php
-                include "../includes/components/pagination.php";
+                if ($activeTab === 'admin') {
+                    include "../includes/components/pagination.php";
+                }
                 ?>
             </div>
 
@@ -420,7 +459,10 @@
     </div>
 
     <script>
-    function showTab(tabId, btn) {
+    function showTab(tabId, btn, options) {
+        options = options || {};
+        var navigate = options.navigate !== false;
+
         // Hide all content and remove active class
         const contents = document.querySelectorAll('.tab-content');
         contents.forEach(tab => {
@@ -442,23 +484,44 @@
         // Highlight active button
         if (btn) btn.classList.add('active');
 
-        // Persist tab in URL
-        const url = new URL(window.location);
-        url.searchParams.set('tab', tabId);
-        window.history.replaceState({}, '', url);
+        if (navigate) {
+            // Persist tab in URL (server-side filtering expects this param)
+            const url = new URL(window.location);
+            url.search = ""
+            url.searchParams.set('tab', tabId);
+            // Reset to first page whenever tab changes
+            url.searchParams.set('page', '1');
+            window.location.href = url.toString();
+        }
     }
 
-    // Show default tab on page load
-        window.onload = function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const tab = urlParams.get('tab');
-            if (tab) {
-                const btn = document.querySelector('.tabs button[data-tab="' + tab + '"]');
-                if (btn) { showTab(tab, btn); return; }
-            }
-            const firstButton = document.querySelector('.tabs button');
-            if (firstButton) showTab(firstButton.getAttribute('data-tab'), firstButton);
-        };
+    // Show default tab on page load without re-navigating (avoids refresh loop)
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+        if (tab) {
+            const btn = document.querySelector('.tabs button[data-tab="' + tab + '"]');
+            if (btn) { showTab(tab, btn, { navigate: false }); return; }
+        }
+        const firstButton = document.querySelector('.tabs button');
+        if (firstButton) showTab(firstButton.getAttribute('data-tab'), firstButton, { navigate: false });
+    };
+    </script>
+<script src="../assets/js/admin/table-filters.js"></script>
+<script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof window.initTableFilters !== 'function') return;
+        window.initTableFilters({
+            bindings: [
+                { selector: '#searchUsersCustomer', param: 'qCustomer' },
+                { selector: '#searchUsersCook', param: 'qCook' },
+                { selector: '#searchUsersDelivery', param: 'qDelivery' },
+                { selector: '#searchUsersAdmin', param: 'qAdmin' }
+            ],
+            debounceMs: 350
+        });
+    });
 </script>
 <script src="../assets/js/admin/admin-hanndle.js"></script>
 <script src="../assets/js/admin/handle-customerTab.js"></script>

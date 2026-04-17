@@ -7,13 +7,79 @@ class Customer {
         $this->conn = $dbConnection ?: new Database();
     }
 
-    public function getAll() {
+    /**
+     * Admin list of customers with optional search + pagination.
+     *
+     * Supported filters: q
+     */
+    public function getAll(array $filters = [], int $limit = 0, int $offset = 0) {
         try {
-            $result = $this->conn->runQuery("SELECT users.*,customer_profiles.* FROM users INNER JOIN customer_profiles ON users.id = customer_profiles.user_id", []);
-            return $result;
+            $sql = "SELECT users.*, customer_profiles.*
+                FROM users
+                INNER JOIN customer_profiles ON users.id = customer_profiles.user_id
+                WHERE 1=1";
+            $params = [];
+
+            $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+            if ($q !== '') {
+                $sql .= " AND (
+                    users.email LIKE ?
+                    OR users.username LIKE ?
+                    OR users.phone LIKE ?
+                    OR customer_profiles.first_name LIKE ?
+                    OR customer_profiles.last_name LIKE ?
+                )";
+                $like = '%' . $q . '%';
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            $sql .= " ORDER BY users.id DESC";
+
+            $limit = (int) $limit;
+            $offset = (int) $offset;
+            if ($limit > 0) {
+                $sql .= " LIMIT " . max(0, $limit) . " OFFSET " . max(0, $offset);
+            }
+
+            return $this->conn->runQuery($sql, $params);
         } catch (Exception $e) {
             throw new Exception("Error fetching all customers: " . $e->getMessage());
         }
+    }
+
+    public function countAll(array $filters = []): int {
+        $sql = "SELECT COUNT(*) AS c
+            FROM users
+            INNER JOIN customer_profiles ON users.id = customer_profiles.user_id
+            WHERE 1=1";
+        $params = [];
+
+        $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+        if ($q !== '') {
+            $sql .= " AND (
+                users.email LIKE ?
+                OR users.username LIKE ?
+                OR users.phone LIKE ?
+                OR customer_profiles.first_name LIKE ?
+                OR customer_profiles.last_name LIKE ?
+            )";
+            $like = '%' . $q . '%';
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+        }
+
+        $r = $this->conn->runQuery($sql, $params);
+        if (!($r['success'] ?? false) || empty($r['data'])) {
+            return 0;
+        }
+        return (int) ($r['data'][0]['c'] ?? 0);
     }
 
     public function getByCustomerId($id) {

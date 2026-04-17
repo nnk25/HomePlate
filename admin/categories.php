@@ -37,14 +37,14 @@
             <div class="search-filters">
                 <div class="search-row">
                     <div class="search-box">
-                        <input type="text" placeholder="Search by subject, complainant name, or order ID...">
+                        <input type="text" id="searchCategories" placeholder="Search categories...">
                     </div>
                     <div class="filter-group">
                         <label>Status:</label>
-                        <select>
+                        <select id="filterCategoryStatus">
                             <option value="">All Categories</option>
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
+                            <option value="1">Active</option>
+                            <option value="0">Inactive</option>
                         </select>
                     </div>
                     <button class="add-btn" type="button">Add New Category</button>
@@ -73,7 +73,18 @@
                                 require_once __DIR__ . '/../config.php';
                                 require_once __DIR__ . '/../includes/Category.php';
                                 $admin = new Category();
-                                $result = $admin->getAll();
+
+                                $limit = 20;
+                                $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int) $_GET['page'] : 1;
+                                $page = max(1, $page);
+                                $offset = ($page - 1) * $limit;
+
+                                $filters = [
+                                    'q' => $_GET['q'] ?? '',
+                                    'is_active' => $_GET['is_active'] ?? '',
+                                ];
+                                $totalRows = $admin->countAll($filters);
+                                $result = $admin->getAll($filters, $limit, $offset);
                                 if ($result['success']) {
                                     $i = 0;
                                     $result = $result["data"];
@@ -119,6 +130,7 @@
                          ?> 
                     </tbody>
                 </table>
+                <?php include "../includes/components/pagination.php"; ?>
 
     
 
@@ -178,6 +190,19 @@
             </form>
         </div>
     </div>
+    <script src="../assets/js/admin/table-filters.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof window.initTableFilters !== 'function') return;
+            window.initTableFilters({
+                bindings: [
+                    { selector: '#searchCategories', param: 'q' },
+                    { selector: '#filterCategoryStatus', param: 'is_active' }
+                ],
+                debounceMs: 350
+            });
+        });
+    </script>
     <script src="../assets/js/admin/handle-categoryTab.js"></script>
 </body>
 </html>

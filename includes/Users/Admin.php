@@ -75,13 +75,57 @@ class Admin {
         }
 
 
-    public function getAllAdminProfiles() {
+    /**
+     * Admin list of admins with optional search + pagination.
+     *
+     * Supported filters: q
+     */
+    public function getAllAdminProfiles(array $filters = [], int $limit = 0, int $offset = 0) {
         try {
-            $result = $this->conn->runQuery("SELECT users.* FROM users WHERE users.user_role = 'admin'", []);
-            return $result;
+            $sql = "SELECT users.* FROM users WHERE users.user_role = 'admin'";
+            $params = [];
+
+            $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+            if ($q !== '') {
+                $sql .= " AND (users.email LIKE ? OR users.username LIKE ? OR users.phone LIKE ?)";
+                $like = '%' . $q . '%';
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            $sql .= " ORDER BY users.id DESC";
+
+            $limit = (int) $limit;
+            $offset = (int) $offset;
+            if ($limit > 0) {
+                $sql .= " LIMIT " . max(0, $limit) . " OFFSET " . max(0, $offset);
+            }
+
+            return $this->conn->runQuery($sql, $params);
         } catch (Exception $e) {
             throw new Exception("Error fetching all admin profiles: " . $e->getMessage());
         }
+    }
+
+    public function countAllAdminProfiles(array $filters = []): int {
+        $sql = "SELECT COUNT(*) AS c FROM users WHERE users.user_role = 'admin'";
+        $params = [];
+
+        $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+        if ($q !== '') {
+            $sql .= " AND (users.email LIKE ? OR users.username LIKE ? OR users.phone LIKE ?)";
+            $like = '%' . $q . '%';
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+        }
+
+        $r = $this->conn->runQuery($sql, $params);
+        if (!($r['success'] ?? false) || empty($r['data'])) {
+            return 0;
+        }
+        return (int) ($r['data'][0]['c'] ?? 0);
     }
 
     public function ordersToday(){

@@ -105,8 +105,21 @@
                                 
                                 $mealObj = new Meal();
                                 $chefObj = new Chef();
+
+                                $limit = 20;
+                                $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int) $_GET['page'] : 1;
+                                $page = max(1, $page);
+                                $offset = ($page - 1) * $limit;
+
+                                $filters = [
+                                    'q' => $_GET['q'] ?? '',
+                                    'category_id' => $_GET['category_id'] ?? '',
+                                    'is_active' => $_GET['is_active'] ?? '',
+                                    'is_featured' => $_GET['is_featured'] ?? '',
+                                ];
+                                $totalRows = $mealObj->countMeals($filters);
                                 
-                                $result = $mealObj->getMeals();
+                                $result = $mealObj->getMeals($filters, $limit, $offset);
                                 
                                 if ($result && !empty($result['data'])) {
                                     foreach($result['data'] as $row) {
@@ -177,9 +190,25 @@
                 </table>
 
             </div>
+            <?php include "../includes/components/pagination.php"; ?>
         </main>
     </div>
 
+    <script src="../assets/js/admin/table-filters.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof window.initTableFilters !== 'function') return;
+            window.initTableFilters({
+                bindings: [
+                    { selector: '#searchMeals', param: 'q' },
+                    { selector: '#filterCategory', param: 'category_id' },
+                    { selector: '#filterStatus', param: 'is_active' },
+                    { selector: '#filterFeatured', param: 'is_featured' }
+                ],
+                debounceMs: 350
+            });
+        });
+    </script>
     <script src="../assets/js/admin/handle-meals.js"></script>
 </body>
 </html>

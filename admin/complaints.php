@@ -37,11 +37,11 @@
             <div class="search-filters">
                 <div class="search-row">
                     <div class="search-box">
-                        <input type="text" placeholder="Search by subject, complainant name, or order ID...">
+                        <input type="text" id="searchComplaints" placeholder="Search complaints...">
                     </div>
                     <div class="filter-group">
                         <label>Status:</label>
-                        <select>
+                        <select id="filterComplaintStatus">
                             <option value="">All</option>
                             <option value="open">Open</option>
                             <option value="investigating">Investigating</option>
@@ -50,20 +50,10 @@
                         </select>
                     </div>
                     <div class="filter-group">
-                        <label>Priority:</label>
-                        <select>
-                            <option value="">All</option>
-                            <option value="low">Low</option>
-                            <option value="medium">Medium</option>
-                            <option value="high">High</option>
-                            <option value="urgent">Urgent</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
                         <label>From:</label>
-                        <input type="date">
+                        <input type="date" id="filterComplaintFrom">
                         <label>To:</label>
-                        <input type="date">
+                        <input type="date" id="filterComplaintTo">
                     </div>
                 </div>
             </div>
@@ -91,7 +81,19 @@
                                 require_once __DIR__ . '/../includes/complaints.php';
 
                                 $complaint = new Complaint();
-                                $complains = $complaint->getAll();
+                                $limit = 20;
+                                $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int) $_GET['page'] : 1;
+                                $page = max(1, $page);
+                                $offset = ($page - 1) * $limit;
+
+                                $filters = [
+                                    'q' => $_GET['q'] ?? '',
+                                    'status' => $_GET['status'] ?? '',
+                                    'from' => $_GET['from'] ?? '',
+                                    'to' => $_GET['to'] ?? '',
+                                ];
+                                $totalRows = $complaint->countAll($filters);
+                                $complains = $complaint->getAll($filters, $limit, $offset);
 
                                 if($complains['success']) {
                                     $result = $complains['data'];
@@ -325,6 +327,21 @@
                 event.target.style.display = 'none';
             }
         }
+    </script>
+    <script src="../assets/js/admin/table-filters.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof window.initTableFilters !== 'function') return;
+            window.initTableFilters({
+                bindings: [
+                    { selector: '#searchComplaints', param: 'q' },
+                    { selector: '#filterComplaintStatus', param: 'status' },
+                    { selector: '#filterComplaintFrom', param: 'from' },
+                    { selector: '#filterComplaintTo', param: 'to' }
+                ],
+                debounceMs: 350
+            });
+        });
     </script>
 </body>
 </html>

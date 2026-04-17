@@ -62,6 +62,80 @@
             }
         }
 
+        /**
+         * Admin list of chefs with optional search + pagination.
+         *
+         * Supported filters: q
+         */
+        public function getAllChefsFiltered(array $filters = [], int $limit = 0, int $offset = 0): array {
+            $sql = "SELECT users.*, cook_profiles.*
+                FROM users
+                INNER JOIN cook_profiles ON users.id = cook_profiles.user_id
+                WHERE 1=1";
+            $params = [];
+
+            $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+            if ($q !== '') {
+                $sql .= " AND (
+                    users.email LIKE ?
+                    OR users.username LIKE ?
+                    OR users.phone LIKE ?
+                    OR cook_profiles.first_name LIKE ?
+                    OR cook_profiles.last_name LIKE ?
+                    OR cook_profiles.business_name LIKE ?
+                )";
+                $like = '%' . $q . '%';
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            $sql .= " ORDER BY users.id DESC";
+            $limit = (int) $limit;
+            $offset = (int) $offset;
+            if ($limit > 0) {
+                $sql .= " LIMIT " . max(0, $limit) . " OFFSET " . max(0, $offset);
+            }
+
+            return $this->conn->runQuery($sql, $params);
+        }
+
+        public function countAllChefs(array $filters = []): int {
+            $sql = "SELECT COUNT(*) AS c
+                FROM users
+                INNER JOIN cook_profiles ON users.id = cook_profiles.user_id
+                WHERE 1=1";
+            $params = [];
+
+            $q = isset($filters['q']) ? trim((string) $filters['q']) : '';
+            if ($q !== '') {
+                $sql .= " AND (
+                    users.email LIKE ?
+                    OR users.username LIKE ?
+                    OR users.phone LIKE ?
+                    OR cook_profiles.first_name LIKE ?
+                    OR cook_profiles.last_name LIKE ?
+                    OR cook_profiles.business_name LIKE ?
+                )";
+                $like = '%' . $q . '%';
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+            }
+
+            $r = $this->conn->runQuery($sql, $params);
+            if (!($r['success'] ?? false) || empty($r['data'])) {
+                return 0;
+            }
+            return (int) ($r['data'][0]['c'] ?? 0);
+        }
+
         public function updateChef($id, $chefData) {
             try {
                 $this->conn->runQuery(

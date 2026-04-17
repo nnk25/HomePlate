@@ -20,14 +20,14 @@
         }
         
         if($auth->isLoggedIn("admin")) {
-            header("Location: users.php");
+            header("Location: index.php");
             exit;
         }
         if($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["password"]) && isset($_POST["username"])) {
             try {
                 $result = $auth->validateLogin($_POST["username"], $_POST["password"]);
                 if(isset($result)) {
-                    header("Location: users.php");
+                    header("Location: index.php");
                     exit;
                 }
             } catch(Exception $e) {
@@ -43,7 +43,6 @@
             <div id="error"><?php echo (isset($result["error"])) ? $result["error"]:"" ?></div>
             <p class="error"><?php (isset($result["error"])) ? $result["error"] : "" ?></p>
             <input type="submit" value="Login" class="login-btn"/><br/>
-            <a href="/forgot-password">Forgot password?</a>
         </form>
         </div>
 </body>
