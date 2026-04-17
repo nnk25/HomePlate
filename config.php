@@ -1,9 +1,10 @@
 <?php
-const DBHOST = "localhost";
+const DBHOST = "homeplate-db-1";
 const DBPORT = "3306";
 const DBNAME = "homeplate";
 const DBUSERNAME = "root";
-const DBPASSWORD = "";
+const DBPASSWORD = "toor";
+
 
 if (!defined('APP_SCHEME')) {
     define('APP_SCHEME', 'http');
