@@ -29,14 +29,13 @@ if (!function_exists('base_path')) {
 }
 
 if (!function_exists('base_url')) {
-    function base_url(string $path = ''): string
+   function base_url(string $path = ''): string
     {
-        $base = defined('APP_BASE_URL') ? rtrim(APP_BASE_URL, '/') : ('http://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . app_base_path());
+        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $base = 'http://' . $host . app_base_path();
+
         $suffix = ltrim($path, '/');
-        if ($suffix === '') {
-            return $base;
-        }
-        return $base . '/' . $suffix;
+        return $suffix === '' ? $base : $base . '/' . $suffix;
     }
 }
 
