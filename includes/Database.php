@@ -28,6 +28,7 @@
                 $this->conn = new PDO($ds, $this->username, $this->password, $options);
 
             } catch(PDOException $e) {
+                print("<p style='color:red;text-align:center;'>Error connecting to db: ".$e->getMessage()."</p>");
                 throw new PDOException($e->getMessage(), (int)$e->getCode());
             }
         }

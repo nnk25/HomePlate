@@ -2,7 +2,7 @@ services:
   webcustomer:
     image: erseco/alpine-php-webserver
     ports:
-      - "8080:8080"
+      - "8000:8080"
     volumes:
       - ./:/var/www/html/homeplate
       - ./nginx.conf:/etc/nginx/server-conf.d/default.conf
@@ -14,7 +14,18 @@ services:
   webchef:
     image: erseco/alpine-php-webserver
     ports:
-      - "8081:8080"
+      - "8001:8080"
+    volumes:
+      - ./:/var/www/html/homeplate
+      - ./nginx.conf:/etc/nginx/server-conf.d/default.conf
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  webdriver:
+    image: erseco/alpine-php-webserver
+    ports:
+      - "8002:8080"
     volumes:
       - ./:/var/www/html/homeplate
       - ./nginx.conf:/etc/nginx/server-conf.d/default.conf
@@ -25,7 +36,7 @@ services:
   webadmin:
     image: erseco/alpine-php-webserver
     ports:
-      - "8082:8080"
+      - "8003:8080"
     volumes:
       - ./:/var/www/html/homeplate
       - ./nginx.conf:/etc/nginx/server-conf.d/default.conf
@@ -36,7 +47,7 @@ services:
   phpmyadmin:
     image: phpmyadmin
     ports:
-      - "8083:80"
+      - "8004:80"
     environment:
       PMA_HOST: db
       PMA_PORT: 3306
