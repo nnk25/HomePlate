@@ -27,10 +27,25 @@
     <title>Chef <?= $chefData["first_name"]." ".$chefData["last_name"] ?> - HomePlate</title>
     <link rel="stylesheet" href="../assets/css/browse-meals.css" />
     <link rel="stylesheet" href="../assets/css/customer/kitchen.css" />
+    <style>
+    .cart-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        min-width: 100%;
+        min-height: 100%;
+        background: black;
+        opacity: 0.7;
+        z-index: 1;
+        display: none;
+    }
+    </style>
 </head>
 
 <body>
     <?php include '../includes/components/searchnav.php'; ?>
+    <div class="cart-overlay" onclick="toggleCartPopup()"></div>
     <div class="chef-header">
         <div class="container">
             <div class="chef-info">
@@ -146,7 +161,7 @@
                                             </div>
                                             </a>
                                             <div class="add-meal">
-                                                <button type="button" onclick="addToCartBtn('.$meal["id"].')" class="add-meal-button"><img src="../assets/img/icons/cart.png" class="add-cart-img"/></button>
+                                                <button type="button" onclick="addToCartBtn('.$meal["id"].',null, null,event)" class="add-meal-button"><img src="../assets/img/icons/cart.png" class="add-cart-img"/></button>
                                             </div>
                                         </div>
                                     </div>
@@ -173,7 +188,7 @@
                                 echo "<option value='{$value}' {$selected}>{$label}</option>";
                             }
                         ?>
-             
+
                     </select>
                 </div>
 
@@ -234,8 +249,7 @@
             </div>
         </div>
 
-        <a href="#top" class="scroll-to-top"><img height="30" width="30"
-                src="../assets/img/icons/up-arrow.png" /></a>
+        <a href="#top" class="scroll-to-top"><img height="30" width="30" src="../assets/img/icons/up-arrow.png" /></a>
 
     </div>
     <?php include '../includes/components/meal-modal.php'; ?>

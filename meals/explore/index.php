@@ -10,6 +10,7 @@
     <!--<link rel="stylesheet" href="../assets/css/styles3.css">-->
     <link rel="stylesheet" href="../../assets/css/browse-meals.css">
     <link rel="stylesheet" href="../../assets/css/customer/filter-panel.css">
+    <link rel="stylesheet" href="../../assets/css/customer/meal-modal.css">
     <style>
     .cart-overlay {
         position: fixed;
@@ -65,9 +66,10 @@
                     class="navigate-icon"></div>
         </div>
         <?php if(!empty($_GET["category"])): ?>
-            <div style="text-align:center; width: 100vw;cursor: pointer; color: gray; font-weight: semibold" onclick="window.location.href=window.location.href.split('?')[0]">
-                Reset filter
-            </div>
+        <div style="text-align:center; width: 100vw;cursor: pointer; color: gray; font-weight: semibold"
+            onclick="window.location.href=window.location.href.split('?')[0]">
+            Reset filter
+        </div>
         <?php endif; ?>
 
         <?php include '../../includes/components/filter-panel.php'; ?>
@@ -89,18 +91,19 @@
                         <p class="note-title-title">Taste Home <br>Today</p>
                     </div>
                     <div class="note-subnote">
-                        <p class="note-subnote-subnote">Bringing the flavors of your best neighborhood's best home
+                        <p class="note-subnote-subnote">Bringing the flavors of your neighborhood's best home
                             cooks, fresh and full of love.</p>
                     </div>
+                    <!-- <button style="background:black;color:white;padding: 10px; border-radius: 5px;border:none; margin: 20px 4px;width: 200px; height: 60px; font-weight:semibold;font-size:16px;" onclick="window.location.href='../../kitchen/index.php'">View Chefs</button> -->
                 </div>
                 <div class="offers">
                     <!-- <div class="offer-1">
                         <h3 class="offer-1-note">Flat 10% off every Friday to Sunday</h3>
                         <img src="../../assets/img/Customer/index page/discount.png" alt="Discount-image">
                     </div> -->
-                        <!-- <h3 class="offer-2-note">Get 40% offer for your first 2 orders above Rs.1000</h3>
+                    <!-- <h3 class="offer-2-note">Get 40% offer for your first 2 orders above Rs.1000</h3>
                         <button type="button" class="offer-code">Use code #34jj53lls</button> -->
-                        <img src="../../assets/img/icons/no-meals-default.png" alt="gift-box">
+                    <img src="../../assets/img/icons/no-meals-default.png" alt="gift-box">
                 </div>
             </div>
 
@@ -116,8 +119,8 @@
                         }
                     ?>
                     </div>
-                    
-                        <?php
+
+                    <?php
                         require_once '../../includes/Meal.php';
                         require_once '../../includes/Users/Chef.php';   
                         require_once '../../includes/Search.php';
@@ -137,11 +140,11 @@
                         $results = $searchObj->searchAll($query);
 
                         $meals = $results["meals"] ?: [];
+                        echo "<div class='meal-cards'>";
                         if(empty($meals)) {
                             echo "<p style='text-align: center;'> No results.</p>";
-                        }
-                        echo "<div class='meal-cards'>";
-                        foreach($meals as $meal) {
+                            } 
+                            foreach($meals as $meal) {
                             $chef = $chefObj->getChefById($meal["cook_id"]);
                             $chef = $chef["rowCount"] ? $chef["data"][0] : null;
                             $meal["image"] = $meal["image"] ?? "default-meal.png";
@@ -177,17 +180,17 @@
                                 </div>';
                         }
                     ?>
-                    </div>
-
                 </div>
 
-
-
             </div>
-            <div class="meals-feed">
-                <div class="feed">
-                    <div class="profiles-title">
-                        <?php
+
+
+
+        </div>
+        <div class="meals-feed">
+            <div class="feed">
+                <div class="profiles-title">
+                    <?php
                         if(!empty($_GET["search"])) {
                             echo '<h4 class="feed-title-title">Chefs results for "'.htmlspecialchars($_GET["search"] ?: "").'"</h4>';
                             $chefs = $results["chefs"];
@@ -204,12 +207,11 @@
                             $chefs = $chefs["data"];
                         }
                     ?>
-                    </div>
-                    <?php
+                </div>
+                <?php
                     if(!empty($chefs)) {
                         echo '
-                         <div class="profiles-feed">
-                    <div class="chefs-profiles-profiles">';
+                         <div class="profiles-feed"><div class="chefs-profiles-profiles">';
 
                             foreach($chefs as $chef) {
                                 $chef["profile_image"] = $chef["profile_image"] ?? "default_kitchen_pic.jpg";
@@ -224,13 +226,11 @@
                                 </div>
                                 ';
                             }
-                    echo "
-                </div>
-            </div>";
-            }
-            ?>
-
+                    }
+                ?>
+            </div>
         </div>
+    </div>
     </div>
 
 

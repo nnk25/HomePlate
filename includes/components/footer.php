@@ -8,8 +8,8 @@
             <div class="footer-content">
                 <div class="footer-links">
                     <div class="footer-column">
-                        <a href="">Get help</a>
                         <a href="<?= base_path('about-us.php') ?>">About HomePlate</a>
+                        <a href="<?= base_path('register/?role=customer') ?>">Become a customer</a>
                     </div>
                     <div class="footer-column">
                         <a href="<?= base_path('register/?role=chef') ?>">Become a cook</a>

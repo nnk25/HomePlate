@@ -128,11 +128,38 @@
     overflow-y: auto;
 }
 
+.meal-modal__day {
+    border: 1px solid #e0e0e0;
+    background: #f5f5f5;
+    border-radius: 6px;
+    padding: 10px;
+    height: 40px;
+    width: 40px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.meal-modal__meal-days {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.day-active {
+    background: #3bb44a;
+    color: white;
+    border-color: #3bb44a;
+}
+
+
 .meal-modal__details_sections {
     display: flex;
     flex-direction: column;
     gap: 40px;
 }
+
 
 .meal-modal__header {
     margin-bottom: 20px;

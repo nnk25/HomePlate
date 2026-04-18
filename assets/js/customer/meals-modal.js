@@ -1,5 +1,5 @@
-const APP_BASE_PATH = (window.APP_CONFIG && window.APP_CONFIG.basePath) ? window.APP_CONFIG.basePath : '/homeplate';
-const appPath = (path) => `${APP_BASE_PATH}${path.startsWith('/') ? path : '/' + path}`;
+var APP_BASE_PATH = (window.APP_CONFIG && window.APP_CONFIG.basePath) ? window.APP_CONFIG.basePath : '/homeplate';
+var appPath = (path) => `${APP_BASE_PATH}${path.startsWith('/') ? path : '/' + path}`;
 
 let currentMealAvailableDays = '1111111';
 
@@ -270,6 +270,17 @@ function showModal(id = null, clickedElem = null) {
                 if (data.success) {
                     const meal = data.data;
                     currentMealAvailableDays = normalizeAvailableDays(meal.available_days);
+                    currentMealAvailableDays.split('').forEach((bit, idx) => {
+                        const dayEl = document.querySelector(`.meal-modal__day:nth-child(${idx + 1})`);
+                        dayEl.classList.remove('day-active');
+                        if(dayEl) {
+                            if (bit === '1') {
+                                dayEl.classList.add('day-active');
+                                dayEl.title = 'Available';
+                            } else {
+                                dayEl.title = 'Not Available';
+                            }
+                        }})
 
                     const dateInput = document.getElementById('modalDeliverDate');
                     const timeInput = document.getElementById('modalDeliverTime');

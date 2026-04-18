@@ -12,9 +12,9 @@
                 <div class="modal-slides-container">
                 </div>
 
-                
+<!--                 
                 <button class="slideM-nav prev" onclick="changeSlide(-1)">&#10094;</button>
-                <button class="slideM-nav next" onclick="changeSlide(1)">&#10095;</button>
+                <button class="slideM-nav next" onclick="changeSlide(1)">&#10095;</button> -->
             </div>
 
             <div class="slideM-indicators">
@@ -27,8 +27,16 @@
                 <div class="meal-modal__header">
                     <h2 class="meal-modal__meal-name"></h2>
                     <div class="meal-modal__meal-price"></div>
-                    <p class="meal-modal__meal-description">
-                    </p>
+                    <p class="meal-modal__meal-description"></p>
+                    <p class="meal-modal__meal-description">Available Days:</p>
+                    <div class="meal-modal__meal-days">
+                        <?php
+                        $daysOfWeek = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+                        foreach ($daysOfWeek as $day) {
+                            echo "<span class='meal-modal__day'>$day</span>";
+                        }
+                        ?>
+                    </div>
                 </div>
 
                 <!-- <div class="meal-modal__form-section">

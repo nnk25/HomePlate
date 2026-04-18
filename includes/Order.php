@@ -260,8 +260,9 @@
 
         public function createOrder($orderData) {
             try {
-                $this->conn->runQuery("INSERT INTO orders (customer_id, cook_id, order_number, subtotal, delivery_fee, total_amount, delivery_instructions, delivery_address_id, order_type, delivery_method, payment_method) VALUES (:customer_id, :cook_id, :order_number, :subtotal, :delivery_fee, :total_amount, :delivery_instructions, :delivery_address_id, :order_type, :delivery_method, :payment_method)", $orderData);
-                return $this->conn->lastInsertId();
+                $result = $this->conn->runQuery("INSERT INTO orders (customer_id, cook_id, order_number, subtotal, delivery_fee, total_amount, delivery_instructions, delivery_address_id, order_type, delivery_method, payment_method) VALUES (:customer_id, :cook_id, :order_number, :subtotal, :delivery_fee, :total_amount, :delivery_instructions, :delivery_address_id, :order_type, :delivery_method, :payment_method)", $orderData);
+                $this->conn->runQuery("UPDATE cook_profiles SET total_orders = total_orders + 1 WHERE user_id = :cook_id", ['cook_id' => $orderData['cook_id']]);
+                return $result['lastInsertId'];
             } catch(Exception $e) {
                 throw new Exception("Error creating order: " . $e->getMessage());
             }

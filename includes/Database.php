@@ -54,7 +54,7 @@
                     return ["success" => true, "data" => $data, "rowCount" => $rowCount];
                 }
                 else {
-                    return ["success" => true, "rowCount" => $stmt->rowCount()];
+                    return ["success" => true, "rowCount" => $stmt->rowCount(), "lastInsertId" => $this->conn->lastInsertId()];
                 }
                 
             } catch (PDOException $e) {
