@@ -688,6 +688,7 @@
                   orders.delivery_agent_id IS NULL
                   AND EXISTS (SELECT 1 FROM delivery_profiles dp WHERE dp.user_id = ? AND dp.is_online = 1)
                 )
+                AND orders.delivery_method = 'delivery'
               )
             GROUP BY orders.id
             ORDER BY orders.created_at DESC";

@@ -104,6 +104,9 @@
     var form = e.target;
     if (!form || form.id !== 'customerModalForm') return;
     e.preventDefault();
+    if(window.Validator){
+      if(!window.Validator.validateForm(form)) return;
+    }
     var fd = new FormData(form);
     fetch('handle-customer.php', { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function(res){ return res.json().catch(function(){ return { ok:false, errors:['Invalid JSON'] }; }); })

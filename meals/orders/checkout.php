@@ -578,6 +578,7 @@ function checkMealDailyLimit($db, $mealId, $requestedQty) {
     </div>
     </div>
 
+    <script src="../../assets/js/validation.js"></script>
     <script src="../../assets/js/customer/checkout.js"></script>
 </body>
 

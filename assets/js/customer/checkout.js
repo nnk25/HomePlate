@@ -205,6 +205,12 @@ placeOrderBtn.addEventListener("click", () => {
 const orderForm = document.querySelector('form')
 if (orderForm) {
     orderForm.addEventListener('submit', function (e) {
+        if(window.Validator){
+            if(!window.Validator.validateForm(orderForm)){
+                e.preventDefault();
+                return;
+            }
+        }
         const deliveryOpt = document.querySelector('input[name="delivery_method"]:checked')
         if (deliveryOpt && deliveryOpt.value === 'delivery') {
             const savedSelected = document.querySelector('input[name="saved-address"]:checked')
