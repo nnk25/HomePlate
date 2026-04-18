@@ -260,11 +260,27 @@
 
         public function createOrder($orderData) {
             try {
-                $result = $this->conn->runQuery("INSERT INTO orders (customer_id, cook_id, order_number, subtotal, delivery_fee, total_amount, delivery_instructions, delivery_address_id, order_type, delivery_method, payment_method) VALUES (:customer_id, :cook_id, :order_number, :subtotal, :delivery_fee, :total_amount, :delivery_instructions, :delivery_address_id, :order_type, :delivery_method, :payment_method)", $orderData);
+                $isPaid = isset($orderData['payment_method']) && $orderData['payment_method'] === 'card' ? 1 : 0;
+                $result = $this->conn->runQuery("INSERT INTO orders (customer_id, cook_id, order_number, subtotal, delivery_fee, total_amount, delivery_instructions, delivery_address_id, order_type, delivery_method, payment_method, is_paid) VALUES (:customer_id, :cook_id, :order_number, :subtotal, :delivery_fee, :total_amount, :delivery_instructions, :delivery_address_id, :order_type, :delivery_method, :payment_method, :is_paid)", array_merge($orderData, ['is_paid' => $isPaid]));
                 $this->conn->runQuery("UPDATE cook_profiles SET total_orders = total_orders + 1 WHERE user_id = :cook_id", ['cook_id' => $orderData['cook_id']]);
                 return $result['lastInsertId'];
             } catch(Exception $e) {
                 throw new Exception("Error creating order: " . $e->getMessage());
+            }
+        }
+
+        public function updateOrder($orderId, $orderData) {
+            try {
+                $setClause = [];
+                $params = ['order_id' => $orderId];
+                foreach ($orderData as $key => $value) {
+                    $setClause[] = "$key = :$key";
+                    $params[$key] = $value;
+                }
+                $setClauseStr = implode(", ", $setClause);
+                return $this->conn->runQuery("UPDATE orders SET $setClauseStr WHERE id = :order_id", $params);
+            } catch(Exception $e) {
+                throw new Exception("Error updating order: " . $e->getMessage());
             }
         }
 
