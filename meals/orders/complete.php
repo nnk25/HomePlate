@@ -59,12 +59,14 @@ $orderCountComplete = count($ordersPayload);
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order Pending - HomeMade Eats</title>
     <link rel="stylesheet" href="../../assets/css/customer/order-complete.css">
 </head>
+
 <body>
     <?php include '../../includes/components/searchnav.php'; ?>
     <div class="container">
@@ -82,37 +84,39 @@ $orderCountComplete = count($ordersPayload);
         </div>
 
         <div class="orders-complete-list">
-        <?php foreach ($ordersPayload as $idx => $pack):
+            <?php foreach ($ordersPayload as $idx => $pack):
             $orderData = $pack['order'];
             $chefName = $pack['chef_name'];
+            $isSelfPickup = ($orderData['delivery_method'] ?? '') === 'pickup';
             $on = htmlspecialchars($orderData['order_number'], ENT_QUOTES, 'UTF-8');
         ?>
-        <div class="receipt-card">
-            <?php if ($orderCountComplete > 1): ?>
-            <p class="receipt-card-index">Order <?= (int) ($idx + 1) ?> of <?= (int) $orderCountComplete ?></p>
-            <?php endif; ?>
-            <div class="receipt-header">
-                <div class="order-info">
-                    <div class="info-item">
-                        <span class="info-label">Order ID</span>
-                        <span class="info-value"><?= $on ?></span>
+            <div class="receipt-card">
+                <?php if ($orderCountComplete > 1): ?>
+                <p class="receipt-card-index">Order <?= (int) ($idx + 1) ?> of <?= (int) $orderCountComplete ?></p>
+                <?php endif; ?>
+                <div class="receipt-header">
+                    <div class="order-info">
+                        <div class="info-item">
+                            <span class="info-label">Order ID</span>
+                            <span class="info-value"><?= $on ?></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Placed On</span>
+                            <span
+                                class="info-value"><?= htmlspecialchars((string) $orderData['created_at'], ENT_QUOTES, 'UTF-8') ?></span>
+                        </div>
+                        <?php if ($chefName !== ''): ?>
+                        <div class="info-item">
+                            <span class="info-label">Chef / Kitchen</span>
+                            <span class="info-value"><?= htmlspecialchars($chefName, ENT_QUOTES, 'UTF-8') ?></span>
+                        </div>
+                        <?php endif; ?>
                     </div>
-                    <div class="info-item">
-                        <span class="info-label">Placed On</span>
-                        <span class="info-value"><?= htmlspecialchars((string) $orderData['created_at'], ENT_QUOTES, 'UTF-8') ?></span>
-                    </div>
-                    <?php if ($chefName !== ''): ?>
-                    <div class="info-item">
-                        <span class="info-label">Chef / Kitchen</span>
-                        <span class="info-value"><?= htmlspecialchars($chefName, ENT_QUOTES, 'UTF-8') ?></span>
-                    </div>
-                    <?php endif; ?>
                 </div>
-            </div>
 
-            <div class="order-items">
-                <h3 class="items-title">Items</h3>
-                <?php
+                <div class="order-items">
+                    <h3 class="items-title">Items</h3>
+                    <?php
                     $orderItems = $orderObj->getOrderItemsByOrderId($orderData['id']);
                     if (!empty($orderItems['data'])) {
                         foreach ($orderItems['data'] as $item) {
@@ -138,28 +142,32 @@ $orderCountComplete = count($ordersPayload);
                         }
                     }
                 ?>
-            </div>
+                </div>
 
-            <div class="order-summary">
-                <div class="summary-row">
-                    <span class="summary-label">Subtotal</span>
-                    <span class="summary-value">Rs. <?= htmlspecialchars((string) $orderData['subtotal'], ENT_QUOTES, 'UTF-8') ?></span>
+                <div class="order-summary">
+                    <div class="summary-row">
+                        <span class="summary-label">Subtotal</span>
+                        <span class="summary-value">Rs.
+                            <?= htmlspecialchars((string) $orderData['subtotal'], ENT_QUOTES, 'UTF-8') ?></span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Delivery Fee</span>
+                        <span class="summary-value">Rs.
+                            <?= htmlspecialchars((string) $orderData['delivery_fee'], ENT_QUOTES, 'UTF-8') ?></span>
+                    </div>
+                    <div class="summary-row total-row">
+                        <span class="summary-label">Total</span>
+                        <span class="summary-value">Rs.
+                            <?= htmlspecialchars((string) $orderData['total_amount'], ENT_QUOTES, 'UTF-8') ?></span>
+                    </div>
                 </div>
-                <div class="summary-row">
-                    <span class="summary-label">Delivery Fee</span>
-                    <span class="summary-value">Rs. <?= htmlspecialchars((string) $orderData['delivery_fee'], ENT_QUOTES, 'UTF-8') ?></span>
-                </div>
-                <div class="summary-row total-row">
-                    <span class="summary-label">Total</span>
-                    <span class="summary-value">Rs. <?= htmlspecialchars((string) $orderData['total_amount'], ENT_QUOTES, 'UTF-8') ?></span>
-                </div>
-            </div>
 
-            <div style="margin-top: 24px; text-align: center;">
-                <a href="status/?orderNumber=<?= urlencode($orderData['order_number']) ?>" class="btn btn-primary" style="display: inline-block;">Track this order</a>
+                <div style="margin-top: 24px; text-align: center;">
+                    <a href="status/<?= $isSelfPickup ? 'self-pickup.php' : 'index.php' ?>?orderNumber=<?= urlencode($orderData['order_number']) ?>" class="btn btn-primary"
+                        style="display: inline-block;">Track this order</a>
+                </div>
             </div>
-        </div>
-        <?php endforeach; ?>
+            <?php endforeach; ?>
         </div>
 
         <div class="action-buttons" style="justify-content:center; width:100%;">
@@ -168,61 +176,62 @@ $orderCountComplete = count($ordersPayload);
             </a>
         </div>
 
-    </div> 
+    </div>
 
     <script>
-        // Star rating functionality
-        document.querySelectorAll('.star-rating').forEach(rating => {
-            const stars = rating.querySelectorAll('.star');
-            
-            stars.forEach((star, index) => {
-                star.addEventListener('click', () => {
-                    stars.forEach((s, i) => {
-                        s.classList.toggle('active', i <= index);
-                    });
-                });
-                
-                star.addEventListener('mouseenter', () => {
-                    stars.forEach((s, i) => {
-                        s.style.fill = i <= index ? '#ffc107' : '#e0e0e0';
-                    });
+    // Star rating functionality
+    document.querySelectorAll('.star-rating').forEach(rating => {
+        const stars = rating.querySelectorAll('.star');
+
+        stars.forEach((star, index) => {
+            star.addEventListener('click', () => {
+                stars.forEach((s, i) => {
+                    s.classList.toggle('active', i <= index);
                 });
             });
-            
-            rating.addEventListener('mouseleave', () => {
-                stars.forEach(star => {
-                    if (!star.classList.contains('active')) {
-                        star.style.fill = '#e0e0e0';
-                    }
+
+            star.addEventListener('mouseenter', () => {
+                stars.forEach((s, i) => {
+                    s.style.fill = i <= index ? '#ffc107' : '#e0e0e0';
                 });
             });
         });
 
-        // Button interactions
-        // document.querySelector('.btn-primary').addEventListener('click', () => {
-        //     alert('Redirecting to reorder...');
-        // });
-
-        // document.querySelector('.btn-secondary').addEventListener('click', () => {
-        //     alert('Browsing more meals...');
-        // });
-
-        const shareBtn = document.querySelector('.share-btn');
-        if (shareBtn) {
-            shareBtn.addEventListener('click', () => {
-                if (navigator.share) {
-                    navigator.share({
-                        title: 'My HomeMade Eats Receipt',
-                        text: 'Check out my delicious order from HomeMade Eats!',
-                        url: window.location.href
-                    });
-                } else {
-                    alert('Receipt link copied to clipboard!');
+        rating.addEventListener('mouseleave', () => {
+            stars.forEach(star => {
+                if (!star.classList.contains('active')) {
+                    star.style.fill = '#e0e0e0';
                 }
             });
-        }
+        });
+    });
+
+    // Button interactions
+    // document.querySelector('.btn-primary').addEventListener('click', () => {
+    //     alert('Redirecting to reorder...');
+    // });
+
+    // document.querySelector('.btn-secondary').addEventListener('click', () => {
+    //     alert('Browsing more meals...');
+    // });
+
+    const shareBtn = document.querySelector('.share-btn');
+    if (shareBtn) {
+        shareBtn.addEventListener('click', () => {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My HomeMade Eats Receipt',
+                    text: 'Check out my delicious order from HomeMade Eats!',
+                    url: window.location.href
+                });
+            } else {
+                alert('Receipt link copied to clipboard!');
+            }
+        });
+    }
     </script>
 </body>
+
 </html>
 <?php
 ob_end_flush();

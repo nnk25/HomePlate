@@ -1,19 +1,19 @@
 <?php
-    require_once '../../includes/Auth.php';
+    require_once '../../../includes/Auth.php';
     if(empty($_SESSION)) session_start();
     if(empty($_GET['orderNumber'])) {
-        header("Location: index.php");
+        header("Location: ../index.php");
         exit();
     }
     $orderNumber = $_GET['orderNumber'];
-    require_once '../../includes/Order.php';
+    require_once '../../../includes/Order.php';
     $orderObj = new Order();
     $orderDetails = $orderObj->getOrderByOrderId($orderNumber);
     if(empty($orderDetails["rowCount"])) {
         $error = "Order not found.";
     }
     if($orderDetails["data"][0]["delivery_method"] !== "pickup") {
-        header("Location: index.php");
+        header("Location: ../index.php");
         exit();
     }
 ?>
@@ -24,14 +24,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order Tracking - HomePlate</title>
-    <link rel="stylesheet" href="../../assets/css/customer/rate-driver.css">
-    <link rel="stylesheet" href="../../assets/css/customer/order-status.css">
+    <link rel="stylesheet" href="../../../assets/css/customer/rate-driver.css">
+    <link rel="stylesheet" href="../../../assets/css/customer/order-status.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
 </head>
 
 <body>
-    <?php include '../../includes/components/searchnav.php' ?>
+    <?php include '../../../includes/components/searchnav.php' ?>
 
     <div class="container">
         <!-- Order Info Section -->
@@ -99,7 +99,7 @@
                     $orderItems = $orderObj->getOrderItemsByOrderId($orderId);
                     if(count($orderItems["data"]) < 1) $error["message"] = "Invalid order";
                     else {
-                        require_once '../../includes/Meal.php';
+                        require_once '../../../includes/Meal.php';
                         $mealObj = new Meal();
                         foreach($orderItems["data"] as $item) {
                             $mealInfo = $mealObj->getMealById($item["meal_id"]);
@@ -107,7 +107,7 @@
                                 $mealInfo = $mealInfo["data"][0];
                                 echo '
                                 <div class="order-item">
-                                    <img src="../../assets/img/icons/default-meal.png" alt="Meal Image" height="50" width="50">
+                                    <img src="../../../assets/img/icons/default-meal.png" alt="Meal Image" height="50" width="50">
                                     <div class="item-info">
                                         <div class="item-name">'.$mealInfo['name'].'</div>
                                         <div class="item-quantity">Quantity: '.$item["quantity"].'</div>
@@ -120,7 +120,7 @@
                 ?>
                 </div>
                 <?php
-                        require_once '../../includes/Order.php';
+                        require_once '../../../includes/Order.php';
                         $orderObj = new Order();
                         $filters = [
                             "order_number" => $_GET["orderNumber"],
@@ -161,7 +161,7 @@
     </div>
 
     </div>
-    <?php include '../../includes/components/footer.php' ?> 
+    <?php include '../../../includes/components/footer.php' ?> 
 
     <div class="mobile-sticky">
         <div class="mobile-actions">
@@ -175,7 +175,7 @@
 
 
     function reorder(orderNumber) {
-        fetch('../../api/customer/handleReOrder.php', {
+        fetch('../../../api/customer/handleReOrder.php', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -204,13 +204,13 @@
         
             btn.disabled = true
             btn.textContent = 'Processing...'
-            fetch('../../api/customer/markdelivery-customer.php', {
+            fetch('../../../api/customer/markdelivery-customer.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ orderNumber: orderNumber })
             }).then(r => r.json()).then(data => {
                 if (data && data.success) {
-                    window.location.href = './index.php'
+                    window.location.href = '../index.php'
                 } else {
                     btn.disabled = false
                     btn.textContent = 'Pick up'
