@@ -253,7 +253,37 @@ function handleComplaintSelectChange(event) {
 // Action Functions
 function trackOrder(orderId, event) {
   event.stopPropagation();
-  window.location.href = `status/index.php?orderNumber=${orderId}`;
+  // find order-data element matching this orderId (data-order may be HTML-escaped)
+  let orderDataEl = document.querySelector(`[data-order-id="${orderId}"]`);
+  if (!orderDataEl) {
+    document.querySelectorAll('.order-data').forEach(el => {
+      if (!orderDataEl) {
+        try {
+          const d = JSON.parse(el.getAttribute('data-order'));
+          if (d && String(d.id) === String(orderId)) orderDataEl = el;
+        } catch (e) {}
+      }
+    });
+  }
+  let orderData = null;
+  if (orderDataEl) {
+    try {
+      orderData = JSON.parse(orderDataEl.getAttribute('data-order'));
+    } catch (e) {
+      try {
+        // attempt unescape
+        orderData = JSON.parse(orderDataEl.getAttribute('data-order').replace(/&quot;/g, '"'));
+      } catch (err) {
+        orderData = null;
+      }
+    }
+  }
+  const deliveryMethod = orderData && orderData.delivery_method ? String(orderData.delivery_method).toLowerCase() : '';
+  if (deliveryMethod === 'pickup' || deliveryMethod === 'self_pickup') {
+    window.location.href = `status/self-pickup.php?orderNumber=${orderId}`;
+  } else {
+    window.location.href = `status/index.php?orderNumber=${orderId}`;
+  }
 }
 
 function reOrder(orderNumber, event) {

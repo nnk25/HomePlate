@@ -40,8 +40,6 @@ $db = new Database();
 
                 $meal = $mealData['data'][0];
                 $meal['quantity'] = $item['count'];
-                $meal['deliver_date'] = isset($item['deliver_date']) && trim((string) $item['deliver_date']) !== '' ? trim($item['deliver_date']) : null;
-                $meal['deliver_time'] = isset($item['deliver_time']) && trim((string) $item['deliver_time']) !== '' ? trim($item['deliver_time']) : null;
                 $mealGroups[$meal['cook_id']][] = $meal;
             }
         }
@@ -84,7 +82,6 @@ $db = new Database();
     }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-
     $error = [];
     $customerAddressId = $_POST['saved-address'] ?? null;
 
@@ -130,14 +127,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 
     // FIX 6: Validate delivery address BEFORE any order creation logic
-    if (isset($_POST['delivery']) && $_POST['delivery'] === 'delivery') {
+    if (isset($_POST['delivery_method']) && $_POST['delivery_method'] === 'delivery') {
         if (empty($customerAddressId)) {
             $error['address_error'] = 'Please select or provide a delivery address for delivery.';
         }
     }
 
     // Ensure cash on delivery is only used for self pickup
-    if (isset($_POST['payment']) && $_POST['payment'] === 'cash' && isset($_POST['delivery']) && $_POST['delivery'] === 'delivery') {
+    if (isset($_POST['payment']) && $_POST['payment'] === 'cash' && isset($_POST['delivery_method']) && $_POST['delivery_method'] === 'delivery') {
         $error['payment_error'] = 'Cash on Delivery is only available for self pickup. Please choose a card payment or select pickup.';
     }
 
@@ -149,7 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $deliveryFee = floatval($settings["data"][0]["setting_value"]);
 
         // FIX 4: Only apply the delivery fee when the delivery method is 'delivery'
-        $isDelivery      = isset($_POST['delivery']) && $_POST['delivery'] === 'delivery';
+        $isDelivery      = isset($_POST['delivery_method']) && $_POST['delivery_method'] === 'delivery';
         $appliedDelivFee = $isDelivery ? $deliveryFee : 0.0;
 
         if (isset($_POST['cartId']) && $_POST['cartId'] > -1) {
@@ -177,7 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     'delivery_instructions' => $_POST['delivery_request'] ?? '',
                     'delivery_address_id'   => $customerAddressId,
                     'order_type'            => 'one_time',
-                    'delivery_method'       => $_POST['delivery'] ?? 'pickup',
+                    'delivery_method'       => $_POST['delivery_method'],
                     'payment_method'        => $_POST['payment'] ?? (!empty($_POST['card_payment']) ? 'card' : 'cash')
                 ];
 
@@ -207,10 +204,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if ($mealInfo['success']) {
                 $meal = $mealInfo['data'][0];
                 $meal['quantity'] = (int) $_POST['mealCount'];
-                $mid = (int) $meal['id'];
-                $meal['deliver_date'] = isset($_POST['deliver-date-' . $mid]) && trim((string) $_POST['deliver-date-' . $mid]) !== '' ? trim($_POST['deliver-date-' . $mid]) : null;
-                $meal['deliver_time'] = isset($_POST['deliver-time-' . $mid]) && trim((string) $_POST['deliver-time-' . $mid]) !== '' ? trim($_POST['deliver-time-' . $mid]) : null;
-
+                $meal['deliver_date'] = isset($_POST['deliverDate']) && trim((string) $_POST['deliverDate']) !== '' ? trim($_POST['deliverDate']) : null;
+                $meal['deliver_time'] = isset($_POST['deliverTime']) && trim((string) $_POST['deliverTime']) !== '' ? trim($_POST['deliverTime']) : null;
+                $orderType = isset($_POST['deliverDate']) && isset($_POST['deliverTime']) ? 'scheduled' : 'one_time';
                 $orderData = [
                     'customer_id'           => $_SESSION['user_id'],
                     'cook_id'               => $meal['cook_id'],
@@ -220,8 +216,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     'total_amount'          => ($meal['price'] * $meal['quantity']) + $appliedDelivFee, // FIX 4
                     'delivery_instructions' => $_POST['delivery_request'] ?? '',
                     'delivery_address_id'   => $customerAddressId,
-                    'order_type'            => 'one_time',
-                    'delivery_method'       => $_POST['delivery'] ?? 'pickup',
+                    'deliver_date'           => $meal['deliver_date'] ?? null,
+                    'deliver_time'           => $meal['deliver_time'] ?? null,
+                    'order_type'            => $orderType,
+                    'delivery_method'       => $_POST['delivery_method'],
                     'payment_method'        => $_POST['payment'] ?? (!empty($_POST['card_payment']) ? 'card' : 'cash')
                 ];
 
@@ -256,6 +254,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <input type="hidden" name="mealCount"
                 value="<?php echo isset($_GET['quantity']) ? $_GET['quantity'] : '-1'; ?>">
             <input type="hidden" name="cartId" value="<?php echo isset($_GET['cartId']) ? $_GET['cartId'] : '-1'; ?>">
+            <input type="hidden" name="deliverDate" value="<?php echo isset($_GET['deliverDate']) ? htmlspecialchars($_GET['deliverDate'], ENT_QUOTES, 'UTF-8') : ''; ?>">
+            <input type="hidden" name="deliverTime" value="<?php echo isset($_GET['deliverTime']) ? htmlspecialchars($_GET['deliverTime'], ENT_QUOTES, 'UTF-8') : ''; ?>">
             <div class="checkout-content">
                 <!-- Left Column: Delivery & Payment -->
                 <div class="checkout-left">
@@ -347,14 +347,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                             </div>
                             <div class="delivery-options">
                                 <label class="delivery-option">
-                                    <input type="radio" name="delivery" value="pickup" checked>
+                                    <input type="radio" name="delivery_method" value="pickup" checked>
                                     <div class="option-content">
                                         <span class="option-title">Self Pickup</span>
                                     </div>
                                     <span class="option-price">Free</span>
                                 </label>
                                 <label class="delivery-option">
-                                    <input type="radio" name="delivery" value="delivery">
+                                    <input type="radio" name="delivery_method" value="delivery">
                                     <div class="option-content">
                                         <span class="option-title">Delivery</span>
                                         <span class="option-time">Fee per chef</span>
@@ -448,8 +448,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                 if ($tempMeal['success']) {
                                     $row = $tempMeal['data'][0];
                                     $row['quantity'] = $meal['count'];
-                                    $row['deliver_date'] = isset($meal['deliver_date']) && trim((string) $meal['deliver_date']) !== '' ? trim($meal['deliver_date']) : null;
-                                    $row['deliver_time'] = isset($meal['deliver_time']) && trim((string) $meal['deliver_time']) !== '' ? trim($meal['deliver_time']) : null;
                                     return $row;
                                 }
                             }, $cart['data']);
@@ -490,8 +488,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                     <span class="item-price">Rs. ' . $meal['price'] * $meal['quantity'] . '</span>
                                 </div>
                                 ' . $scheduleNote . '
-                                <input type="hidden" name="deliver-date-' . $meal['id'] . '" value="' . $dd . '">
-                                <input type="hidden" name="deliver-time-' . $meal['id'] . '" value="' . $dt . '">
                                 <textarea rows="6" class="item-customization" placeholder="Add customization request" name="custom-request-' . $meal['id'] . '" data-meal-id=' . $meal['id'] . ' value=""></textarea>
                            </div>
                                ';

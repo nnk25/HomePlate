@@ -25,7 +25,7 @@ paymentRadios.forEach((radio) => {
 })
 
 // Delivery fee update
-const deliveryRadios = document.querySelectorAll('input[name="delivery"]')
+const deliveryRadios = document.querySelectorAll('input[name="delivery_method"]')
 const deliveryFeeElement = document.getElementById("delivery-fee")
 const totalAmountElement = document.getElementById("total-amount")
 
@@ -51,7 +51,7 @@ deliveryRadios.forEach((radio) => {
 
 // Enable/disable payment options based on delivery method
 function updatePaymentOptions() {
-    const deliveryOpt = document.querySelector('input[name="delivery"]:checked')
+    const deliveryOpt = document.querySelector('input[name="delivery_method"]:checked')
     const cashRadio = document.querySelector('input[name="payment"][value="cash"]')
     const cardRadio = document.querySelector('input[name="payment"][value="card"]')
 
@@ -205,7 +205,7 @@ placeOrderBtn.addEventListener("click", () => {
 const orderForm = document.querySelector('form')
 if (orderForm) {
     orderForm.addEventListener('submit', function (e) {
-        const deliveryOpt = document.querySelector('input[name="delivery"]:checked')
+        const deliveryOpt = document.querySelector('input[name="delivery_method"]:checked')
         if (deliveryOpt && deliveryOpt.value === 'delivery') {
             const savedSelected = document.querySelector('input[name="saved-address"]:checked')
             const useDifferentInput = document.querySelector('input[name="use_different_address"]')
