@@ -15,7 +15,7 @@
           require_once __DIR__ . '/../includes/Auth.php';
         $auth = new Auth();
         if(!$auth->isLoggedIn("admin")) {
-            header("Location: login.php");
+            header("Location: ../login/");
             exit;
         }
     ?>
@@ -93,7 +93,6 @@
                             <th>Rating</th>
                             <th>Orders</th>
                             <th>Status</th>
-                            <th>Featured</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -172,7 +171,6 @@
                                             <td><span class='rating'>{$row['rating_average']}</span></td>
                                             <td>{$row['total_orders']}</td>
                                             <td><span class='status-badge $statusClass status-toggle-btn' data-id='{$row['id']}' data-active='{$row['is_active']}' style='cursor: pointer;'>$statusText</span></td>
-                                            <td><span class='featured-toggle-btn' data-id='{$row['id']}' data-featured='{$row['is_featured']}' style='cursor: pointer;'>$featuredBadge</span></td>
                                             <td>
                                                 <div class='action-buttons'>
                                                     <button class='btn btn-edit'>Edit</button>

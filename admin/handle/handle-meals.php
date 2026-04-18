@@ -36,6 +36,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
       http_response_code(500);
       echo json_encode(['ok' => false, 'errors' => [$e->getMessage()]]);
     }
+  } else if ($action === 'get-form-data') {
+      try {
+          // Manually require Chef since Meal is already required
+          require_once __DIR__ . '/../../includes/Users/Chef.php';
+          $mealObj = new Meal();
+          $chefObj = new Chef();
+
+          $categories = $mealObj->getMealCategories();
+          $cooksResp = $chefObj->getAllChefs([], 1000, 0);
+
+          echo json_encode([
+              'ok' => true,
+              'categories' => $categories['data'] ?? [],
+              'cooks' => $cooksResp['data'] ?? []
+          ]);
+      } catch (Exception $e) {
+          http_response_code(500);
+          echo json_encode(['ok' => false, 'errors' => [$e->getMessage()]]);
+      }
   } else {
     http_response_code(400);
     echo json_encode(['ok' => false, 'errors' => ['Invalid request']]);
@@ -162,7 +181,12 @@ switch ($action) {
       
     case 'toggle_active':
       $id = $_POST['id'] ?? null;
-      $isActive = isset($_POST['is_active']) ? (int)$_POST['is_active'] : 1;
+      
+      // Explicitly enforce string checks to prevent silent type coercions mapping 0 to 1
+      $isActive = 1;
+      if (isset($_POST['is_active']) && (string)$_POST['is_active'] === '0') {
+          $isActive = 0;
+      }
       
       if (!$id) {
         http_response_code(400);
