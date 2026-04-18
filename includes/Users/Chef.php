@@ -262,6 +262,30 @@
             }
         }
 
+        public function removeProfileImage($cook_id) {
+            try {
+                $existingImage = $this->conn->runQuery("SELECT profile_image FROM cook_profiles WHERE user_id = ?", [$cook_id]);
+                $existingImageName = $existingImage['data'][0]['profile_image'] ?? null;
+
+                $uploadDir = __DIR__ . '/../../uploads/chef/profile_images/';
+                if (!empty($existingImageName)) {
+                    $oldImagePath = $uploadDir . $existingImageName;
+                    if (file_exists($oldImagePath)) {
+                        unlink($oldImagePath);
+                    }
+                }
+
+                $this->conn->runQuery(
+                    "UPDATE cook_profiles SET profile_image = NULL WHERE user_id = ?",
+                    [$cook_id]
+                );
+
+                return true;
+            } catch (Exception $e) {
+                throw new Exception('Error removing profile image: ' . $e->getMessage());
+            }
+        }
+
         /**
          * Saves chef cover image as cover_image_<hex>.<ext> under uploads/chef/cover_images/.
          * Removes the previous cover file when replacing.
@@ -327,6 +351,30 @@
                 return true;
             } catch (Exception $e) {
                 throw new Exception('Error adding cover image: ' . $e->getMessage());
+            }
+        }
+
+        public function removeCoverImage($cook_id) {
+            try {
+                $existing = $this->conn->runQuery("SELECT cover_image FROM cook_profiles WHERE user_id = ?", [$cook_id]);
+                $existingName = $existing['data'][0]['cover_image'] ?? null;
+
+                $uploadDir = __DIR__ . '/../../uploads/chef/cover_images/';
+                if (!empty($existingName)) {
+                    $oldPath = $uploadDir . $existingName;
+                    if (file_exists($oldPath)) {
+                        unlink($oldPath);
+                    }
+                }
+
+                $this->conn->runQuery(
+                    "UPDATE cook_profiles SET cover_image = NULL WHERE user_id = ?",
+                    [$cook_id]
+                );
+
+                return true;
+            } catch (Exception $e) {
+                throw new Exception('Error removing cover image: ' . $e->getMessage());
             }
         }
 

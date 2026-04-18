@@ -14,6 +14,8 @@ let isSaving = false;
 document.addEventListener('DOMContentLoaded', () =>{
     const profileInput = document.getElementById('add-profile-image');
     const coverInput = document.getElementById('add-profile-cover-image');
+    const removeProfileImageBtn = document.getElementById('remove-profile-image-btn');
+    const removeCoverImageBtn = document.getElementById('remove-cover-image-btn');
 
     if(!profileContainer) {
         console.error('Profile container not found.');
@@ -66,6 +68,31 @@ document.addEventListener('DOMContentLoaded', () =>{
         });
     }
 
+    if (removeProfileImageBtn) {
+        removeProfileImageBtn.addEventListener('click', () => {            
+
+            const formData = new FormData();
+            formData.append('action', 'remove_profile_image');
+
+            fetch(appPath('/api/chef/handleProfile.php'), {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    location.reload();
+                } else {
+                    alert('Error removing profile image: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to remove profile image.');
+            });
+        });
+    }
+
     if (coverInput) {
         coverInput.addEventListener('change', () => {
             const file = coverInput.files[0];
@@ -98,6 +125,31 @@ document.addEventListener('DOMContentLoaded', () =>{
             })
             .finally(() => {
                 coverInput.value = '';
+            });
+        });
+    }
+
+    if (removeCoverImageBtn) {
+        removeCoverImageBtn.addEventListener('click', () => {
+
+            const formData = new FormData();
+            formData.append('action', 'remove_cover_image');
+
+            fetch(appPath('/api/chef/handleCoverImage.php'), {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    location.reload();
+                } else {
+                    alert('Error removing cover image: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to remove cover image.');
             });
         });
     }

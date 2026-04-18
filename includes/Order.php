@@ -291,6 +291,15 @@
             }
         }
 
+        public function getDeliveredOrderResultsByCookId($cook_id){
+            try{
+                return $this->conn->runQuery("SELECT order_number, customer_id, delivery_agent_id FROM orders WHERE cook_id = ? AND order_status = 'delivered' ORDER BY id DESC", [$cook_id]);
+            } catch(Exception $e) {
+                throw new Exception("Error fetching delivered orders: " . $e->getMessage());
+
+            }
+        }
+
         public function getOrderItemsByOrderNumber($orderNumber) {
             try {
                 return $this->conn->runQuery("SELECT order_items.*, meals.name AS name, meals.price AS price FROM order_items INNER JOIN meals ON meals.id=order_items.meal_id INNER JOIN orders ON orders.id=order_items.order_id WHERE orders.order_number=?", [$orderNumber]);
@@ -408,12 +417,13 @@
 
         public function fileComplaint($orderNumber, $complaineeId, $complaintAgainst,$complaintAgainstId, $complaintText) {
             try {
-                $this->conn->runQuery("INSERT INTO complaints (complainant_id, complaint_against_type, complaint_against_id,order_id,description) VALUES (:complainant_id, :complaint_against_type, :complaint_against_id, :order_id, :description)", [
+                $this->conn->runQuery("INSERT INTO complaints (complainant_id, complaint_against_type, complaint_against_id,order_id, description, status) VALUES (:complainant_id, :complaint_against_type, :complaint_against_id, :order_id, :description, :status)", [
                     'complainant_id' => $complaineeId,
                     'complaint_against_type' => $complaintAgainst,
                     'complaint_against_id' => $complaintAgainstId,
                     'order_id' => $orderNumber,
-                    'description' => $complaintText
+                    'description' => $complaintText,
+                    'status' => 'open'
                 ]);
             } catch(Exception $e) {
                 throw new Exception("Error filing complaint: " . $e->getMessage());

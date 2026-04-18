@@ -98,8 +98,8 @@
                     <h2 class="section-title">Kitchen Details</h2>
 
                     <div class="form-group">
-                        <label for="kitchenName">Kitchen Name <span class="optional-label">(Optional)</span></label>
-                        <input type="text" id="kitchenName" name="kitchenName" placeholder="Enter kitchen name (optional)">
+                        <label for="kitchenName">Kitchen Name</span></label>
+                        <input type="text" id="kitchenName" name="kitchenName" placeholder="Enter kitchen name" required>
                     </div>
                     
                     <div class="form-group">
