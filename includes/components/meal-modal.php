@@ -1,6 +1,5 @@
 <?php require_once __DIR__ . '/../../config.php'; ?>
 <link rel="stylesheet" href="<?= asset_url('css/customer/meal-modal.css') ?>">
-<script src="<?= asset_url('js/customer/meals-modal.js') ?>"></script>
 <div class="meal-modal__overlay" onclick="if (event.target === this) closeModal()">
     <div class="meal-modal__container">
         <!-- Close Button -->
@@ -104,12 +103,10 @@
                         <button class="meal-modal__quantity-btn" onclick="increaseQuantity()">+</button>
                     </div>
                 </div>
-                <button class="meal-modal__place-order-btn" style="background:black; margin-bottom: 10px;" data-id="" data-quantity="1" onclick="addToCart(this, event)">Add to Cart</button>
-                <a href="#" id="orderButton">
-                    <button type="button" class="meal-modal__place-order-btn" onclick="mealModalGoToCheckout(event)">Place Order</button>
-                </a>
+                <button class="meal-modal__place-order-btn" style="background:black; margin-bottom: 10px;" data-id="" data-quantity="1" id="modalAddToCartBtn" onclick="addToCart(this, event)">Add to Cart</button>
+                <button type="button" id="orderButton" class="meal-modal__place-order-btn" onclick="mealModalGoToCheckout(event)">Place Order</button>
             </div>
         </div>
     </div>
 </div>
-
+<script src="<?= asset_url('js/customer/meals-modal.js') ?>"></script>

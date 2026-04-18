@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HomePlate-browse</title>
+    <title>Explore Meals - HomePlate</title>
     <link rel="stylesheet" href="../../assets/css/vars.css">
     <!--<link rel="stylesheet" href="../assets/css/styles3.css">-->
     <link rel="stylesheet" href="../../assets/css/browse-meals.css">
@@ -109,16 +109,7 @@
 
             <div class="meals-feed">
                 <div class="feed">
-                    <div class="feed-titile">
-                        <?php
-                        $searchQuery = isset($_GET["search"]) ? htmlspecialchars($_GET["search"]) : null;
-                        if($searchQuery) {
-                            echo '<h4 class="feed-title-title">Meals results for "'.$searchQuery.'"</h4>';
-                        } else {
-                            echo '<h4 class="feed-title-title">Our Top Meals</h4>';
-                        }
-                    ?>
-                    </div>
+                 
 
                     <?php
                         require_once '../../includes/Meal.php';
@@ -140,11 +131,33 @@
                         $results = $searchObj->searchAll($query);
 
                         $meals = $results["meals"] ?: [];
+                        // if no search results, fall back to featured meals
+                        if (empty($meals)) {
+                            $featuredRes = $mealObj->getFeaturedMeals();
+                            if (!empty($featuredRes['success']) && !empty($featuredRes['data'])) {
+                                $meals = $featuredRes['data'];
+                            }
+                        }
+                        if(!empty($featuredRes)) {
+                            echo "<p style='text-align: center; margin: 60px 0;'> No results. Here are some of our featured meals instead.</p>";
+                        } 
+
+                        echo '<div class="feed-titile">';
+                        $searchQuery = isset($_GET["search"]) ? htmlspecialchars($_GET["search"]) : null;
+                        if(!empty($searchQuery) && !empty($featuredRes)) {
+                            echo '<h4 class="feed-title-title">Featured Meals</h4>';
+                        } else if(!empty($searchQuery) && !empty($meals)) {
+                            echo '<h4 class="feed-title-title">Meals results for "'.$searchQuery.'"</h4>';
+                        } else {
+                            echo '<h4 class="feed-title-title">Our Top Meals</h4>';
+                        }
+                        echo '</div>';
+                        
                         echo "<div class='meal-cards'>";
                         if(empty($meals)) {
                             echo "<p style='text-align: center;'> No results.</p>";
-                            } 
-                            foreach($meals as $meal) {
+                        }
+                        foreach($meals as $meal) {
                             $chef = $chefObj->getChefById($meal["cook_id"]);
                             $chef = $chef["rowCount"] ? $chef["data"][0] : null;
                             $meal["image"] = $meal["image"] ?? "default-meal.png";

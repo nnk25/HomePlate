@@ -1,4 +1,3 @@
-<?php ob_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -14,6 +13,64 @@
         include "../includes/components/searchnav.php";
         ?>
 
+    <?php
+    require_once '../includes/Auth.php';
+    require_once '../includes/Database.php';
+
+    $error = '';
+    $minPasswordLength = 6;
+
+    // load min password length from system_settings (minimal, tolerant)
+    try {
+        $db = new Database();
+        $r = $db->runQuery("SELECT setting_value FROM system_settings WHERE setting_key = :k LIMIT 1", ["k"=>"min_password_length"]);
+        if(!empty($r['data'][0]['setting_value'])) {
+            $v = intval($r['data'][0]['setting_value']);
+            if($v > 0) $minPasswordLength = $v;
+        }
+    } catch (Exception $e) {
+        // ignore, use default
+    }
+
+    if(Auth::isLoggedIn()) {
+        header("Location: ../index.php");
+        exit;
+    }
+
+    if($_SERVER["REQUEST_METHOD"] === 'POST') {
+        $username = trim($_POST['username'] ?? '');
+        $password = $_POST['password'] ?? '';
+        $cpassword = $_POST['cpassword'] ?? '';
+        $role = $_POST['role'] ?? '';
+
+        if($username === '' || $password === '' || $cpassword === '' || $role === '') {
+            $error = 'Please fill all required fields.';
+        } elseif(mb_strlen($password) < $minPasswordLength) {
+            $error = "Password must be at least {$minPasswordLength} characters.";
+        } elseif($password !== $cpassword) {
+            $error = "Passwords don't match";
+        } elseif(!in_array($role, ['customer','chef','driver','delivery_agent'])) {
+            $error = 'Invalid role';
+        } else {
+            if ($role === 'delivery_agent') $role = 'driver';
+            try {
+                $auth = new Auth();
+                $res = $auth->createLogin($username, $password, $role, $_POST);
+                if($res === true) {
+                    if($role === 'customer') header('Location: ../meals/explore/index.php');
+                    elseif($role === 'chef') header('Location: ../chef/setup.php');
+                    else header('Location: ../driver/driver-setup.php');
+                    exit;
+                } else {
+                    $error = 'Registration failed';
+                }
+            } catch (Exception $e) {
+                $error = $e->getMessage();
+            }
+        }
+    }
+    ?>
+
     <div class="register-container">
         <div class="register-card">
             <div class="register-header">
@@ -28,12 +85,7 @@
                         <input type="radio" name="role" value="customer"
                             <?php echo (!isset($_GET["role"]) || $_GET["role"] === "customer") ? "checked" : ""; ?>>
                         <div class="role-content">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <circle cx="9" cy="21" r="1"></circle>
-                                <circle cx="20" cy="21" r="1"></circle>
-                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                            </svg>
+                            <img src="../assets/img/icons/customer.svg" width="24" height="24" alt="Customer" />
                             <span>Customer</span>
                         </div>
                     </label>
@@ -41,11 +93,7 @@
                         <input type="radio" name="role" value="chef"
                             <?php echo (isset($_GET["role"]) && $_GET["role"] === "chef") ? "checked" : ""; ?>>
                         <div class="role-content">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
-                                <path d="M12 6v6l4 2"></path>
-                            </svg>
+                            <img src="../assets/img/icons/chef.svg" width="24" height="24" alt="Chef" />
                             <span>Chef</span>
                         </div>
                     </label>
@@ -53,11 +101,7 @@
                         <input type="radio" name="role" value="driver"
                             <?php echo (isset($_GET["role"]) && $_GET["role"] === "driver") ? "checked" : ""; ?>>
                         <div class="role-content">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <circle cx="12" cy="13" r="9"></circle>
-                                <path d="M12 9v4m-4 0h8"></path>
-                            </svg>
+                            <img src="../assets/img/icons/driver.svg" width="24" height="24" alt="Driver" />
                             <span>Driver</span>
                         </div>
                     </label>
@@ -75,11 +119,7 @@
                         <input type="password" id="password" name="password" placeholder="Create a password" required
                             value="">
                         <button type="button" class="toggle-password" id="togglePassword">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
+                            <img src="../assets/img/icons/eye.svg" width="20" height="20" alt="Toggle password visibility" />
                         </button>
                     </div>
                     <span class="error-message" id="passwordError"></span>
@@ -91,68 +131,17 @@
                         <input type="password" id="cpassword" name="cpassword" placeholder="Confirm your password"
                             required value="">
                         <button type="button" class="toggle-password" id="toggleCPassword">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
+                            <img src="../assets/img/icons/eye.svg" width="20" height="20" alt="Toggle password visibility" />
                         </button>
                     </div>
                     <span class="error-message" id="cpasswordError"></span>
                 </div>
 
-                <?php if(isset($result["error"])): ?>
+                <?php if(!empty($error)): ?>
                 <div class="error-message show" style="display: block; margin-bottom: 15px; color: #dc3545;">
-                    <?php echo $result["error"]; ?>
+                    <?php echo htmlspecialchars($error); ?>
                 </div>
                 <?php endif; ?>
-
-                <!-- Chef-specific fields -->
-                <!-- <div id="chefFields" class="role-fields" style="display: none;">
-                    <div class="form-group">
-                        <label for="kitchenName">Kitchen Name</label>
-                        <input type="text" id="kitchenName" name="kitchenName" placeholder="Enter your kitchen name">
-                    </div> -->
-                    <!-- <div class="form-group">
-                        <label for="cuisine">Specialty Cuisine</label>
-                        <select id="cuisine" name="cuisine">
-                            <option value="">Select cuisine type</option>
-                            <option value="indian">Indian</option>
-                            <option value="italian">Italian</option>
-                            <option value="mexican">Mexican</option>
-                            <option value="asian">Asian</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div> -->
-                <!-- </div> -->
-
-                <!-- Driver-specific fields -->
-                <div id="driverFields" class="role-fields" style="display: none;">
-                    <div class="form-group">
-                        <label for="vehicleType">Vehicle Type</label>
-                        <select id="vehicleType" name="vehicleType">
-                            <option value="">Select vehicle type</option>
-                            <option value="bike">Bike</option>
-                            <option value="scooter">Scooter</option>
-                            <option value="car">Car</option>
-                            <option value="van">Van</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="licensePlate">License Plate</label>
-                        <input type="text" id="licensePlate" name="licensePlate"
-                            placeholder="Enter license plate number">
-                    </div>
-                    <div class="form-group">
-                        <label for="phone">Phone</label>
-                        <input type="text" id="phone" name="phone" placeholder="Enter phone number">
-                    </div>
-                </div>
-
-                <label class="terms-checkbox">
-                    <!-- <input type="checkbox" name="terms" checked> -->
-                    <!-- <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span> -->
-                </label>
 
                 <button type="submit" class="register-button">Create Account</button>
             </form>
@@ -164,207 +153,37 @@
     </div>
     </div>
 
-
-
-
-<?php
-    require_once '../includes/Auth.php';
-    $auth = new Auth();
-    if($auth->isLoggedIn()) {
-        header("Location: ../index.php");
-        exit;
-    } else {
-        if($_SERVER["REQUEST_METHOD"] == "POST") {
-            if(!empty($_POST["username"]) && !empty($_POST["password"]) && !empty($_POST["cpassword"]) && isset($_POST["role"])) {
-                if ($_POST["role"] === "delivery_agent") {
-                    $_POST["role"] = "driver";
-                }
-                if($_POST["password"] !== $_POST["cpassword"]) {
-                    $result["error"] = "Passwords don't match";
-                } else {
-                    if($_POST["role"] != "customer" && $_POST["role"] != "chef" && $_POST["role"] != "driver") {
-                        $result["error"] = "Invalid role";
-                    } else {
-                        try {
-                            $result = $auth->createLogin($_POST["username"], $_POST["password"], $_POST["role"], $additionalData = $_POST);
-                            if(isset($result)) {
-                                switch($_POST["role"]) {
-                                    case 'customer':
-                                        header("Location: ../meals/explore/index.php");
-                                        break;
-    
-                                    case 'chef':
-                                        header("Location: ../chef/setup.php");
-                                        break;
-    
-                                    case 'driver':
-                                        header("Location: ../driver/driver-setup.php");
-                                        break;
-    
-                                    default:
-                                        $result["error"] = "Invalid role";
-                                        break;
-                                }
-                                exit;
-                            } else {
-                                $result = ["error" => "sdfs"];
-                            }
-                        } catch (Exception $e) {
-                            $result = ["error"=>$e->getMessage()];
-                        }
-                    }
-                }
-            }
-        }
-    }
-?>
-
-
-
     <?php
     include "../includes/components/footer.php";
     ?>
     </div>
 
 
-<script>
-    const registerForm = document.getElementById("registerForm")
-    const roleRadios = document.querySelectorAll('input[name="role"]')
-    const chefFields = document.getElementById("chefFields")
-    const driverFields = document.getElementById("driverFields")
-    const togglePasswordBtn = document.getElementById("togglePassword")
-    const toggleCPasswordBtn = document.getElementById("toggleCPassword")
-    const passwordInput = document.getElementById("password")
-    const cpasswordInput = document.getElementById("cpassword")
+    <script>
+    (function(){
+        var roleRadios = document.querySelectorAll('input[name="role"]');
+        var togglePasswordBtn = document.getElementById('togglePassword');
+        var toggleCPasswordBtn = document.getElementById('toggleCPassword');
+        var passwordInput = document.getElementById('password');
+        var cpasswordInput = document.getElementById('cpassword');
 
-    // Initialize role-specific fields based on selected role on page load
-    document.addEventListener("DOMContentLoaded", () => {
-        const selectedRole = document.querySelector('input[name="role"]:checked').value
-        chefFields.style.display = selectedRole === "chef" ? "flex" : "none"
-        driverFields.style.display = selectedRole === "driver" ? "flex" : "none"
-    })
-
-    // Role selection handler
-    roleRadios.forEach((radio) => {
-        radio.addEventListener("change", (e) => {
-            const role = e.target.value
-
-            chefFields.style.display = role === "chef" ? "flex" : "none"
-            driverFields.style.display = role === "driver" ? "flex" : "none"
-
-            // Clear role-specific fields when switching roles
-            // if (role !== "chef") {
-            //     document.getElementById("kitchenName").value = ""
-            //     document.getElementById("cuisine").value = ""
-            // }
-            if (role !== "driver") {
-                document.getElementById("vehicleType").value = ""
-                document.getElementById("licensePlate").value = ""
-            }
-        })
-    })
-
-    // Toggle password visibility
-    togglePasswordBtn.addEventListener("click", (e) => {
-        e.preventDefault()
-        const type = passwordInput.type === "password" ? "text" : "password"
-        passwordInput.type = type
-    })
-
-    toggleCPasswordBtn.addEventListener("click", (e) => {
-        e.preventDefault()
-        const type = cpasswordInput.type === "password" ? "text" : "password"
-        cpasswordInput.type = type
-    })
-
-    // Validation functions
-    function validateUsername() {
-        const username = document.getElementById("username").value.trim()
-        const usernameError = document.getElementById("usernameError")
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-        if (!username) {
-            showError(usernameError, "Email is required")
-            return false
-        } else if (!emailRegex.test(username)) {
-            showError(usernameError, "Please enter a valid email")
-            return false
-        } else {
-            hideError(usernameError)
-            return true
+        function updateRole(){
+            var r = document.querySelector('input[name="role"]:checked');
+            if(!r) return;
         }
-    }
+        roleRadios.forEach(function(r){ r.addEventListener('change', function(e){ updateRole();
+            try{
+                var url = new URL(window.location.href);
+                url.searchParams.set('role', (e.target && e.target.value) || '');
+                history.replaceState(null, '', url.toString());
+            }catch(err){/* ignore */}
+        }); });
+        updateRole();
 
-    function validatePassword() {
-        const password = passwordInput.value
-        const passwordError = document.getElementById("passwordError")
-
-        if (!password) {
-            showError(passwordError, "Password is required")
-            return false
-        } else if (password.length < 1) {
-            showError(passwordError, "Password must be at least 6 characters")
-            return false
-        } else {
-            hideError(passwordError)
-            return true
-        }
-    }
-
-    function validateCPassword() {
-        const password = passwordInput.value
-        const cpassword = cpasswordInput.value
-        const cpasswordError = document.getElementById("cpasswordError")
-
-        if (!cpassword) {
-            showError(cpasswordError, "Please confirm your password")
-            return false
-        } else if (password !== cpassword) {
-            showError(cpasswordError, "Passwords don't match")
-            return false
-        } else {
-            hideError(cpasswordError)
-            return true
-        }
-    }
-
-    function showError(element, message) {
-        element.textContent = message
-        element.classList.add("show")
-    }
-
-    function hideError(element) {
-        element.textContent = ""
-        element.classList.remove("show")
-    }
-
-    // Add blur event listeners for real-time validation
-    document.getElementById("username").addEventListener("blur", validateUsername)
-    passwordInput.addEventListener("blur", validatePassword)
-    cpasswordInput.addEventListener("blur", validateCPassword)
-
-    // Form submission
-    registerForm.addEventListener("submit", (e) => {
-        const isUsernameValid = validateUsername()
-        const isPasswordValid = validatePassword()
-        const isCPasswordValid = validateCPassword()
-        const isTermsChecked = document.querySelector(".terms-checkbox input").checked
-
-        if (!isTermsChecked) {
-            e.preventDefault()
-            alert("Please agree to the Terms of Service and Privacy Policy")
-            return
-        }
-
-        if (!isUsernameValid || !isPasswordValid || !isCPasswordValid) {
-            e.preventDefault()
-            return false
-        }
-
-        // Allow form to submit naturally to PHP backend
-    })
+        if(togglePasswordBtn && passwordInput) togglePasswordBtn.addEventListener('click', function(e){ e.preventDefault(); passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password'; });
+        if(toggleCPasswordBtn && cpasswordInput) toggleCPasswordBtn.addEventListener('click', function(e){ e.preventDefault(); cpasswordInput.type = cpasswordInput.type === 'password' ? 'text' : 'password'; });
+    })();
     </script>
 </body>
 
 </html>
-<?php ob_end_flush() ?>

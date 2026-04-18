@@ -535,7 +535,8 @@
 <script src="../assets/js/admin/handle-customerTab.js"></script>
 <script src="../assets/js/admin/handle-chefTab.js"></script>
 <script src="../assets/js/admin/handle-deliveryTab.js"></script>
-<script src="../assets/js/customer-modal.js?v=2"></script>
+<script src="../assets/js/validation.js"></script>
+<script src="../assets/js/customer-modal.js"></script>
 </body>
 
 </html>

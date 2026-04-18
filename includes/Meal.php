@@ -79,6 +79,11 @@
                 $params[] = (int) $filters['is_featured'];
             }
 
+            if(isset($filters["cook_id"])) {
+                $sql .= " AND cook_id = ?";
+                $params[] = (int) $filters["cook_id"];
+            }
+
             $r = $this->conn->runQuery($sql, $params);
             if (!($r['success'] ?? false) || empty($r['data'])) {
                 return 0;

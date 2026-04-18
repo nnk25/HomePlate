@@ -31,7 +31,7 @@
         <div class="tabs-container">
             <button class="tab-btn active" data-tab="pending">Pending</button>
             <button class="tab-btn" data-tab="active">Active</button>
-            <button class="tab-btn" data-tab="completed">Completed</button>
+            <button class="tab-btn" data-tab="completed">Delivered</button>
             <button class="tab-btn" data-tab="cancelled">Cancelled</button>
         </div>
 
@@ -65,7 +65,17 @@
 
                     <?php
                                         foreach($pendingOrders as $pendingOrder) {
-                                            $date = new DateTime($pendingOrder['created_at']);
+                                            // display created date or scheduled delivery date/time for scheduled orders
+                                            if (isset($pendingOrder['order_type']) && $pendingOrder['order_type'] === 'scheduled' && !empty($pendingOrder['deliver_date'])) {
+                                                $dispDate = new DateTime($pendingOrder['deliver_date']);
+                                                $displayDate = $dispDate->format("M j, Y");
+                                                if (!empty($pendingOrder['deliver_time'])) {
+                                                    $displayDate .= ' · ' . date('H:i', strtotime($pendingOrder['deliver_time']));
+                                                }
+                                            } else {
+                                                $date = new DateTime($pendingOrder['created_at']);
+                                                $displayDate = $date->format("M j, Y");
+                                            }
                                             $orderItems = $orderObj->getOrderItemsByOrderId($pendingOrder['id'])["data"];
                                             $itemNames = [];
                                             $mealIds = [];
@@ -108,25 +118,38 @@
                                                 'subtotal' =>$pendingOrder['subtotal'],
                                                 'delivery' => $pendingOrder['delivery_fee'],
                                                 'total' => $pendingOrder['total_amount'],
-                                                'ratings' => $ratingsData
+                                                'ratings' => $ratingsData,
+                                                'order_type' => $pendingOrder['order_type'],
+                                                'deliver_date' => $pendingOrder['deliver_date'],
+                                                'deliver_time' => $pendingOrder['deliver_time'],
+                                                'delivery_method' => $pendingOrder['delivery_method']
+
                                             ];
 
                                             $dataOrderJson = htmlspecialchars(json_encode($dataOrder), ENT_QUOTES);
 
+                                            // show scheduled badge if applicable
+                                            $scheduledBadge = (isset($pendingOrder['order_type']) && $pendingOrder['order_type'] === 'scheduled') ? "<span class='order-status-badge status-pending'>Scheduled</span>" : '';
                                             echo "
                                             <div class='order-card' onclick='openModal(this)'>
                                             <img src='../../uploads/meals/default-meal.png' alt=''>
                                             <div class='order-info'>
-                                                <span class='order-date'>{$date->format("M j, Y")}</span>
+                                                <span class='order-date'>{$displayDate}</span>
                                                 <div class='order-header'>
                                                     <span class='order-number'>#{$pendingOrder["order_number"]}</span>
-                                                    <span class='order-status-badge status-pending'>Pending</span>
+                                                    <div>
+                                                        <span class='order-status-badge status-pending'>Pending</span>
+                                                        $scheduledBadge
+                                                    </div>
                                                 </div>
                                                 <p class='order-chef'>Chef {$pendingOrder["cook_name"]}</p>
                                                 <p class='order-items'>".implode(", ", $itemNames)."</p>
                                                 <div class='order-footer'>
                                                     <span class='order-price'>Rs.{$pendingOrder["total_amount"]}</span>
-                                                    <button class='btn-action-small danger' onclick=\"cancelOrder('{$pendingOrder["id"]}', event)\">Cancel</button>
+                                                    <div style='display: flex; gap:12px;'>
+                                                        <button class='btn-action-small' onclick=\"trackOrder('{$pendingOrder["order_number"]}', event)\">Track</button>
+                                                        <button class='btn-action-small danger' onclick=\"cancelOrder('{$pendingOrder["id"]}', event)\">Cancel</button>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <div class='order-data' data-order-id='".$pendingOrder['order_number']. "' style='display:none;' data-order='$dataOrderJson'></div>
@@ -194,7 +217,11 @@
                                                 'subtotal' => $confirmedOrder['subtotal'],
                                                 'delivery' => $confirmedOrder['delivery_fee'],
                                                 'total' => $confirmedOrder['total_amount'],
-                                                'ratings' => $ratingsData
+                                                'ratings' => $ratingsData,
+                                                'order_type' => $pendingOrder['order_type'],
+                                                'deliver_date' => $pendingOrder['deliver_date'],
+                                                'deliver_time' => $pendingOrder['deliver_time'],
+                                                'delivery_method' => $pendingOrder['delivery_method']
                                             ];
 
                                             $dataOrderJson = htmlspecialchars(json_encode($dataOrder), ENT_QUOTES);
@@ -233,7 +260,17 @@
                 <div class="orders-container">
                     <?php
                                         foreach($deliveredOrders as $deliveredOrder) {
-                                            $date = new DateTime($deliveredOrder['created_at']);
+                                            // display created date or scheduled delivery date/time for scheduled orders
+                                            if (isset($deliveredOrder['order_type']) && $deliveredOrder['order_type'] === 'scheduled' && !empty($deliveredOrder['deliver_date'])) {
+                                                $dispDate = new DateTime($deliveredOrder['deliver_date']);
+                                                $displayDate = $dispDate->format("M j, Y");
+                                                if (!empty($deliveredOrder['deliver_time'])) {
+                                                    $displayDate .= ' · ' . date('H:i', strtotime($deliveredOrder['deliver_time']));
+                                                }
+                                            } else {
+                                                $date = new DateTime($deliveredOrder['created_at']);
+                                                $displayDate = $date->format("M j, Y");
+                                            }
                                             $orderItems = $orderObj->getOrderItemsByOrderId($deliveredOrder['id'])["data"];
                                             $itemNames = [];
                                             $mealIds = [];
@@ -279,30 +316,37 @@
                                                 'subtotal' => $deliveredOrder['subtotal'],
                                                 'delivery' => $deliveredOrder['delivery_fee'],
                                                 'total' => $deliveredOrder['total_amount'],
-                                                'ratings' => $ratingsData
+                                                'ratings' => $ratingsData,
+                                                'order_type' => $deliveredOrder['order_type'] ?? null,
+                                                'deliver_date' => $deliveredOrder['deliver_date'] ?? null,
+                                                'deliver_time' => $deliveredOrder['deliver_time'] ?? null,
+                                                'delivery_method' => $deliveredOrder['delivery_method'] ?? null
                                             ];
 
                                             $dataOrderJson = htmlspecialchars(json_encode($dataOrder), ENT_QUOTES);
 
+                                            $scheduledBadge = (isset($deliveredOrder['order_type']) && $deliveredOrder['order_type'] === 'scheduled') ? "<span class='order-status-badge status-completed'>Scheduled</span>" : '';
                                             echo "
                                             <div class='order-card' onclick='openModal(this)'>
                                                 <img src='../../uploads/meals/default-meal.png' alt=''>
                                                 <div class='order-info'>
-                                                <span class='order-date'>{$date->format("M j, Y")}</span>
+                                                <span class='order-date'>{$displayDate}</span>
                                                     <div class='order-header'>
                                                         <span class='order-number'>#{$deliveredOrder["order_number"]}</span>
-                                                        <span class='order-status-badge status-completed'>Completed</span>
+                                                        <div>
+                                                            <span class='order-status-badge status-completed'>Completed</span>
+                                                            $scheduledBadge
+                                                        </div>
                                                     </div>
                                                     <p class='order-chef'>Chef {$deliveredOrder["cook_name"]}</p>
                                                     <p class='order-items'>".implode(", ", $itemNames)."</p>
                                                     <div class='order-footer'>
                                                         <span class='order-price'>Rs.{$deliveredOrder["total_amount"]}</span>
-                                                        <div>
+                                                        <div style='display: flex; gap:12px;'>
+                                                            <button class='btn-action-small' onclick=\"trackOrder('{$deliveredOrder["order_number"]}', event)\">Track</button>
                                                             <button class='btn-action-small' onclick=\"openRatingModal('{$deliveredOrder["order_number"]}', event)\">Rate</button>
-                                                            <a href='complaints/add.php?order_id={$deliveredOrder["order_number"]}'><button class='btn-action-small' onclick=\"event.stopPropagation();\">Make a complaint</button></a>
                                                             <button class='btn-action-small' onclick=\"reOrder('{$deliveredOrder["order_number"]}', event)\">Reorder</button>
                                                         </div>
-                                   
                                                     </div>
                                                 </div>
                                                 <div class='order-data' data-order-id='{$deliveredOrder['order_number']}' style='display:none;' data-order='{$dataOrderJson}'></div>

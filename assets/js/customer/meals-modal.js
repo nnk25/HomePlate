@@ -3,6 +3,13 @@ var appPath = (path) => `${APP_BASE_PATH}${path.startsWith('/') ? path : '/' + p
 
 let currentMealAvailableDays = '1111111';
 
+function hideAddToCartBtn() {
+    const addToCartBtn = document.querySelector('#modalAddToCartBtn');
+    if (addToCartBtn) {
+        addToCartBtn.style.display = 'none';
+    }
+}
+
 function normalizeAvailableDays(bits) {
     const s = (bits || '1111111').toString();
     return (s + '1111111').slice(0, 7);
@@ -51,7 +58,7 @@ function validateModalDeliveryDate() {
 
 function syncModalDeliveryToActions() {
     const orderButton = document.getElementById('orderButton');
-    const addToCartBtn = document.querySelector('.meal-modal__place-order-btn[style*="background:black"]');
+    const addToCartBtn = document.querySelector('#modalAddToCartBtn');
     if (!orderButton || !addToCartBtn) {
         return;
     }
@@ -62,6 +69,7 @@ function syncModalDeliveryToActions() {
     const quantity = document.getElementById('quantity')?.value || '1';
     const date = getModalDeliverDate();
     const time = getModalDeliverTime();
+    console.log('Syncing delivery to actions with date:', date, 'time:', time);
     const url = new URL('../orders/checkout.php', window.location.href);
     url.searchParams.set('mealId', mealId);
     url.searchParams.set('quantity', quantity);
@@ -75,7 +83,7 @@ function syncModalDeliveryToActions() {
     } else {
         url.searchParams.delete('deliverTime');
     }
-    orderButton.href = `../orders/checkout.php${url.search}`;
+    orderButton.setAttribute('data-href', url.toString());
     addToCartBtn.setAttribute('data-deliver-date', date);
     addToCartBtn.setAttribute('data-deliver-time', time);
 }
@@ -90,9 +98,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const timeEl = document.getElementById('modalDeliverTime');
     if (dateEl) {
         dateEl.addEventListener('change', onModalDeliveryFieldChange);
+        dateEl.addEventListener('input', hideAddToCartBtn);
     }
     if (timeEl) {
         timeEl.addEventListener('change', onModalDeliveryFieldChange);
+        timeEl.addEventListener('input', hideAddToCartBtn);
     }
 });
 
@@ -100,14 +110,22 @@ function mealModalGoToCheckout(ev) {
     ev.preventDefault();
     ev.stopPropagation();
     const dateVal = getModalDeliverDate();
+    const timeVal = getModalDeliverTime();
+    if((dateVal && !timeVal) || (!dateVal && timeVal)) {
+        const hint = document.getElementById('modalScheduleHint');
+        hint.textContent = 'Please select a delivery date and time.';
+        hint.hidden = false;
+        return false;
+    }
     if (dateVal && !validateModalDeliveryDate()) {
         return false;
     }
     const link = document.getElementById('orderButton');
-    if (!link?.href) {
+    const href = link?.getAttribute('data-href') || '';
+    if (!href) {
         return false;
     }
-    const checkoutUrl = new URL(link.href, window.location.href);
+    const checkoutUrl = new URL(href, window.location.href);
     if (checkoutUrl.searchParams.get('mealId')) {
         window.location.assign(checkoutUrl.href);
     }
@@ -235,9 +253,10 @@ function closeModal() {
 
 function updateOrderButtonHref(quantity) {
     const orderButton = document.getElementById("orderButton");
-    const url = new URL(orderButton.href, window.location.href);
+    const currentHref = orderButton.getAttribute('data-href') || '';
+    const url = new URL(currentHref || '../orders/checkout.php', window.location.href);
     url.searchParams.set("quantity", quantity);
-    orderButton.href = url.toString();
+    orderButton.setAttribute('data-href', url.toString());
     const addToCartBtn = document.querySelector('.meal-modal__place-order-btn[style*="background:black"]');
     addToCartBtn.setAttribute('data-quantity', quantity);
     syncModalDeliveryToActions();
@@ -294,8 +313,8 @@ function showModal(id = null, clickedElem = null) {
                     document.querySelector('.meal-modal__meal-name').textContent = meal.name;
                     document.querySelector('.meal-modal__meal-price').textContent = `Rs. ${meal.price}`;
                     document.querySelector('.meal-modal__meal-description').textContent = meal.description;
-                    document.getElementById("orderButton").href = `../orders/checkout.php?mealId=${meal.id}&quantity=1`;
-                    const addToCartBtn = document.querySelector('.meal-modal__place-order-btn[style*="background:black"]');
+                    document.getElementById("orderButton").setAttribute('data-href', `../orders/checkout.php?mealId=${meal.id}&quantity=1`);
+                    const addToCartBtn = document.querySelector('#modalAddToCartBtn');
                     addToCartBtn.setAttribute('data-id', meal.id);
                     addToCartBtn.setAttribute('data-quantity', '1');
                     document.getElementById('quantity').value = '1';

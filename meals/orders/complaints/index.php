@@ -21,8 +21,8 @@
         $userComplaints = $complaints->getByComplainantId($userId);
     ?>
 
-    <div class="container" style="padding:1rem;">
-        <div style="display: flex; justify-content: space-between; margin:2rem;">
+    <div class="container" style="padding:1rem;max-width:1300px;">
+        <div style="display: flex; justify-content: space-between; margin:2rem 0;">
             <div>
                 <h1 style="margin-bottom:1rem;">My Complaints</h1>
                 <p class="subtitle">Track and manage all your complaints</p>
@@ -64,30 +64,30 @@
                     <tbody>
                         <?php foreach($rows as $r): ?>
                         <tr style="border-bottom:1px solid #f2f2f2;">
-                            <td style="padding:10px 12px; vertical-align:top;">
+                            <td style="padding:28px 12px; vertical-align:top;">
                                 <?php echo htmlspecialchars($r['order_id'] ?? ''); ?>
                             </td>
-                            <td style="padding:10px 12px; vertical-align:top;">
+                            <td style="padding:28px 12px; vertical-align:top;">
                                 <?php echo htmlspecialchars(ucfirst($r['complaint_against_type'] ?? '')); ?>
                                 <?php echo htmlspecialchars($r['complaint_against_id'] ? '(' . $r['complaint_against_id'] . ')' : ''); ?>
                             </td>
                             <td
-                                style="padding:10px 12px; vertical-align:top; max-width:360px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                style="padding:28px 12px; vertical-align:top; max-width:360px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                 <?php echo htmlspecialchars(mb_strimwidth($r['description'] ?? '', 0, 160, '...')); ?>
                             </td>
-                            <td style="padding:10px 12px; vertical-align:top;">
+                            <td style="padding:28px 12px; vertical-align:top;">
                                 <span
                                     style="display:inline-block; padding:4px 8px; border-radius:6px; background:<?php echo ($r['status'] === 'resolved') ? '#daf5dd' : '#fff4ce'; ?>; color:#333; font-weight:600;">
                                     <?php echo htmlspecialchars(ucfirst($r['status'] ?? 'pending')); ?>
                                 </span>
                             </td>
-                            <td style="padding:10px 12px; vertical-align:top;">
+                            <td style="padding:28px 12px; vertical-align:top;">
                                 <?php echo htmlspecialchars(date('Y-m-d H:i', strtotime($r['created_at'] ?? ''))); ?>
                             </td>
-                            <td style="padding:10px 12px; vertical-align:top;">
+                            <td style="padding:28px 12px; vertical-align:top;">
                                 <?php echo !empty($r['resolved_at']) ? htmlspecialchars(date('Y-m-d H:i', strtotime($r['resolved_at']))) : '-'; ?>
                             </td>
-                            <td style="padding:10px 12px; vertical-align:top;">
+                            <td style="padding:28px 12px; vertical-align:top;">
                                 <button class="btn btn-action-small view-complaint"
                                     data-id="<?php echo htmlspecialchars($r['id']); ?>">View</button>
                             </td>
