@@ -35,51 +35,66 @@
 
     <div class="container">
         <!-- Order Info Section -->
-        
-        <div class="order-info">
-            <?php
-            if(isset($error)) {
-                echo '<div class="error-message">'.htmlspecialchars($error).'</div>';
-                exit;
-            }
-            $orderDetails = $orderDetails["data"][0];
-            ?>
-            <div class="order-header">
-                <div class="order-id">Order #<?= htmlspecialchars(strtoupper($orderNumber)) ?></div>
-                <!-- <div class="eta"> <?= $orderDetails["estimated_delivery_time"] ?? "30 mins" ?></div> -->
+        <div class="">
+            <div class="order-info">
+                <?php
+                if(isset($error)) {
+                    echo '<div class="error-message">'.htmlspecialchars($error).'</div>';
+                    exit;
+                }
+                $orderDetails = $orderDetails["data"][0];
+                ?>
+                <div class="order-header">
+                    <div class="order-id">Order #<?= htmlspecialchars(strtoupper($orderNumber)) ?></div>
+                   
+                </div>
+    
+                <div class="progress-tracker">
+    
+                    <?php 
+                    $statusList = ["pending"=> "Order pending", "preparing"=>"Being prepared", "ready"=>"Order is ready to be picked up" , "delivered"=>"Picked up"];
+                    $statusLabels = array_keys($statusList);
+                    $progressPercent = (array_search($orderDetails["order_status"], $statusLabels) / (count($statusLabels) - 1)) * 100;
+                    $completed = "completed";
+                    $icon = "✓";
+                    foreach($statusList as $status=> $statusLabel) {
+                        $active = "";
+                        if($orderDetails["order_status"] === $status) {
+                            $active = "active";
+                        }
+                        echo "
+                        <div class='progress-step'>
+                            <div class='step-icon {$completed}'>{$icon}</div>
+                            <div class='step-label {$active}'>{$statusLabel}</div>
+                        </div>
+                            ";
+                        if($orderDetails["order_status"] === $status) {
+                            $completed = "pending";
+                            $icon = "⏳";
+                        }
+                        }
+                    
+                ?>
+    
+                    <div class="progress-line">
+                        <div class="progress-fill" style="width: <?php echo $progressPercent; ?>%"></div>
+                    </div>
+    
+                </div>
             </div>
 
-            <div class="progress-tracker">
-
-                <?php 
-                $statusList = ["pending"=> "Order pending", "preparing"=>"Being prepared", "ready"=>"Order is ready to be picked up" , "delivered"=>"Picked up"];
-                $statusLabels = array_keys($statusList);
-                $progressPercent = (array_search($orderDetails["order_status"], $statusLabels) / (count($statusLabels) - 1)) * 100;
-                $completed = "completed";
-                $icon = "✓";
-                foreach($statusList as $status=> $statusLabel) {
-                    $active = "";
-                    if($orderDetails["order_status"] === $status) {
-                        $active = "active";
-                    }
-                    echo "
-                    <div class='progress-step'>
-                        <div class='step-icon {$completed}'>{$icon}</div>
-                        <div class='step-label {$active}'>{$statusLabel}</div>
-                    </div>
-                        ";
-                    if($orderDetails["order_status"] === $status) {
-                        $completed = "pending";
-                        $icon = "⏳";
-                    }
-                    }
-                
-            ?>
-
-                <div class="progress-line">
-                    <div class="progress-fill" style="width: <?php echo $progressPercent; ?>%"></div>
-                </div>
-
+            <div class="chef-summary">
+                 <?php 
+                        require_once '../../../includes/Users/Chef.php';
+                        $chefObj = new Chef();
+                        $chefInfo = $chefObj->getChefById($orderDetails["cook_id"]);
+                        $chefData = $chefInfo["data"][0] ?? null;
+                        if ($chefData) {
+                            $orderNumberForCard = $orderNumber;
+                            include __DIR__ . '/chef-card.php';
+                        }
+                            
+                    ?>
             </div>
         </div>
 
@@ -149,9 +164,11 @@
                     </div>
                 </div>
                 <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 1rem;">
-                    <button onclick="window.location.href='index.php#completed'" class="btn btn-outline">Back to Orders</button>
+                    <button onclick="window.location.href='index.php#completed'" class="btn btn-outline">Back to
+                        Orders</button>
                     <?php if($orderDetails["order_status"] === "ready"): ?>
-                    <button id="pickupBtn" class="btn btn-primary" onclick="pickupOrder(this, '<?= $orderNumber ?>')">Pick up</button>
+                    <button id="pickupBtn" class="btn btn-primary"
+                        onclick="pickupOrder(this, '<?= $orderNumber ?>')">Pick up</button>
                     <?php endif; ?>
                 </div>
             </div>
@@ -161,7 +178,7 @@
     </div>
 
     </div>
-    <?php include '../../../includes/components/footer.php' ?> 
+    <?php include '../../../includes/components/footer.php' ?>
 
     <div class="mobile-sticky">
         <div class="mobile-actions">
@@ -201,27 +218,31 @@
 
     // Pickup action for self pickup orders
     function pickupOrder(btn, orderNumber) {
-        
-            btn.disabled = true
-            btn.textContent = 'Processing...'
-            fetch('../../../api/customer/markdelivery-customer.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ orderNumber: orderNumber })
-            }).then(r => r.json()).then(data => {
-                if (data && data.success) {
-                    window.location.href = '../index.php'
-                } else {
-                    btn.disabled = false
-                    btn.textContent = 'Pick up'
-                    alert('Failed to mark as picked up: ' + (data.message || 'Unknown error'))
-                }
-            }).catch(err => {
+
+        btn.disabled = true
+        btn.textContent = 'Processing...'
+        fetch('../../../api/customer/markdelivery-customer.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                orderNumber: orderNumber
+            })
+        }).then(r => r.json()).then(data => {
+            if (data && data.success) {
+                window.location.href = '../index.php'
+            } else {
                 btn.disabled = false
                 btn.textContent = 'Pick up'
-                alert('An error occurred. Please try again.')
-                console.error(err)
-            })
+                alert('Failed to mark as picked up: ' + (data.message || 'Unknown error'))
+            }
+        }).catch(err => {
+            btn.disabled = false
+            btn.textContent = 'Pick up'
+            alert('An error occurred. Please try again.')
+            console.error(err)
+        })
     }
     </script>
 </body>

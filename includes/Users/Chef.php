@@ -19,7 +19,7 @@
         
 
         public function getChefById($id) {
-            $result = $this->conn->runQuery("SELECT * FROM cook_profiles WHERE user_id = ?", [$id]);
+            $result = $this->conn->runQuery("SELECT * FROM cook_profiles INNER JOIN users ON cook_profiles.user_id = users.id WHERE users.id = ?", [$id]);
             return $result;
         }
 

@@ -140,10 +140,28 @@
                     </div>
                 </div>
                 <div style="display: flex; justify-content: center; gap: 0.5rem;">
-                    <button onclick="window.location.href='../index.php#completed'" class="btn btn-outline">Back to Orders</button>
+                    <button onclick="window.location.href='../index.php#completed'" class="btn btn-outline">Back to
+                        Orders</button>
 
                     <button class="btn btn-primary" onClick="reorder('<?= $_GET["orderNumber"] ?>')">Reorder</button>
                 </div>
+            </div>
+
+            <div class="chef-summary">
+                
+            <div class="chef-summary">
+                 <?php 
+                        require_once '../../../includes/Users/Chef.php';
+                        $chefObj = new Chef();
+                        $chefInfo = $chefObj->getChefById($orderDetails["cook_id"]);
+                        $chefData = $chefInfo["data"][0] ?? null;
+                        if ($chefData) {
+                            $orderNumberForCard = $orderNumber;
+                            include __DIR__ . '/chef-card.php';
+                        }
+                            
+                    ?>
+            </div>
             </div>
         </div>
 

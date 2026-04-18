@@ -6,16 +6,15 @@ let globalData = {
     lastActiveNode: null
 }
 
+const url = new URL(window.location);
 const searchParams = new URLSearchParams(window.location.search);
 const orderNumberParam = searchParams.get('orderNumber');
-if(orderNumberParam) {
+const userIdParam = searchParams.get('userId');
+if (orderNumberParam) {
     const orderNode = document.querySelector(`.message-item[data-order-number="${orderNumberParam}"]`);
-    if(orderNode) {
+    if (orderNode) {
         loadOrderRoles(orderNumberParam, orderNode);
-        const userIdParam = searchParams.get('userId');
-        if(userIdParam) {
-            const select = document.getElementById("orderNumbers");
-            select.value = userIdParam;
+        if (userIdParam) {
             loadMessages(orderNumberParam, userIdParam);
         }
     }
@@ -65,7 +64,11 @@ function loadOrderRoles(orderNumber, node) {
                     select.appendChild(option);
                 }
             });
+            
+            url.searchParams.set('orderNumber', orderNumber);
+            window.history.replaceState({}, '', url);
             globalData.orderNumber = orderNumber;
+            if(userIdParam) select.value = userIdParam;
             loadMessages(orderNumber, select.value);
             globalData.lastActiveNode?.classList.remove("active");
             node.classList.add("active");
@@ -73,7 +76,7 @@ function loadOrderRoles(orderNumber, node) {
             globalData.lastActiveNode = node;
             const input = document.getElementById("messageInput")
             input.addEventListener('keydown', (e) => {
-                if(e.key === "Enter") {
+                if (e.key === "Enter") {
                     prepareMessage(orderNumber)
                 }
             })
@@ -97,6 +100,8 @@ function loadMessages(orderNumber, userId) {
             })
             .then((res) => res.json())
             .then(data => renderMessages(data.data))
+        url.searchParams.set('userId', userId);
+        window.history.replaceState({}, '', url);
         globalData.userId = userId
 
     }

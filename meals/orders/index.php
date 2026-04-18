@@ -31,7 +31,7 @@
         <div class="tabs-container">
             <button class="tab-btn active" data-tab="pending">Pending</button>
             <button class="tab-btn" data-tab="active">Active</button>
-            <button class="tab-btn" data-tab="completed">Completed</button>
+            <button class="tab-btn" data-tab="completed">Delivered</button>
             <button class="tab-btn" data-tab="cancelled">Cancelled</button>
         </div>
 
@@ -299,7 +299,7 @@
                                                         <span class='order-price'>Rs.{$deliveredOrder["total_amount"]}</span>
                                                         <div>
                                                             <button class='btn-action-small' onclick=\"openRatingModal('{$deliveredOrder["order_number"]}', event)\">Rate</button>
-                                                            <a href='complaints/add.php?order_id={$deliveredOrder["order_number"]}'><button class='btn-action-small' onclick=\"event.stopPropagation();\">Make a complaint</button></a>
+                                                            
                                                             <button class='btn-action-small' onclick=\"reOrder('{$deliveredOrder["order_number"]}', event)\">Reorder</button>
                                                         </div>
                                    
