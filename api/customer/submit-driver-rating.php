@@ -3,7 +3,7 @@ require_once '../../includes/Auth.php';
 require_once '../../includes/Order.php';
 session_start();
 header('Content-Type: application/json');
-
+//this is for customer rating driver
 // ===================================
 // STEP 2: Get data from JavaScript
 // ===================================

@@ -65,9 +65,9 @@ function openModal(cardElement) {
 
   document.getElementById('modalChef').textContent = orderData.chef;
   // document.getElementById('modalAddress').textContent = orderData.address;
-  document.getElementById('modalSubtotal').textContent = `Rs. ${orderData.subtotal.toFixed(2)}`;
-  document.getElementById('modalDelivery').textContent = `Rs. ${orderData.delivery.toFixed(2)}`;
-  document.getElementById('modalTotal').textContent = `Rs. ${orderData.total.toFixed(2)}`;
+  document.getElementById('modalSubtotal').textContent = `Rs. ${parseFloat(orderData.subtotal).toFixed(2)}`;
+  document.getElementById('modalDelivery').textContent = `Rs. ${parseFloat(orderData.delivery).toFixed(2)}`;
+  document.getElementById('modalTotal').textContent = `Rs. ${parseFloat(orderData.total).toFixed(2)}`;
 
   document.getElementById('modalItems').textContent = orderData.items;
 
