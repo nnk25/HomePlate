@@ -30,12 +30,14 @@ if ($action === 'create_chef') {
   $email = trim($_POST['email'] ?? '');
   $phone = trim($_POST['phone'] ?? '');
   $password = trim($_POST['password'] ?? '');
+  $confirm = trim($_POST['confirm'] ?? '');
   
   if ($firstName === '') $errors[] = 'First name is required.';
   if ($lastName === '') $errors[] = 'Last name is required.';
   if ($businessName === '') $errors[] = 'Business name is required.';
   if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'Valid email is required.';
   if ($password === '' || strlen($password) < 6) $errors[] = 'Password must be at least 6 characters.';
+  if ($password !== $confirm) $errors[] = 'password conformation invali';
   
   if ($errors) {
     http_response_code(400);
@@ -103,7 +105,7 @@ if ($action === 'edit_chef') {
   $phone = trim($_POST['phone'] ?? '');
   $bio = trim($_POST['bio'] ?? '');
   $specialties = trim($_POST['specialties'] ?? '');
-  $experienceYears = trim($_POST['experience_years'] ?? '');
+  $experienceYears = trim($_POST['experience_years'] ?? null);
   $kitchenAddress = trim($_POST['kitchen_address'] ?? '');
 
   if ($id <= 0) $errors[] = 'Invalid user id.';

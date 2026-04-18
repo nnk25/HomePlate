@@ -14,7 +14,7 @@
         require_once __DIR__ . '/../includes/Auth.php';
         $auth = new Auth();
         if(!$auth->isLoggedIn("admin")) {
-            header("Location: login.php");
+            header("Location: ../login/");
             exit;
         }
     ?>
@@ -182,10 +182,6 @@
                      <a href="orders.php" class="quick-link-btn">
                         <img src='../assets/img/icons/orders.svg' height='20' width='20'>
                         View Orders
-                    </a>
-                    <a href="deliveries.php" class="quick-link-btn">
-                        <img src='../assets/img/icons/delivery.svg' height='20' width='20'>
-                        View Deliveries
                     </a>
                     <a href="categories.php" class="quick-link-btn">
                         <img src='../assets/img/icons/grid.svg' height='20' width='20'>

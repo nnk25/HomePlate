@@ -15,7 +15,7 @@
           require_once __DIR__ . '/../includes/Auth.php';
         $auth = new Auth();
         if(!$auth->isLoggedIn("admin")) {
-            header("Location: login.php");
+            header("Location: ../login/");
             exit;
         }
     ?>

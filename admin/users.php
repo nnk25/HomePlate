@@ -14,7 +14,7 @@
           require_once __DIR__ . '/../includes/Auth.php';
         $auth = new Auth();
         if(!$auth->isLoggedIn("admin")) {
-            header("Location: login.php");
+            header("Location: ../login/");
             exit;
         }
     ?>
@@ -225,7 +225,12 @@
                                             <td><span class='status-badge $statusClass'>$statusText</span></td>
                                             <td>
                                                 <div class='action-buttons'>
-                                                    <button class='btn-action btn-edit'>Edit</button>
+                                                    <button class='btn-action btn-edit'
+                                                        data-bio='" . htmlspecialchars($row['bio'] ?? '', ENT_QUOTES) . "'
+                                                        data-specialties='" . htmlspecialchars($row['specialties'] ?? '', ENT_QUOTES) . "'
+                                                        data-experience='" . htmlspecialchars($row['experience_years'] ?? '', ENT_QUOTES) . "'
+                                                        data-address='" . htmlspecialchars($row['kitchen_address'] ?? '', ENT_QUOTES) . "'
+                                                    >Edit</button>
                                                     <button class='btn-action btn-delete'>Delete</button>
                                                     <button class='$banButtonClass'>$banButtonText</button>
                                                     <button class='btn-action btn-secondary'>Change Password</button>
@@ -320,7 +325,10 @@
                                             <td><span class='status-badge $statusClass'>$statusText</span></td>
                                             <td>
                                                 <div class='action-buttons'>
-                                                    <button class='btn-action btn-edit'>Edit</button>
+                                                    <button class='btn-action btn-edit'
+                                                        data-last-name='" . htmlspecialchars($row['last_name'] ?? '', ENT_QUOTES) . "'
+                                                        data-user-id='{$row['user_id']}'
+                                                    >Edit</button>
                                                     <button class='btn-action btn-delete'>Delete</button>
                                                     <button class='$banButtonClass'>$banButtonText</button>
                                                     <button class='btn-action btn-secondary'>Change Password</button>

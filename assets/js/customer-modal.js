@@ -36,10 +36,6 @@
               <span>Confirm Password</span>
               <input type="password" name="confirm" minlength="6" required />
             </label>
-            <label class="full">
-              <span>Profile Image (filename)</span>
-              <input type="text" name="profile_image" placeholder="e.g., avatar.png" />
-            </label>
           </div>
           <div class="modal-actions">
             <button type="button" class="btn-secondary" data-close="1">Cancel</button>
@@ -108,7 +104,7 @@
       if(!window.Validator.validateForm(form)) return;
     }
     var fd = new FormData(form);
-    fetch('handle-customer.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+    fetch('handle/handle-customer.php', { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function(res){ return res.json().catch(function(){ return { ok:false, errors:['Invalid JSON'] }; }); })
       .then(function(data){
         if (!data || data.ok !== true) {

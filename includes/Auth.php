@@ -229,8 +229,6 @@
                 $basePath . '/login/index.php',
                 $basePath . '/register/index.php',
                 $basePath . '/logout.php',
-                $basePath . '/admin/',
-                $basePath . '/admin/login.php',
                 $basePath . '/index.php'
             ];
             if (in_array($path, $exempt, true)) {
@@ -238,7 +236,7 @@
             }
 
             $rules = [
-                $basePath . '/admin/handle/' => 'admin',
+                $basePath . '/admin/' => 'admin',
                 $basePath . '/api/driver/' => 'driver',
                 $basePath . '/driver/' => 'driver',
                 $basePath . '/api/chef/' => 'chef',
