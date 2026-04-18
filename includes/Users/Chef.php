@@ -62,6 +62,41 @@
             }
         }
 
+        public function getChefsByFilters(array $filters = []) {
+            $sql = "SELECT * FROM cook_profiles INNER JOIN users u ON cook_profiles.user_id = users.id WHERE is_online=1";
+            $params = [];
+            $excludeKeys = ['sort_by'];
+            foreach ($filters as $key => $value) {
+                if(!in_array($key, $excludeKeys)) {
+                    $sql .= " AND $key = :$key";
+                    $params[":$key"] = $value;
+                    
+                } else {
+                    if($key === 'sort_by') {
+                        switch($value) {
+                            case 'rating_asc':
+                                $sql .= " ORDER BY rating_average ASC";
+                                break;
+                            case 'rating_desc':
+                                $sql .= " ORDER BY rating_average DESC";
+                                break;
+                            case 'newest':
+                                $sql .= " ORDER BY created_at DESC";
+                                break;
+                            case 'oldest':
+                                $sql .= " ORDER BY created_at ASC";
+                                break;
+                        }
+                    }
+                }
+            }
+            try {
+                return $this->conn->runQuery($sql, $params);
+            } catch(Exception $e) {
+                throw new Exception("Errot getting ratings. ". e->getMessage());
+            }
+        }
+
         /**
          * Admin list of chefs with optional search + pagination.
          *

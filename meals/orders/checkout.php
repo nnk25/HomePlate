@@ -157,43 +157,59 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             // FIX 2: Instantiate $customerCartObj here, in the same scope where clearCart() is called
             $customerCartObj = new CustomerCart();
 
-            $createdOrderNumbers = [];
+            // Enforce daily limits for cart items (cart orders are treated as one_time)
+            $limitErrors = [];
             foreach ($mealGroups as $chefId => $meals) {
-
-                $subtotal = array_reduce($meals, function ($sum, $m) {
-                    return $sum + ($m['price'] * $m['quantity']);
-                }, 0);
-
-                $orderData = [
-                    'customer_id'           => $_SESSION['user_id'],
-                    'cook_id'               => $chefId,
-                    'order_number'          => "ORD-" . strtoupper(substr(uniqid(""), -4)),
-                    'subtotal'              => $subtotal,
-                    'delivery_fee'          => $appliedDelivFee,          // FIX 4
-                    'total_amount'          => $subtotal + $appliedDelivFee, // FIX 4
-                    'delivery_instructions' => $_POST['delivery_request'] ?? '',
-                    'delivery_address_id'   => $customerAddressId,
-                    'order_type'            => 'one_time',
-                    'delivery_method'       => $_POST['delivery_method'],
-                    'payment_method'        => $_POST['payment'] ?? (!empty($_POST['card_payment']) ? 'card' : 'cash')
-                ];
-
-                try {
-                    createOrder($orderObj, $orderData, $meals);
-                    $createdOrderNumbers[] = $orderData['order_number'];
-                } catch (Exception $e) {
-                    // $error['order_error'] = '';
-                    $error['order_error'] = 'Error placing order: ' . $e->getMessage();
+                foreach ($meals as $m) {
+                    $check = checkMealDailyLimit($db, $m['id'], $m['quantity']);
+                    if (!($check['ok'] ?? false)) {
+                        $mealName = $check['name'] ?: ($m['name'] ?? 'Meal');
+                        $limitErrors[] = $mealName . ': only ' . intval($check['available']) . ' left today';
+                    }
                 }
             }
 
-            if (empty($error['order_error']) && count($createdOrderNumbers) === count($mealGroups) && count($mealGroups) > 0) {
-                $customerCartObj->clearCart($_SESSION['user_id']); // FIX 2: now in scope
-                header('Location: complete.php?orderNumbers=' . rawurlencode(implode(',', $createdOrderNumbers)));
-                exit;
+            if (!empty($limitErrors)) {
+                $error['order_error'] = 'Some items exceed daily limits: ' . implode('; ', $limitErrors);
             } else {
-                // $error['order_error'] = '';
-                $error['order_error'] = 'Error placing order: ' . ($error['order_error'] ?? 'Unknown error.');
+                $createdOrderNumbers = [];
+                foreach ($mealGroups as $chefId => $meals) {
+
+                    $subtotal = array_reduce($meals, function ($sum, $m) {
+                        return $sum + ($m['price'] * $m['quantity']);
+                    }, 0);
+
+                    $orderData = [
+                        'customer_id'           => $_SESSION['user_id'],
+                        'cook_id'               => $chefId,
+                        'order_number'          => "ORD-" . strtoupper(substr(uniqid(""), -4)),
+                        'subtotal'              => $subtotal,
+                        'delivery_fee'          => $appliedDelivFee,          // FIX 4
+                        'total_amount'          => $subtotal + $appliedDelivFee, // FIX 4
+                        'delivery_instructions' => $_POST['delivery_request'] ?? '',
+                        'delivery_address_id'   => $customerAddressId,
+                        'deliver_date'           => null,
+                        'deliver_time'           => null,
+                        'order_type'            => 'one_time',
+                        'delivery_method'       => $_POST['delivery_method'],
+                        'payment_method'        => $_POST['payment'] ?? (!empty($_POST['card_payment']) ? 'card' : 'cash')
+                    ];
+
+                    try {
+                        createOrder($orderObj, $orderData, $meals);
+                        $createdOrderNumbers[] = $orderData['order_number'];
+                    } catch (Exception $e) {
+                        $error['order_error'] = 'Error placing order: ' . $e->getMessage();
+                    }
+                }
+
+                if (empty($error['order_error']) && count($createdOrderNumbers) === count($mealGroups) && count($mealGroups) > 0) {
+                    $customerCartObj->clearCart($_SESSION['user_id']); // FIX 2: now in scope
+                    header('Location: complete.php?orderNumbers=' . rawurlencode(implode(',', $createdOrderNumbers)));
+                    exit;
+                } else {
+                    $error['order_error'] = 'Error placing order: ' . ($error['order_error'] ?? 'Unknown error.');
+                }
             }
         }
 
@@ -206,7 +222,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $meal['quantity'] = (int) $_POST['mealCount'];
                 $meal['deliver_date'] = isset($_POST['deliverDate']) && trim((string) $_POST['deliverDate']) !== '' ? trim($_POST['deliverDate']) : null;
                 $meal['deliver_time'] = isset($_POST['deliverTime']) && trim((string) $_POST['deliverTime']) !== '' ? trim($_POST['deliverTime']) : null;
-                $orderType = isset($_POST['deliverDate']) && isset($_POST['deliverTime']) ? 'scheduled' : 'one_time';
+                $orderType = !empty($_POST['deliverDate']) && !empty($_POST['deliverTime']) ? 'scheduled' : 'one_time';
                 $orderData = [
                     'customer_id'           => $_SESSION['user_id'],
                     'cook_id'               => $meal['cook_id'],
@@ -223,16 +239,55 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     'payment_method'        => $_POST['payment'] ?? (!empty($_POST['card_payment']) ? 'card' : 'cash')
                 ];
 
-                try {
-                    createOrder($orderObj, $orderData, [$meal]);
-                    header('Location: complete.php?orderNumbers=' . rawurlencode($orderData['order_number']));
-                    exit;
-                } catch (Exception $e) {
-                    $error['order_error'] = 'Error placing order: ' . $e->getMessage();
+                // Enforce daily limit for single-meal one_time orders (skip scheduled)
+                if ($orderType !== 'scheduled') {
+                    $check = checkMealDailyLimit($db, $meal['id'], $meal['quantity']);
+                    if (!($check['ok'] ?? false)) {
+                        $mealName = $check['name'] ?: ($meal['name'] ?? 'Meal');
+                        $error['order_error'] = $mealName . ': only ' . intval($check['available']) . ' left today';
+                    }
+                }
+
+                if (empty($error['order_error'])) {
+                    try {
+                        createOrder($orderObj, $orderData, [$meal]);
+                        header('Location: complete.php?orderNumbers=' . rawurlencode($orderData['order_number']));
+                        exit;
+                    } catch (Exception $e) {
+                        $error['order_error'] = 'Error placing order: ' . $e->getMessage();
+                    }
                 }
             }
         }
     }
+}
+
+/**
+ * Returns total quantity ordered for a meal today (by created_at date)
+ */
+function getTodaysOrderedQuantity($db, $mealId) {
+    $r = $db->runQuery("SELECT COALESCE(SUM(quantity),0) AS q FROM order_items WHERE meal_id = ? AND DATE(created_at) = CURDATE()", [$mealId]);
+    if (!($r['success'] ?? false) || empty($r['data'])) return 0;
+    return (int) ($r['data'][0]['q'] ?? 0);
+}
+
+/**
+ * Check whether requested quantity can be fulfilled considering meal.daily_limit and today's orders.
+ * Returns array [ok=>bool, available=>int, daily_limit=>int]
+ */
+function checkMealDailyLimit($db, $mealId, $requestedQty) {
+    $r = $db->runQuery("SELECT daily_limit, name FROM meals WHERE id = ?", [$mealId]);
+    if (!($r['success'] ?? false) || empty($r['data'])) {
+        return ['ok' => true, 'available' => PHP_INT_MAX, 'daily_limit' => null, 'name' => ''];
+    }
+    $dailyLimit = isset($r['data'][0]['daily_limit']) ? (int)$r['data'][0]['daily_limit'] : 0;
+    $name = $r['data'][0]['name'] ?? '';
+    if ($dailyLimit <= 0) {
+        return ['ok' => true, 'available' => PHP_INT_MAX, 'daily_limit' => $dailyLimit, 'name' => $name];
+    }
+    $todays = getTodaysOrderedQuantity($db, $mealId);
+    $available = max(0, $dailyLimit - $todays);
+    return ['ok' => ($requestedQty <= $available), 'available' => $available, 'daily_limit' => $dailyLimit, 'name' => $name];
 }
 
 ?>
