@@ -399,7 +399,7 @@
             };
 
             try {
-                const response = await fetch('../../../api/customer/submit-rating.php', {
+                const response = await fetch('../../../api/customer/submit-driver-rating.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'

@@ -16,6 +16,7 @@
             <a href="<?= base_path('logout.php') ?>">Logout</a>
         <?php elseif($role === "customer"): ?>
             <a href="<?= base_path('meals/orders/') ?>">Orders</a>
+            <a href="<?= base_path('meals/orders/complaints/') ?>">Complaints</a>
             <a href="<?= base_path('messages') ?>">Messages</a>
             <a href="<?= base_path('profile/settings.php') ?>">Profile</a>
             <a href="<?= base_path('logout.php') ?>">Logout</a>

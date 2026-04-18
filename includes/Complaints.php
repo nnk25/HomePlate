@@ -124,6 +124,11 @@
             return $result;
         }
 
+        public function getByComplainantId($complainantId) {
+            $result = $this->conn->runQuery("SELECT * FROM complaints WHERE complainant_id = ? ORDER BY created_at DESC", [$complainantId]);
+            return $result;
+        }
+
         public function resolve($id, $notes, $adminId) {
             $result = $this->conn->runQuery(
                 "UPDATE complaints SET status = 'resolved', admin_notes = ?, resolved_by = ?, resolved_at = NOW() WHERE id = ?", 

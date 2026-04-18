@@ -1,5 +1,5 @@
-const APP_BASE_PATH = (window.APP_CONFIG && window.APP_CONFIG.basePath) ? window.APP_CONFIG.basePath : '/homeplate';
-const appPath = (path) => `${APP_BASE_PATH}${path.startsWith('/') ? path : '/' + path}`;
+var APP_BASE_PATH = (window.APP_CONFIG && window.APP_CONFIG.basePath) ? window.APP_CONFIG.basePath : '/homeplate';
+var appPath = (path) => `${APP_BASE_PATH}${path.startsWith('/') ? path : '/' + path}`;
 
 const hygieneReportUpload = document.getElementById('hygiene-report-upload');
 const hygieneReportReUpload = document.getElementById('hygiene-report-reupload');

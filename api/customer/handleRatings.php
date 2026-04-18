@@ -17,8 +17,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ratingType = $input['ratingType'] ?? null;
     $ratedId = $input['ratedId'] ?? null;
     $ratingValue = $input['ratingValue'] ?? null;
-
-    if (!$ratingType || !$ratedId || !$ratingValue) {
+    $reviewText = isset($input['reviewText']) ? trim((string)$input['reviewText']) : '';
+    if (!$orderId || !$ratingType || !$ratedId || !$ratingValue) {
         echo json_encode(['success' => false, 'message' => 'Invalid input']);
         exit();
     }
@@ -44,8 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $reviewerId = $userSession['user_id'];
-        $reviewerType = 'customer';
-        $reviewText = ''; 
+        $reviewerType = 'customer';; 
+        // Pass review text when available (e.g., chef review)
         $rating->addRating($orderId, $reviewerId, $reviewerType, $ratedId, $revieweeType, $ratingValue, $reviewText);
         $rating->modifyAverageRating($ratedId, $revieweeType, $ratingValue);
 
