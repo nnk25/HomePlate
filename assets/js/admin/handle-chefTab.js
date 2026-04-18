@@ -27,8 +27,13 @@
         var email = tr.children[5].textContent.trim();
         var phone = tr.children[6].textContent.trim();
 
+        var bio = t.getAttribute('data-bio') || '';
+        var specialties = t.getAttribute('data-specialties') || '';
+        var experience = t.getAttribute('data-experience') || '';
+        var address = t.getAttribute('data-address') || '';
+
         // Open edit modal
-        openEditChefModal(id, firstName, lastName, businessName, email, phone);
+        openEditChefModal(id, firstName, lastName, businessName, email, phone, bio, specialties, experience, address);
       }
 
       // Delete chef button
@@ -129,10 +134,16 @@
               <input type="text" name="phone" id="add-chef-phone" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
             </div>
           </div>
-          <div class="form-group" style="margin-bottom: 20px;">
-            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Password *</label>
-            <input type="password" name="password" id="add-chef-password" required minlength="6" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
-            <small style="color: #6b7280; font-size: 0.85rem;">Minimum 6 characters</small>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group" style="margin-bottom: 20px;">
+              <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Password *</label>
+              <input type="password" name="password" id="add-chef-password" required minlength="6" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+              <small style="color: #6b7280; font-size: 0.85rem;">Minimum 6 characters</small>
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+              <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Confirm Password *</label>
+              <input type="password" name="confirm" id="add-chef-confirm" required minlength="6" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+            </div>
           </div>
           <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 15px; border-top: 1px solid #e5e7eb;">
             <button type="button" class="btn-secondary" onclick="closeAddChefModal()" style="padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; font-weight: 500; background-color: #f3f4f6; color: #374151;">Cancel</button>
@@ -224,6 +235,24 @@
               <input type="text" name="phone" id="edit-chef-phone" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
             </div>
           </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group" style="margin-bottom: 16px;">
+              <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Specialties</label>
+              <input type="text" name="specialties" id="edit-chef-specialties" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+            </div>
+            <div class="form-group" style="margin-bottom: 16px;">
+              <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Experience Years</label>
+              <input type="number" name="experience_years" id="edit-chef-experience" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Kitchen Address</label>
+            <input type="text" name="kitchen_address" id="edit-chef-address" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+          </div>
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Bio</label>
+            <textarea name="bio" id="edit-chef-bio" rows="3" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; resize: vertical;"></textarea>
+          </div>
           <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 15px; border-top: 1px solid #e5e7eb;">
             <button type="button" class="btn-secondary" onclick="closeEditChefModal()" style="padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; font-weight: 500; background-color: #f3f4f6; color: #374151;">Cancel</button>
             <button type="submit" class="btn-primary" style="padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; font-weight: 500; background-color: #3BB44A; color: white;">Save Changes</button>
@@ -236,7 +265,7 @@
   }
 
   // Open edit chef modal
-  window.openEditChefModal = function (id, firstName, lastName, businessName, email, phone) {
+  window.openEditChefModal = function (id, firstName, lastName, businessName, email, phone, bio, specialties, experience, address) {
     var modal = document.getElementById('editChefModal') || createEditChefModal();
 
     // Populate form fields
@@ -246,6 +275,10 @@
     document.getElementById('edit-chef-business-name').value = businessName;
     document.getElementById('edit-chef-email').value = email;
     document.getElementById('edit-chef-phone').value = phone;
+    document.getElementById('edit-chef-bio').value = bio || '';
+    document.getElementById('edit-chef-specialties').value = specialties || '';
+    document.getElementById('edit-chef-experience').value = experience || '';
+    document.getElementById('edit-chef-address').value = address || '';
 
     modal.style.display = 'block';
 
@@ -349,7 +382,7 @@
         <div class="modal-body" style="padding: 20px; text-align: center;">
             <p id="hygiene-status-text" style="font-weight: bold; font-size: 1.1rem; margin-bottom: 15px;"></p>
             <div style="background: #f9fafb; border: 1px solid #e5e7eb; padding: 10px; border-radius: 6px; margin-bottom: 20px;">
-                <img id="hygiene-cert-img" src="" alt="Hygiene Certificate" style="max-width: 100%; max-height: 400px; border-radius: 4px;">
+                <iframe id="hygiene-cert-pdf" src="" type="application/pdf" style="width: 100%; height: 500px; border: none; border-radius: 4px;"></iframe>
             </div>
             <p style="color: #6b7280; font-size: 0.9rem;">Review the certificate above carefully before approving.</p>
         </div>
@@ -364,19 +397,18 @@
   }
 
   // Open hygiene modal
-  window.openHygieneModal = function (id, certImage, status) {
+  window.openHygieneModal = function (id, certFile, status) {
     var modal = document.getElementById('hygieneModal') || createHygieneModal();
-    var img = document.getElementById('hygiene-cert-img');
+    var iframe = document.getElementById('hygiene-cert-pdf');
     var statusText = document.getElementById('hygiene-status-text');
     var approveBtn = document.getElementById('btn-approve-hygiene');
 
-    // Set image source - assuming certificates are in uploads/hygiene/
-    // If certImage is a full URL, use it. If filename, prefix it.
-    if (certImage && (certImage.startsWith('http') || certImage.startsWith('/'))) {
-      img.src = certImage;
+    // Set document source
+    if (certFile && (certFile.startsWith('http') || certFile.startsWith('/'))) {
+      iframe.src = certFile;
     } else {
-      // Defaulting to a placeholder if empty, or path
-      img.src = certImage ? '../uploads/hygiene/' + certImage : 'https://placehold.co/400x300?text=No+Certificate';
+      // PDF documents path
+      iframe.src = certFile ? '../uploads/chef/hygiene_reports/' + certFile : '';
     }
 
     if (status === 'approved') {

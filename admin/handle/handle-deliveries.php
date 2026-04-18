@@ -103,6 +103,7 @@ switch ($action) {
       
     case 'edit':
       $id = $_POST['id'] ?? null;
+      $email = trim($_POST['email'] ?? '');
       
       if (!$id) {
         http_response_code(400);
@@ -110,7 +111,24 @@ switch ($action) {
         exit;
       }
 
+      if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'errors' => ['Please enter a valid email address.']]);
+        exit;
+      }
+
       try {
+        $user = new User();
+        // Update user email
+        $currentUser = $user->getById($id);
+        $curEmail = null;
+        if ($currentUser && isset($currentUser['data']) && !empty($currentUser['data'])) {
+          $curEmail = $currentUser['data'][0]['email'] ?? null;
+        }
+        // Update email only if actually provided, fallback to current or empty string
+        $newEmail = ($email !== '') ? $email : ($curEmail ?? '');
+        $user->updateUser($id, ['email' => $newEmail]);
+
         $driver = new Driver();
         
         $driver->updateDriver($id, [
