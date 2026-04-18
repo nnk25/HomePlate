@@ -1,4 +1,4 @@
-<? require_once __DIR__ . '/../../config.php'; ?>
+<?php require_once __DIR__ . '/../../config.php'; ?>
 <link rel="stylesheet" href="<?= asset_url('css/styles.css') ?>"/>
 
 <div class="footer">

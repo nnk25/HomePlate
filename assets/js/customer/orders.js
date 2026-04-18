@@ -76,11 +76,25 @@ function openModal(cardElement) {
 
 function openRatingModal(orderId, event) {
   event.stopPropagation();
-  const orderData = JSON.parse(document.querySelector(`[data-order-id="${orderId}"].order-data`).getAttribute('data-order'));
+  // find order-data element matching this orderId (data-order may be HTML-escaped)
+  let orderDataEl = document.querySelector(`[data-order-id="${orderId}"]`);
+  if (!orderDataEl) {
+    // fallback: search all .order-data for matching id inside JSON
+    document.querySelectorAll('.order-data').forEach(el => {
+      if (!orderDataEl) {
+        try {
+          const d = JSON.parse(el.getAttribute('data-order'));
+          if (d && String(d.id) === String(orderId)) orderDataEl = el;
+        } catch (e) {}
+      }
+    });
+  }
+  const orderData = orderDataEl ? JSON.parse(orderDataEl.getAttribute('data-order')) : null;
   document.getElementById('ratingOrderId').textContent = `Order #${orderId}`;
   document.getElementById('chefRating').setAttribute('data-chef-id', `${orderData.chefId}`);
   document.getElementById('driverRating').setAttribute('data-driver-id', `${orderData.driverId}`);
   document.getElementById('chef-rating-notifier').textContent = '';
+  document.getElementById('chefReview').value = '';
   document.getElementById('driver-rating-notifier').textContent = '';
   document.getElementById('chef-rating-notifier').style.color = '#3BB44A';
   document.getElementById('driver-rating-notifier').style.color = '#3BB44A';
@@ -107,6 +121,53 @@ function openRatingModal(orderId, event) {
   });
 
   starRatings();
+
+  // Prefill existing ratings (if any) without sending new requests
+  if (orderData && orderData.ratings) {
+    const r = orderData.ratings;
+    // chef rating: DB may store 'cook' as reviewee_type
+    const chefRatingData = r.chef || r.cook || null;
+    if (chefRatingData) {
+      const chefEl = document.getElementById('chefRating');
+      // set stars visually
+      const chefStars = chefEl.querySelectorAll('.star');
+      chefStars.forEach((star, idx) => {
+        if (idx < chefRatingData.rating) star.classList.add('active'); else star.classList.remove('active');
+        star.style.color = star.classList.contains('active') ? '#3bb44a' : '#ddd';
+      });
+      if (chefRatingData.review_text) document.getElementById('chefReview').value = chefRatingData.review_text;
+      document.getElementById('chef-rating-notifier').textContent = 'Previously rated';
+    }
+
+    // driver rating
+    const driverRatingData = r.driver || null;
+    if (driverRatingData) {
+      const driverEl = document.getElementById('driverRating');
+      const driverStars = driverEl.querySelectorAll('.star');
+      driverStars.forEach((star, idx) => {
+        if (idx < driverRatingData.rating) star.classList.add('active'); else star.classList.remove('active');
+        star.style.color = star.classList.contains('active') ? '#3bb44a' : '#ddd';
+      });
+      document.getElementById('driver-rating-notifier').textContent = 'Previously rated';
+    }
+
+    // meal ratings (may be multiple)
+    if (r.meal) {
+      document.querySelectorAll('#mealRatingList .meal-rating-row').forEach(row => {
+        const mealId = row.querySelector('.star-rating').getAttribute('data-meal-id');
+        if (r.meal[mealId]) {
+          const mr = r.meal[mealId];
+          const stars = row.querySelectorAll('.star');
+          stars.forEach((star, idx) => {
+            if (idx < mr.rating) star.classList.add('active'); else star.classList.remove('active');
+            star.style.color = star.classList.contains('active') ? '#3bb44a' : '#ddd';
+          });
+          const notifier = row.querySelector('.rating-notifier');
+          if (mr.review_text) notifier.textContent = 'Previously rated';
+        }
+      });
+    }
+  }
   document.getElementById('ratingModal').classList.add('active');
 }
 
@@ -262,7 +323,8 @@ function setStarRating(ratingElement, value) {
         orderId: document.getElementById('ratingOrderId').textContent.replace('Order #', ''),
         ratingType: ratingElement.getAttribute('data-rating'),
         ratedId: parseInt(ratingElement.getAttribute(`data-${ratingElement.getAttribute('data-rating')}-id`)),
-        ratingValue: parseInt(value)
+        ratingValue: parseInt(value),
+        reviewText: (ratingElement.getAttribute('data-rating') === 'chef') ? (document.getElementById('chefReview') ? document.getElementById('chefReview').value.trim() : '') : ''
       })
     })
     .then(response => response.json())

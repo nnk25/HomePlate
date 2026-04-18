@@ -168,7 +168,7 @@ $flashError = $_GET['error'] ?? '';
                                         </div>
                                     </div>
 
-                                    <!-- Contact Preference -->
+                                    Contact Preference
                                     <div class="form-group">
                                         <label for="contact_method" class="form-label">
                                             Preferred Contact Method
@@ -177,7 +177,6 @@ $flashError = $_GET['error'] ?? '';
                                             <option value="email">Email</option>
                                             <option value="phone">Phone Call</option>
                                             <option value="sms">SMS</option>
-                                            <option value="in_app">In-App Notification</option>
                                         </select>
                                     </div>
 

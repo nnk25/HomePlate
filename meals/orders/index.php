@@ -40,7 +40,9 @@
 
             <?php
                 require_once '../../includes/Order.php';;
+                require_once '../../includes/Rate.php';
                 $orderObj = new Order();
+                $ratingObj = new Rating();
                 $customerId = $userSession['user_id'];
                 try {
                     $pendingOrders = $orderObj->getAllOrderDetailsByCustomerId($customerId, "pending")["data"];
@@ -57,8 +59,7 @@
 
             ?>
 
-            <!-- Pending Orders -->
-            <div id="pending" class="tab-content active">
+                            <div class='order-data' data-order-id=\"{$deliveredOrder['order_number']}\" style='display:none;' data-order='$dataOrderJson'></div>
                 <div class="orders-container">
 
                     <?php
@@ -66,39 +67,85 @@
                         $date = new DateTime($pendingOrder['created_at']);
                         $orderItems = $orderObj->getOrderItemsByOrderId($pendingOrder['id'])["data"];
                         $itemNames = [];
-                        foreach($orderItems as $orderItem) {
-                            $itemNames[] = $orderItem['meal_name'];
-                        }
-                        echo "
-                        <div class='order-card' onclick='openModal(this)'>
-                        <img src='../../uploads/meals/default-meal.png' alt=''>
-                        <div class='order-info'>
-                            <span class='order-date'>{$date->format("M j, Y")}</span>
-                            <div class='order-header'>
-                                <span class='order-number'>#{$pendingOrder["order_number"]}</span>
-                                <span class='order-status-badge status-pending'>Pending</span>
+                            $mealIds = [];
+                            foreach($orderItems as $orderItem) {
+                                $itemNames[] = $orderItem['meal_name'];
+                                $mealIds[] = $orderItem['meal_id'];
+                            }
+
+                            // fetch existing ratings by this customer for this order
+                            $ratingsData = [];
+                            try {
+                                $ratingRes = $ratingObj->getRatingsByFilter(['order_number' => $pendingOrder['order_number'], 'reviewer_id' => $customerId, 'reviewer_type' => 'customer']);
+                                $ratingRows = [];
+                                if (is_array($ratingRes) && isset($ratingRes['data'])) {
+                                    $ratingRows = $ratingRes['data'];
+                                } elseif (is_array($ratingRes)) {
+                                    $ratingRows = $ratingRes;
+                                }
+                                foreach($ratingRows as $r) {
+                                    $type = $r['reviewee_type'];
+                                    $id = $r['reviewee_id'];
+                                    $entry = ['rating' => (int)$r['rating'], 'review_text' => $r['review_text'], 'id' => $id];
+                                    if ($type === 'meal') {
+                                        if (!isset($ratingsData['meal'])) $ratingsData['meal'] = [];
+                                        $ratingsData['meal'][$id] = $entry;
+                                    } else {
+                                        $ratingsData[$type] = $entry;
+                                    }
+                                }
+                            } catch(Exception $e) {
+                                // ignore rating fetch errors here
+                            }
+
+                            $dataOrder = [
+                                'id' => $pendingOrder['order_number'],
+                                'items' => implode(", ", $itemNames),
+                                'mealIds' => implode(',', $mealIds),
+                                'chef' => $pendingOrder['cook_name'],
+                                'status' => 'Pending',
+                                'subtotal' => $pendingOrder['subtotal'],
+                                'delivery' => $pendingOrder['delivery_fee'],
+                                'total' => $pendingOrder['total_amount'],
+                                'ratings' => $ratingsData
+                            ];
+
+                            $dataOrderJson = htmlspecialchars(json_encode($dataOrder), ENT_QUOTES);
+
+                            echo "
+                            <div class='order-card' onclick='openModal(this)'>
+                            <img src='../../uploads/meals/default-meal.png' alt=''>
+                            <div class='order-info'>
+                                <span class='order-date'>{$date->format("M j, Y")}</span>
+                                <div class='order-header'>
+                                    <span class='order-number'>#{$pendingOrder["order_number"]}</span>
+                                    <span class='order-status-badge status-pending'>Pending</span>
+                                </div>
+                                <p class='order-chef'>Chef {$pendingOrder["cook_name"]}</p>
+                                <p class='order-items'>".implode(", ", $itemNames)."</p>
+                                <div class='order-footer'>
+                                    <span class='order-price'>Rs.{$pendingOrder["total_amount"]}</span>
+                                    <button class='btn-action-small danger' onclick=\"cancelOrder('{$pendingOrder["id"]}', event)\">Cancel</button>
+                                </div>
                             </div>
-                            <p class='order-chef'>Chef {$pendingOrder["cook_name"]}</p>
-                            <p class='order-items'>".implode(", ", $itemNames)."</p>
-                            <div class='order-footer'>
-                                <span class='order-price'>Rs.{$pendingOrder["total_amount"]}</span>
-                                <button class='btn-action-small danger' onclick=\"cancelOrder('{$pendingOrder["id"]}', event)\">Cancel</button>
-                            </div>
+                            <div class='order-data' style='display:none;' data-order='$dataOrderJson'></div>
                         </div>
-                        <div class='order-data' style='display:none;' data-order='{\"id\":\"{$pendingOrder['order_number']}\",\"items\":\"".implode(", ", $itemNames)."\",\"chef\":\"{$pendingOrder['cook_name']}\",\"status\":\"Pending\",\"subtotal\":{$pendingOrder['subtotal']},\"delivery\": {$pendingOrder['delivery_fee']},\"total\":{$pendingOrder['total_amount']}}'></div>
-                    </div>
-                        ";
+                            ";
                     }
 
                 ?>
-
-
+                    <?php if(empty($pendingOrders)) {
+                    echo "<p class='no-orders'>You have no pending orders.</p>";
+                }
+                ?>
                 </div>
+                <!-- <?php if(count($pendingOrders) > 0): ?>
                 <div class="pagination">
                     <button class="pagination-btn" onclick="changePagePending(0)" disabled>← Previous</button>
                     <button class="pagination-btn active">1</button>
                     <button class="pagination-btn" onclick="changePagePending(1)">Next →</button>
                 </div>
+                <?php endif; ?> -->
             </div>
 
             <!-- Active Orders -->
@@ -136,12 +183,12 @@
                         ";
                     }
                     ?>
+                    <?php if(empty($activeOrders)) {
+                        echo "<p class='no-orders'>You have no active orders.</p>";
+                    } ?>
                 </div>
-                <div class="pagination">
-                    <button class="pagination-btn" disabled>← Previous</button>
-                    <button class="pagination-btn active">1</button>
-                    <button class="pagination-btn">Next →</button>
-                </div>
+
+          
             </div>
 
             <!-- Completed Orders -->
@@ -157,6 +204,49 @@
                             $itemNames[] = $orderItem['meal_name'];
                             $mealIds[] = $orderItem['meal_id'];
                         }
+
+                        // fetch existing ratings by this customer for this order
+                        $ratingsData = [];
+                        try {
+                            $ratingRes = $ratingObj->getRatingsByFilter(['order_number' => $deliveredOrder['order_number'], 'reviewer_id' => $customerId, 'reviewer_type' => 'customer']);
+                            $ratingRows = [];
+                            if (is_array($ratingRes) && isset($ratingRes['data'])) {
+                                $ratingRows = $ratingRes['data'];
+                            } elseif (is_array($ratingRes)) {
+                                $ratingRows = $ratingRes;
+                            }
+                            foreach($ratingRows as $r) {
+                                $type = $r['reviewee_type'];
+                                $id = $r['reviewee_id'];
+                                $entry = ['rating' => (int)$r['rating'], 'review_text' => $r['review_text'], 'id' => $id];
+                                if ($type === 'meal') {
+                                    if (!isset($ratingsData['meal'])) $ratingsData['meal'] = [];
+                                    $ratingsData['meal'][$id] = $entry;
+                                } else {
+                                    $ratingsData[$type] = $entry;
+                                }
+                            }
+                        } catch(Exception $e) {
+                            // ignore rating fetch errors here
+                        }
+
+                        $dataOrder = [
+                            'id' => $deliveredOrder['order_number'],
+                            'items' => implode(", ", $itemNames),
+                            'mealIds' => implode(',', $mealIds),
+                            'chef' => $deliveredOrder['cook_name'],
+                            'chefId' => $deliveredOrder['cook_id'],
+                            'driver' => $deliveredOrder['delivery_agent_name'],
+                            'driverId' => $deliveredOrder['delivery_agent_id'],
+                            'status' => 'Completed',
+                            'subtotal' => $deliveredOrder['subtotal'],
+                            'delivery' => $deliveredOrder['delivery_fee'],
+                            'total' => $deliveredOrder['total_amount'],
+                            'ratings' => $ratingsData
+                        ];
+
+                        $dataOrderJson = htmlspecialchars(json_encode($dataOrder), ENT_QUOTES);
+
                         echo "
                         <div class='order-card' onclick='openModal(this)'>
                             <img src='../../uploads/meals/default-meal.png' alt=''>
@@ -172,7 +262,7 @@
                                     <span class='order-price'>Rs.{$deliveredOrder["total_amount"]}</span>
                                     <div>
                                         <button class='btn-action-small' onclick=\"openRatingModal('{$deliveredOrder["order_number"]}', event)\">Rate</button>
-                                        <button class='btn-action-small' onclick=\"openComplaintModal('{$deliveredOrder["order_number"]}', event)\">Make a complaint</button>
+                                        <a href='complaints/add.php?order_id={$deliveredOrder["order_number"]}'><button class='btn-action-small' onclick=\"event.stopPropagation();\">Make a complaint</button></a>
                                         <button class='btn-action-small' onclick=\"reOrder('{$deliveredOrder["order_number"]}', event)\">Reorder</button>
                                     </div>
                                    
@@ -184,13 +274,12 @@
                         ";
                     }
                     ?>
-
+                    <?php if(empty($deliveredOrders)) {
+                        echo "<p class='no-orders'>You have no completed orders.</p>";
+                    }
+                    ?>
                 </div>
-                <div class="pagination">
-                    <button class="pagination-btn" disabled>← Previous</button>
-                    <button class="pagination-btn active">1</button>
-                    <button class="pagination-btn">Next →</button>
-                </div>
+          
             </div>
 
             <!-- Cancelled Orders -->
@@ -224,12 +313,19 @@
                         ";
                     }
                     ?>
+                    <?php if(empty($cancelledOrders)) {
+                        echo "<p class='no-orders'>You have no cancelled orders.</p>";
+                        }
+                    ?>
                 </div>
+
+                <!-- <?php if(count($cancelledOrders) > 0): ?>
                 <div class="pagination">
                     <button class="pagination-btn" disabled>← Previous</button>
                     <button class="pagination-btn active">1</button>
                     <button class="pagination-btn">Next →</button>
                 </div>
+                <?php endif; ?> -->
             </div>
         </div>
     </div>
@@ -285,24 +381,29 @@
             </div>
             <div class="modal-body">
                 <div class="detail-section">
-                    <h3>Chef</h3>
-                    <div class="star-rating" id="chefRating" data-rating="chef" data-chef-id="">
-                        <span class="star" data-value="1">★</span>
-                        <span class="star" data-value="2">★</span>
-                        <span class="star" data-value="3">★</span>
-                        <span class="star" data-value="4">★</span>
-                        <span class="star" data-value="5">★</span>
+                    <div style="display:flex; justify-content: space-between; align-items:center;padding:0 0 8px 0;">
+                        <p style="padding:0 3rem 0 0;">Chef</p>
+                        <div class="star-rating" id="chefRating" data-rating="chef" data-chef-id="">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
                     </div>
+                    <textarea id="chefReview" rows="3" placeholder="Share your experience with the chef..."></textarea>
                     <p style="text-align:center; color: #3BB44A; font-size: 12px;" id="chef-rating-notifier"></p>
                 </div>
                 <div class="detail-section">
-                    <h3>Delivery Driver</h3>
-                    <div class="star-rating" id="driverRating" data-rating="driver" data-driver-id="">
-                        <span class="star" data-value="1">★</span>
-                        <span class="star" data-value="2">★</span>
-                        <span class="star" data-value="3">★</span>
-                        <span class="star" data-value="4">★</span>
-                        <span class="star" data-value="5">★</span>
+                    <div style="display:grid; grid-template-columns: 1fr auto; align-items:center;padding:0 0 8px 0;">
+                        <p style="padding:0 3rem 0 0;">Delivery&nbsp;</p>
+                        <div class="star-rating" id="driverRating" data-rating="driver" data-driver-id="">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
                     </div>
                     <p style="text-align:center; color: #3BB44A; font-size: 12px;" id="driver-rating-notifier"></p>
                 </div>
@@ -336,8 +437,8 @@
                 </div>
                 <div class="detail-section tab-content" id="complaintMealSection">
                     <h3>Meal</h3>
-                    <select name="" >
-                        
+                    <select name="">
+
                     </select>
                 </div>
                 <div class="detail-section">
@@ -345,14 +446,15 @@
                     <textarea id="complaintText" rows="4" placeholder="Describe your complaint here..."></textarea>
                 </div>
                 <p id="complaintError"></p>
-             
-            <div class="modal-footer">
-                <button class="btn-secondary" onclick="makeComplaint(this)">Make Complaint</button>
+
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="makeComplaint(this)">Make Complaint</button>
+                </div>
             </div>
         </div>
-    </div>
-    
-    <script src="../../assets/js/customer/orders.js"></script>
+
+        <script src="../../assets/js/customer/orders.js"></script>
+        <?php include '../../includes/components/footer.php'; ?>
 </body>
 
 </html>

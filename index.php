@@ -34,7 +34,7 @@
                 <input type="submit" class="hero-btn" value="Browse Meals"/>
             </form>
         </div>
-        <? require_once 'config.php'; ?>
+        <?php require_once 'config.php'; ?>
         <div class="landing-cards">
             
             <div class="card" onclick="window.location.href = '<?= base_path('meals/explore/index.php'); ?>'">

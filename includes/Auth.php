@@ -245,6 +245,7 @@
                 $basePath . '/chef/' => 'chef',
                 $basePath . '/api/customer/' => 'customer',
                 $basePath . '/meals/orders/' => 'customer',
+                $basePath . '/meals/orders/complaints/' => 'customer',
                 $basePath . '/meals/explore/' => 'customer',
                 $basePath . '/messages/' => null,
                 $basePath . '/profile/' => null,

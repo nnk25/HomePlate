@@ -58,6 +58,9 @@ if ($category === 'customer_behavior' || $category === 'safety_concern' || $cate
 } elseif ($category === 'restaurant_issue') {
     $complaintAgainstType = 'cook';
     $complaintAgainstId = !empty($orderRow['cook_id']) ? (int) $orderRow['cook_id'] : null;
+} else {
+    $complaintAgainstType = 'system';
+    $complaintAgainstId = 1;
 }
 
 $compiledDescription = "Category: {$category}\n"

@@ -51,6 +51,13 @@ body {
   color: #666;
 }
 
+.no-orders {
+  text-align: center;
+  padding: 60px 20px;
+  font-size: 18px;
+  color: #666;
+}
+
 /* Tab Navigation */
 .tabs-container {
   display: flex;
@@ -501,7 +508,7 @@ body {
   gap: 4px;
   cursor: pointer;
   align-items: center;
-  justify-content: center;
+  padding-bottom: 8px;
 }
 
 .star {

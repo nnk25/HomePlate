@@ -9,10 +9,11 @@
         }
 
         public function addRating($orderId, $reviewerId, $reviewerType, $revieweeId, $revieweeType, $rating, $review_text=null) {
-            $sql = "INSERT INTO ratings (order_number, reviewer_id, reviewer_type, reviewee_id, reviewee_type, rating, review_text) 
-                    VALUES (:order_number, :reviewer_id, :reviewer_type, :reviewee_id, :reviewee_type, :rating, :review_text) AS new ON DUPLICATE KEY UPDATE rating = :rating";
+            $sql = "INSERT INTO ratings (order_number, reviewer_id, reviewer_type, reviewee_id, reviewee_type, rating, review_text, created_at) 
+                    VALUES (:order_number, :reviewer_id, :reviewer_type, :reviewee_id, :reviewee_type, :rating, :review_text, NOW()) 
+                    ON DUPLICATE KEY UPDATE rating = :rating, review_text = :review_text";
             $params = [
-                'order_number' => $orderId,
+                ':order_number' => $orderId,
                 ':reviewer_id' => $reviewerId,
                 ':reviewer_type' => $reviewerType,
                 ':reviewee_id' => $revieweeId,
