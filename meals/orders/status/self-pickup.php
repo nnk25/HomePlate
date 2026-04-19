@@ -188,7 +188,7 @@
     </div>
 
     <script>
-    // setInterval(() => window.location.reload(), 10000);
+    setInterval(() => window.location.reload(), 10000);
 
 
     function reorder(orderNumber) {
@@ -231,7 +231,7 @@
             })
         }).then(r => r.json()).then(data => {
             if (data && data.success) {
-                window.location.href = '../index.php'
+                window.location.href = '../index.php#completed';
             } else {
                 btn.disabled = false
                 btn.textContent = 'Pick up'

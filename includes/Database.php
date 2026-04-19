@@ -27,6 +27,18 @@
             try {
                 $this->conn = new PDO($ds, $this->username, $this->password, $options);
 
+                // Attempt to set the session timezone to Asia/Colombo so TIMESTAMP/CURRENT_TIMESTAMP
+                // behave in Asia/Colombo. If the named timezone is not available, fall back to offset.
+                try {
+                    $this->conn->exec("SET time_zone = 'Asia/Colombo'");
+                } catch (Exception $e) {
+                    try {
+                        $this->conn->exec("SET time_zone = '+05:30'");
+                    } catch (Exception $e2) {
+                        // ignore: connection still valid, but timezone not set
+                    }
+                }
+
             } catch(PDOException $e) {
                 print("<p style='color:red;text-align:center;'>Error connecting to db: ".$e->getMessage()."</p>");
                 throw new PDOException($e->getMessage(), (int)$e->getCode());

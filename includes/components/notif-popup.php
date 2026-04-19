@@ -141,7 +141,7 @@ require_once __DIR__ . '/../url_helpers.php';
 </style>
 
 <div class="notif-container notification-popup">
-    <i id="notifBell" class="fa-solid fa-bell fa-xl" style="cursor:pointer;color: rgb(255, 255, 255);"></i>
+    <i id="notifBell" class="fa-solid fa-bell fa-xl" style="padding: 10px;cursor:pointer;color: rgb(255, 255, 255);"></i>
 
     <div id="notifPopup" class="notif-popup" aria-hidden="true">
         <div class="notif-header">
@@ -217,9 +217,12 @@ require_once __DIR__ . '/../url_helpers.php';
             list.innerHTML = '<div class="notif-empty">No notifications</div>';
             return;
         }
-        const html = items.map(n => {
+            const html = items.map(n => {
             const unreadClass = n.is_read == 0 ? ' unread' : '';
-            const time = new Date(n.created_at).toLocaleString();
+            // Ensure timestamp string is ISO-like for reliable parsing in browsers,
+            // then format explicitly for Asia/Colombo display.
+            const timeStr = (n.created_at || '').replace(' ', 'T');
+            const time = new Date(timeStr).toLocaleString(undefined, { timeZone: 'Asia/Colombo' });
             return `
                 <div class="notif-item${unreadClass}" data-id="${n.id}">
                     <div class="meta">

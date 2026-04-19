@@ -302,7 +302,7 @@
     </div>
 
     <script>
-    // setInterval(() => window.location.reload(), 10000);
+    setInterval(() => window.location.reload(), 10000);
 
 
     // Star rating functionality
@@ -429,7 +429,7 @@
 
                 if (result.success) {
                     alert('Thank you for your rating!');
-                    window.location.href = '../index.php    ';
+                    window.location.href = '../index.php#completed';
                 } else {
                     alert('Error: ' + result.message);
                 }
