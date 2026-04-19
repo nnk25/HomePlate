@@ -71,6 +71,23 @@ function openModal(cardElement) {
 
   document.getElementById('modalItems').textContent = orderData.items;
 
+  // Configure modal footer buttons: complaint and reorder
+  const complaintBtn = document.getElementById('modalComplaintBtn');
+  const reorderBtn = document.getElementById('modalReorderBtn');
+  if (complaintBtn) {
+    complaintBtn.onclick = (e) => { e.stopPropagation(); window.location.href = `complaints/add.php?order_id=${encodeURIComponent(orderData.id)}`; };
+  }
+  if (reorderBtn) {
+    const status = (orderData.status || '').toString().toLowerCase();
+    if (status === 'delivered' || status === 'completed') {
+      reorderBtn.style.display = 'inline-block';
+      reorderBtn.onclick = (e) => { e.stopPropagation(); reOrder(orderData.id, e); };
+    } else {
+      reorderBtn.style.display = 'none';
+      reorderBtn.onclick = null;
+    }
+  }
+
   document.getElementById('orderModal').classList.add('active');
 }
 

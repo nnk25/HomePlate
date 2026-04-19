@@ -1,5 +1,6 @@
   <?php require_once __DIR__.'/../url_helpers.php'; require_once __DIR__.'/../Auth.php'; ?>
   <link rel="stylesheet" href="<?= asset_url('css/nav.css') ?>" />
+  <link rel="stylesheet" href="<?= asset_url('css/vars.css') ?>" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
   <script>

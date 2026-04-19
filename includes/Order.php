@@ -385,13 +385,13 @@
                                 $notif->create((int)$order['customer_id'], 'customer', 'order_update', $title, $message, (int)$order['id']);
                             }
 
-                            if (!empty($order['cook_id'])) {
-                                $notif->create((int)$order['cook_id'], 'chef', 'order_update', $title, $message, (int)$order['id']);
-                            }
+                            // if (!empty($order['cook_id'])) {
+                            //     $notif->create((int)$order['cook_id'], 'chef', 'order_update', $title, $message, (int)$order['id']);
+                            // }
 
-                            if (!empty($order['delivery_agent_id'])) {
-                                $notif->create((int)$order['delivery_agent_id'], 'driver', 'order_update', $title, $message, (int)$order['id']);
-                            }
+                            // if (!empty($order['delivery_agent_id'])) {
+                            //     $notif->create((int)$order['delivery_agent_id'], 'driver', 'order_update', $title, $message, (int)$order['id']);
+                            // }
                         }
                     } catch (Exception $e) {
                         error_log('Notification error on updateOrderStatus: ' . $e->getMessage());

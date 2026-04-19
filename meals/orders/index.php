@@ -343,10 +343,9 @@
                                                     <div class='order-footer'>
                                                         <span class='order-price'>Rs.{$deliveredOrder["total_amount"]}</span>
                                                         <div style='display: flex; gap:12px;'>
-                                                            <button class='btn-action-small' onclick=\"trackOrder('{$deliveredOrder["order_number"]}', event)\">Track</button>
-                                                            <button class='btn-action-small' onclick=\"openRatingModal('{$deliveredOrder["order_number"]}', event)\">Rate</button>
-                                                            <button class='btn-action-small' onclick=\"reOrder('{$deliveredOrder["order_number"]}', event)\">Reorder</button>
-                                                        </div>
+                                                                <button class='btn-action-small' onclick=\"trackOrder('{$deliveredOrder["order_number"]}', event)\">Track</button>
+                                                                <button class='btn-action-small' onclick=\"openRatingModal('{$deliveredOrder["order_number"]}', event)\">Rate</button>
+                                                            </div>
                                                     </div>
                                                 </div>
                                                 <div class='order-data' data-order-id='{$deliveredOrder['order_number']}' style='display:none;' data-order='{$dataOrderJson}'></div>
@@ -481,6 +480,8 @@
                 </div>
             </div>
             <div class="modal-footer">
+                <button class="btn-secondary" id="modalComplaintBtn">Make a Complaint</button>
+                <button class="btn-secondary" id="modalReorderBtn" style="display:none;">Reorder</button>
                 <button class="btn-secondary" onclick="closeModal()">Close</button>
             </div>
         </div>

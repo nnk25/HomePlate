@@ -137,12 +137,10 @@
                         $title = "Complaint #{$id} resolved";
                         $message = "Your complaint regarding order {$c['order_id']} has been resolved.";
 
-                        // Notify complainant
                         if (!empty($c['complainant_id'])) {
                             $notif->create((int)$c['complainant_id'], 'customer', 'system', $title, $message, null);
                         }
 
-                        // Notify the target of the complaint if it's a user
                         if (!empty($c['complaint_against_id']) && in_array($c['complaint_against_type'], ['chef', 'driver', 'customer', 'cook', 'driver'], true)) {
                             $targetRole = $c['complaint_against_type'];
                             $targetMsg = "A complaint filed against you for order {$c['order_id']} has been resolved.";
@@ -155,6 +153,33 @@
             }
 
             return $result;
+        }
+
+        public function fileComplaint($complainantId, $orderId, $againstType, $againstId, $description) {
+            try {
+                $againstType = strtolower(trim($againstType));
+                if (!in_array($againstType, ['chef', 'driver', 'customer', 'cook', 'driver'], true)) {
+                    return ['success' => false, 'message' => 'Invalid complaint against type'];
+                }
+                $result = $this->conn->runQuery(
+                    "INSERT INTO complaints (complainant_id, order_id, complaint_against_type, complaint_against_id, description) VALUES (?, ?, ?, ?, ?)",
+                    [$complainantId, $orderId, $againstType, $againstId, $description]
+                );
+                if (($result['success'] ?? false)) {
+                    require_once __DIR__ . '/Notification.php';
+                    $notif = new Notification($this->conn);
+                    $title = "New Complaint Filed";
+                    $message = "A new complaint has been filed against you for order {$orderId}.";
+
+                    if (!empty($againstId) && in_array($againstType, ['chef', 'driver', 'customer', 'cook', 'driver'], true)) {
+                        $targetRole = $againstType;
+                        $notif->create((int)$againstId, $targetRole, 'system', $title, $message, null);
+                    }
+                }
+                return $result;
+            } catch (Exception $e) {
+                return ['success' => false, 'message' => $e->getMessage()];
+            }
         }
 
         public function delete($id) {
