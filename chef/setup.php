@@ -28,8 +28,8 @@
             $kitchenName = $_POST['kitchenName'];
             $addressLine1 = $_POST['addressLine1'];
             $addressLine2 = $_POST['addressLine2'];
-            $address = $addressLine1 . ', ' . $addressLine2; 
             $city = $_POST['city'];
+            $address = $addressLine1 . ', ' . $addressLine2 . ', ' . $city; 
 
             $chef = new Chef();
             $chef->createProfile($cookId, $kitchenName, $firstName, $lastName, null, $bio, null, null, $address);

@@ -28,7 +28,7 @@ $redirectWithError = function (string $message, string $orderNumber = '', string
     exit;
 };
 
-$validAgainstTypes = ['customer', 'driver'];
+$validAgainstTypes = ['customer', 'driver', 'system'];
 if ($orderNumber === '' || $description === '' || !$termsAccepted || !in_array($complaintAgainstType, $validAgainstTypes, true)) {
     $redirectWithError('Please fill all required fields.', $orderNumber, $complaintAgainstType);
 }

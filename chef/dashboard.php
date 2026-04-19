@@ -189,6 +189,7 @@
                                         $orderItems = $orders->getOrderItemsByOrderId($orderId);
                                         $totalPrice = htmlspecialchars($order['subtotal'] ?? '0');
                                         $orderStatus = htmlspecialchars($order['order_status'] ?? '');
+                                        $orderStatusClass = 'status-' . strtolower(trim(str_replace([' ', '-'], '_', $orderStatus)));
                                         $orderDate = date('Y-m-d', strtotime($order['created_at']));
                                         
                                         ?>
@@ -208,7 +209,7 @@
                                                 ?>
                                             </td>
                                             <td>Rs. <?php echo number_format($totalPrice, 2); ?></td>
-                                            <td><span class="status-badge status-<?php echo $orderStatus; ?>"><?php echo ucfirst(str_replace('_', ' ', $orderStatus)); ?></span></td>
+                                            <td><span class="status-badge <?php echo $orderStatusClass; ?>"><?php echo ucfirst(str_replace('_', ' ', $orderStatus)); ?></span></td>
                                             <td><?php echo $orderDate; ?></td>
                                         </tr>
                                         <?php

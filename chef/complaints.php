@@ -15,7 +15,7 @@ if (!$session) {
 $chefId = (int) ($session['user_id'] ?? 0);
 $prefillOrderId = trim((int) ($_GET['order_id'] ?? ''));
 $prefillAgainstType = trim((string) ($_GET['against'] ?? 'customer'));
-$allowedAgainstTypes = ['customer', 'driver'];
+$allowedAgainstTypes = ['customer', 'driver', 'system'];
 if (!in_array($prefillAgainstType, $allowedAgainstTypes, true)) {
     $prefillAgainstType = 'customer';
 }

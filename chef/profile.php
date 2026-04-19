@@ -69,13 +69,13 @@
                         <button type="button" id="remove-cover-image-btn" class="remove-cover-image-btn">Remove</button>
                     <?php endif; ?>
                     <label class="cover-upload-overlay" for="add-profile-cover-image" aria-label="Upload or change cover photo" title="Click to change cover photo"></label>
-                    <div class="online-offline-toggle">
-                        <span class="online-status-text <?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'online' : 'offline'; ?>"><?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'Online' : 'Offline'; ?></span>
-                        <label class="toggle">
-                            <input type="checkbox" id="onlineToggle" <?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'checked' : ''; ?>>
-                            <span class="slider"></span>
-                        </label>
-                    </div>
+                </div>
+                <div class="online-offline-toggle">
+                    <span class="online-status-text <?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'online' : 'offline'; ?>"><?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'Online' : 'Offline'; ?></span>
+                    <label class="toggle">
+                        <input type="checkbox" id="onlineToggle" <?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'checked' : ''; ?>>
+                        <span class="slider"></span>
+                    </label>
                 </div>
                 
                 <div profile-data="<?php echo htmlspecialchars($profile_data, ENT_QUOTES, 'UTF-8');?>" class="profile-info-container">
