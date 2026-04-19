@@ -13,11 +13,11 @@
         var id = tr.children[0] ? tr.children[0].textContent.trim() : '';
         if (!id) return;
 
-        // Get current values
-        var firstName = tr.children[2].textContent.trim();
-        var lastName = tr.children[3].textContent.trim();
-        var email = tr.children[4].textContent.trim();
-        var phone = tr.children[5].textContent.trim();
+        // Column order: [0]=ID [1]=First Name [2]=Last Name [3]=Email [4]=Phone [5]=Created At
+        var firstName = tr.children[1].textContent.trim();
+        var lastName  = tr.children[2].textContent.trim();
+        var email     = tr.children[3].textContent.trim();
+        var phone     = tr.children[4].textContent.trim();
 
         // Open edit modal
         openEditCustomerModal(id, firstName, lastName, email, phone);

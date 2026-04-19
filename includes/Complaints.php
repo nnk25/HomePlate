@@ -13,9 +13,10 @@
          * Supported filters: q, status, from, to
          */
         public function getAll(array $filters = [], int $limit = 0, int $offset = 0) {
-            $sql = "SELECT complaints.*, users.username as complainant_name
+            $sql = "SELECT complaints.*, u1.username as complainant_name, u2.username as against_name
                 FROM complaints
-                LEFT JOIN users ON complaints.complainant_id = users.id
+                LEFT JOIN users u1 ON complaints.complainant_id = u1.id
+                LEFT JOIN users u2 ON complaints.complaint_against_id = u2.id
                 WHERE 1=1";
             $params = [];
 
@@ -63,9 +64,10 @@
         }
 
         public function getComplaintsByUserId($userId) {
-            $result = $this->conn->runQuery("SELECT complaints.*, users.username as complainant_name 
+            $result = $this->conn->runQuery("SELECT complaints.*, u1.username as complainant_name, u2.username as against_name 
                                            FROM complaints 
-                                           LEFT JOIN users ON complaints.complainant_id = users.id 
+                                           LEFT JOIN users u1 ON complaints.complainant_id = u1.id 
+                                           LEFT JOIN users u2 ON complaints.complaint_against_id = u2.id 
                                            WHERE complaints.complainant_id = ? ORDER BY complaints.created_at DESC", [$userId]);
             return $result;
         }
@@ -73,7 +75,7 @@
         public function countAll(array $filters = []): int {
             $sql = "SELECT COUNT(*) AS c
                 FROM complaints
-                LEFT JOIN users ON complaints.complainant_id = users.id
+                LEFT JOIN users u1 ON complaints.complainant_id = u1.id
                 WHERE 1=1";
             $params = [];
 
@@ -83,7 +85,7 @@
                     complaints.description LIKE ?
                     OR complaints.order_id LIKE ?
                     OR complaints.complaint_against_type LIKE ?
-                    OR users.username LIKE ?
+                    OR u1.username LIKE ?
                 )";
                 $like = '%' . $q . '%';
                 $params[] = $like;
@@ -117,9 +119,10 @@
         }
 
         public function getById($id) {
-            $result = $this->conn->runQuery("SELECT complaints.*, users.username as complainant_name 
+            $result = $this->conn->runQuery("SELECT complaints.*, u1.username as complainant_name, u2.username as against_name 
                                            FROM complaints 
-                                           LEFT JOIN users ON complaints.complainant_id = users.id 
+                                           LEFT JOIN users u1 ON complaints.complainant_id = u1.id 
+                                           LEFT JOIN users u2 ON complaints.complaint_against_id = u2.id 
                                            WHERE complaints.id = ?", [$id]);
             return $result;
         }

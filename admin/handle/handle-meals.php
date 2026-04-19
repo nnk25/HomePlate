@@ -181,7 +181,8 @@ switch ($action) {
         exit;
         
       } catch (Exception $e) {
-        http_response_code(500);
+        // Return the specific error message (e.g., "Cannot delete meal with order history")
+        http_response_code(400); 
         echo json_encode(['ok' => false, 'errors' => [$e->getMessage()]]);
         exit;
       }
