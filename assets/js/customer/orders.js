@@ -157,16 +157,22 @@ function openRatingModal(orderId, event) {
     }
 
     // driver rating
+    if(orderData.delivery_method && String(orderData.delivery_method).toLowerCase() == 'pickup') {
+      document.getElementById("driverRatingSection").style.display = 'none'; 
+    } else document.getElementById("driverRatingSection").style.display = 'block';
+    
+
     const driverRatingData = r.driver || null;
-    if (driverRatingData) {
-      const driverEl = document.getElementById('driverRating');
-      const driverStars = driverEl.querySelectorAll('.star');
-      driverStars.forEach((star, idx) => {
-        if (idx < driverRatingData.rating) star.classList.add('active'); else star.classList.remove('active');
-        star.style.color = star.classList.contains('active') ? '#3bb44a' : '#ddd';
-      });
-      document.getElementById('driver-rating-notifier').textContent = 'Previously rated';
-    }
+      if (driverRatingData) {
+        const driverEl = document.getElementById('driverRating');
+        const driverStars = driverEl.querySelectorAll('.star');
+        driverStars.forEach((star, idx) => {
+          if (idx < driverRatingData.rating) star.classList.add('active'); else star.classList.remove('active');
+          star.style.color = star.classList.contains('active') ? '#3bb44a' : '#ddd';
+        });
+        document.getElementById('driver-rating-notifier').textContent = 'Previously rated';
+      }
+    
 
     // meal ratings (may be multiple)
     if (r.meal) {

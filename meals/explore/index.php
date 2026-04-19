@@ -139,7 +139,7 @@
                                 $meals = $featuredRes['data'];
                             }
                         }
-                        if(!empty($featuredRes)) {
+                        if(!empty($featuredRes["data"])) {
                             echo "<p style='text-align: center; margin: 60px 0;'> No results. Here are some of our featured meals instead.</p>";
                         } 
 

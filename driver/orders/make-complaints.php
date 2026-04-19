@@ -95,10 +95,8 @@ $flashError = $_GET['error'] ?? '';
                                             <option value="customer_behavior">Customer Behavior</option>
                                             <option value="payment_issue">Payment Issue</option>
                                             <option value="restaurant_issue">Chef Issue</option>
-                                            <option value="order_incorrect">Incorrect Order Details</option>
                                             <option value="safety_concern">Safety Concern</option>
                                             <option value="app_technical">App Technical Issue</option>
-                                            <option value="earnings">Earnings/Payment Concern</option>
                                             <option value="other">Other</option>
                                         </select>
                                     </div>

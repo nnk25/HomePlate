@@ -509,7 +509,7 @@
                     <textarea id="chefReview" rows="3" placeholder="Share your experience with the chef..."></textarea>
                     <p style="text-align:center; color: #3BB44A; font-size: 12px;" id="chef-rating-notifier"></p>
                 </div>
-                <div class="detail-section">
+                <div class="detail-section" id="driverRatingSection">
                     <div style="display:grid; grid-template-columns: 1fr auto; align-items:center;padding:0 0 8px 0;">
                         <p style="padding:0 3rem 0 0;">Delivery&nbsp;</p>
                         <div class="star-rating" id="driverRating" data-rating="driver" data-driver-id="">

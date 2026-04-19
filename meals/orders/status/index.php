@@ -203,7 +203,7 @@
                     </div>
 
                     <!-- Quick Rating Options -->
-                    <div class="form-group">
+                    <!-- <div class="form-group">
                         <label class="form-label">Quick Feedback (Optional)</label>
                         <div class="quick-tags">
                             <button type="button" class="tag-btn" data-tag="Friendly">Friendly</button>
@@ -215,10 +215,10 @@
                                 Communication</button>
                             <button type="button" class="tag-btn" data-tag="Safe Location">Safe Location</button>
                         </div>
-                    </div>
+                    </div> -->
 
                     <!-- Review Text -->
-                    <div class="form-group">
+                    <!-- <div class="form-group">
                         <label class="form-label" for="review">Additional Comments (Optional)</label>
                         <textarea id="review" name="review" class="form-textarea" rows="4"
                             placeholder="Share more details about your delivery experience..."
@@ -226,7 +226,7 @@
                         <div class="char-counter">
                             <span id="charCount">0</span>/500 characters
                         </div>
-                    </div>
+                    </div> -->
 
                     <!-- Submit Button -->
                     <div class="form-actions">
@@ -300,10 +300,14 @@
             <button class="btn btn-outline">Help</button>
         </div>
     </div>
+    
+    <?php if($orderDetails["order_status"] !== "delivered"): ?>
+        <script>
+        setInterval(() => window.location.reload(), 10000);
+        </script>
+    <?php endif; ?>
 
     <script>
-    setInterval(() => window.location.reload(), 10000);
-
 
     // Star rating functionality
     const starRating = document.querySelector('.star-rating');
@@ -401,19 +405,19 @@
                 return;
             }
 
-            // Add selected tags to review
-            let review = formData.get('review') || '';
-            if (selectedTags.size > 0) {
-                const tagsText = '\n\nTags: ' + Array.from(selectedTags).join(', ');
-                review += tagsText;
-            }
+            // // Add selected tags to review
+            // let review = formData.get('review') || '';
+            // if (selectedTags.size > 0) {
+            //     const tagsText = '\n\nTags: ' + Array.from(selectedTags).join(', ');
+            //     review += tagsText;
+            // }
 
             const data = {
                 order_id: formData.get('order_id'),
                 customer_id: formData.get('customer_id'),
                 delivery_agent_id: formData.get('delivery_agent_id'),
                 rating: parseInt(rating),
-                review: review.trim()
+                // review: review.trim()
             };
 
             try {

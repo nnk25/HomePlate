@@ -187,9 +187,13 @@
         </div>
     </div>
 
-    <script>
-    setInterval(() => window.location.reload(), 10000);
+    <?php if($orderDetails["order_status"] !== "delivered"): ?>
+        <script>
+        setInterval(() => window.location.reload(), 10000);
+        </script>
+    <?php endif; ?>
 
+    <script>
 
     function reorder(orderNumber) {
         fetch('../../../api/customer/handleReOrder.php', {
