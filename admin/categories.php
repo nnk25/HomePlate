@@ -158,7 +158,6 @@
         </div>
     </div>
 
-    <!-- Add Category Modal -->
     <div class="modal" id="addModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -172,6 +171,14 @@
                 <div class="form-group">
                     <label class="form-label">Description</label>
                     <textarea class="form-textarea" name="description" placeholder="Enter category description" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category Image</label>
+                    <input type="file" class="form-input" name="image" id="addCategoryImage" accept="image/*" style="padding: 6px;">
+                    <small style="color: #6b7280; font-size: 0.82rem;">Accepted: JPG, PNG, WEBP &mdash; Max 2MB</small>
+                    <div id="addCategoryImagePreview" style="margin-top: 8px; display: none;">
+                        <img id="addCategoryPreviewImg" src="" alt="Preview" style="max-width: 120px; max-height: 120px; border-radius: 6px; border: 1px solid #e5e7eb; object-fit: cover;">
+                    </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Status</label>

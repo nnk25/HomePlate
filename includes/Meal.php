@@ -190,7 +190,7 @@
 
         public function createMeal($mealData) {
             try {
-                $this->conn->runQuery("INSERT INTO meals (cook_id, category_id, name, description, price, daily_limit, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)", [$mealData['cook_id'], $mealData['category_id'], $mealData['name'], $mealData['description'], $mealData['price'], $mealData['daily_limit'], $mealData['is_active']]);
+                $this->conn->runQuery("INSERT INTO meals (cook_id, category_id, name, description, price, prep_start_time, daily_limit, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [$mealData['cook_id'], $mealData['category_id'], $mealData['name'], $mealData['description'], $mealData['price'], $mealData['prep_time'], $mealData['daily_limit'], $mealData['is_active'] ?? 1]);
             } catch(Exception $e) {
                 throw new Exception("Error creating meal: " . $e->getMessage());
             }
@@ -198,7 +198,7 @@
 
         public function updateMeal($id, $mealData) {
             try {
-                $this->conn->runQuery("UPDATE meals SET cook_id = ?, category_id = ?, name = ?, description = ?, price = ?, prep_start_time = ?, daily_limit = ? WHERE id = ?", [$mealData['cook_id'], $mealData['category_id'],  $mealData['name'], $mealData['description'], $mealData['price'], $mealData['prepare_start_time'], $mealData['daily_limit'], $id]);
+                $this->conn->runQuery("UPDATE meals SET cook_id = ?, category_id = ?, name = ?, description = ?, price = ?, prep_start_time = ?, daily_limit = ? WHERE id = ?", [$mealData['cook_id'], $mealData['category_id'], $mealData['name'], $mealData['description'], $mealData['price'], $mealData['prep_time'], $mealData['daily_limit'], $id]);
             } catch(Exception $e) {
                 throw new Exception("Error updating meal: " . $e->getMessage());
             }
