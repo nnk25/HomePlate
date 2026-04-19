@@ -27,11 +27,13 @@
     ]);
 
     $profileImageFile = $chefData['data'][0]['profile_image'] ?? '';
+    $hasProfileImage = $profileImageFile !== '';
     $profileImageUrl = $profileImageFile
         ? base_path("uploads/chef/profile_images/" . rawurlencode($profileImageFile))
         : asset_url("img/icons/profileDefault.png");
 
     $coverImageFile = $chefData['data'][0]['cover_image'] ?? '';
+    $hasCoverImage = $coverImageFile !== '';
     $coverImageUrl = $coverImageFile
         ? base_path("uploads/chef/cover_images/" . rawurlencode($coverImageFile))
         : '';
@@ -48,10 +50,9 @@
     
 </head>
 <body>
+    <?php include '../includes/components/navbar.php'; ?>
     <div class="main-container">
-            <div class="nav-bar">
-                <?php include '../includes/components/navbar.php'; ?>
-            </div>
+            
         <div class="side-bar">
             <?php include '../includes/components/chef_sidebar.php'; ?>
         </div>
@@ -63,20 +64,28 @@
                     <?php if ($coverImageUrl !== ''): ?>
                         <img src="<?php echo htmlspecialchars($coverImageUrl); ?>" alt="" class="profile-cover-image">
                     <?php endif; ?>
+                    <?php if ($hasCoverImage): ?>
+                        <div class="cover-image-remove-overlay" aria-hidden="true"></div>
+                        <button type="button" id="remove-cover-image-btn" class="remove-cover-image-btn">Remove</button>
+                    <?php endif; ?>
                     <label class="cover-upload-overlay" for="add-profile-cover-image" aria-label="Upload or change cover photo" title="Click to change cover photo"></label>
-                    <div class="online-offline-toggle">
-                        <span class="online-status-text <?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'online' : 'offline'; ?>"><?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'Online' : 'Offline'; ?></span>
-                        <label class="toggle">
-                            <input type="checkbox" id="onlineToggle" <?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'checked' : ''; ?>>
-                            <span class="slider"></span>
-                        </label>
-                    </div>
+                </div>
+                <div class="online-offline-toggle">
+                    <span class="online-status-text <?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'online' : 'offline'; ?>"><?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'Online' : 'Offline'; ?></span>
+                    <label class="toggle">
+                        <input type="checkbox" id="onlineToggle" <?php echo ((int)$chefData['data'][0]['is_online'] === 1) ? 'checked' : ''; ?>>
+                        <span class="slider"></span>
+                    </label>
                 </div>
                 
                 <div profile-data="<?php echo htmlspecialchars($profile_data, ENT_QUOTES, 'UTF-8');?>" class="profile-info-container">
     
                     <div class="profile-image-container">
                         <img class="default-profile-image-icon" src="<?php echo htmlspecialchars($profileImageUrl); ?>">
+                        <?php if ($hasProfileImage): ?>
+                            <div class="profile-image-overlay" aria-hidden="true"></div>
+                            <button type="button" id="remove-profile-image-btn" class="remove-profile-image-btn">Remove</button>
+                        <?php endif; ?>
                         <label class="add-profile-image-label" for="add-profile-image">
                             <input type="file" id="add-profile-image" accept="image/*" hidden>
                             <div class="profile-image-add-sign-container">

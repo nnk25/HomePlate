@@ -1,4 +1,5 @@
 <?php
+    session_start();
     header('Content-Type: application/json');
 
     require_once '../../includes/Database.php';
@@ -16,8 +17,23 @@
     $chef = new Chef($db);
 
     try {
+        $cook_id = (int) ($_SESSION['user_id'] ?? 0);
+        if ($cook_id <= 0) {
+            throw new Exception('Invalid user session');
+        }
+
+        $action = trim((string) ($_POST['action'] ?? 'upload_profile_image'));
+        if ($action === 'remove_profile_image') {
+            $chef->removeProfileImage($cook_id);
+            echo json_encode(['status' => 'success', 'message' => 'Profile image removed successfully']);
+            exit();
+        }
+
+        if (!isset($_FILES['profile_image'])) {
+            throw new Exception('No image file found');
+        }
+
         $image = $_FILES['profile_image'];
-        $cook_id = $_POST['cook_id']; 
 
         error_log('Cook id: ' . $cook_id);
         error_log('Image info: ' . print_r($image, true));
@@ -27,7 +43,7 @@
             throw new Exception('Image upload error');
         }
 
-        $allowedTypes = ['image/jpeg', 'image/png'];
+        $allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
         if(!in_array($image['type'], $allowedTypes)) {
             throw new Exception('Invalid image type');
         }

@@ -28,8 +28,8 @@
             $kitchenName = $_POST['kitchenName'];
             $addressLine1 = $_POST['addressLine1'];
             $addressLine2 = $_POST['addressLine2'];
-            $address = $addressLine1 . ', ' . $addressLine2; 
             $city = $_POST['city'];
+            $address = $addressLine1 . ', ' . $addressLine2 . ', ' . $city; 
 
             $chef = new Chef();
             $chef->createProfile($cookId, $kitchenName, $firstName, $lastName, null, $bio, null, null, $address);
@@ -98,8 +98,8 @@
                     <h2 class="section-title">Kitchen Details</h2>
 
                     <div class="form-group">
-                        <label for="kitchenName">Kitchen Name <span class="optional-label">(Optional)</span></label>
-                        <input type="text" id="kitchenName" name="kitchenName" placeholder="Enter kitchen name (optional)">
+                        <label for="kitchenName">Kitchen Name</span></label>
+                        <input type="text" id="kitchenName" name="kitchenName" placeholder="Enter kitchen name" required>
                     </div>
                     
                     <div class="form-group">

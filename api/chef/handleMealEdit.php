@@ -99,18 +99,18 @@ try {
             $mealObj->updateMealDailyLimit($meal_id, intval($value));
             break;
 
-        case 'prepare_start_time':
-            $timeStr = is_string($value) ? trim($value) : '';
-            $dt = DateTime::createFromFormat('H:i:s', $timeStr);
-            if (!$dt) {
-                $dt = DateTime::createFromFormat('H:i', $timeStr);
-            }
-            if (!$dt) {
-                echo json_encode(['status' => 'error', 'message' => 'Invalid prepare start time']);
-                exit();
-            }
-            $mealObj->updateMealPrepareStartTime($meal_id, $dt->format('H:i:s'));
-            break;
+        // case 'prepare_start_time':
+        //     $timeStr = is_string($value) ? trim($value) : '';
+        //     $dt = DateTime::createFromFormat('H:i:s', $timeStr);
+        //     if (!$dt) {
+        //         $dt = DateTime::createFromFormat('H:i', $timeStr);
+        //     }
+        //     if (!$dt) {
+        //         echo json_encode(['status' => 'error', 'message' => 'Invalid prepare start time']);
+        //         exit();
+        //     }
+        //     $mealObj->updateMealPrepareStartTime($meal_id, $dt->format('H:i:s'));
+        //     break;
             
         default:
             echo json_encode(['status' => 'error', 'message' => 'Invalid field']);
@@ -128,7 +128,7 @@ try {
 
 // Helper function to sanitize field names
 function sanitizeField($field) {
-    $allowed_fields = ['name', 'description', 'price', 'is_active', 'available_days', 'daily_limit', 'prepare_start_time'];
+    $allowed_fields = ['name', 'description', 'price', 'is_active', 'available_days', 'daily_limit'];
     return in_array($field, $allowed_fields) ? $field : '';
 }
 

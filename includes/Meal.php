@@ -190,7 +190,7 @@
 
         public function createMeal($mealData) {
             try {
-                $this->conn->runQuery("INSERT INTO meals (cook_id, category_id, name, description, price, prep_start_time, daily_limit) VALUES (?, ?, ?, ?, ?, ?, ?)", [$mealData['cook_id'], $mealData['category_id'], $mealData['name'], $mealData['description'], $mealData['price'], $mealData['prepare_start_time'], $mealData['daily_limit']]);
+                $this->conn->runQuery("INSERT INTO meals (cook_id, category_id, name, description, price, daily_limit, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)", [$mealData['cook_id'], $mealData['category_id'], $mealData['name'], $mealData['description'], $mealData['price'], $mealData['daily_limit'], $mealData['is_active']]);
             } catch(Exception $e) {
                 throw new Exception("Error creating meal: " . $e->getMessage());
             }

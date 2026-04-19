@@ -62,6 +62,14 @@
             return $this->conn->runQuery($sql, $params);
         }
 
+        public function getComplaintsByUserId($userId) {
+            $result = $this->conn->runQuery("SELECT complaints.*, users.username as complainant_name 
+                                           FROM complaints 
+                                           LEFT JOIN users ON complaints.complainant_id = users.id 
+                                           WHERE complaints.complainant_id = ? ORDER BY complaints.created_at DESC", [$userId]);
+            return $result;
+        }
+
         public function countAll(array $filters = []): int {
             $sql = "SELECT COUNT(*) AS c
                 FROM complaints

@@ -7,6 +7,7 @@
     require_once '../includes/Users/Chef.php';
     require_once '../includes/Review.php';
     require_once '../includes/Users/Customer.php';
+    require_once '../includes/Users/Driver.php';
 
     $user = Auth::isLoggedIn('chef');
     if(!$user){
@@ -24,7 +25,7 @@
     //get chef Id
     $chefData= $chef->getChefById($cook_id);
     // $chefId = $chefData['data'][0]['id'];
-    $reviewsData = $reviews->getReviewsByRevieweeId($cook_id);
+    $reviewsData = $reviews->getCookReviewsByCookId($cook_id);
     $startDate = date('Y-m-d', strtotime('-1 month'));
     $endDate = date('Y-m-d');
     $startDateTime = new DateTime($startDate . ' 00:00:00');
@@ -113,17 +114,17 @@
                     <span class="monitor-by-date">Monitor By Date</span>
                     <form action="" method="POST">
                         <div class="dates">
-                            <input type="date" class="start-date" name="startDate" placeholder="Start Date" value="<?php echo $startDate; ?>">
+                            <input type="date" class="start-date" name="startDate" placeholder="Start Date" value="<?php echo $startDate; ?>" max="<?php echo date('Y-m-d'); ?>">
                             <span class="to-label" >to</span>
-                            <input type="date" class="end-date" name="endDate" placeholder="End Date" value="<?php echo $endDate; ?>">
+                            <input type="date" class="end-date" name="endDate" placeholder="End Date" value="<?php echo $endDate; ?>" max="<?php echo date('Y-m-d'); ?>">
                             <button type="submit" name="submit" class="search-by-date">Show</button>
                         </div>
                     </form>
                 </div>
-                <div class="account-balance">
+                <!-- <div class="account-balance">
                     <div class="balance-label">Account Balance</div>
                     <div class="balance-amount">Rs. <?php echo $chefData['data'][0]['account_balance']; ?></div>
-                </div>
+                </div> -->
             </div>
 
             <div class="section-three">
@@ -158,7 +159,7 @@
                     <table class="orders-table">
                         <thead>
                             <tr>
-                                <th>Order ID</th>
+                                <th>Order Reference ID</th>
                                 <th>Order Items</th>
                                 <th>Total Price</th>
                                 <th>Status</th>
@@ -184,14 +185,16 @@
                                         $customerData = $customer->getById($customer_id);
                                         $customerName = htmlspecialchars($customerData['data'][0]['first_name'] ?? 'Unknown') . ' ' . htmlspecialchars($customerData['data'][0]['last_name'] ?? '');
                                         $orderId = htmlspecialchars($order['id'] ?? '');
+                                        $orderReferenceId = htmlspecialchars($order['order_number'] ?? '');
                                         $orderItems = $orders->getOrderItemsByOrderId($orderId);
                                         $totalPrice = htmlspecialchars($order['subtotal'] ?? '0');
                                         $orderStatus = htmlspecialchars($order['order_status'] ?? '');
+                                        $orderStatusClass = 'status-' . strtolower(trim(str_replace([' ', '-'], '_', $orderStatus)));
                                         $orderDate = date('Y-m-d', strtotime($order['created_at']));
                                         
                                         ?>
                                         <tr>
-                                            <td>#<?php echo $orderId; ?></td>
+                                            <td><?php echo $orderReferenceId; ?></td>
                                             <td>
                                                 <?php
                                                     if(!empty($orderItems) && isset($orderItems['data']) && !empty($orderItems['data'])) {
@@ -206,7 +209,7 @@
                                                 ?>
                                             </td>
                                             <td>Rs. <?php echo number_format($totalPrice, 2); ?></td>
-                                            <td><span class="status-badge status-<?php echo $orderStatus; ?>"><?php echo ucfirst(str_replace('_', ' ', $orderStatus)); ?></span></td>
+                                            <td><span class="status-badge <?php echo $orderStatusClass; ?>"><?php echo ucfirst(str_replace('_', ' ', $orderStatus)); ?></span></td>
                                             <td><?php echo $orderDate; ?></td>
                                         </tr>
                                         <?php
@@ -237,14 +240,28 @@
                 <div class="customer-reviews">
                     <?php 
                         foreach($reviewsData['data'] as $review) {
-                            $customerUserId = $review['reviewer_id'];
-                            $customer = new Customer();
-                            $customerData = $customer->getById($customerUserId);
-                            $customerName = $customerData['data'][0]['first_name'] . ' ' . $customerData['data'][0]['last_name'];
-                            $reviewText = $review['review_text'];
-                            $rating = $review['rating'];
-                            $reviewDate = date('Y-m-d', strtotime($review['created_at']));
-                            $reviewDateTime = new DateTime($review['created_at']);
+                            if($review['reviewer_type'] === 'customer') {
+                                $reviewerId = $review['reviewer_id'];
+                                $reviewerType = $review['reviewer_type'];
+                                $customer = new Customer();
+                                $customerData = $customer->getById($reviewerId);
+                                $reviewerName = $customerData['data'][0]['first_name'] . ' ' . $customerData['data'][0]['last_name'];
+                                $reviewText = $review['review_text'];
+                                $rating = $review['rating'];
+                                $reviewDate = date('Y-m-d', strtotime($review['created_at']));
+                                $reviewDateTime = new DateTime($review['created_at']);
+                            } else if($review['reviewer_type'] === 'driver') {
+                                $reviewerId = $review['reviewer_id'];
+                                $reviewerType = $review['reviewer_type'];
+                                $driver = new Driver();
+                                $driverData = $driver->getDriverById($reviewerId);
+                                $reviewerName = $driverData['data'][0]['first_name'] . ' ' . $driverData['data'][0]['last_name'];
+                                $reviewText = $review['review_text'];
+                                $rating = $review['rating'];
+                                $reviewDate = date('Y-m-d', strtotime($review['created_at']));
+                                $reviewDateTime = new DateTime($review['created_at']);
+
+                            }
 
                             if($startDateTime && $endDateTime) {
                                 if ($reviewDateTime  < $startDateTime || $reviewDateTime > $endDateTime) {
@@ -254,19 +271,23 @@
 
                             ?>
 
-                            <div class="review-card">
-                                <div class="review-info">
-                                    <span class="customer-name"><?php echo $customerName ?></span>
-                                    <div class="review-date">
-                                        <span class="review-date-date"><?php echo $reviewDate ?></span>
+                                <div class="review-card">
+                                    <div class="review-info">
+                                        <span class="customer-name"><?php echo $reviewerName ?></span>
+                                        <div class="review-date">
+                                            <span class="review-date-date"><?php echo $reviewDate ?></span>
+                                        </div>
                                     </div>
+                                    <span class="reviewer-type"><?php echo ucfirst($reviewerType); ?></span>
+                                    <span class="rate"><?php echo $rating ?> ⭐</span>
+                                    <div class="review-text"><?php echo $reviewText ?></div>
                                 </div>
-                                <span class="rate"><?php echo $rating ?> ⭐</span>
-                                <div class="review-text"><?php echo $reviewText ?></div>
-                            </div>
+
                             <?php
                         }
-                        ?>
+
+                    ?>
+
                 </div>
             </div>            
         </div>        

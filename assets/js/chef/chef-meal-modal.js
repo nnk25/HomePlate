@@ -5,7 +5,7 @@ let current_meal_id = null;
 let isSaving = false;
 let initialAvailabilityDays = [];
 
-const NO_PREPARE_TIME_LABEL = 'No prepare start time set';
+// const NO_PREPARE_TIME_LABEL = 'No prepare start time set';
 
 function formatPrepareTimeDisplay(value) {
     if (!value || typeof value !== 'string') return value;
@@ -30,9 +30,9 @@ function showChefMealModal (element) {
     document.querySelector('.modal-meal-price').textContent= mealData.price;
     document.querySelector('.modal-meal-rating').textContent= mealData.rating;
     document.querySelector('.modal-meal-daily-limit').textContent= mealData.daily_limit ? mealData.daily_limit : 'No daily limit';
-    document.querySelector('.modal-meal-prepare-start-time').textContent = mealData.prepare_start_time
-        ? formatPrepareTimeDisplay(mealData.prepare_start_time)
-        : NO_PREPARE_TIME_LABEL;
+    // document.querySelector('.modal-meal-prepare-start-time').textContent = mealData.prepare_start_time
+    //     ? formatPrepareTimeDisplay(mealData.prepare_start_time)
+    //     : NO_PREPARE_TIME_LABEL;
 
     const availabilityDays = Array.isArray(mealData.available_days) ? mealData.available_days : [];
     const checkboxes = document.querySelectorAll('.day-checkbox');
@@ -153,14 +153,7 @@ function startInlineEdit(fieldBox) {
         inputElement.type = fieldType;
     }
 
-    if (fieldType === 'time') {
-        inputElement.step = 60;
-        const raw = textElement.textContent.trim();
-        const isPlaceholder = raw === NO_PREPARE_TIME_LABEL || raw === 'Prepare start time';
-        inputElement.value = isPlaceholder ? '' : formatPrepareTimeDisplay(raw);
-    } else {
-        inputElement.value = currentValue;
-    }
+    inputElement.value = currentValue;
     
     inputElement.className = 'inline-edit-input';
     
@@ -172,7 +165,7 @@ function startInlineEdit(fieldBox) {
     
     inputElement.addEventListener('keydown', function(e) {
         if (e.key === 'Enter') {
-            if (fieldType === 'textarea' || fieldType === 'text' || fieldType === 'number' || fieldType === 'time') {
+            if (fieldType === 'textarea' || fieldType === 'text' || fieldType === 'number') {
                 e.preventDefault();
                 saveEdit(fieldBox, inputElement, textElement, fieldName);
             }
@@ -238,10 +231,7 @@ function saveEdit(fieldBox, inputElement, textElement, fieldName) {
     .then(response => response.json())
     .then(data => {
         if (data.status === 'success') {
-            textElement.textContent =
-                fieldName === 'prepare_start_time'
-                    ? formatPrepareTimeDisplay(newValue)
-                    : newValue;
+            textElement.textContent = newValue;
             textElement.style.display = '';
             inputElement.remove();
         } else {

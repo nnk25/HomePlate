@@ -12,6 +12,19 @@ if (!$user) {
 
 $cook_id = (int) $_SESSION['user_id'];
 
+$action = trim((string) ($_POST['action'] ?? 'upload_cover_image'));
+
+if ($action === 'remove_cover_image') {
+    try {
+        $chef = new Chef();
+        $chef->removeCoverImage($cook_id);
+        echo json_encode(['status' => 'success', 'message' => 'Cover image removed successfully']);
+    } catch (Exception $e) {
+        echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+    }
+    exit;
+}
+
 if (empty($_FILES['cover_image']) || !isset($_FILES['cover_image']['error']) || $_FILES['cover_image']['error'] !== UPLOAD_ERR_OK) {
     echo json_encode(['status' => 'error', 'message' => 'Image upload error']);
     exit;
