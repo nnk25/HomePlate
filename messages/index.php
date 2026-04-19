@@ -56,6 +56,10 @@
 
         </div>
         <div class="container">
+            
+            <button onclick="history.back()" class="back-link">
+            ← Back
+            </button>
             <div class="message-area" data-client-id=<?= $clientId ?> data-client-type="<?= $_SESSION["role"] ?>">
                 <p class="error-message">Select the order</p>
             </div>

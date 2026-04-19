@@ -52,7 +52,7 @@ require_once '../../includes/My-deliveries.php';
                 <button class="filter-btn" data-filter="pending,confirmed">Pending</button>
                 <button class="filter-btn" data-filter="ready,picked_up,preparing">In Progress</button>
                 <button class="filter-btn" data-filter="delivered">Completed</button>
-                <button class="filter-btn" data-filter="cancelled">Cancelled</button>
+                <!-- <button class="filter-btn" data-filter="cancelled">Cancelled</button> -->
             </div>
         </div>
 
