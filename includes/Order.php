@@ -407,7 +407,7 @@
                             $message = "Order {$orderNumber} status changed to {$status}.";
 
                             if (!empty($order['customer_id'])) {
-                                $notif->create((int)$order['customer_id'], 'customer', 'order_update', $title, $message, (int)$order['id']);
+                                $notif->create((int)$order['customer_id'], 'customer',  $title, $message, (int)$order['id']);
                             }
 
                             // if (!empty($order['cook_id'])) {
@@ -490,6 +490,18 @@
                     'description' => $complaintText,
                     'status' => 'open'
                 ]);
+
+                if(!in_array($complaintAgainst, ['chef', 'driver', 'customer','admin'], true)) {
+                    return;
+                }
+                require_once __DIR__ . '/Notification.php';
+                $notif = new Notification($this->conn);
+                $title = "New Complaint Filed for Order {$orderNumber}";
+                $message = "A new complaint has been filed regarding order {$orderNumber}.";
+                if (!empty($complaintAgainstId) && in_array($complaintAgainst, ['chef', 'driver', 'customer', 'admin'], true)) {
+                    $targetRole = $complaintAgainst;
+                    $notif->create((int)$complaintAgainstId, $targetRole, $title, $message, null);
+                }
             } catch(Exception $e) {
                 throw new Exception("Error filing complaint: " . $e->getMessage());
             }

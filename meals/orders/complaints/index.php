@@ -45,8 +45,7 @@
             ?>
 
             <?php if (count($rows) < 1): ?>
-            <div class="empty-notice">You have not submitted any complaints yet. <a href="add.php">Submit a
-                    complaint</a></div>
+            <div class="empty-notice">You have not submitted any complaints yet.</div>
             <?php else: ?>
             <div style="overflow-x:auto; margin: 2rem 0;">
                 <table class="complaints-table" style="width:100%; border-collapse:collapse;">

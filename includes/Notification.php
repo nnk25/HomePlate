@@ -8,12 +8,11 @@
             $this->conn = $db ?? new Database();
         }
 
-        public function create(int $userId, string $userRole, string $type, string $title, string $message, $orderId = null) {
-            $sql = "INSERT INTO notifications (user_id, user_role, type, title, message, order_id) VALUES (:user_id, :user_role, :type, :title, :message, :order_id)";
+        public function create(int $userId, string $userRole, string $title, string $message, $orderId = null) {
+            $sql = "INSERT INTO notifications (user_id, user_role, title, message, order_id) VALUES (:user_id, :user_role,:title, :message, :order_id)";
             $params = [
                 'user_id' => $userId,
                 'user_role' => $userRole,
-                'type' => $type,
                 'title' => $title,
                 'message' => $message,
                 'order_id' => $orderId
@@ -21,10 +20,10 @@
             return $this->conn->runQuery($sql, $params);
         }
 
-        public function pushToUser(int $userId, string $type, string $title, string $message, $orderId = null) {
+        public function pushToUser(int $userId, string $title, string $message, $orderId = null) {
             $res = $this->conn->runQuery("SELECT user_role FROM users WHERE id = ? LIMIT 1", [$userId]);
             $role = ($res['success'] && !empty($res['data'])) ? ($res['data'][0]['user_role'] ?? 'customer') : 'customer';
-            return $this->create($userId, $role, $type, $title, $message, $orderId);
+            return $this->create($userId, $role, $title, $message, $orderId);
         }
 
         public function markAsRead(int $notificationId) {
@@ -45,7 +44,7 @@
             return $this->conn->runQuery($sql, [$userId]);
         }
 
-        public function broadcast(string $role, string $type, string $title, string $message, $orderId = null) {
+        public function broadcast(string $role, string $title, string $message, $orderId = null) {
             $users = $this->conn->runQuery("SELECT id FROM users WHERE user_role = ?", [$role]);
             if (!($users['success'] ?? false) || empty($users['data'])) {
                 return ['success' => true, 'inserted' => 0];
@@ -54,7 +53,7 @@
             try {
                 $count = 0;
                 foreach ($users['data'] as $u) {
-                    $this->create((int) $u['id'], $role, $type, $title, $message, $orderId);
+                    $this->create((int) $u['id'], $role, $title, $message, $orderId);
                     $count++;
                 }
                 $this->conn->commit();

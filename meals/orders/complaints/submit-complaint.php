@@ -53,7 +53,7 @@ if ((int) ($orderRow['customer_id'] ?? 0) !== $customerId) {
 // $complaintAgainstId = null;
 
 if ($category === 'safety_concern' || $category === 'order_incorrect' || $category === 'chef_issue') {
-    $complaintAgainstType = 'cook';
+    $complaintAgainstType = 'chef';
     $complaintAgainstId = !empty($orderRow['cook_id']) ? (int) $orderRow['cook_id'] : null;
 } elseif ($category === 'driver_behavior') {
     $complaintAgainstType = 'driver';

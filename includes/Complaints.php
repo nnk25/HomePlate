@@ -152,7 +152,7 @@
                         if (!empty($c['complaint_against_id']) && in_array($c['complaint_against_type'], ['chef', 'driver', 'customer', 'cook', 'driver'], true)) {
                             $targetRole = $c['complaint_against_type'];
                             $targetMsg = "A complaint filed against you for order {$c['order_id']} has been resolved.";
-                            $notif->create((int)$c['complaint_against_id'], $targetRole, 'system', $title, $targetMsg, null);
+                            $notif->create((int)$c['complaint_against_id'], $targetRole, $title, $targetMsg, null);
                         }
                     }
                 } catch (Exception $e) {
@@ -181,7 +181,7 @@
 
                     if (!empty($againstId) && in_array($againstType, ['chef', 'driver', 'customer', 'cook', 'driver'], true)) {
                         $targetRole = $againstType;
-                        $notif->create((int)$againstId, $targetRole, 'system', $title, $message, null);
+                        $notif->create((int)$againstId, $targetRole, $title, $message, null);
                     }
                 }
                 return $result;
