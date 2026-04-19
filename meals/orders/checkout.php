@@ -433,7 +433,9 @@ function checkMealDailyLimit($db, $mealId, $requestedQty) {
                             <div class="section-header">
                                 <h2>Payment Method</h2>
                                 <p style="color:red;">
-                                    <?php echo (isset($error["card_error"])) ? $error["card_error"] : (isset($error["payment_error"]) ? $error["payment_error"] : "");?></p>
+                                    <?php if(!empty($error["card_error"])) {
+                                        echo $error["card_error"];
+                                    } ?></p>
                             </div>
                             <div class="payment-methods">
                                 <label class="payment-option">
@@ -446,7 +448,10 @@ function checkMealDailyLimit($db, $mealId, $requestedQty) {
                                     <span>Cash on Delivery</span>
                                 </label>
                             </div>
-
+                            <?php if(!empty($error["card_error"])) {
+                                        echo "<script>document.querySelector('.payment-methods').scrollIntoView({ behavior: 'smooth', block: 'end' });</script>";
+                            }
+                            ?>
                             <!-- Card Details (shown when card is selected) -->
                             <div id="card-details" class="card-details">
                                 <input type="hidden" name="card_payment" value="0">

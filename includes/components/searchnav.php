@@ -41,7 +41,7 @@ window.APP_CONFIG = <?= app_js_config() ?>;
                 <?php endif; ?>
             </div>
             <div>
-                <?php if(Auth::isLoggedIn()): ?>
+                <?php if(Auth::isLoggedIn() && !Auth::isLoggedIn("admin")): ?>
                 <div class="notification-count" id="notificationCount" style="display:none;">0</div>
                 <?php include __DIR__.'/notif-popup.php'; ?>
                 <?php endif; ?>

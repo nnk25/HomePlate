@@ -45,7 +45,6 @@
             try {
                 $stmt = $this->conn->prepare($query);
                 $stmt->execute($params);
-
                 $queryType = trim(strtoupper(strtok(trim($query),' ')));
                
                 if ($queryType === "SELECT") {

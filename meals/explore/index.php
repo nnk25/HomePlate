@@ -76,13 +76,16 @@
         <div class="meal-card-body">
 
             <div class="filters">
-                <div class="delivery-filter">
+                <div class="delivery-filter" style="display: flex; align-items: center; gap: 10px;">
                     <!-- <button type="button" class="delivery">Delivery</button> -->
                     <!-- <button type="button" class="pickup">Pick up</button> -->
                     <button class="pickup filter-trigger" onclick="showFilterPanel(this)">
                         <img src="<?= asset_url('img/icons/filter-icon.png') ?>" alt="">
                         Filter
                     </button>
+                    <?php if(!empty($_GET["minRating"]) || !empty($_GET["maxPrice"]) || !empty($_GET["minPrice"]) || !empty($_GET["sortBy"]) || !empty($_GET["search"])): ?>
+                    <a href="#" id="resetFiltersLink" class="reset-filters-link" onclick="resetFiltersKeepSearch(event)" style="margin-left:8px; font-size:14px; color:black; text-decoration:underline;">Reset Filters</a>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="notice-board">
@@ -122,16 +125,14 @@
                         $filters["max_price"] = $_GET["maxPrice"] ?? null;
                         $filters["min_rating"] = $_GET["minRating"] ?? null;
                         $filters["max_prep_time"] = $_GET["maxPrepTime"] ?? null;
-                        $filters["sortBy"] = $_GET["sortBy"] ?? null;
+                        $filters["sortBy"] = $_GET["sortBy"] ?? "newest";
                         $filters["search"] = $_GET["search"] ?? null;
                         $mealObj = new Meal();
                         $chefObj = new Chef();
                         $searchObj = new Search();
                         $query = ["mealsQuery" => $filters, "chefsQuery" => $filters["search"], "categoriesQuery" => $filters["search"]];
                         $results = $searchObj->searchAll($query);
-
                         $meals = $results["meals"] ?: [];
-                        // if no search results, fall back to featured meals
                         if (empty($meals)) {
                             $featuredRes = $mealObj->getFeaturedMeals();
                             if (!empty($featuredRes['success']) && !empty($featuredRes['data'])) {
@@ -255,6 +256,15 @@
 
     <?php include '../../includes/components/footer.php' ?>
     <script src="../../assets/js/customer-cart.js"></script>
+
+    <script>
+    function resetFiltersKeepSearch(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const params = new URLSearchParams(window.location.search);
+        const newUrl = window.location.pathname 
+        window.location.href = newUrl;
+    }
+    </script>
 
     </div>
 </body>
