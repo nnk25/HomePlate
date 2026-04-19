@@ -131,9 +131,37 @@
 
         public function resolve($id, $notes, $adminId) {
             $result = $this->conn->runQuery(
-                "UPDATE complaints SET status = 'resolved', admin_notes = ?, resolved_by = ?, resolved_at = NOW() WHERE id = ?", 
+                "UPDATE complaints SET status = 'resolved', admin_notes = ?, resolved_by = ?, resolved_at = NOW() WHERE id = ?",
                 [$notes, $adminId, $id]
             );
+
+            if (($result['success'] ?? false)) {
+                try {
+                    $compl = $this->getById($id);
+                    if (($compl['success'] ?? false) && !empty($compl['data'])) {
+                        $c = $compl['data'][0];
+                        require_once __DIR__ . '/Notification.php';
+                        $notif = new Notification($this->conn);
+                        $title = "Complaint #{$id} resolved";
+                        $message = "Your complaint regarding order {$c['order_id']} has been resolved.";
+
+                        // Notify complainant
+                        if (!empty($c['complainant_id'])) {
+                            $notif->create((int)$c['complainant_id'], 'customer', 'system', $title, $message, null);
+                        }
+
+                        // Notify the target of the complaint if it's a user
+                        if (!empty($c['complaint_against_id']) && in_array($c['complaint_against_type'], ['chef', 'driver', 'customer', 'cook', 'driver'], true)) {
+                            $targetRole = $c['complaint_against_type'];
+                            $targetMsg = "A complaint filed against you for order {$c['order_id']} has been resolved.";
+                            $notif->create((int)$c['complaint_against_id'], $targetRole, 'system', $title, $targetMsg, null);
+                        }
+                    }
+                } catch (Exception $e) {
+                    error_log('Notification error on complaint resolve: ' . $e->getMessage());
+                }
+            }
+
             return $result;
         }
 
