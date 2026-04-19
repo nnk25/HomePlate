@@ -312,7 +312,14 @@
                     <?php
                         $hasOrders = false;
                         if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
-                            foreach ($ordersData['data'] as $order) {
+                            $pendingOrders = $ordersData['data'];
+                            usort($pendingOrders, function ($a, $b) {
+                                $aTime = isset($a['created_at']) ? strtotime($a['created_at']) : 0;
+                                $bTime = isset($b['created_at']) ? strtotime($b['created_at']) : 0;
+                                return $bTime <=> $aTime;
+                            });
+
+                            foreach ($pendingOrders as $order) {
                                 if (($order['order_status'] ?? '') !== 'pending') {
                                     continue;
                                 }
