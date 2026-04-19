@@ -93,7 +93,7 @@
             try {
                 return $this->conn->runQuery($sql, $params);
             } catch(Exception $e) {
-                throw new Exception("Errot getting ratings. ". e->getMessage());
+                throw new Exception("Errot getting ratings. ". $e->getMessage());
             }
         }
 

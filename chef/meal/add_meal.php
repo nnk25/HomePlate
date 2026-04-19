@@ -21,13 +21,13 @@
                 </div>
                 <div class="add-meal-price input-section">
                     <label for="price">Price</label>
-                    <input type="text" name="meal-price" id="price" placeholder="Rs. " required>
+                    <input type="number" name="meal-price" id="price" placeholder="Rs. " min="0.01" step="0.01" required>
                 </div>
             </div>
             <div class="add-meal-column">
                 <div class="add-meal-daily-limit  input-section">
                     <label for="daily-limit">Daily Limit</label>
-                    <input type="number" name="meal-daily-limit" id="daily-limit" placeholder="Daily Limit" required>
+                    <input type="number" name="meal-daily-limit" id="daily-limit" placeholder="Daily Limit" min="1" step="1" required>
                 </div>
                 <!-- <div class="add-meal-prepare-start-time input-section">
                     <label for="prepare-start-time">Prepare Start Time</label>

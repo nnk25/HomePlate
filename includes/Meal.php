@@ -553,6 +553,7 @@
             }
         }
 
+
         public function addMealImage($mealId, $photo) {
             try {
                 require_once 'File.php';
@@ -561,48 +562,42 @@
                 // Target upload directory (absolute path)
                 $uploadDir = __DIR__ . '/../uploads/meal_images/';
 
-                // Create folder if not exists
                 if (!is_dir($uploadDir)) {
                     if (!mkdir($uploadDir, 0777, true) && !is_dir($uploadDir)) {
                         throw new Exception("Failed to create upload directory: {$uploadDir}");
                     }
                 }
 
-                // Check upload errors
                 if ($photo['error'] !== UPLOAD_ERR_OK) {
                     throw new Exception("Upload error for file: " . $photo['name']);
                 }
 
-                // Sanitize original name and prepare extension
                 $originalName = basename($photo['name']);
                 $extension = pathinfo($originalName, PATHINFO_EXTENSION);
                 $extension = $extension ? '.' . strtolower($extension) : '';
 
-                // Build unique filename
                 $newFileName = uniqid('meal_', true) . $extension;
                 $fullPath = $uploadDir . $newFileName;
 
-                // Read temp file content
                 $tmpPath = $photo['tmp_name'];
                 $content = file_get_contents($tmpPath);
                 if ($content === false) {
                     throw new Exception("Failed to read uploaded file: {$originalName}");
                 }
 
-                // Write using your File::write() helper
                 $writeResult = $fileHandler->write($fullPath, $content);
                 if ($writeResult === false) {
                     throw new Exception("Failed to write file to: {$fullPath}");
                 }
 
-                // Build relative path for DB (use the path format you use in project)
                 $relativePath =  $newFileName;
 
-                // Persist record
                 $this->conn->runQuery(
                     "INSERT INTO meal_images (meal_id, image_url, is_primary) VALUES (?, ?, ?)",
                     [$mealId, $relativePath, 0]
                 );
+
+                $this->conn->runQuery("UPDATE meals SET image = ? WHERE id = ?", [$relativePath, $mealId]);
 
                 return true;
             } catch (Exception $e) {

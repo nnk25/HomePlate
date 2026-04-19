@@ -286,7 +286,7 @@
                 </span>
             </div>
             <div class="page-actions">
-                <button type="button" id="refreshOrdersBtn" style="float:right;margin-right:60px;">Refresh Orders</button>
+                <button type="button" id="refreshOrdersBtn" style="float:right;margin-right:10px;">Refresh Orders</button>
             </div>
 
             <!-- Status tabs -->

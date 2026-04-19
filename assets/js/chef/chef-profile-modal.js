@@ -217,7 +217,7 @@ const handleHygieneUpload = (inputElement) => {
         .then(data => {
             console.log('Hygiene report upload response:', data);
             if(data.status === 'success') {
-                alert('Hygiene report uploaded successfully.');
+                // alert('Hygiene report uploaded successfully.');
                 location.reload();
             } else {
                 alert('Error uploading hygiene report: ' + data.message);

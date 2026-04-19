@@ -418,16 +418,59 @@ document.addEventListener('click', function (e) {
             }
             e.preventDefault();
 
+            const imageInput = addMealForm.querySelector('#image-input');
+            const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
+            const maxImageSize = 2 * 1024 * 1024;
+            const priceInput = addMealForm.querySelector('#price');
+            const dailyLimitInput = addMealForm.querySelector('#daily-limit');
+
+            const priceValue = Number(priceInput ? priceInput.value : 0);
+            if (!Number.isFinite(priceValue) || priceValue <= 0) {
+                alert('Price must be greater than 0.');
+                if (priceInput) priceInput.focus();
+                return;
+            }
+
+            const dailyLimitValue = Number(dailyLimitInput ? dailyLimitInput.value : 0);
+            if (!Number.isInteger(dailyLimitValue) || dailyLimitValue <= 0) {
+                alert('Daily limit must be a positive whole number.');
+                if (dailyLimitInput) dailyLimitInput.focus();
+                return;
+            }
+
+            if (imageFile && imageFile.size > maxImageSize) {
+                alert('Meal image must be 2 MB or smaller.');
+                return;
+            }
+
             const formData = new FormData(addMealForm);
     
             fetch(appPath('/api/chef/handleMealCreate.php'), {
                 method: 'POST',
                 body: formData
             })
-            .then(response => response.json())
+            .then(async (response) => {
+                const raw = await response.text();
+                let data;
+
+                try {
+                    data = JSON.parse(raw);
+                } catch (parseError) {
+                    const message = raw.trim().startsWith('<')
+                        ? 'Server returned HTML instead of JSON. Please try again.'
+                        : 'Invalid server response.';
+                    throw new Error(message);
+                }
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to create meal.');
+                }
+
+                return data;
+            })
             .then(data => {
                 if (data.status === 'success') {
-                    alert('Meal created successfully.');
+                    // alert('Meal created successfully.');
                     const addMealContainer = document.querySelector('.add-meal-main-container');
                     addMealContainer.classList.remove('show');
                     location.reload();
@@ -437,7 +480,7 @@ document.addEventListener('click', function (e) {
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Error creating meal: ' + error);
+                alert('Error creating meal: ' + (error.message || error));
             });
         });
     }

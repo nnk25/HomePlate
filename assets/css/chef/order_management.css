@@ -369,7 +369,7 @@
     margin-bottom: 10px;
     max-height: 200px;
     overflow-y: auto;
-    padding-right: 5px;
+    padding: 10px;
     border: 1px solid #3bb44a;
     border-radius: 10px;
 }
@@ -453,6 +453,7 @@
 .order-btn:hover {
     background-color: #3bb44a;
     color: white;
+    cursor: pointer;
 }
 
 .reject-btn {
@@ -463,6 +464,29 @@
 .accept-btn {
     background-color: #3bb44a;
     color: white;
+}
+
+.ready-for-pickup,
+.order-completed {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 14px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.ready-for-pickup {
+    background-color: #fff7e6;
+    color: #b26a00;
+    border: 1px solid #ffd591;
+}
+
+.order-completed {
+    background-color: #edf9ef;
+    color: #1f7a2d;
+    border: 1px solid #8ad694;
 }
 
 .modal {
