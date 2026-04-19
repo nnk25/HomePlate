@@ -214,8 +214,8 @@ window.onclick = function (event) {
     }
 }
 
-function cancelOrder(orderId) {
-    if (confirm('Are you sure you want to cancel this order?')) {
+window.cancelOrder = async function(orderId) {
+    if (await customConfirm('Are you sure you want to cancel this order?')) {
         const formdata = new FormData();
         formdata.append('action', 'cancel');
         formdata.append('order_id', orderId);
@@ -227,7 +227,7 @@ function cancelOrder(orderId) {
             .then(data => {
                 if (data.ok) {
                     alert(data.message);
-                    location.reload();
+                    window.performReload();
                 } else {
                     alert('Error: ' + data.message);
                 }

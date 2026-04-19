@@ -1,7 +1,7 @@
 (function () {
   document.addEventListener('DOMContentLoaded', function () {
 
-    document.addEventListener('click', function (e) {
+    document.addEventListener('click', async function (e) {
       var t = e.target;
       if (!t || !t.classList) return;
       var deliveryTab = t.closest('#delivery');
@@ -41,7 +41,7 @@
         var btnEdit = row.querySelector('.btn-edit');
         var delId = btnEdit ? btnEdit.getAttribute('data-user-id') : (row.children[0] ? row.children[0].textContent.trim() : '');
         if (!delId) return;
-        if (!confirm('Delete this delivery agent (User ID ' + delId + ')?')) return;
+        if (!await customConfirm('Delete this delivery agent (User ID ' + delId + ')?')) return;
         t.disabled = true;
         delete_delivery(delId).then(function (ok) {
           if (ok && row && row.parentNode) {
@@ -63,13 +63,13 @@
 
         var isBanAction = label === 'ban';
         var confirmMsg = isBanAction ? 'Ban this delivery agent?' : 'Unban this delivery agent?';
-        if (!confirm(confirmMsg)) return;
+        if (!await customConfirm(confirmMsg)) return;
 
         t.disabled = true;
         ban_delivery(uid, isBanAction).then(function (ok) {
           if (ok) {
             alert(isBanAction ? 'Delivery agent banned successfully!' : 'Delivery agent unbanned successfully!');
-            location.reload();
+            window.performReload();
           }
           t.disabled = false;
         }).catch(function () { t.disabled = false; });
@@ -177,7 +177,7 @@
           }
           alert('Delivery agent created successfully!');
           closeAddDeliveryModal();
-          window.location.reload();
+          window.performReload();
         })
         .catch(function (err) { alert('Request failed: ' + err.message); });
     };
@@ -284,7 +284,7 @@
           }
           alert('Delivery agent updated successfully!');
           closeEditDeliveryModal();
-          window.location.reload();
+          window.performReload();
         })
         .catch(function (err) { alert('Request failed: ' + err.message); });
     };

@@ -215,7 +215,7 @@
                     }
                     alert('Meal created successfully!');
                     closeAddMealModal();
-                    window.location.reload();
+                    window.performReload();
                 })
                 .catch(err => alert('Request failed: ' + err.message));
         };
@@ -261,7 +261,7 @@
                     }
                     alert('Meal updated successfully!');
                     closeEditMealModal();
-                    window.location.reload();
+                    window.performReload();
                 })
                 .catch(err => alert('Request failed: ' + err.message));
         };
@@ -306,7 +306,7 @@
                     }
                     alert('Meal set as featured successfully!');
                     closeFeaturedModal();
-                    window.location.reload();
+                    window.performReload();
                 })
                 .catch(err => alert('Request failed: ' + err.message));
         };
@@ -327,7 +327,7 @@
 
         // Table action buttons
         // Table action buttons and badges
-        document.addEventListener('click', function (e) {
+        document.addEventListener('click', async function (e) {
             var t = e.target;
             // Check if clicking inside a badge (in case of nested span) or the badge itself
             var badge = t.closest('.status-toggle-btn') || t.closest('.featured-toggle-btn');
@@ -360,7 +360,7 @@
                         .then(res => res.json())
                         .then(data => {
                             if (data.ok) {
-                                window.location.reload();
+                                window.performReload();
                             } else {
                                 alert((data.errors && data.errors.join('\n')) || 'Failed to update meal status');
                                 badge.style.opacity = '1';
@@ -380,7 +380,7 @@
 
                     if (isFeatured) {
                         // Remove from featured
-                        if (!confirm('Remove this meal from featured?')) return;
+                        if (!await customConfirm('Remove this meal from featured?')) return;
                         badge.style.opacity = '0.5';
                         badge.style.pointerEvents = 'none';
 
@@ -397,7 +397,7 @@
                             .then(res => res.json())
                             .then(data => {
                                 if (data.ok) {
-                                    window.location.reload();
+                                    window.performReload();
                                 } else {
                                     alert((data.errors && data.errors.join('\n')) || 'Failed to remove meal from featured');
                                     badge.style.opacity = '1';
@@ -440,7 +440,7 @@
 
             // Delete button
             if (t.classList.contains('btn-delete')) {
-                if (!confirm('Delete this meal?')) return;
+                if (!await customConfirm('Delete this meal?')) return;
                 t.disabled = true;
 
                 var fd = new FormData();

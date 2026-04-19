@@ -1,7 +1,7 @@
 (function () {
   document.addEventListener('DOMContentLoaded', function () {
 
-    document.addEventListener('click', function (e) {
+    document.addEventListener('click', async function (e) {
       var t = e.target;
       if (!t || !t.classList) return;
       var cookTab = t.closest('#cook');
@@ -42,7 +42,7 @@
         if (!row) return;
         var delId = row.children[0] ? row.children[0].textContent.trim() : '';
         if (!delId) return;
-        if (!confirm('Delete this chef (User ID ' + delId + ')?')) return;
+        if (!await customConfirm('Delete this chef (User ID ' + delId + ')?')) return;
         t.disabled = true;
         delete_chef(delId).then(function (ok) {
           if (ok && row && row.parentNode) {
@@ -63,13 +63,13 @@
 
         var isBanAction = label === 'ban';
         var confirmMsg = isBanAction ? 'Ban this chef?' : 'Unban this chef?';
-        if (!confirm(confirmMsg)) return;
+        if (!await customConfirm(confirmMsg)) return;
 
         t.disabled = true;
         ban_chef(uid, isBanAction).then(function (ok) {
           if (ok) {
             alert(isBanAction ? 'Chef banned successfully!' : 'Chef unbanned successfully!');
-            location.reload();
+            window.performReload();
           }
           t.disabled = false;
         }).catch(function () { t.disabled = false; });
@@ -185,7 +185,7 @@
           }
           alert('Chef created successfully!');
           closeAddChefModal();
-          window.location.reload();
+          window.performReload();
         })
         .catch(function (err) { alert('Request failed: ' + err.message); });
     };
@@ -302,7 +302,7 @@
           }
           alert('Chef updated successfully!');
           closeEditChefModal();
-          window.location.reload();
+          window.performReload();
         })
         .catch(function (err) { alert('Request failed: ' + err.message); });
     };
@@ -420,8 +420,8 @@
       statusText.style.color = '#F59E0B'; // Amber
       approveBtn.style.display = 'inline-block';
 
-      approveBtn.onclick = function () {
-        if (!confirm('Are you sure you want to approve this hygiene report?')) return;
+      approveBtn.onclick = async function () {
+        if (!await customConfirm('Are you sure you want to approve this hygiene report?')) return;
 
         var fd = new FormData();
         fd.append('action', 'approve_hygiene');
@@ -436,7 +436,7 @@
             if (data.ok) {
               alert('Hygiene status approved successfully!');
               closeHygieneModal();
-              window.location.reload();
+              window.performReload();
             } else {
               alert('Failed: ' + (data.errors ? data.errors.join('\\n') : 'Unknown error'));
               approveBtn.disabled = false;

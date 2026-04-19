@@ -45,7 +45,7 @@ function saveSetting(event) {
             if (data.ok) {
                 alert(data.message);
                 closeModal('editSettingModal');
-                location.reload();
+                window.performReload();
             } else {
                 alert('Error: ' + data.message);
             }

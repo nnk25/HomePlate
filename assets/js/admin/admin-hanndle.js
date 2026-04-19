@@ -1,5 +1,122 @@
 /* Admin Management Handler */
 
+// Custom Confirm Modal Logic
+window.customConfirm = function (message) {
+    return new Promise((resolve) => {
+        let overlay = document.getElementById('customConfirmOverlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'customConfirmOverlay';
+            overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(0, 0, 0, 0.5); display: flex; justify-content: center; align-items: center; z-index: 9999;';
+            
+            const modalBox = document.createElement('div');
+            modalBox.style.cssText = 'background-color: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); min-width: 300px; max-width: 90%; text-align: center;';
+            
+            const msgP = document.createElement('p');
+            msgP.id = 'customConfirmMessage';
+            msgP.style.cssText = 'margin: 0 0 20px 0; font-size: 16px; color: #333;';
+            
+            const btnContainer = document.createElement('div');
+            btnContainer.style.cssText = 'display: flex; justify-content: center; gap: 16px;';
+            
+            const cancelBtn = document.createElement('button');
+            cancelBtn.id = 'customConfirmCancel';
+            cancelBtn.className = 'btn-secondary';
+            cancelBtn.innerText = 'Cancel';
+            
+            const okBtn = document.createElement('button');
+            okBtn.id = 'customConfirmOk';
+            okBtn.className = 'btn-primary';
+            okBtn.innerText = 'OK';
+            
+            btnContainer.appendChild(cancelBtn);
+            btnContainer.appendChild(okBtn);
+            
+            modalBox.appendChild(msgP);
+            modalBox.appendChild(btnContainer);
+            overlay.appendChild(modalBox);
+            
+            document.body.appendChild(overlay);
+        }
+        
+        document.getElementById('customConfirmMessage').innerText = message;
+        overlay.style.display = 'flex';
+        
+        const cleanup = () => {
+            overlay.style.display = 'none';
+            document.getElementById('customConfirmCancel').onclick = null;
+            document.getElementById('customConfirmOk').onclick = null;
+        };
+        
+        document.getElementById('customConfirmCancel').onclick = () => {
+            cleanup();
+            resolve(false);
+        };
+        
+        document.getElementById('customConfirmOk').onclick = () => {
+            cleanup();
+            resolve(true);
+        };
+    });
+};
+
+// Custom Alert Modal Logic (Overrides native window.alert)
+window.isAlertActive = false;
+window.pendingReload = false;
+
+const originalAlert = window.alert;
+window.alert = function (message) {
+    window.isAlertActive = true;
+    let overlay = document.getElementById('customAlertOverlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'customAlertOverlay';
+        overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(0, 0, 0, 0.5); display: flex; justify-content: center; align-items: center; z-index: 10000;';
+        
+        const modalBox = document.createElement('div');
+        modalBox.style.cssText = 'background-color: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); min-width: 300px; max-width: 90%; text-align: center;';
+        
+        const msgP = document.createElement('p');
+        msgP.id = 'customAlertMessage';
+        msgP.style.cssText = 'margin: 0 0 20px 0; font-size: 16px; color: #333; white-space: pre-line;';
+        
+        const btnContainer = document.createElement('div');
+        btnContainer.style.cssText = 'display: flex; justify-content: center; gap: 16px;';
+        
+        const okBtn = document.createElement('button');
+        okBtn.id = 'customAlertOk';
+        okBtn.className = 'btn-primary';
+        okBtn.innerText = 'OK';
+        
+        btnContainer.appendChild(okBtn);
+        modalBox.appendChild(msgP);
+        modalBox.appendChild(btnContainer);
+        overlay.appendChild(modalBox);
+        
+        document.body.appendChild(overlay);
+    }
+    
+    document.getElementById('customAlertMessage').innerText = message;
+    overlay.style.display = 'flex';
+    
+    document.getElementById('customAlertOk').onclick = () => {
+        overlay.style.display = 'none';
+        window.isAlertActive = false;
+        if (window.pendingReload) {
+            window.location.reload();
+        }
+    };
+};
+
+// Safe reload handler that waits for custom alerts
+window.performReload = function() {
+    if (window.isAlertActive) {
+        window.pendingReload = true;
+    } else {
+        window.location.reload();
+    }
+};
+
 // Helper to show/hide generic modals if ID exists
 function showModal(id) {
   var m = document.getElementById(id);
@@ -44,7 +161,7 @@ function createAdmin() {
     .then(data => {
       if (data.ok) {
         alert("Admin created successfully!");
-        location.reload();
+        window.performReload();
       } else {
         alert("Error: " + (data.errors ? data.errors.join('\n') : 'Unknown error'));
         btn.disabled = false;
@@ -59,8 +176,8 @@ function createAdmin() {
 }
 
 // Delete Admin
-function deleteAdmin(id) {
-  if (confirm("Are you sure you want to delete this admin? This action cannot be undone.")) {
+async function deleteAdmin(id) {
+  if (await customConfirm("Are you sure you want to delete this admin? This action cannot be undone.")) {
     var formdata = new FormData();
     formdata.append('action', 'delete_admin');
     formdata.append('id', id);
@@ -73,7 +190,7 @@ function deleteAdmin(id) {
       .then(data => {
         if (data.ok) {
           alert("Admin deleted successfully.");
-          location.reload();
+          window.performReload();
         } else {
           alert("Error: " + (data.errors ? data.errors.join('\n') : 'Unknown error'));
         }
@@ -143,15 +260,15 @@ window.updateAdmin = function () {
 
   fetch('handle/handle-admin.php', { method: 'POST', body: fd })
     .then(r => r.json())
-    .then(data => {
+    .then(async data => {
       if (data.ok) {
-        alert('Admin updated successfully!');
-        location.reload();
+        await alert('Admin updated successfully!');
+        window.performReload();
       } else {
-        alert('Error: ' + (data.errors ? data.errors.join('\\n') : 'Unknown'));
+        await alert('Error: ' + (data.errors ? data.errors.join('\\n') : 'Unknown'));
       }
     })
-    .catch(e => alert('Error: ' + e.message));
+    .catch(async e => await alert('Error: ' + e.message));
 };
 
 // Create Password Modal dynamically

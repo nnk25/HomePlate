@@ -167,12 +167,25 @@ if ($action === 'delete_chef') {
       $userId = (int)$lookup['data'][0]['user_id'];
     }
     
-    // Check if chef has any non-delivered orders
-    $orderCheck = $db->runQuery("SELECT COUNT(*) as pending_count FROM orders WHERE cook_id = ? AND order_status != 'delivered'", [$userId]);
-    if ($orderCheck && isset($orderCheck['data'][0]['pending_count']) && $orderCheck['data'][0]['pending_count'] > 0) {
-      http_response_code(400);
-      echo json_encode(['ok' => false, 'errors' => ['Cannot delete chef with pending orders. Please complete or cancel their orders first.']]);
-      exit;
+    // Check for any orders to prevent foreign key constraint violations
+    $orderCheck = $db->runQuery("SELECT 
+        COALESCE(SUM(CASE WHEN order_status NOT IN ('delivered', 'cancelled') THEN 1 ELSE 0 END), 0) as pending_count,
+        COUNT(*) as total_count
+        FROM orders WHERE cook_id = ?", [$userId]);
+        
+    if ($orderCheck && isset($orderCheck['data'][0])) {
+        $pending = (int)$orderCheck['data'][0]['pending_count'];
+        $total = (int)$orderCheck['data'][0]['total_count'];
+        
+        if ($pending > 0) {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'errors' => ['Cannot delete chef with pending orders. Please complete or cancel their orders first.']]);
+            exit;
+        } elseif ($total > 0) {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'errors' => ['Cannot delete chef with order history to preserve financial records. Please use the ban feature instead.']]);
+            exit;
+        }
     }
     
     // Delete chef
