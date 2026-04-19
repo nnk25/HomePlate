@@ -190,7 +190,7 @@
 
         public function createMeal($mealData) {
             try {
-                $this->conn->runQuery("INSERT INTO meals (cook_id, category_id, name, description, price, daily_limit, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)", [$mealData['cook_id'], $mealData['category_id'], $mealData['name'], $mealData['description'], $mealData['price'], $mealData['daily_limit'], $mealData['is_active']]);
+                $this->conn->runQuery("INSERT INTO meals (cook_id, category_id, name, description, price, prep_start_time, daily_limit, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [$mealData['cook_id'], $mealData['category_id'], $mealData['name'], $mealData['description'], $mealData['price'], $mealData['prep_time'], $mealData['daily_limit'], $mealData['is_active'] ?? 1]);
             } catch(Exception $e) {
                 throw new Exception("Error creating meal: " . $e->getMessage());
             }
@@ -198,7 +198,7 @@
 
         public function updateMeal($id, $mealData) {
             try {
-                $this->conn->runQuery("UPDATE meals SET cook_id = ?, category_id = ?, name = ?, description = ?, price = ?, prep_start_time = ?, daily_limit = ? WHERE id = ?", [$mealData['cook_id'], $mealData['category_id'],  $mealData['name'], $mealData['description'], $mealData['price'], $mealData['prepare_start_time'], $mealData['daily_limit'], $id]);
+                $this->conn->runQuery("UPDATE meals SET cook_id = ?, category_id = ?, name = ?, description = ?, price = ?, prep_start_time = ?, daily_limit = ? WHERE id = ?", [$mealData['cook_id'], $mealData['category_id'], $mealData['name'], $mealData['description'], $mealData['price'], $mealData['prep_time'], $mealData['daily_limit'], $id]);
             } catch(Exception $e) {
                 throw new Exception("Error updating meal: " . $e->getMessage());
             }
@@ -244,11 +244,39 @@
             }
         }
 
+        /**
+         * Checks if a meal has any entry in the order_items table.
+         */
+        public function hasOrderHistory($id) {
+            try {
+                $result = $this->conn->runQuery("SELECT COUNT(*) as count FROM order_items WHERE meal_id = ?", [$id]);
+                return isset($result['data'][0]['count']) && $result['data'][0]['count'] > 0;
+            } catch (Exception $e) {
+                return false;
+            }
+        }
+
         public function deleteMeal($id) {
             try {
+                // 1. Check for order history - we CANNOT delete meals that have been ordered
+                if ($this->hasOrderHistory($id)) {
+                    throw new Exception("Cannot delete meal because it has order history. Please deactivate it instead.");
+                }
+
+                // 2. Clear from customer carts
+                $this->conn->runQuery("DELETE FROM customer_cart WHERE meal_id = ?", [$id]);
+
+                // 3. Clear meal options
+                $this->conn->runQuery("DELETE FROM meal_options WHERE meal_id = ?", [$id]);
+
+                // 4. Clear meal images (database records)
+                $this->conn->runQuery("DELETE FROM meal_images WHERE meal_id = ?", [$id]);
+
+                // 5. Finally delete the meal
                 $this->conn->runQuery("DELETE FROM meals WHERE id = ?", [$id]);
+                
             } catch(Exception $e) {
-                throw new Exception("Error deleting meal: " . $e->getMessage());
+                throw new Exception($e->getMessage());
             }
         }
 

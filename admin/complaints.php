@@ -105,10 +105,7 @@
                                             case 'resolved': $statusClass = 'status-resolved'; break;
                                             case 'closed': $statusClass = 'status-closed'; break;
                                         }
-                                        $againstInfo = $row['complaint_against_type'];
-                                        if ($row['complaint_against_id']) {
-                                            $againstInfo .= ' #' . $row['complaint_against_id'];
-                                        }
+                                        $againstInfo = ucfirst($row['complaint_against_type']) /* . ': ' . ($row['against_name'] ?? 'Unknown') */;
 
                                         echo "
                                         <tr>
@@ -229,7 +226,7 @@
                         document.getElementById('view_id').textContent = '#' + c.id;
                         document.getElementById('view_description').textContent = c.description;
                         document.getElementById('view_complainant').textContent = c.complainant_name + ' (ID: ' + c.complainant_id + ')';
-                        document.getElementById('view_against').textContent = c.complaint_against_type + ' (ID: ' + c.complaint_against_id + ')';
+                        document.getElementById('view_against').textContent = c.complaint_against_type.charAt(0).toUpperCase() + c.complaint_against_type.slice(1) /* + ': ' + (c.against_name || 'Unknown') */;
                         document.getElementById('view_order').textContent = c.order_id;
                         document.getElementById('view_status').textContent = c.status.charAt(0).toUpperCase() + c.status.slice(1);
                         document.getElementById('view_created').textContent = c.created_at;

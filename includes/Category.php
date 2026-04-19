@@ -78,25 +78,52 @@
             $this->conn->runQuery("UPDATE categories SET name = ?, description = ? WHERE id = ?", [$categoryData['name'], $categoryData['description'], $id]);
         }
 
-        public function setCategoryImage($id, $imagePath) {
+        public function setCategoryImage($id, $tmpPath) {
             try {
-                require_once 'File.php';
-                $imageFile = new File();
-                if ($imageFile->isImage($imagePath) && $imageFile->checkSize($imagePath, 2 * 1024 * 1024)) {
-                    $imgName = "category_".$id.".".pathinfo($imagePath, PATHINFO_EXTENSION);
-                    if($imageFile->write($imagePath, __DIR__.'/../uploads/categories/'.$imgName)) {
-                        $this->conn->runQuery("UPDATE categories SET image = ? WHERE id = ?", [$imagePath, $id]);
-                    } else {
-                        throw new Exception ("Failed to upload image.");
-                    }
-                } else {
-                    throw new Exception ("Invalid image file.");
-                }
-            } catch (Exception $e) {
-                echo "Error: " . $e->getMessage();
-                return;
-            }
+                $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+                $maxSize = 2 * 1024 * 1024; // 2MB
 
+                // Validate it is actually an uploaded temp file
+                if (!file_exists($tmpPath)) {
+                    throw new Exception("Uploaded file not found.");
+                }
+
+                // Check file size
+                $size = filesize($tmpPath);
+                if ($size === false || $size > $maxSize) {
+                    throw new Exception("Image must be under 2MB.");
+                }
+
+                // Validate MIME type
+                $finfo = new finfo(FILEINFO_MIME_TYPE);
+                $mime  = $finfo->file($tmpPath);
+                if (!in_array($mime, $allowedMimes, true)) {
+                    throw new Exception("Invalid image type. Allowed: JPG, PNG, WEBP, GIF.");
+                }
+
+                // Build filename and destination
+                $ext     = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'][$mime] ?? 'jpg';
+                $imgName = "category_{$id}." . $ext;
+                $uploadDir = __DIR__ . '/../uploads/categories/';
+
+                // Ensure upload directory exists
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0775, true);
+                }
+
+                $destPath = $uploadDir . $imgName;
+
+                // Copy file to destination
+                if (!copy($tmpPath, $destPath)) {
+                    throw new Exception("Failed to save image file.");
+                }
+
+                // Save ONLY the filename to DB (not the temp path)
+                $this->conn->runQuery("UPDATE categories SET image = ? WHERE id = ?", [$imgName, $id]);
+
+            } catch (Exception $e) {
+                throw new Exception("Image upload failed: " . $e->getMessage());
+            }
         }
 
         public function deleteCategory($id) {

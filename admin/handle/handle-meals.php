@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
           $chefObj = new Chef();
 
           $categories = $mealObj->getMealCategories();
-          $cooksResp = $chefObj->getAllChefs([], 1000, 0);
+          $cooksResp = $chefObj->getAllChefsFiltered([], 1000, 0);
 
           echo json_encode([
               'ok' => true,
@@ -77,7 +77,7 @@ switch ($action) {
       $cookId = $_POST['cook_id'] ?? null;
       $categoryId = $_POST['category_id'] ?? null;
       $price = $_POST['price'] ?? 0;
-      $prepTime = $_POST['prep_time'] ?? 0;
+      $prepTimeMinutes = (int)($_POST['prep_time'] ?? 0);
       $dailyLimit = $_POST['daily_limit'] ?? null;
       
       if (empty($name)) {
@@ -92,7 +92,7 @@ switch ($action) {
       if ($price <= 0) {
         $errors[] = 'Price must be greater than 0.';
       }
-      if ($prepTime <= 0) {
+      if ($prepTimeMinutes <= 0) {
         $errors[] = 'Prep time must be greater than 0.';
       }
       
@@ -101,6 +101,9 @@ switch ($action) {
         echo json_encode(['ok' => false, 'errors' => $errors]);
         exit;
       }
+
+      // Convert minutes to HH:MM:SS for MySQL TIME column
+      $prepTime = sprintf('%02d:%02d:00', floor($prepTimeMinutes / 60), $prepTimeMinutes % 60);
 
       try {
         $meal = new Meal();
@@ -135,6 +138,10 @@ switch ($action) {
 
       try {
         $meal = new Meal();
+
+        // Convert minutes to HH:MM:SS for MySQL TIME column
+        $editPrepMinutes = (int)($_POST['prep_time'] ?? 0);
+        $editPrepTime = sprintf('%02d:%02d:00', floor($editPrepMinutes / 60), $editPrepMinutes % 60);
         
         $meal->updateMeal($id, [
           'name' => trim($_POST['name'] ?? ''),
@@ -142,7 +149,7 @@ switch ($action) {
           'cook_id' => $_POST['cook_id'] ?? null,
           'category_id' => $_POST['category_id'] ?? null,
           'price' => $_POST['price'] ?? 0,
-          'prep_time' => $_POST['prep_time'] ?? 0,
+          'prep_time' => $editPrepTime,
           'daily_limit' => $_POST['daily_limit'] ?? null
         ]);
 
@@ -174,7 +181,8 @@ switch ($action) {
         exit;
         
       } catch (Exception $e) {
-        http_response_code(500);
+        // Return the specific error message (e.g., "Cannot delete meal with order history")
+        http_response_code(400); 
         echo json_encode(['ok' => false, 'errors' => [$e->getMessage()]]);
         exit;
       }
