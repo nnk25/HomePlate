@@ -109,3 +109,15 @@ body {
 .field-error[style] {
     display: block;
 }
+
+/* Responsive helper utilities */
+.helper-full-width{ width:100%; }
+.helper-text-truncate{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* small-button for touch targets */
+.btn-full-mobile{ width:auto; }
+
+@media screen and (max-width: 600px){
+    .btn-full-mobile{ width:100%; display:block; }
+}
+
