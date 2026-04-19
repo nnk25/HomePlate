@@ -13,12 +13,14 @@ function editSetting(key) {
     const rows = document.querySelectorAll('tbody tr');
     rows.forEach(row => {
         const keyCell = row.querySelector('td:nth-child(2)');
-        if (keyCell && keyCell.textContent === key) {
+        if (keyCell && keyCell.textContent.trim() === key) {
             const valueCell = row.querySelector('td:nth-child(3)');
-            const descCell = row.querySelector('td:nth-child(4)');
+            const descCell  = row.querySelector('td:nth-child(4)');
 
-            form.querySelector('input[name="setting_value"]').value = valueCell.textContent;
-            form.querySelector('textarea[name="description"]').value = descCell.textContent;
+            // Use raw DB value (not the formatted display string like 'Rs. 50.00')
+            const rawValue = valueCell.dataset.raw !== undefined ? valueCell.dataset.raw : valueCell.textContent.trim();
+            form.querySelector('input[name="setting_value"]').value = rawValue;
+            form.querySelector('textarea[name="description"]').value = descCell.textContent.trim();
         }
     });
 

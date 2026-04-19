@@ -118,6 +118,25 @@
       .catch(function (err) { alert('Request failed: ' + err.message); });
   });
 
+  // Live image preview for Add Category modal
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'addCategoryImage') {
+      var file = e.target.files[0];
+      var preview = document.getElementById('addCategoryImagePreview');
+      var img = document.getElementById('addCategoryPreviewImg');
+      if (file && preview && img) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          img.src = ev.target.result;
+          preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      } else if (preview) {
+        preview.style.display = 'none';
+      }
+    }
+  });
+
   // Submit edit form - REBUILT FROM SCRATCH
   document.getElementById('editCategoryForm').addEventListener('submit', function (e) {
     e.preventDefault();

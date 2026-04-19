@@ -76,11 +76,14 @@ switch ($action) {
         $db = new Database();
         $user = new User();
         
+        $firstName = trim($_POST['first_name'] ?? '');
+        $lastName  = trim($_POST['last_name']  ?? '');
+
         $user->createUser([
-          'username' => $_POST['first_name'] ?? '',
-          'email' => $_POST['email'] ?? '',
-          'phone' => $_POST['phone'] ?? '',
-          'role' => 'driver'
+          'username' => $firstName . ' ' . $lastName,
+          'email'    => $_POST['email'] ?? '',
+          'phone'    => $_POST['phone'] ?? '',
+          'role'     => 'driver'
         ]);
 
         $user_id = $db->lastInsertId();
@@ -88,7 +91,9 @@ switch ($action) {
         
         $driver = new Driver();
         $driver->createDriver($user_id, [
-          'phone' => $_POST['phone'] ?? ''
+          'first_name' => $firstName,
+          'last_name'  => $lastName,
+          'phone'      => $_POST['phone'] ?? ''
         ]);
 
         http_response_code(201);

@@ -131,10 +131,17 @@
               <input type="text" name="phone" id="add-delivery-phone" required style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
             </div>
           </div>
-          <div class="form-group" style="margin-bottom: 20px;">
-            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Password *</label>
-            <input type="password" name="password" id="add-delivery-password" required minlength="6" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
-            <small style="color: #6b7280; font-size: 0.85rem;">Minimum 6 characters</small>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group" style="margin-bottom: 20px;">
+              <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Password *</label>
+              <input type="password" name="password" id="add-delivery-password" required minlength="6" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+              <small style="color: #6b7280; font-size: 0.85rem;">Minimum 6 characters</small>
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+              <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Confirm Password *</label>
+              <input type="password" name="Confirm_password" id="add-delivery-confirm-password" required minlength="6" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+              <small style="color: #6b7280; font-size: 0.85rem;">Re-enter password</small>
+            </div>
           </div>
           <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 15px; border-top: 1px solid #e5e7eb;">
             <button type="button" class="btn-secondary" onclick="closeAddDeliveryModal()" style="padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; font-weight: 500; background-color: #f3f4f6; color: #374151;">Cancel</button>
@@ -160,9 +167,14 @@
     // Setup form submit handler
     form.onsubmit = function (e) {
       e.preventDefault();
+      var pwd = form.querySelector('#add-delivery-password').value;
+      var cpwd = form.querySelector('#add-delivery-confirm-password').value;
+      if (pwd !== cpwd) {
+        alert('Passwords do not match. Please try again.');
+        return;
+      }
       var formData = new FormData(form);
       formData.append('action', 'create');
-      formData.append('Confirm_password', formData.get('password')); // Auto-confirm for now
 
       fetch('handle/handle-deliveries.php', {
         method: 'POST',
