@@ -205,6 +205,11 @@
             self::normalizeSessionRole();
         }
 
+        public function isChefSetupComplete($userId){
+            $userChef = $this->conn->runQuery("SELECT is_setup FROM users WHERE id = ? AND user_role = 'chef'", [$userId]);
+            return $userChef['rowCount'] > 0 && $userChef['data'][0]['is_setup'] == 1;
+        } 
+
         public static function requireRole(string $role): void {
             self::requireLogin();
             if (!self::rolesMatch($_SESSION['role'] ?? null, $role)) {

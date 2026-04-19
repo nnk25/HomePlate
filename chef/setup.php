@@ -33,6 +33,9 @@
 
             $chef = new Chef();
             $chef->createProfile($cookId, $kitchenName, $firstName, $lastName, null, $bio, null, null, $address);
+            $user = new User();
+            $user->setIsSetupComplete($cookId);
+
             
             // Clear setup progress
             unset($_SESSION['setup_step']);

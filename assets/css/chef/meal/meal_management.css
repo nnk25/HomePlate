@@ -126,6 +126,20 @@
     font-weight: 600;
 }
 
+.cook-offline-error {
+    margin-top: -12px;
+    margin-bottom: 20px;
+    color: #b42318;
+    background-color: #fff1f3;
+    border: 1px solid #fecdd3;
+    border-left: 4px solid #e11d48;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
 .meals{
     margin-top: 30px;
 }
@@ -155,20 +169,6 @@
     object-fit: cover;
 }
 
-/* .meal-cards {
-    margin-left: 60px;
-    margin-right: 60px;
-} */
-
-/* .add-meal{
-    position: sticky;
-    bottom: 50px;
-    display: flex;
-    justify-content: flex-end;
-    padding-right: 50px;
-    z-index: 10;
-    margin-bottom: 20px;
-} */
 
 .add-meal-button{
     display: flex;

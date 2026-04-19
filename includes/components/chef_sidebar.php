@@ -70,6 +70,11 @@
                         Complaints
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="../messages/index.php" class="<?php echo ($current_page == 'index.php') ? 'active' : ''; ?>">
+                        Messages
+                    </a>
+                </li>
     
             </ul>
         </nav>

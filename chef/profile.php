@@ -5,11 +5,21 @@
     require_once '../includes/Database.php';
     require_once '../includes/Users/Chef.php';
 
+
     $user = Auth::isLoggedIn('chef');
     if(!$user){
         header("Location: ../login/index.php");
         exit();
     }
+
+    // $auth = new Auth();
+
+    // $isSetupComplete = $auth->isChefSetupComplete($_SESSION['user_id'] ?? 0);
+    // if(!$isSetupComplete) {
+    //     header("Location: setup.php");
+    //     exit();
+    // }
+
     
     $cook_id = $_SESSION['user_id'];
     $db = new Database();
@@ -158,13 +168,6 @@
                     </div>
                 </div>                
             </div>
-        </div>
-        <div class="inbox-wrapper">
-            <a href="../messages/index.php">
-                <div class="inbox-icon">
-                    <img src="../assets/img/icons/chat.png" alt="" class="icon">
-                </div>
-            </a>
         </div>
         <div class="footer">
             <?php include '../includes/components/footer.php'; ?>

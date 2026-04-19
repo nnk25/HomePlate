@@ -28,6 +28,14 @@
             }
         }
 
+        public function setIsSetupComplete($id) {
+            try {
+                $this->conn->runQuery("UPDATE users SET is_setup = 1 WHERE id = ?", [$id]);
+            } catch(Exception $e) {
+                throw new Exception("Error setting setup complete: " . $e->getMessage());
+            }
+        }
+
         public function setPassword($id, $password) {
             try {
                 if(empty($password)) {

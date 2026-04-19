@@ -12,6 +12,13 @@ if (!$session) {
     exit;
 }
 
+// $auth = new Auth();
+// $isSetupComplete = $auth->isChefSetupComplete($_SESSION['user_id'] ?? 0);
+// if(!$isSetupComplete) {
+//     header("Location: setup.php");
+//     exit();
+// }
+
 $chefId = (int) ($session['user_id'] ?? 0);
 $prefillOrderId = trim((int) ($_GET['order_id'] ?? ''));
 $prefillAgainstType = trim((string) ($_GET['against'] ?? 'customer'));

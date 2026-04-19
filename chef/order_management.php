@@ -9,6 +9,14 @@
     require_once '../includes/Meal.php';
 
     $user = Auth::isLoggedIn('chef');
+    // $auth = new Auth();
+
+    // $isSetupComplete = $auth->isChefSetupComplete($_SESSION['user_id'] ?? 0);
+    // if(!$isSetupComplete) {
+    //     header("Location: setup.php");
+    //     exit();
+    // }
+
     if(!$user) {
         header("Location: ../login/index.php");
     }

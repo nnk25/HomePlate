@@ -1,4 +1,4 @@
-/* ===== Reset some defaults ===== */
+
 * {
   margin: 0;
   padding: 0;
@@ -7,7 +7,6 @@
 }
 
 
-/* ===== Sidebar Base ===== */
 .sidebar {
   position: fixed;
   top: 98px;
@@ -27,7 +26,6 @@
   pointer-events: none;
 }
 
-/* ===== Navigation Menu ===== */
 .nav-menu {
   list-style: none;
 }
@@ -62,7 +60,6 @@
   vertical-align: middle;
 }
 
-/* ===== Hover and Active States ===== */
 .nav-item a:hover {
   background-color: #3bb44a;
   color: white;
@@ -73,20 +70,17 @@
   color: white;
 }
 
-/* ===== Scrollable Sidebar (optional) ===== */
 .sidebar nav {
   flex: 1;
   overflow-y: auto;
 }
 
-/* ===== Main Content Alignment ===== */
 .main-content {
   margin-left: 220px;
   padding: 20px;
   min-height: 100vh;
 }
 
-/* ===== Tablet (768px - 1024px) ===== */
 @media (max-width: 1024px) {
   .sidebar {
     width: 180px;
@@ -103,7 +97,6 @@
   }
 }
 
-/* ===== Mobile (max 768px) - Collapse Sidebar ===== */
 @media (max-width: 768px) {
   .sidebar {
     width: 70px;
@@ -138,7 +131,6 @@
   }
 }
 
-/* ===== Small Mobile (max 480px) ===== */
 @media (max-width: 480px) {
   .sidebar {
     width: 60px;
@@ -166,7 +158,6 @@
   }
 }
 
-/* ===== Hide text on collapsed sidebar ===== */
 .sidebar:not(.expanded) .nav-item a {
   overflow: hidden;
   width: 100%;

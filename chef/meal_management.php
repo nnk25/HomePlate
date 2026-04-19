@@ -7,6 +7,20 @@
     require_once '../includes/Review.php';
     require_once '../includes/Users/Chef.php';
 
+    $user = Auth::isLoggedIn('chef');
+
+    if(!$user){
+        header("Location: ../login/index.php");
+        exit();
+    }
+
+    // $auth = new Auth();
+    // $isSetupComplete = $auth->isChefSetupComplete($_SESSION['user_id'] ?? 0);
+    // if(!$isSetupComplete) {
+    //     header("Location: setup.php");
+    //     exit();
+    // }
+
     $db = new Database();
     $cookObj = new Chef($db);
     $cook_id = $_SESSION['user_id'];
@@ -91,6 +105,9 @@
                             <button class="add-meal-button" hygiene-data = '<?php echo $hygiene_data; ?>'>+</button>           
                         </div>
                     </div>
+                    <?php if (empty($cookOnlineStatus) && !empty($meals['data'])): ?>
+                        <div class="cook-offline-error">You are currently offline. Please go online to manage meal availability.</div>
+                    <?php endif; ?>
                     <div class="meal-cards">
                         <?php
                             if (empty($meals['data'])) {

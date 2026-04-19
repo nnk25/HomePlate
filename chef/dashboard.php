@@ -9,11 +9,20 @@
     require_once '../includes/Users/Customer.php';
     require_once '../includes/Users/Driver.php';
 
+   
+
     $user = Auth::isLoggedIn('chef');
     if(!$user){
         header("Location: ../login/index.php");
         exit();
     }
+
+    // $auth = new Auth();
+    // $isSetupComplete = $auth->isChefSetupComplete($_SESSION['user_id'] ?? 0);
+    // if(!$isSetupComplete) {
+    //     header("Location: setup.php");
+    //     exit();
+    // }
 
     $cook_id = $_SESSION['user_id'];
     $db = new Database();
@@ -273,12 +282,14 @@
 
                                 <div class="review-card">
                                     <div class="review-info">
-                                        <span class="customer-name"><?php echo $reviewerName ?></span>
+                                        <div class="reviewer-name-type">
+                                            <span class="customer-name"><?php echo $reviewerName ?></span>
+                                            <span class="reviewer-type"><?php echo '(' . ucfirst($reviewerType) . ')'; ?></span>
+                                        </div>
                                         <div class="review-date">
                                             <span class="review-date-date"><?php echo $reviewDate ?></span>
                                         </div>
                                     </div>
-                                    <span class="reviewer-type"><?php echo ucfirst($reviewerType); ?></span>
                                     <span class="rate"><?php echo $rating ?> ⭐</span>
                                     <div class="review-text"><?php echo $reviewText ?></div>
                                 </div>

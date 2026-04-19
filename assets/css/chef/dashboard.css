@@ -13,9 +13,7 @@
     margin-right: 30px;
 }
 
-/* =========================
-   Section One
-========================= */
+/*  Section One */
 .section-one {
     display: flex;
     justify-content: space-between;
@@ -35,9 +33,7 @@
     font-size: 18px;
 }
 
-/* =========================
-   Section Two – Date Filter
-========================= */
+/* Section Two – Date Filter*/
 
 
 .section-two {
@@ -110,9 +106,7 @@ input[type="date"]:focus {
     background-color: #000;
 }
 
-/* =========================
-   Section Three – Stats
-========================= */
+/*Section Three – Stats */
 .section-three {
     margin-bottom: 48px;
 }
@@ -219,7 +213,7 @@ input[type="date"]:focus {
     position: relative;
 }
 
-/* Sticky header while body scrolls */
+
 
 .orders-table thead th {
     position: sticky;
@@ -237,9 +231,7 @@ input[type="date"]:focus {
 .status-badge.status-cancelled { background: #f8d7da; color: #721c24; }
 
 
-/* =========================
-   Section Four – Reviews
-========================= */
+
 .section-four {
     margin-bottom: 40px;
 }
@@ -277,8 +269,19 @@ input[type="date"]:focus {
     margin-bottom: 5px;
 }
 
+.reviwer-name-type{
+    display: flex;
+    gap: 5px;
+}
+
 .customer-name {
     font-weight: 600;
+}
+
+.reviewer-type {
+    font-size: 10px;
+    color: #888;
+    
 }
 
 .rate {
@@ -295,10 +298,4 @@ input[type="date"]:focus {
     color: #444;
     line-height: 1.5;
     margin-top: 5px;
-}
-
-.reviewer-type {
-    font-size: 12px;
-    color: #888;
-    
 }
