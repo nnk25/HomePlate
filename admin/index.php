@@ -160,10 +160,7 @@
                         <img src='../assets/img/icons/download.svg' height='18' width='18'>
                         Export Stats
                     </button>
-                    <button class="btn-download" id="view-server-health-btn">
-                        <img src='../assets/img/icons/server.svg' height='18' width='18'>
-                        Server Health
-                    </button>
+                    <!-- git -->
                     <button class="btn-download" id="view-business-summary-btn">
                         <img src='../assets/img/icons/grid.svg' height='18' width='18'>
                         Business Summary
