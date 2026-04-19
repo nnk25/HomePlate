@@ -1,0 +1,57 @@
+/* Centralized responsive helpers and breakpoints */
+
+:root {
+    --break-desktop: 1200px;
+    --break-laptop: 1024px;
+    --break-tablet: 900px;
+    --break-mobile: 600px;
+}
+
+/* Make nav wrap instead of overflowing */
+.navbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:0.5rem;
+}
+
+.navbar-logo { max-width: 160px; height: auto; }
+.navbar-logo-section { flex:0 0 auto; }
+.navbar-button-section { display:flex; align-items:center; gap:0.5rem; flex:1 1 auto; justify-content:flex-end; }
+
+/* Make buttons friendlier on small screens */
+.navbar-btn { padding: 0.5rem 0.75rem; font-size:0.95rem; }
+
+/* Generic image helpers */
+.image-wrap{ position:relative; overflow:hidden; width:100%; }
+.image-wrap::before{ content:""; display:block; padding-top:56.25%; }
+.image-wrap img{ position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; }
+.responsive-img{ max-width:100%; height:auto; display:block; }
+
+.table-responsive{ width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+
+/* Grid helpers adapt at breakpoints */
+.grid-cols-3{ grid-template-columns: repeat(3,1fr); }
+.grid-cols-2{ grid-template-columns: repeat(2,1fr); }
+
+@media screen and (max-width: 900px){
+    .grid-cols-3{ grid-template-columns: repeat(2,1fr); }
+    .navbar-button-section { justify-content:flex-end; gap:0.4rem; }
+}
+
+@media screen and (max-width: 600px){
+    .grid-cols-3, .grid-cols-2{ grid-template-columns: repeat(1,1fr); }
+    .navbar-logo { max-width: 120px; }
+    .navbar-button-section { width:100%; justify-content:space-between; }
+    .navbar-btn { flex: 0 0 auto; }
+}
+
+/* Off-canvas sidebar baseline (use with existing sidebar markup) */
+.sidebar{ position:fixed; left:0; top:0; bottom:0; width:260px; transform:translateX(-100%); transition: transform .25s ease; z-index:1002; background:#fff; overflow:auto; }
+body.sidebar-open .sidebar{ transform:translateX(0); }
+.sidebar-overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.4); opacity:0; visibility:hidden; transition:opacity .2s ease; z-index:1001; }
+body.sidebar-open .sidebar-overlay{ opacity:1; visibility:visible; }
+
+/* Ensure modals are scrollable on small screens */
+.modal{ max-height:90vh; overflow:auto; }
