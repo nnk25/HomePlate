@@ -88,8 +88,9 @@ function showOrderPopup(element) {
                         <div class="delivery-address">${orderData.customer_address}</div>
                     </div>
                 </div>
-                <div class="order-time-popup">${orderData.time_label || ''}</div>
-        
+                <div class="order-time-popup ${orderData.order_type === 'scheduled' ? 'scheduled' : 'one-time'}">
+                    ${orderData.time_label || ''}
+                </div>
                 <div class="order-items-container">
                     <span class="order-items">Order items</span>
                     ${orderData.items.map(item=>`

@@ -53,20 +53,28 @@ try {
     $resolvedOrderType = $orderType ?: ($row['order_type'] ?? 'one_time');
 
     if ($resolvedOrderType === 'scheduled' && !empty($deliverDate) && !empty($deliverTime)) {
+        $current = $row['order_status'] ?? '';
+
+        if (!in_array($current, $rule['from'], true)) {
+            echo json_encode(['success' => false, 'message' => 'This order cannot be updated from its current status']);
+            exit;
+        }
+
         $fromStatus = $rule['from'][0];
         $newStatus = $rule['to'];
 
+        $orderResult = $orders->updateOrderStatus($orderId, $newStatus);
         $itemResult = $orders->updateScheduledOrderItemsStatusBySlot($orderId, $deliverDate, $deliverTime, $fromStatus, $newStatus);
         $updatedRows = (int) ($itemResult['rowCount'] ?? 0);
 
-        if (!empty($itemResult['success']) && $updatedRows > 0) {
+        if (is_array($orderResult) && !empty($orderResult['success']) && !empty($itemResult['success']) && $updatedRows > 0) {
             echo json_encode([
                 'success' => true,
-                'message' => 'Scheduled order items updated successfully',
+                'message' => 'Scheduled order updated successfully',
                 'status' => $newStatus
             ]);
         } else {
-            echo json_encode(['success' => false, 'message' => 'No scheduled order items were updated for this slot']);
+            echo json_encode(['success' => false, 'message' => 'Failed to update scheduled order status']);
         }
         exit;
     }

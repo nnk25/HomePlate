@@ -25,6 +25,15 @@
             }
         }
 
+        public function getCookReviewsByCookId($cookId) {
+            try{
+                return $this->conn->runQuery("SELECT * FROM ratings WHERE reviewee_id = ? AND reviewee_type = 'cook'", [$cookId]);
+            } catch(Exception $e) {
+                throw new Exception("Error fetching cook reviews: " . $e->getMessage());
+
+            }
+        }
+
         public function getReviewsByMealId($mealId) {
             try {
                 return $this->conn->runQuery("SELECT * FROM ratings WHERE reviewee_id = ? AND reviewee_type = 'meal'", [$mealId]);

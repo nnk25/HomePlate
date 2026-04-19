@@ -6,11 +6,18 @@
     require_once '../../includes/Meal.php';
     require_once '../../includes/Users/Chef.php';
 
+    $db = new Database();
+    $chefObf = new Chef($db);
+    $chefData = $chefObf->getChefById($_SESSION['user_id']);
+    $chef_online_status = $chefData['data'][0]['is_online'] ?? false;
+
     // Check if user is logged in
     if (!isset($_SESSION['user_id'])) {
         echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
         exit();
     }
+
+    $meal_is_active = $chef_online_status ? 1 : 0;
 
     $mealData = [
         'cook_id' => $_SESSION['user_id'],
@@ -19,13 +26,14 @@
         'price' => $_POST['meal-price'] ?? '',
         'image' => $_FILES['image'] ?? null,
         'daily_limit' => $_POST['meal-daily-limit'] ?? null,
-        'prepare_start_time' => $_POST['meal-prepare-start-time'] ?? null,
+        // 'prepare_start_time' => $_POST['meal-prepare-start-time'] ?? null,
         'category_id' => $_POST['meal-category'] ?? '',
-        'available_days' => $_POST['available_days'] ?? []
+        'available_days' => $_POST['available_days'] ?? [],
+        'is_active' => $meal_is_active
     ];
 
     // Validate required fields
-    if (empty($mealData['name']) || empty($mealData['description']) || empty($mealData['price']) || empty($mealData['category_id']) || empty($mealData['available_days']) || empty($mealData['prepare_start_time']) ) {
+    if (empty($mealData['name']) || empty($mealData['description']) || empty($mealData['price']) || empty($mealData['category_id']) || empty($mealData['available_days'])) {
         echo json_encode(['status' => 'error', 'message' => 'Missing required fields']);
         exit();
     }

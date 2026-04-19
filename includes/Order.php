@@ -308,6 +308,15 @@
             }
         }
 
+        public function getDeliveredOrderResultsByCookId($cook_id){
+            try{
+                return $this->conn->runQuery("SELECT order_number, customer_id, delivery_agent_id FROM orders WHERE cook_id = ? AND order_status = 'delivered' ORDER BY id DESC", [$cook_id]);
+            } catch(Exception $e) {
+                throw new Exception("Error fetching delivered orders: " . $e->getMessage());
+
+            }
+        }
+
         public function getOrderItemsByOrderNumber($orderNumber) {
             try {
                 return $this->conn->runQuery("SELECT order_items.*, meals.name AS name, meals.price AS price FROM order_items INNER JOIN meals ON meals.id=order_items.meal_id INNER JOIN orders ON orders.id=order_items.order_id WHERE orders.order_number=?", [$orderNumber]);
@@ -334,7 +343,19 @@
 
         public function getScheduledOrderItemsByOrderId($orderId , $todayDate, $currentTime) {
             try {
-                return $this->conn->runQuery("SELECT order_items.*, meals.name AS meal_name, meals.price AS meal_price FROM order_items INNER JOIN meals ON meals.id=order_items.meal_id WHERE order_id=? AND deliver_date = ? AND deliver_time > ?", [$orderId, $todayDate, $currentTime]);
+                return $this->conn->runQuery(
+                    "SELECT order_items.*, meals.name AS meal_name, meals.price AS meal_price,
+                            orders.deliver_date AS order_deliver_date,
+                            orders.deliver_time AS order_deliver_time
+                     FROM order_items
+                     INNER JOIN meals ON meals.id = order_items.meal_id
+                     INNER JOIN orders ON orders.id = order_items.order_id
+                     WHERE order_items.order_id = ?
+                       AND orders.deliver_date = ?
+                       AND orders.deliver_time > ?
+                       AND orders.order_type = 'scheduled'",
+                    [$orderId, $todayDate, $currentTime]
+                );
             } catch(Exception $e) {
                 throw new Exception("Error selecting scheduled order items: ". $e->getMessage());
 
@@ -344,13 +365,17 @@
         public function getScheduledOrderItemsByOrderIdAndStatus($orderId, $todayDate, $currentTime, $status) {
             try {
                 return $this->conn->runQuery(
-                    "SELECT order_items.*, meals.name AS meal_name, meals.price AS meal_price
+                    "SELECT order_items.*, meals.name AS meal_name, meals.price AS meal_price,
+                            orders.deliver_date AS order_deliver_date,
+                            orders.deliver_time AS order_deliver_time
                      FROM order_items
                      INNER JOIN meals ON meals.id = order_items.meal_id
-                     WHERE order_id = ?
-                       AND deliver_date = ?
-                       AND deliver_time > ?
-                       AND COALESCE(order_item_status, 'pending') = ?",
+                     INNER JOIN orders ON orders.id = order_items.order_id
+                     WHERE order_items.order_id = ?
+                       AND orders.deliver_date = ?
+                       AND orders.deliver_time > ?
+                       AND orders.order_type = 'scheduled'
+                       AND COALESCE(order_items.order_item_status, orders.order_status, 'pending') = ?",
                     [$orderId, $todayDate, $currentTime, $status]
                 );
             } catch(Exception $e) {
@@ -418,12 +443,14 @@
         public function updateScheduledOrderItemsStatusBySlot($orderId, $deliverDate, $deliverTime, $fromStatus, $toStatus) {
             try {
                 return $this->conn->runQuery(
-                    "UPDATE order_items
-                     SET order_item_status = :to_status
-                     WHERE order_id = :order_id
-                       AND deliver_date = :deliver_date
-                       AND deliver_time = :deliver_time
-                       AND COALESCE(order_item_status, 'pending') = :from_status",
+                                        "UPDATE order_items
+                                         INNER JOIN orders ON orders.id = order_items.order_id
+                                         SET order_items.order_item_status = :to_status
+                                         WHERE order_items.order_id = :order_id
+                                             AND orders.deliver_date = :deliver_date
+                                             AND orders.deliver_time = :deliver_time
+                                             AND orders.order_type = 'scheduled'
+                                             AND COALESCE(order_items.order_item_status, orders.order_status, 'pending') = :from_status",
                     [
                         'to_status' => $toStatus,
                         'order_id' => $orderId,
@@ -455,12 +482,13 @@
 
         public function fileComplaint($orderNumber, $complaineeId, $complaintAgainst,$complaintAgainstId, $complaintText) {
             try {
-                $this->conn->runQuery("INSERT INTO complaints (complainant_id, complaint_against_type, complaint_against_id,order_id,description) VALUES (:complainant_id, :complaint_against_type, :complaint_against_id, :order_id, :description)", [
+                $this->conn->runQuery("INSERT INTO complaints (complainant_id, complaint_against_type, complaint_against_id,order_id, description, status) VALUES (:complainant_id, :complaint_against_type, :complaint_against_id, :order_id, :description, :status)", [
                     'complainant_id' => $complaineeId,
                     'complaint_against_type' => $complaintAgainst,
                     'complaint_against_id' => $complaintAgainstId,
                     'order_id' => $orderNumber,
-                    'description' => $complaintText
+                    'description' => $complaintText,
+                    'status' => 'open'
                 ]);
             } catch(Exception $e) {
                 throw new Exception("Error filing complaint: " . $e->getMessage());

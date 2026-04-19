@@ -66,13 +66,13 @@
                             <img class="modal-edit-meal" src="<?= asset_url('img/icons/edit_pencil.png') ?>">
                         </div>
                     </div>
-                    <div class="meal-prepare-start-time-container">
+                    <!-- <div class="meal-prepare-start-time-container">
                         <span class="title">Prepare Start Time</span>
                         <div class="meal-prepare-start-time-box editable-field" data-field="prepare_start_time" data-type="time">
                             <span class="modal-meal-prepare-start-time text" step="60">Prepare start time</span>
                             <img class="modal-edit-meal" src="<?= asset_url('img/icons/edit_pencil.png') ?>">
                         </div>
-                    </div>
+                    </div> -->
                 </div>
                 <div class="meal-rating-container">
                     <span class="review-title">Reviews</span> <span class="modal-meal-rating"></span><span>⭐</span>
@@ -87,10 +87,8 @@
                         <div class="review-text"></div>
                     </div> -->
                 </div>
-                <div class="delete-meal-container">
-                    <a href="">
-                        <div class="delete-meal">Delete Meal</div>
-                    </a>
+                <div class="delete-meal-container">                    
+                    <div class="delete-meal">Delete Meal</div>
                 </div>
             </div>
         </div>

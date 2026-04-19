@@ -92,71 +92,66 @@
         return 'Just now';
     }
 
+    function getScheduledTimeLabel($deliverDate, $deliverTime) {
+        if (empty($deliverDate) || empty($deliverTime)) {
+            return 'Scheduled';
+        }
+
+        $timeWithSeconds = strlen($deliverTime) === 5 ? $deliverTime . ':00' : $deliverTime;
+        $scheduledAt = DateTime::createFromFormat('Y-m-d H:i:s', $deliverDate . ' ' . $timeWithSeconds, new DateTimeZone('Asia/Colombo'));
+
+        if (!$scheduledAt) {
+            return 'Scheduled';
+        }
+
+        $today = (new DateTime('now', new DateTimeZone('Asia/Colombo')))->format('Y-m-d');
+
+        if ($deliverDate === $today) {
+            return 'At ' . $scheduledAt->format('h:i A');
+        }
+
+        return 'Scheduled for ' . $scheduledAt->format('M d, Y h:i A');
+    }
+
+    function isOrderCreatedToday($order, $today) {
+        if (empty($order['created_at'])) {
+            return false;
+        }
+
+        $createdAt = new DateTime($order['created_at'], new DateTimeZone('Asia/Colombo'));
+        return $createdAt->format('Y-m-d') === $today;
+    }
+
     function getOrderRenderGroups($order, $orders, $today, $currentTime, $targetStatus) {
         $orderType = $order['order_type'] ?? 'one_time';
         $orderId = (int) ($order['id'] ?? 0);
+        $orderStatus = $order['order_status'] ?? '';
 
-        if ($orderType !== 'scheduled') {
-            if (($order['order_status'] ?? '') !== $targetStatus) {
-                return [];
-            }
-
-            $items = $orders->getOrderItemsByOrderId($orderId);
-            return [[
-                'items' => (!empty($items['data']) && is_array($items['data'])) ? $items['data'] : [],
-                'time_label' => getTimeElapsed($order['created_at']),
-                'display_status' => $targetStatus,
-                'group_meta' => [
-                    'order_type' => 'one_time',
-                    'deliver_date' => null,
-                    'deliver_time' => null
-                ]
-            ]];
-        }
-
-        $scheduledItems = $orders->getScheduledOrderItemsByOrderIdAndStatus($orderId, $today, $currentTime, $targetStatus);
-        if (empty($scheduledItems['data']) || !is_array($scheduledItems['data'])) {
+        if (!isOrderCreatedToday($order, $today)) {
             return [];
         }
 
-        $grouped = [];
-        foreach ($scheduledItems['data'] as $item) {
-            $deliverDate = $item['deliver_date'] ?? null;
-            $deliverTime = $item['deliver_time'] ?? null;
-            if (empty($deliverDate) || empty($deliverTime)) {
-                continue;
-            }
-
-            $slotKey = $deliverDate . ' ' . $deliverTime;
-            if (!isset($grouped[$slotKey])) {
-                $grouped[$slotKey] = [
-                    'items' => [],
-                    'deliver_date' => $deliverDate,
-                    'deliver_time' => $deliverTime,
-                ];
-            }
-
-            $grouped[$slotKey]['items'][] = $item;
+        if ($orderStatus !== $targetStatus) {
+            return [];
         }
 
-        $tz = new DateTimeZone('Asia/Colombo');
-        $renderGroups = [];
-        foreach ($grouped as $group) {
-            $timeWithSeconds = strlen($group['deliver_time']) === 5 ? $group['deliver_time'] . ':00' : $group['deliver_time'];
-            $slot = DateTime::createFromFormat('Y-m-d H:i:s', $group['deliver_date'] . ' ' . $timeWithSeconds, $tz);
-            $renderGroups[] = [
-                'items' => $group['items'],
-                'time_label' => $slot ? 'Delivery at ' . $slot->format('h:i A') : 'Delivery scheduled',
-                'display_status' => $targetStatus,
-                'group_meta' => [
-                    'order_type' => 'scheduled',
-                    'deliver_date' => $group['deliver_date'],
-                    'deliver_time' => $group['deliver_time']
-                ]
-            ];
-        }
+        $items = $orders->getOrderItemsByOrderId($orderId);
+        $deliverDate = $order['deliver_date'] ?? null;
+        $deliverTime = $order['deliver_time'] ?? null;
+        $timeLabel = ($orderType === 'scheduled' && !empty($deliverDate) && !empty($deliverTime))
+            ? getScheduledTimeLabel($deliverDate, $deliverTime)
+            : getTimeElapsed($order['created_at']);
 
-        return $renderGroups;
+        return [[
+            'items' => (!empty($items['data']) && is_array($items['data'])) ? $items['data'] : [],
+            'time_label' => $timeLabel,
+            'display_status' => $targetStatus,
+            'group_meta' => [
+                'order_type' => $orderType,
+                'deliver_date' => $deliverDate,
+                'deliver_time' => $deliverTime
+            ]
+        ]];
     }
 
     function renderOrder($order, $orders, $customer, $customer_address_object, $meal, $orderItemsData = null, $timeLabel = null, $displayStatus = null, $groupMeta = null) {
@@ -204,6 +199,17 @@
             $sub_total += $unit_price;
         }
 
+        $previewOrderText = 'No items';
+        $remainingItemsQuantity = 0;
+        if (!empty($popupItems)) {
+            $firstPreviewItem = $popupItems[0];
+            $previewOrderText = $firstPreviewItem['name'] . ' x ' . (int) $firstPreviewItem['quantity'];
+
+            for ($i = 1; $i < count($popupItems); $i++) {
+                $remainingItemsQuantity += (int) ($popupItems[$i]['quantity'] ?? 0);
+            }
+        }
+
         $order_data = json_encode([
             'order_id' => $order_id,
             'customer_name' => $customer_name,
@@ -220,30 +226,28 @@
         ]);
 
         ?>
-<div class="order" data-order='<?php echo $order_data; ?>' onclick="showOrderPopup(this)">
-    <div class="order-request">
-        <div class="profile-image">
-            <img src="<?php echo $customer_profile_image_url; ?>" alt="Profile Image" class="profile-image">
-        </div>
-        <div class="customer-name-order">
-            <div class="customer-name"><?php echo $customer_name; ?></div>
-            <div class="order-details">
-                <?php foreach($renderableItems as $order_item) {
-                            $meal_id = htmlspecialchars($order_item['meal_id']);
-                            $meal_data = $meal->getMealById($meal_id);
-                            $meal_name = htmlspecialchars($meal_data['data'][0]['name']);
-                            $quantity = (int) ($order_item['quantity'] ?? 0);
-                        ?>
-                <p class="order-item"><?php echo $meal_name; ?> x <?php echo $quantity; ?>, </p>
-                <?php } ?>
+        <div class="order" data-order='<?php echo $order_data; ?>' onclick="showOrderPopup(this)">
+            <div class="order-request">
+                <div class="profile-image">
+                    <img src="<?php echo $customer_profile_image_url; ?>" alt="Profile Image" class="profile-image">
+                </div>
+                <div class="customer-name-order">
+                    <div class="customer-name"><?php echo $customer_name; ?></div>
+                    <div class="order-details">
+                        <p class="order-item"><?php echo $previewOrderText; ?></p>
+                        <?php if ($remainingItemsQuantity > 0): ?>
+                            <span class="order-item-extra">+<?php echo $remainingItemsQuantity; ?></span>
+                        <?php endif; ?>
+                    </div>
+                </div>
             </div>
+            <div class="time"><?php echo htmlspecialchars($timeLabel); ?></div>
+            <div class="order-item-quantity">Qty: <?php echo $sub_quantity; ?></div>
+            <div class="order-type <?php echo str_replace('_', '-', strtolower($order_type)); ?>"><?php echo htmlspecialchars(ucfirst($order_type)); ?></div>
+            <div class="order-total">Rs. <?php echo number_format($sub_total, 2); ?></div>
         </div>
-    </div>
-    <div class="time"><?php echo htmlspecialchars($timeLabel); ?></div>
-    <div class="order-item-quantity">Qty: <?php echo $sub_quantity; ?></div>
-    <div class="order-total">Rs. <?php echo number_format($sub_total, 2); ?></div>
-</div>
-<?php
+
+        <?php
     }
 ?>
 
@@ -272,6 +276,9 @@
                     track preparation and delivery status, and update orders easily to ensure timely and accurate
                     homemade food delivery.
                 </span>
+            </div>
+            <div class="page-actions">
+                <button type="button" id="refreshOrdersBtn">Refresh Orders</button>
             </div>
 
             <!-- Status tabs -->
@@ -305,7 +312,14 @@
                     <?php
                         $hasOrders = false;
                         if(!empty($ordersData) && isset($ordersData['data']) && !empty($ordersData['data'])) {
-                            foreach ($ordersData['data'] as $order) {
+                            $pendingOrders = $ordersData['data'];
+                            usort($pendingOrders, function ($a, $b) {
+                                $aTime = isset($a['created_at']) ? strtotime($a['created_at']) : 0;
+                                $bTime = isset($b['created_at']) ? strtotime($b['created_at']) : 0;
+                                return $bTime <=> $aTime;
+                            });
+
+                            foreach ($pendingOrders as $order) {
                                 if (($order['order_status'] ?? '') !== 'pending') {
                                     continue;
                                 }
@@ -323,7 +337,7 @@
                         }
 
                         if (!$hasOrders) {
-                            echo '<div class="no-orders"> No pending orders</div>';
+                            echo '<div class="no-orders"> No pending orders today</div>';
                         }
                     ?>
                 </div>
@@ -346,7 +360,7 @@
                             }
                         }
                         if (!$hasOrders) {
-                            echo '<div class="no-orders"> No preparing meals</div>';
+                            echo '<div class="no-orders"> No preparing meals today</div>';
                         }
                     ?>
                 </div>
@@ -369,7 +383,7 @@
                             }
                         }
                         if (!$hasOrders) {
-                            echo '<div class="no-orders"> No ready orders</div>';
+                            echo '<div class="no-orders"> No ready orders today</div>';
                         }
                     ?>
                 </div>
@@ -392,7 +406,7 @@
                             }
                         }
                         if (!$hasOrders) {
-                            echo '<div class="no-orders"> No picked up orders</div>';
+                            echo '<div class="no-orders"> No picked up orders today</div>';
                         }
                     ?>
                 </div>
@@ -415,7 +429,7 @@
                             }
                         }
                         if (!$hasOrders) {
-                            echo '<div class="no-orders"> No delivered orders</div>';
+                            echo '<div class="no-orders"> No delivered orders today</div>';
                         }
                     ?>
                 </div>
@@ -431,9 +445,12 @@
     <?php include '../includes/components/footer.php'; ?>
     <script src="../assets/js/chef/handle-orders.js"></script>
     <script>
-    setInterval(function() {
-        window.location.reload();
-    }, 10000);
+    const refreshOrdersBtn = document.getElementById('refreshOrdersBtn');
+    if (refreshOrdersBtn) {
+        refreshOrdersBtn.addEventListener('click', function() {
+            window.location.reload();
+        });
+    }
     </script>
 </body>
 

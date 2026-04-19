@@ -34,7 +34,7 @@ window.APP_CONFIG = <?= app_js_config() ?>;
                     } else {
                         echo '
                         <a href="'.base_path('register').'"><button class="navbar-btn btn-white">Signup</button></a>
-                <a href="'.base_path('login').'"><button class="navbar-btn btn-black">Login</button></a>';
+                        <a href="'.base_path('login').'"><button class="navbar-btn btn-black">Login</button></a>';
                     }
                 ?>
 

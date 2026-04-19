@@ -6,6 +6,7 @@
             <a href="<?= base_path('chef/order_management.php') ?>">Orders</a>
             <a href="<?= base_path('chef/meal_management.php') ?>">Meals</a>
             <a href="<?= base_path('chef/profile.php') ?>">Profile</a> 
+            <a href="<?= base_path('chef/complaints.php') ?>">Complaints</a>
             <a href="<?= base_path('logout.php') ?>">Logout</a>
         <?php elseif($role === 'admin'): ?>
             <a href="<?= base_path('logout.php') ?>">Logout</a>

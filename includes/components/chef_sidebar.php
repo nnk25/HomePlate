@@ -22,39 +22,17 @@
             $ordersData = $orderObj->getOrdersByChefId((int) $_SESSION['user_id']);
             $statusList = ['pending', 'preparing', 'ready', 'picked_up', 'delivered'];
             $today = (new DateTime('now', new DateTimeZone('Asia/Colombo')))->format('Y-m-d');
-            $currentTime = (new DateTime('now', new DateTimeZone('Asia/Colombo')))->format('H:i:s');
 
             if (!empty($ordersData['data']) && is_array($ordersData['data'])) {
                 foreach ($ordersData['data'] as $order) {
-                    $orderType = $order['order_type'] ?? 'one_time';
+                    $status = $order['order_status'] ?? '';
+                    if (!in_array($status, $statusList, true) || empty($order['created_at'])) {
+                        continue;
+                    }
 
-                    if ($orderType === 'scheduled') {
-                        $orderId = (int) ($order['id'] ?? 0);
-                        $scheduledItems = $orderObj->getScheduledOrderItemsByOrderId($orderId, $today, $currentTime);
-
-                        if (!empty($scheduledItems['data']) && is_array($scheduledItems['data'])) {
-                            $groupedSlots = [];
-
-                            foreach ($scheduledItems['data'] as $item) {
-                                $itemStatus = $item['order_item_status'] ?? 'pending';
-                                $deliverDate = $item['deliver_date'] ?? null;
-                                $deliverTime = $item['deliver_time'] ?? null;
-
-                                if (!in_array($itemStatus, $statusList, true) || empty($deliverDate) || empty($deliverTime)) {
-                                    continue;
-                                }
-
-                                $slotKey = $itemStatus . '|' . $deliverDate . ' ' . $deliverTime;
-                                $groupedSlots[$slotKey] = true;
-                            }
-
-                            $orderCount += count($groupedSlots);
-                        }
-                    } else {
-                        $status = $order['order_status'] ?? '';
-                        if (in_array($status, $statusList, true)) {
-                            $orderCount++;
-                        }
+                    $createdAt = new DateTime($order['created_at'], new DateTimeZone('Asia/Colombo'));
+                    if ($createdAt->format('Y-m-d') === $today) {
+                        $orderCount++;
                     }
                 }
             }
@@ -87,11 +65,11 @@
                         Profile
                     </a>
                 </li>
-                <!-- <li class="nav-item">
-                    <a href="profile.php" class="<?php echo ($current_page == 'profile.php') ? 'active' : ''; ?>">
+                <li class="nav-item">
+                    <a href="complaints.php" class="<?php echo ($current_page == 'complaints.php') ? 'active' : ''; ?>">
                         Complaints
                     </a>
-                </li> -->
+                </li>
     
             </ul>
         </nav>
