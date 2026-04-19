@@ -84,13 +84,19 @@ class Settings {
      */
     public function updateSetting($key, $value, $updatedBy = null) {
         try {
+            // If value looks numeric after stripping currency/unit symbols, store the clean number
+            $cleanValue = preg_replace('/[^0-9.\-]/', '', $value);
+            if ($cleanValue !== '' && is_numeric($cleanValue)) {
+                $value = $cleanValue;
+            }
+
             $query = "UPDATE system_settings 
                      SET setting_value = :value, updated_by = :updated_by 
                      WHERE setting_key = :key";
             
             $params = [
-                'key' => $key,
-                'value' => $value,
+                'key'        => $key,
+                'value'      => $value,
                 'updated_by' => $updatedBy
             ];
             

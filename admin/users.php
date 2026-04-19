@@ -356,7 +356,7 @@
              <div id="admin" class="tab-content <?php echo $activeTab === 'admin' ? 'active' : ''; ?>" style="<?php echo $activeTab === 'admin' ? 'display: block;' : 'display: none;'; ?>">
                 <div class="table-controls">
                     <input type="text" id="searchUsersAdmin" class="search-box" placeholder="Search admins...">
-                    <button class="btn-primary" id="btn-add-admin" type="button" onclick="showModal('addAdminModal')">Add Admin</button>
+                    <!-- <button class="btn-primary" id="btn-add-admin" type="button" onclick="showModal('addAdminModal')">Add Admin</button> -->
                 </div>
 
                 <table class="data-table">

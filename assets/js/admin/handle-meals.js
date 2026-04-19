@@ -21,7 +21,7 @@
                 }
                 if (data.cooks) {
                     data.cooks.forEach(cook => {
-                        cookOptions += `<option value="${cook.id}">${cook.first_name} ${cook.last_name}</option>`;
+                        cookOptions += `<option value="${cook.user_id}">${cook.first_name} ${cook.last_name}</option>`;
                     });
                 }
 
