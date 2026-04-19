@@ -16,7 +16,7 @@
     if (modal) modal.style.display = 'none';
   }
 
-  document.addEventListener('click', async function (e) {
+  document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t) return;
     if (t.classList && t.classList.contains('add-btn')) {
@@ -54,7 +54,7 @@
       if (!trd) return;
       var delId = (trd.children[0] && trd.children[0].textContent.trim()) || '';
       if (!delId) return;
-      if (!await customConfirm('Delete category ID ' + delId + '?')) return;
+      if (!confirm('Delete category ID ' + delId + '?')) return;
       t.disabled = true;
       delete_category(delId).then(function (ok) {
         if (ok) {
@@ -72,7 +72,7 @@
       var newStatus = isActive ? 0 : 1;
 
       if (!id) return;
-      if (!await customConfirm(actionText + ' category ID ' + id + '?')) return;
+      if (!confirm(actionText + ' category ID ' + id + '?')) return;
 
       btn.disabled = true;
 
@@ -85,7 +85,7 @@
         .then(function (res) { return res.json().catch(function () { return { ok: false, errors: ['Invalid JSON'] }; }); })
         .then(function (data) {
           if (data.ok) {
-            window.performReload();
+            window.location.reload();
           } else {
             alert((data.errors && data.errors.join('\n')) || 'Failed to update category status');
             btn.disabled = false;
@@ -113,7 +113,7 @@
         }
         hideAddModal();
         // Reload to show the newly added category
-        window.performReload();
+        window.location.reload();
       })
       .catch(function (err) { alert('Request failed: ' + err.message); });
   });
@@ -168,7 +168,7 @@
         }
         alert('Category updated successfully!');
         hideEditModal();
-        window.performReload();
+        window.location.reload();
       })
       .catch(function (err) {
         console.error('Fetch error:', err);

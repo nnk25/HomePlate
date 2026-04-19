@@ -532,7 +532,7 @@
                 FROM orders o
                 INNER JOIN customer_profiles cp ON o.customer_id = cp.user_id
                 INNER JOIN users cu ON cp.user_id = cu.id
-                INNER JOIN customer_addresses ca ON o.delivery_address_id = ca.id
+                LEFT JOIN customer_addresses ca ON o.delivery_address_id = ca.id
                 INNER JOIN cook_profiles ckp ON o.cook_id = ckp.user_id
                 INNER JOIN users ck ON ckp.user_id = ck.id
                 LEFT JOIN delivery_profiles dp ON o.delivery_agent_id = dp.user_id

@@ -1,7 +1,7 @@
 (function () {
   document.addEventListener('DOMContentLoaded', function () {
 
-    document.addEventListener('click', async function (e) {
+    document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.classList) return;
       var customerTab = t.closest('#customer');
@@ -31,7 +31,7 @@
         if (!row) return;
         var delId = row.children[0] ? row.children[0].textContent.trim() : '';
         if (!delId) return;
-        if (!await customConfirm('Delete this customer (User ID ' + delId + ')?')) return;
+        if (!confirm('Delete this customer (User ID ' + delId + ')?')) return;
         t.disabled = true;
         delete_customer(delId).then(function (ok) {
           if (ok && row && row.parentNode) {
@@ -52,13 +52,13 @@
 
         var isBanAction = label === 'ban';
         var confirmMsg = isBanAction ? 'Ban this customer?' : 'Unban this customer?';
-        if (!await customConfirm(confirmMsg)) return;
+        if (!confirm(confirmMsg)) return;
 
         t.disabled = true;
         ban_customer(uid, isBanAction).then(function (ok) {
           if (ok) {
             alert(isBanAction ? 'Customer banned successfully!' : 'Customer unbanned successfully!');
-            window.performReload();
+            location.reload();
           }
           t.disabled = false;
         }).catch(function () { t.disabled = false; });
@@ -160,7 +160,7 @@
           }
           alert('Customer updated successfully!');
           closeEditCustomerModal();
-          window.performReload();
+          window.location.reload();
         })
         .catch(function (err) { alert('Request failed: ' + err.message); });
     };
