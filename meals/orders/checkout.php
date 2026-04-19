@@ -463,7 +463,7 @@ function checkMealDailyLimit($db, $mealId, $requestedQty) {
                                 <div class="form-group">
                                     <label for="card-number">Card Number</label>
                                     <input type="text" id="card-number" name="card_number"
-                                        placeholder="1234 5678 9012 3456" maxlength="19">
+                                        placeholder="1234 5678 9012 3456" minlength="16" maxlength="19">
                                 </div>
                                 <div class="form-row">
                                     <div class="form-group">
