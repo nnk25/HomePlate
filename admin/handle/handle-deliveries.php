@@ -172,6 +172,28 @@ switch ($action) {
         }
         
         $userId = $driverInfo['data'][0]['user_id'];
+
+        // Check for any orders to prevent foreign key constraint violations
+        $db = new Database();
+        $orderCheck = $db->runQuery("SELECT 
+            COALESCE(SUM(CASE WHEN order_status NOT IN ('delivered', 'cancelled') THEN 1 ELSE 0 END), 0) as pending_count,
+            COUNT(*) as total_count
+            FROM orders WHERE delivery_agent_id = ?", [$userId]);
+            
+        if ($orderCheck && isset($orderCheck['data'][0])) {
+            $pending = (int)$orderCheck['data'][0]['pending_count'];
+            $total = (int)$orderCheck['data'][0]['total_count'];
+            
+            if ($pending > 0) {
+                http_response_code(400);
+                echo json_encode(['ok' => false, 'errors' => ['Cannot delete delivery agent with pending orders. Please complete or cancel their orders first.']]);
+                exit;
+            } elseif ($total > 0) {
+                http_response_code(400);
+                echo json_encode(['ok' => false, 'errors' => ['Cannot delete delivery agent with order history to preserve financial records. Please use the ban feature instead.']]);
+                exit;
+            }
+        }
         
         // Delete user (CASCADE will delete delivery_profile)
         $user = new User();
