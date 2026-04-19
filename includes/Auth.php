@@ -102,11 +102,11 @@
         public function createLogin($email, $password, $role = 'customer', $additionalData = []) { 
             $role = self::normalizeRole($role);
             if($this->userExists($email)) {
-                throw new Error("Account already exists");
-            }
+                throw new Exception("Account already exists");
+                }
 
-            include_once 'Users/User.php';
-            $user = new User($this->conn);
+            include_once __DIR__.'/Users/User.php';
+            $user = new User();
 
             try {
                 $this->conn->beginTransaction();
@@ -134,10 +134,10 @@
                         break;
  
                     case 'chef':
-                        // include_once __DIR__.'/Users/Chef.php';
-                        // $chef = new Chef();
-                        // $chef->createChef($userId, $additionalData['kitchenName'] ? $additionalData['kitchenName'] : "");
-                        break;
+                    //     include_once __DIR__.'/Users/Chef.php';
+                    //     $chef = new Chef();
+                    //     $chef->createChef($userId, $additionalData['kitchenName'] ? $additionalData['kitchenName'] : "");
+                    //     break;
 
                     case 'driver':
                         include_once __DIR__.'/Users/Driver.php';
@@ -162,13 +162,13 @@
                         break;
 
                     default:
-                        throw new Error("Invalid role specified");
+                        throw new Exception("Invalid role specified");
                 }
                 $this->conn->commit();
                 return $this->validateLogin($email, $password);
             } catch(Exception $e) {
                 $this->conn->rollBack();
-                throw new Error("Error creating account: " . $e->getMessage());
+                throw new Exception("Error creating account: " . $e->getMessage());
             }
 
         }
@@ -234,8 +234,6 @@
                 $basePath . '/login/index.php',
                 $basePath . '/register/index.php',
                 $basePath . '/logout.php',
-                $basePath . '/admin/',
-                $basePath . '/admin/login.php',
                 $basePath . '/index.php'
             ];
             if (in_array($path, $exempt, true)) {
@@ -243,7 +241,7 @@
             }
 
             $rules = [
-                $basePath . '/admin/handle/' => 'admin',
+                $basePath . '/admin/' => 'admin',
                 $basePath . '/api/driver/' => 'driver',
                 $basePath . '/driver/' => 'driver',
                 $basePath . '/api/chef/' => 'chef',

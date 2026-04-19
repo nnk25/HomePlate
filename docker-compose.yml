@@ -57,6 +57,7 @@ services:
       PMA_PORT: 3306
     depends_on:
       - db
+    restart: unless-stopped
 
   db:
     image: mysql:8.0
@@ -64,6 +65,7 @@ services:
       MYSQL_ROOT_PASSWORD: toor
       MYSQL_DATABASE: homeplate
     restart: unless-stopped
+    command: --default-time-zone='+05:30
     ports:
       - "3306:3306"
     volumes:

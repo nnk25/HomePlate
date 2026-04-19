@@ -188,6 +188,7 @@
         <?php include 'meal/chef_meal_modal.php'; ?>
         <?php include '../includes/components/footer.php'; ?>
     </div>
+    <script src="<?= asset_url('js/validation.js') ?>"></script>
     <script src="<?= asset_url('js/chef/chef-meal-modal.js') ?>"></script>
 </body>
 </html>

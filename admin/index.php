@@ -14,7 +14,7 @@
         require_once __DIR__ . '/../includes/Auth.php';
         $auth = new Auth();
         if(!$auth->isLoggedIn("admin")) {
-            header("Location: login.php");
+            header("Location: ../login/");
             exit;
         }
     ?>
@@ -183,10 +183,6 @@
                         <img src='../assets/img/icons/orders.svg' height='20' width='20'>
                         View Orders
                     </a>
-                    <a href="deliveries.php" class="quick-link-btn">
-                        <img src='../assets/img/icons/delivery.svg' height='20' width='20'>
-                        View Deliveries
-                    </a>
                     <a href="categories.php" class="quick-link-btn">
                         <img src='../assets/img/icons/grid.svg' height='20' width='20'>
                         Manage Categories
@@ -257,12 +253,12 @@
             const date = new Date().toLocaleDateString();
             const stats = {
                 'Date': date,
-                'Orders Per Day': document.getElementById('orders-per-day').textContent,
-                'Total Revenue': document.getElementById('total-revenue').textContent,
-                'Hot Meals': document.getElementById('hot-meals').textContent,
-                'Repeat Customers': document.getElementById('repeat-customers').textContent,
-                'Active Deliveries': document.getElementById('active-deliveries').textContent,
-                'Total Users': document.getElementById('total-users').textContent
+                'Orders Per Day': document.getElementById('orders-per-day')?.textContent || 'N/A',
+                'Total Revenue': document.getElementById('total-revenue')?.textContent || 'N/A',
+                'Hot Meals': document.getElementById('hot-meals')?.textContent || 'N/A',
+                'Repeat Customers': document.getElementById('repeat-customers')?.textContent || (typeof businessStatsData !== 'undefined' ? businessStatsData.repeat : '0'),
+                'Active Deliveries': document.getElementById('active-deliveries')?.textContent || 'N/A',
+                'Total Users': document.getElementById('total-users')?.textContent || 'N/A'
             };
             const content = `
                 <div class="report-preview">
@@ -297,12 +293,12 @@
         function downloadStatsCSV() {
             const stats = {
                 'Date': new Date().toLocaleDateString(),
-                'Orders Per Day': document.getElementById('orders-per-day').textContent,
-                'Total Revenue': document.getElementById('total-revenue').textContent,
-                'Hot Meals': document.getElementById('hot-meals').textContent,
-                'Repeat Customers': document.getElementById('repeat-customers').textContent,
-                'Active Deliveries': document.getElementById('active-deliveries').textContent,
-                'Total Users': document.getElementById('total-users').textContent
+                'Orders Per Day': document.getElementById('orders-per-day')?.textContent || 'N/A',
+                'Total Revenue': document.getElementById('total-revenue')?.textContent || 'N/A',
+                'Hot Meals': document.getElementById('hot-meals')?.textContent || 'N/A',
+                'Repeat Customers': document.getElementById('repeat-customers')?.textContent || (typeof businessStatsData !== 'undefined' ? businessStatsData.repeat : '0'),
+                'Active Deliveries': document.getElementById('active-deliveries')?.textContent || 'N/A',
+                'Total Users': document.getElementById('total-users')?.textContent || 'N/A'
             };
             
             let csv = 'Metric,Value\n';

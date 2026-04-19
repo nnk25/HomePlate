@@ -76,11 +76,14 @@ switch ($action) {
         $db = new Database();
         $user = new User();
         
+        $firstName = trim($_POST['first_name'] ?? '');
+        $lastName  = trim($_POST['last_name']  ?? '');
+
         $user->createUser([
-          'username' => $_POST['first_name'] ?? '',
-          'email' => $_POST['email'] ?? '',
-          'phone' => $_POST['phone'] ?? '',
-          'role' => 'driver'
+          'username' => $firstName . ' ' . $lastName,
+          'email'    => $_POST['email'] ?? '',
+          'phone'    => $_POST['phone'] ?? '',
+          'role'     => 'driver'
         ]);
 
         $user_id = $db->lastInsertId();
@@ -88,7 +91,9 @@ switch ($action) {
         
         $driver = new Driver();
         $driver->createDriver($user_id, [
-          'phone' => $_POST['phone'] ?? ''
+          'first_name' => $firstName,
+          'last_name'  => $lastName,
+          'phone'      => $_POST['phone'] ?? ''
         ]);
 
         http_response_code(201);
@@ -103,6 +108,7 @@ switch ($action) {
       
     case 'edit':
       $id = $_POST['id'] ?? null;
+      $email = trim($_POST['email'] ?? '');
       
       if (!$id) {
         http_response_code(400);
@@ -110,7 +116,24 @@ switch ($action) {
         exit;
       }
 
+      if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'errors' => ['Please enter a valid email address.']]);
+        exit;
+      }
+
       try {
+        $user = new User();
+        // Update user email
+        $currentUser = $user->getById($id);
+        $curEmail = null;
+        if ($currentUser && isset($currentUser['data']) && !empty($currentUser['data'])) {
+          $curEmail = $currentUser['data'][0]['email'] ?? null;
+        }
+        // Update email only if actually provided, fallback to current or empty string
+        $newEmail = ($email !== '') ? $email : ($curEmail ?? '');
+        $user->updateUser($id, ['email' => $newEmail]);
+
         $driver = new Driver();
         
         $driver->updateDriver($id, [
@@ -154,6 +177,28 @@ switch ($action) {
         }
         
         $userId = $driverInfo['data'][0]['user_id'];
+
+        // Check for any orders to prevent foreign key constraint violations
+        $db = new Database();
+        $orderCheck = $db->runQuery("SELECT 
+            COALESCE(SUM(CASE WHEN order_status NOT IN ('delivered', 'cancelled') THEN 1 ELSE 0 END), 0) as pending_count,
+            COUNT(*) as total_count
+            FROM orders WHERE delivery_agent_id = ?", [$userId]);
+            
+        if ($orderCheck && isset($orderCheck['data'][0])) {
+            $pending = (int)$orderCheck['data'][0]['pending_count'];
+            $total = (int)$orderCheck['data'][0]['total_count'];
+            
+            if ($pending > 0) {
+                http_response_code(400);
+                echo json_encode(['ok' => false, 'errors' => ['Cannot delete delivery agent with pending orders. Please complete or cancel their orders first.']]);
+                exit;
+            } elseif ($total > 0) {
+                http_response_code(400);
+                echo json_encode(['ok' => false, 'errors' => ['Cannot delete delivery agent with order history to preserve financial records. Please use the ban feature instead.']]);
+                exit;
+            }
+        }
         
         // Delete user (CASCADE will delete delivery_profile)
         $user = new User();

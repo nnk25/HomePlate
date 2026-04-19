@@ -43,6 +43,7 @@
         '<div style="text-align: center; padding: 40px; color: #666;"><p style="font-size: 18px;">No active orders at the moment</p></div>';
       return;
     }
+    console.log('Rendering orders:', orders);
     el.innerHTML = orders
       .map((order) => {
         const statusInfo = getStatusDisplay(order.status);
@@ -91,7 +92,6 @@
           <div class="order-items"><div class="item-list">${items}</div></div>
           <div class="earnings-info">
             <div class="earnings-amount">Rs ${Number(order.delivery_fee || 0).toFixed(2)} + Tips</div>
-            <div class="time-info">Estimated: 8 mins</div>
           </div>
           <div class="order-actions">
             ${

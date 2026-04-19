@@ -8,7 +8,8 @@
         }
 
         public function searchAll($keyword) {
-            $categoriesResults = $mealsResults = $chefsResults = ["data" => null];
+            try {
+                $categoriesResults = $mealsResults = $chefsResults = ["data" => null];
             if(!empty($keyword["categoriesQuery"])) {
                 $categoriesResults = $this->searchCategories($keyword["categoriesQuery"]);
             }
@@ -23,6 +24,15 @@
                 "meals" => $mealsResults["data"] ?: 0,
                 "chefs" => $chefsResults["data"] ?: 0
             ];
+            } catch (Exception $e) {
+                error_log("Search error: " . $e->getMessage());
+                return [
+                    "categories" => 0,
+                    "meals" => 0,
+                    "chefs" => 0
+                ];
+            }
+            
         }
 
         public function searchCategories($keyword) {
@@ -33,14 +43,26 @@
         }
 
         public function getMealsByFilter($filters) {
-            $query = "SELECT m.*, c.id as cook_id, c.business_name, c.profile_image, c.rating_average, c.ratings_count, c.total_orders, c.user_id as cook_id FROM meals as m INNER JOIN cook_profiles AS c WHERE m.cook_id = c.user_id AND c.is_online = 1 ";
+            $query = "SELECT 
+                m.*, 
+                c.business_name, 
+                c.profile_image, 
+                c.rating_average as cook_rating_average, 
+                c.ratings_count, 
+                c.total_orders, 
+                c.user_id AS cook_id 
+            FROM meals AS m 
+            INNER JOIN cook_profiles AS c 
+                ON m.cook_id = c.user_id 
+            WHERE c.is_online = 1";
+
             $params = [];
 
-            if(!empty($filters['search'])) {
-                $query .= " AND (LOWER(name) LIKE ? OR LOWER(description) LIKE ?)";
-                $searchTerm = '%' . strtolower($filters['search']) . '%';
-                $params[] = $searchTerm;
-                $params[] = $searchTerm;
+            if (!empty($filters['search'])) {
+            $query .= " AND (LOWER(m.name) LIKE ? OR LOWER(m.description) LIKE ?)";
+            $searchTerm = '%' . strtolower($filters['search']) . '%';
+            $params[] = $searchTerm;
+            $params[] = $searchTerm;
             }
 
             if(!empty($filters['available'])) {
@@ -49,20 +71,20 @@
                 for ($i = 1; $i <= 7; $i++) {
                     $pattern .= intval($dateIndex) == $i ? '1' : '_';
                 }
-                $query .= " AND available_days LIKE '$pattern'";
+                $query .= " AND m.available_days LIKE '$pattern'";
             }
                 
             if (!empty($filters['is_active'])) {
-                $query .= " AND is_active = ?";
+                $query .= " AND m.is_active = ?";
                 $params[] = $filters['is_active'];
             }
             if (!empty($filters['max_price'])) {
-                $query .= " AND price <= ?";
+                $query .= " AND m.price <= ?";
                 $params[] = $filters['max_price'];
             }
 
             if (!empty($filters['min_price'])) {
-                $query .= " AND price >= ?";
+                $query .= " AND m.price >= ?";
                 $params[] = $filters['min_price'];
             }
 
@@ -77,31 +99,41 @@
             }
 
             if(!empty($filters['min_rating'])) {
-                $query .= " AND rating_average >= ?";
+                $query .= " AND m.rating_average >= ?";
                 $params[] = $filters['min_rating'];
+                if(empty($filters['sortBy'])) {
+                    $filters['sortBy'] = 'rating_desc';
+                }
             }
 
-            if(!empty($filters['max_prep_time'])) {
-                $query .= " AND prep_time <= ?";
-                $params[] = $filters['max_prep_time'];
-            }
+            // if(!empty($filters['max_prep_time'])) {
+            //     $query .= " AND prep_time <= ?";
+            //     $params[] = $filters['max_prep_time'];
+            // }
 
             if (!empty($filters['sortBy'])) {
                 if ($filters['sortBy'] == 'price_asc') {
-                    $query .= " ORDER BY price ASC";
+                    $query .= " ORDER BY m.price ASC";
                 } elseif ($filters['sortBy'] == 'price_desc') {
-                    $query .= " ORDER BY price DESC";
+                    $query .= " ORDER BY m.price DESC";
                 } elseif ($filters['sortBy'] == 'popularity') {
-                    $query .= " ORDER BY total_orders DESC";
+                    $query .= " ORDER BY m.total_orders DESC";
                 } elseif($filters['sortBy'] == 'newest') {
-                    $query .= " ORDER BY created_at DESC";
+                    $query .= " ORDER BY m.created_at DESC";
+                } elseif($filters['sortBy'] == 'rating_desc') {
+                    $query .= " ORDER BY m.rating_average DESC";
                 }
             }
 
             if(!empty($filters["limit"])) {
                 $query .= " LIMIT ".$filters["limit"];
             }
-            $result = $this->conn->runQuery($query, $params);
+            try {
+                $result = $this->conn->runQuery($query, $params);
+            } catch (Exception $e) {
+                error_log("Error fetching meals with filters: " . $e->getMessage());
+                die($e->getMessage());
+            }
             return $result;
         }
 

@@ -25,7 +25,7 @@ paymentRadios.forEach((radio) => {
 })
 
 // Delivery fee update
-const deliveryRadios = document.querySelectorAll('input[name="delivery"]')
+const deliveryRadios = document.querySelectorAll('input[name="delivery_method"]')
 const deliveryFeeElement = document.getElementById("delivery-fee")
 const totalAmountElement = document.getElementById("total-amount")
 
@@ -34,19 +34,48 @@ deliveryRadios.forEach((radio) => {
         const subtotal = parseFloat(document.getElementById("subtotal").textContent.replace("Rs. ", ""))
         console.log(subtotal)
         let deliveryFee = 0
+        const mealGroupCount = parseInt(document.querySelector('[name="meal_group_count"]').value) || 1
 
         if (this.value === "delivery") {
             const deliveryVal = document.getElementById("option-delivery-fee").textContent.trim()
             deliveryFee = deliveryVal ? parseFloat(deliveryVal) : 0
-            deliveryFeeElement.textContent = `+Rs. ${deliveryFee.toFixed(2)}`
+            deliveryFeeElement.textContent = `Rs. ${deliveryFee.toFixed(2)} * ${mealGroupCount}`
         } else {
             deliveryFeeElement.textContent = "Free"
         }
 
-        const total = subtotal + deliveryFee
+        const total = subtotal + deliveryFee * mealGroupCount
         totalAmountElement.textContent = "Rs. " + total.toFixed(2)
     })
 })
+
+// Enable/disable payment options based on delivery method
+function updatePaymentOptions() {
+    const deliveryOpt = document.querySelector('input[name="delivery_method"]:checked')
+    const cashRadio = document.querySelector('input[name="payment"][value="cash"]')
+    const cardRadio = document.querySelector('input[name="payment"][value="card"]')
+
+    if (!cashRadio || !cardRadio) return
+
+    if (deliveryOpt && deliveryOpt.value === 'delivery') {
+        // disable cash option
+        cashRadio.disabled = true
+        // if cash was selected, switch to card
+        if (cashRadio.checked) {
+            cashRadio.checked = false
+            cardRadio.checked = true
+            cardRadio.dispatchEvent(new Event('change'))
+        }
+        cashRadio.parentElement.style.display = 'none'
+    } else {
+        cashRadio.disabled = false
+        cashRadio.parentElement.style.display = ''
+    }
+}
+
+// Wire updatePaymentOptions to delivery radio changes and run initially
+deliveryRadios.forEach((r) => r.addEventListener('change', updatePaymentOptions))
+updatePaymentOptions()
 
 // Card number formatting
 const cardNumberInput = document.getElementById("card-number")
@@ -171,3 +200,60 @@ placeOrderBtn.addEventListener("click", () => {
 //         alert("Please enter a promo code")
 //     }
 // })
+
+// Form submit validation: require delivery address when delivery option selected
+const orderForm = document.querySelector('form')
+if (orderForm) {
+    orderForm.addEventListener('submit', function (e) {
+        if(window.Validator){
+            if(!window.Validator.validateForm(orderForm)){
+                e.preventDefault();
+                return;
+            }
+        }
+        const deliveryOpt = document.querySelector('input[name="delivery_method"]:checked')
+        if (deliveryOpt && deliveryOpt.value === 'delivery') {
+            const savedSelected = document.querySelector('input[name="saved-address"]:checked')
+            const useDifferentInput = document.querySelector('input[name="use_different_address"]')
+            const useDifferent = useDifferentInput && useDifferentInput.value === '1'
+
+            if (!savedSelected && !useDifferent) {
+                e.preventDefault()
+                alert('Please select a saved address or use a different address for delivery.')
+                return
+            }
+
+            if (useDifferent) {
+                const required = ['full_name', 'street_address_line1', 'city', 'postal_code']
+                for (let i = 0; i < required.length; i++) {
+                    const el = document.querySelector('[name="' + required[i] + '"]')
+                    if (!el || !el.value || !el.value.toString().trim()) {
+                        e.preventDefault()
+                        alert('Please fill in all required delivery information.')
+                        return
+                    }
+                }
+            }
+        }
+
+        // If card payment selected, validate card fields quickly on client
+        const paymentOpt = document.querySelector('input[name="payment"]:checked')
+        // Prevent cash on delivery when delivery selected
+        if (deliveryOpt && deliveryOpt.value === 'delivery' && paymentOpt && paymentOpt.value === 'cash') {
+            e.preventDefault()
+            alert('Cash on Delivery is only available for self pickup. Please choose card payment or change delivery option.')
+            return
+        }
+        if (paymentOpt && paymentOpt.value === 'card') {
+            const cardFields = ['card_name', 'card_number', 'expiry_date', 'cvv']
+            for (let i = 0; i < cardFields.length; i++) {
+                const f = document.querySelector('[name="' + cardFields[i] + '"]')
+                if (!f || !f.value || !f.value.toString().trim()) {
+                    e.preventDefault()
+                    alert('Please fill in all card details.')
+                    return
+                }
+            }
+        }
+    })
+}

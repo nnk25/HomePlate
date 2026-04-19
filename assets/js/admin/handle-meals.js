@@ -11,7 +11,7 @@
         var cookOptions = '';
 
         // We'll populate these via AJAX or inline PHP
-        fetch('get-form-data.php')
+        fetch('handle/handle-meals.php?action=get-form-data')
             .then(r => r.json())
             .then(data => {
                 if (data.categories) {
@@ -21,7 +21,7 @@
                 }
                 if (data.cooks) {
                     data.cooks.forEach(cook => {
-                        cookOptions += `<option value="${cook.id}">${cook.first_name} ${cook.last_name}</option>`;
+                        cookOptions += `<option value="${cook.user_id}">${cook.first_name} ${cook.last_name}</option>`;
                     });
                 }
 
@@ -339,8 +339,9 @@
 
                 // Toggle Active Badge
                 if (badge.classList.contains('status-toggle-btn')) {
-                    var isActive = parseInt(badge.dataset.active);
-                    var newStatus = isActive ? 0 : 1;
+                    var currentActive = badge.getAttribute('data-active');
+                    // Explicitly evaluate truthiness based on string values
+                    var newStatus = (currentActive === '1' || currentActive === 'true' || currentActive === 1) ? 0 : 1;
 
                     // Optional: Visual feedback before reload
                     badge.style.opacity = '0.5';

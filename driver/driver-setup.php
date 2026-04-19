@@ -63,7 +63,6 @@ if (!Auth::isLoggedIn('driver')) {
                 <button type="button" id="nextBtn" class="save-button">Next</button>
                 <button type="submit" id="saveBtn" class="save-button" style="display:none;">Save and continue</button>
             </div>
-            <p style="margin-top:12px;"><a href="orders/driver-orders.php">Skip to orders</a></p>
         </form>
     </div>
 
@@ -96,6 +95,12 @@ if (!Auth::isLoggedIn('driver')) {
                 alert('Please complete first name, last name and phone before continuing.');
                 return false;
             }
+            // simple phone validation: digits, spaces, +, -, min 7 chars
+            const phoneRe = /^[0-9+\-\s()]{7,20}$/;
+            if (!phoneRe.test(phone)) {
+                alert('Please enter a valid phone number (digits, spaces, +, - allowed).');
+                return false;
+            }
             return true;
         }
 
@@ -116,8 +121,16 @@ if (!Auth::isLoggedIn('driver')) {
 
             const vehicleType = document.getElementById('vehicle_type').value.trim();
             const vehiclePlate = document.getElementById('license_plate').value.trim();
-            if (!vehicleType || !vehiclePlate) {
-                alert('Vehicle type and vehicle plate number are required.');
+            // validate vehicle type against allowed set
+            const allowed = ['car','motorcycle','bicycle','scooter'];
+            if (!vehicleType || allowed.indexOf(vehicleType) === -1) {
+                alert('Please select a valid vehicle type.');
+                return;
+            }
+            // license plate: allow alnum, spaces, hyphens, 2-12 chars
+            const plateRe = /^[A-Za-z0-9\-\s]{2,12}$/;
+            if (!vehiclePlate || !plateRe.test(vehiclePlate)) {
+                alert('Please enter a valid vehicle plate (2-12 alphanumeric characters).');
                 return;
             }
 

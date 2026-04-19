@@ -410,8 +410,14 @@ document.addEventListener('click', function (e) {
     if(addMealForm) {
         
         addMealForm.addEventListener('submit', function (e) {
+            if(window.Validator){
+                if(!window.Validator.validateForm(addMealForm)){
+                    e.preventDefault();
+                    return;
+                }
+            }
             e.preventDefault();
-    
+
             const formData = new FormData(addMealForm);
     
             fetch(appPath('/api/chef/handleMealCreate.php'), {

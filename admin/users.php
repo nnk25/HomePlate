@@ -14,7 +14,7 @@
           require_once __DIR__ . '/../includes/Auth.php';
         $auth = new Auth();
         if(!$auth->isLoggedIn("admin")) {
-            header("Location: login.php");
+            header("Location: ../login/");
             exit;
         }
     ?>
@@ -58,8 +58,7 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Profile</th>
+                            <th>ID</th> 
                             <th>First Name</th>
                             <th>Last Name</th>
                             <th>Email</th>
@@ -111,7 +110,6 @@
                                         echo "
                                             <tr>
                                                 <td>{$row['id']}</td>
-                                                <td>$profileImage</td>
                                                 <td>{$row['first_name']}</td>
                                                 <td>{$row['last_name']}</td>
                                                 <td>{$row['email']}</td>
@@ -183,7 +181,7 @@
                                 foreach($result as $row) {
                                     // Profile image handling
                                     $profileImage = $row['profile_image'] ? 
-                                        "<img src='../assets/img/{$row['profile_image']}' alt='Profile' class='profile-img'>" : 
+                                        "<img src='../uploads/chef/profile_images/{$row['profile_image']}' alt='Profile' class='profile-img'>" : 
                                         "<img src='/placeholder.svg?height=40&width=40' alt='Profile' class='profile-img'>";
                                     
                                     // Determine ban button text
@@ -225,7 +223,12 @@
                                             <td><span class='status-badge $statusClass'>$statusText</span></td>
                                             <td>
                                                 <div class='action-buttons'>
-                                                    <button class='btn-action btn-edit'>Edit</button>
+                                                    <button class='btn-action btn-edit'
+                                                        data-bio='" . htmlspecialchars($row['bio'] ?? '', ENT_QUOTES) . "'
+                                                        data-specialties='" . htmlspecialchars($row['specialties'] ?? '', ENT_QUOTES) . "'
+                                                        data-experience='" . htmlspecialchars($row['experience_years'] ?? '', ENT_QUOTES) . "'
+                                                        data-address='" . htmlspecialchars($row['kitchen_address'] ?? '', ENT_QUOTES) . "'
+                                                    >Edit</button>
                                                     <button class='btn-action btn-delete'>Delete</button>
                                                     <button class='$banButtonClass'>$banButtonText</button>
                                                     <button class='btn-action btn-secondary'>Change Password</button>
@@ -287,7 +290,7 @@
                                 foreach ($result['data'] as $row) {
                                     // Profile image
                                     $profileImage = isset($row['profile_image']) && $row['profile_image'] ? 
-                                        "<img src='../assets/img/{$row['profile_image']}' alt='Profile' class='profile-img'>" : 
+                                        "<img src='../uploads/driver/profile_pics/{$row['profile_image']}' alt='Profile' class='profile-img'>" : 
                                         "<img src='../assets/img/avatar.png' alt='Profile' class='profile-img'>";
                                     
                                     // Status badge
@@ -320,7 +323,10 @@
                                             <td><span class='status-badge $statusClass'>$statusText</span></td>
                                             <td>
                                                 <div class='action-buttons'>
-                                                    <button class='btn-action btn-edit'>Edit</button>
+                                                    <button class='btn-action btn-edit'
+                                                        data-last-name='" . htmlspecialchars($row['last_name'] ?? '', ENT_QUOTES) . "'
+                                                        data-user-id='{$row['user_id']}'
+                                                    >Edit</button>
                                                     <button class='btn-action btn-delete'>Delete</button>
                                                     <button class='$banButtonClass'>$banButtonText</button>
                                                     <button class='btn-action btn-secondary'>Change Password</button>
@@ -350,7 +356,7 @@
              <div id="admin" class="tab-content <?php echo $activeTab === 'admin' ? 'active' : ''; ?>" style="<?php echo $activeTab === 'admin' ? 'display: block;' : 'display: none;'; ?>">
                 <div class="table-controls">
                     <input type="text" id="searchUsersAdmin" class="search-box" placeholder="Search admins...">
-                    <button class="btn-primary" id="btn-add-admin" type="button" onclick="showModal('addAdminModal')">Add Admin</button>
+                    <!-- <button class="btn-primary" id="btn-add-admin" type="button" onclick="showModal('addAdminModal')">Add Admin</button> -->
                 </div>
 
                 <table class="data-table">
@@ -527,6 +533,7 @@
 <script src="../assets/js/admin/handle-customerTab.js"></script>
 <script src="../assets/js/admin/handle-chefTab.js"></script>
 <script src="../assets/js/admin/handle-deliveryTab.js"></script>
+<script src="../assets/js/validation.js"></script>
 <script src="../assets/js/customer-modal.js"></script>
 </body>
 

@@ -260,11 +260,27 @@
 
         public function createOrder($orderData) {
             try {
-                $result = $this->conn->runQuery("INSERT INTO orders (customer_id, cook_id, order_number, subtotal, delivery_fee, total_amount, delivery_instructions, delivery_address_id, order_type, delivery_method, payment_method) VALUES (:customer_id, :cook_id, :order_number, :subtotal, :delivery_fee, :total_amount, :delivery_instructions, :delivery_address_id, :order_type, :delivery_method, :payment_method)", $orderData);
+                $isPaid = isset($orderData['payment_method']) && $orderData['payment_method'] === 'card' ? 1 : 0;
+                $result = $this->conn->runQuery("INSERT INTO orders (customer_id, cook_id, order_number, subtotal, delivery_fee, total_amount, delivery_instructions, delivery_address_id, deliver_date, deliver_time, order_type, delivery_method, payment_method, is_paid) VALUES (:customer_id, :cook_id, :order_number, :subtotal, :delivery_fee, :total_amount, :delivery_instructions, :delivery_address_id, :deliver_date, :deliver_time, :order_type, :delivery_method, :payment_method, :is_paid)", array_merge($orderData, ['is_paid' => $isPaid]));
                 $this->conn->runQuery("UPDATE cook_profiles SET total_orders = total_orders + 1 WHERE user_id = :cook_id", ['cook_id' => $orderData['cook_id']]);
                 return $result['lastInsertId'];
             } catch(Exception $e) {
                 throw new Exception("Error creating order: " . $e->getMessage());
+            }
+        }
+
+        public function updateOrder($orderId, $orderData) {
+            try {
+                $setClause = [];
+                $params = ['order_id' => $orderId];
+                foreach ($orderData as $key => $value) {
+                    $setClause[] = "$key = :$key";
+                    $params[$key] = $value;
+                }
+                $setClauseStr = implode(", ", $setClause);
+                return $this->conn->runQuery("UPDATE orders SET $setClauseStr WHERE id = :order_id", $params);
+            } catch(Exception $e) {
+                throw new Exception("Error updating order: " . $e->getMessage());
             }
         }
 
@@ -377,7 +393,37 @@
 
         public function updateOrderStatus($orderId, $status) {
             try {
-                return $this->conn->runQuery("UPDATE orders SET order_status = :order_status WHERE id = :order_id", ['order_status' => $status, 'order_id' => $orderId]);
+                $res = $this->conn->runQuery("UPDATE orders SET order_status = :order_status WHERE id = :order_id", ['order_status' => $status, 'order_id' => $orderId]);
+
+                if (($res['success'] ?? false)) {
+                    try {
+                        $orderRes = $this->getOrderById($orderId);
+                        if (($orderRes['success'] ?? false) && !empty($orderRes['data'])) {
+                            $order = $orderRes['data'][0];
+                            require_once __DIR__ . '/Notification.php';
+                            $notif = new Notification($this->conn);
+                            $orderNumber = $order['order_number'] ?? $orderId;
+                            $title = "Order {$orderNumber} status updated";
+                            $message = "Order {$orderNumber} status changed to {$status}.";
+
+                            if (!empty($order['customer_id'])) {
+                                $notif->create((int)$order['customer_id'], 'customer',  $title, $message, (int)$order['id']);
+                            }
+
+                            // if (!empty($order['cook_id'])) {
+                            //     $notif->create((int)$order['cook_id'], 'chef', 'order_update', $title, $message, (int)$order['id']);
+                            // }
+
+                            // if (!empty($order['delivery_agent_id'])) {
+                            //     $notif->create((int)$order['delivery_agent_id'], 'driver', 'order_update', $title, $message, (int)$order['id']);
+                            // }
+                        }
+                    } catch (Exception $e) {
+                        error_log('Notification error on updateOrderStatus: ' . $e->getMessage());
+                    }
+                }
+
+                return $res;
             } catch(Exception $e) {
                 throw new Exception("Error updating order status: " . $e->getMessage());
             }
@@ -444,6 +490,18 @@
                     'description' => $complaintText,
                     'status' => 'open'
                 ]);
+
+                if(!in_array($complaintAgainst, ['chef', 'driver', 'customer','admin'], true)) {
+                    return;
+                }
+                require_once __DIR__ . '/Notification.php';
+                $notif = new Notification($this->conn);
+                $title = "New Complaint Filed for Order {$orderNumber}";
+                $message = "A new complaint has been filed regarding order {$orderNumber}.";
+                if (!empty($complaintAgainstId) && in_array($complaintAgainst, ['chef', 'driver', 'customer', 'admin'], true)) {
+                    $targetRole = $complaintAgainst;
+                    $notif->create((int)$complaintAgainstId, $targetRole, $title, $message, null);
+                }
             } catch(Exception $e) {
                 throw new Exception("Error filing complaint: " . $e->getMessage());
             }
@@ -474,7 +532,7 @@
                 FROM orders o
                 INNER JOIN customer_profiles cp ON o.customer_id = cp.user_id
                 INNER JOIN users cu ON cp.user_id = cu.id
-                INNER JOIN customer_addresses ca ON o.delivery_address_id = ca.id
+                LEFT JOIN customer_addresses ca ON o.delivery_address_id = ca.id
                 INNER JOIN cook_profiles ckp ON o.cook_id = ckp.user_id
                 INNER JOIN users ck ON ckp.user_id = ck.id
                 LEFT JOIN delivery_profiles dp ON o.delivery_agent_id = dp.user_id
@@ -700,6 +758,7 @@
                   orders.delivery_agent_id IS NULL
                   AND EXISTS (SELECT 1 FROM delivery_profiles dp WHERE dp.user_id = ? AND dp.is_online = 1)
                 )
+                AND orders.delivery_method = 'delivery'
               )
             GROUP BY orders.id
             ORDER BY orders.created_at DESC";

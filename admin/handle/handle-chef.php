@@ -30,12 +30,14 @@ if ($action === 'create_chef') {
   $email = trim($_POST['email'] ?? '');
   $phone = trim($_POST['phone'] ?? '');
   $password = trim($_POST['password'] ?? '');
+  $confirm = trim($_POST['confirm'] ?? '');
   
   if ($firstName === '') $errors[] = 'First name is required.';
   if ($lastName === '') $errors[] = 'Last name is required.';
   if ($businessName === '') $errors[] = 'Business name is required.';
   if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'Valid email is required.';
   if ($password === '' || strlen($password) < 6) $errors[] = 'Password must be at least 6 characters.';
+  if ($password !== $confirm) $errors[] = 'password conformation invali';
   
   if ($errors) {
     http_response_code(400);
@@ -103,7 +105,7 @@ if ($action === 'edit_chef') {
   $phone = trim($_POST['phone'] ?? '');
   $bio = trim($_POST['bio'] ?? '');
   $specialties = trim($_POST['specialties'] ?? '');
-  $experienceYears = trim($_POST['experience_years'] ?? '');
+  $experienceYears = trim($_POST['experience_years'] ?? null);
   $kitchenAddress = trim($_POST['kitchen_address'] ?? '');
 
   if ($id <= 0) $errors[] = 'Invalid user id.';
@@ -165,12 +167,25 @@ if ($action === 'delete_chef') {
       $userId = (int)$lookup['data'][0]['user_id'];
     }
     
-    // Check if chef has any non-delivered orders
-    $orderCheck = $db->runQuery("SELECT COUNT(*) as pending_count FROM orders WHERE cook_id = ? AND order_status != 'delivered'", [$userId]);
-    if ($orderCheck && isset($orderCheck['data'][0]['pending_count']) && $orderCheck['data'][0]['pending_count'] > 0) {
-      http_response_code(400);
-      echo json_encode(['ok' => false, 'errors' => ['Cannot delete chef with pending orders. Please complete or cancel their orders first.']]);
-      exit;
+    // Check for any orders to prevent foreign key constraint violations
+    $orderCheck = $db->runQuery("SELECT 
+        COALESCE(SUM(CASE WHEN order_status NOT IN ('delivered', 'cancelled') THEN 1 ELSE 0 END), 0) as pending_count,
+        COUNT(*) as total_count
+        FROM orders WHERE cook_id = ?", [$userId]);
+        
+    if ($orderCheck && isset($orderCheck['data'][0])) {
+        $pending = (int)$orderCheck['data'][0]['pending_count'];
+        $total = (int)$orderCheck['data'][0]['total_count'];
+        
+        if ($pending > 0) {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'errors' => ['Cannot delete chef with pending orders. Please complete or cancel their orders first.']]);
+            exit;
+        } elseif ($total > 0) {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'errors' => ['Cannot delete chef with order history to preserve financial records. Please use the ban feature instead.']]);
+            exit;
+        }
     }
     
     // Delete chef

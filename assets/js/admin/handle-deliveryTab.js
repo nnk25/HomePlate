@@ -17,25 +17,29 @@
       if (t.classList.contains('btn-edit')) {
         var tr = t.closest('tr');
         if (!tr) return;
-        var id = tr.children[0] ? tr.children[0].textContent.trim() : '';
+        var id = t.getAttribute('data-user-id') || (tr.children[0] ? tr.children[0].textContent.trim() : '');
         if (!id) return;
 
         // Get current values from table
         var firstName = tr.children[2].textContent.trim();
+        var email = tr.children[3].textContent.trim();
         var phone = tr.children[4].textContent.trim();
         var totalDeliveries = tr.children[5].textContent.trim();
         var balance = tr.children[6].textContent.trim().replace('Rs.', '').trim();
         var rating = tr.children[7].textContent.trim().replace('⭐ ', '');
 
+        var lastName = t.getAttribute('data-last-name') || '';
+
         // Open edit modal
-        openEditDeliveryModal(id, firstName, phone, totalDeliveries, balance, rating);
+        openEditDeliveryModal(id, firstName, lastName, email, phone, totalDeliveries, balance, rating);
       }
 
       // Delete delivery agent button
       if (t.classList.contains('btn-delete')) {
         var row = t.closest('tr');
         if (!row) return;
-        var delId = row.children[0] ? row.children[0].textContent.trim() : '';
+        var btnEdit = row.querySelector('.btn-edit');
+        var delId = btnEdit ? btnEdit.getAttribute('data-user-id') : (row.children[0] ? row.children[0].textContent.trim() : '');
         if (!delId) return;
         if (!confirm('Delete this delivery agent (User ID ' + delId + ')?')) return;
         t.disabled = true;
@@ -53,7 +57,8 @@
       if (label === 'ban' || label === 'unban') {
         var trB = t.closest('tr');
         if (!trB) return;
-        var uid = trB.children[0] ? trB.children[0].textContent.trim() : '';
+        var btnEdit = trB.querySelector('.btn-edit');
+        var uid = btnEdit ? btnEdit.getAttribute('data-user-id') : (trB.children[0] ? trB.children[0].textContent.trim() : '');
         if (!uid) return;
 
         var isBanAction = label === 'ban';
@@ -77,7 +82,8 @@
         if (label.indexOf('change password') === -1) return;
         var trP = t.closest('tr');
         if (!trP) return;
-        var uid = trP.children[0] ? trP.children[0].textContent.trim() : '';
+        var btnEdit = trP.querySelector('.btn-edit');
+        var uid = btnEdit ? btnEdit.getAttribute('data-user-id') : (trP.children[0] ? trP.children[0].textContent.trim() : '');
         if (!uid) return;
         var np = prompt('Enter new password:');
         if (np === null) return;
@@ -125,10 +131,17 @@
               <input type="text" name="phone" id="add-delivery-phone" required style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
             </div>
           </div>
-          <div class="form-group" style="margin-bottom: 20px;">
-            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Password *</label>
-            <input type="password" name="password" id="add-delivery-password" required minlength="6" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
-            <small style="color: #6b7280; font-size: 0.85rem;">Minimum 6 characters</small>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group" style="margin-bottom: 20px;">
+              <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Password *</label>
+              <input type="password" name="password" id="add-delivery-password" required minlength="6" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+              <small style="color: #6b7280; font-size: 0.85rem;">Minimum 6 characters</small>
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+              <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Confirm Password *</label>
+              <input type="password" name="Confirm_password" id="add-delivery-confirm-password" required minlength="6" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+              <small style="color: #6b7280; font-size: 0.85rem;">Re-enter password</small>
+            </div>
           </div>
           <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 15px; border-top: 1px solid #e5e7eb;">
             <button type="button" class="btn-secondary" onclick="closeAddDeliveryModal()" style="padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; font-weight: 500; background-color: #f3f4f6; color: #374151;">Cancel</button>
@@ -154,9 +167,14 @@
     // Setup form submit handler
     form.onsubmit = function (e) {
       e.preventDefault();
+      var pwd = form.querySelector('#add-delivery-password').value;
+      var cpwd = form.querySelector('#add-delivery-confirm-password').value;
+      if (pwd !== cpwd) {
+        alert('Passwords do not match. Please try again.');
+        return;
+      }
       var formData = new FormData(form);
       formData.append('action', 'create');
-      formData.append('Confirm_password', formData.get('password')); // Auto-confirm for now
 
       fetch('handle/handle-deliveries.php', {
         method: 'POST',
@@ -203,6 +221,16 @@
               <input type="text" name="first_name" id="edit-delivery-first-name" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
             </div>
             <div class="form-group" style="margin-bottom: 16px;">
+              <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Last Name</label>
+              <input type="text" name="last_name" id="edit-delivery-last-name" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group" style="margin-bottom: 16px;">
+              <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Email</label>
+              <input type="email" name="email" id="edit-delivery-email" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+            </div>
+            <div class="form-group" style="margin-bottom: 16px;">
               <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 0.9rem;">Phone</label>
               <input type="text" name="phone" id="edit-delivery-phone" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
             </div>
@@ -233,12 +261,14 @@
   }
 
   // Open edit delivery modal
-  window.openEditDeliveryModal = function (id, firstName, phone, totalDeliveries, balance, rating) {
+  window.openEditDeliveryModal = function (id, firstName, lastName, email, phone, totalDeliveries, balance, rating) {
     var modal = document.getElementById('editDeliveryModal') || createEditDeliveryModal();
 
     // Populate form fields
     document.getElementById('edit-delivery-id').value = id;
     document.getElementById('edit-delivery-first-name').value = firstName;
+    document.getElementById('edit-delivery-last-name').value = lastName;
+    document.getElementById('edit-delivery-email').value = email;
     document.getElementById('edit-delivery-phone').value = phone;
     document.getElementById('edit-delivery-total-deliveries').value = totalDeliveries;
     document.getElementById('edit-delivery-balance').value = balance;

@@ -11,7 +11,7 @@
     </div>
 
     <!-- Price Filter -->
-    <form action="" method="get" id="filterForm">
+    <form action="" method="get" id="filterForm" onsubmit="applyFilters(event)">
 
         <div class="filter-section">
             <h3>Sort By</h3>
@@ -50,32 +50,6 @@
                 </div>
             </div>
         </div>
-        <!-- Dietary Filter
-        <div class="filter-section">
-            <h3>Dietary Preferences</h3>
-            <div class="checkbox-group">
-                <label class="checkbox-item">
-                    <input type="checkbox" name="diet" value="vegetarian">
-                    Vegetarian
-                    <span class="count">(124)</span>
-                </label>
-                <label class="checkbox-item">
-                    <input type="checkbox" name="diet" value="vegan">
-                    Vegan
-                    <span class="count">(45)</span>
-                </label>
-                <label class="checkbox-item">
-                    <input type="checkbox" name="diet" value="gluten-free">
-                    Gluten-Free
-                    <span class="count">(67)</span>
-                </label>
-                <label class="checkbox-item">
-                    <input type="checkbox" name="diet" value="halal">
-                    Halal
-                    <span class="count">(32)</span>
-                </label>
-            </div>
-        </div> -->
 
         <!-- Rating Filter -->
         <div class="filter-section">
@@ -98,32 +72,8 @@
 
         </div>
 
-        <!-- Delivery Time -->
-        <div class="filter-section">
-            <h3>Delivery Time</h3>
-            <div class="checkbox-group">
-                <label class="checkbox-item">
-                    <input type="radio" name="" value="30">
-                    Under 30 mins
-                </label>
-                <label class="checkbox-item">
-                    <input type="radio" name="" value="45">
-                    Under 45 mins
-                </label>
-                <label class="checkbox-item">
-                    <input type="radio" name="" value="60">
-                    Under 1 hr
-                </label>
-            </div>
-        </div>
-
-        <!-- Distance Filter
-        <div class="filter-section">
-            <h3>Max Distance</h3>
-            <input type="range" class="distance-slider" id="distanceRange" min="1" max="50" value="10" oninput="updateDistance(this.value)">
-            <div class="distance-value"><span id="distanceVal">10</span> miles</div>
-        </div> -->
-        <input type="submit" class="apply-filters" onclick="applyFilters()" value="Apply Filters"></input>
+        
+        <input type="submit" class="apply-filters" value="Apply Filters"></input>
 
     </form>
 
@@ -154,23 +104,56 @@ function resetFilters() {
     document.getElementById('maxPrice').value = '';
 }
 
-function applyFilters() {
-    const filters = {
-        price: {
-            min: document.getElementById('minPrice').value,
-            max: document.getElementById('maxPrice').value
-        },
-        dietary: Array.from(document.querySelectorAll('input[name="diet"]:checked')).map(cb => cb.value),
-        rating: Array.from(document.querySelectorAll('input[name="rating"]:checked')).map(cb => cb.value),
-        deliveryTime: document.querySelector('input[name="deliveryTime"]:checked')?.value || 'any',
-        distance: document.getElementById('distanceRange').value
-    };
+function applyFilters(e) {
+    if (e && e.preventDefault) e.preventDefault();
 
-    console.log("[v0] Applying filters:", filters);
+    const form = document.getElementById('filterForm');
+    const params = new URLSearchParams(window.location.search);
 
-    // Here you would typically trigger a re-render of your meal cards
-    // e.g., window.dispatchEvent(new CustomEvent('filter-applied', { detail: filters }));
+    // Iterate form elements and update query params, preserving unrelated params
+    const elements = Array.from(form.elements).filter(el => el.name);
+    elements.forEach(el => {
+        const name = el.name;
+        if (!name) return;
 
-    alert('Filters applied! (Check console for data)');
+        if (el.type === 'checkbox') {
+            const checked = Array.from(form.querySelectorAll(`input[name="${name}"]:checked`)).map(i => i.value);
+            params.delete(name);
+            checked.forEach(v => params.append(name, v));
+            if (checked.length === 0) params.delete(name);
+        } else if (el.type === 'radio') {
+            const checked = form.querySelector(`input[name="${name}"]:checked`);
+            if (checked) params.set(name, checked.value);
+            else params.delete(name);
+        } else {
+            // inputs like number, text, select
+            if (el.value !== null && el.value !== '') params.set(name, el.value);
+            else params.delete(name);
+        }
+    });
+
+    const newQuery = params.toString();
+    const newUrl = window.location.pathname + (newQuery ? ('?' + newQuery) : '');
+    window.location.href = newUrl;
 }
+
+// Populate form fields from existing URL search params on load
+function populateFiltersFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    for (const key of params.keys()) {
+        const values = params.getAll(key);
+        const els = Array.from(document.querySelectorAll(`[name="${key}"]`));
+        if (!els || els.length === 0) continue;
+
+        els.forEach(el => {
+            if (el.type === 'checkbox' || el.type === 'radio') {
+                el.checked = values.includes(el.value);
+            } else {
+                el.value = values[0] || '';
+            }
+        });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', populateFiltersFromURL);
 </script>

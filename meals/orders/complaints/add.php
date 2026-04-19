@@ -11,6 +11,27 @@ if (!$session) {
 
 $prefillOrderId = trim((string) ($_GET['order_id'] ?? ''));
 $flashError = $_GET['error'] ?? '';
+// Determine whether to show driver option based on order attributes
+$showDriverOption = true;
+if ($prefillOrderId !== '') {
+    require_once '../../../includes/Order.php';
+    $orderObj = new Order();
+    try {
+        $r = $orderObj->getOrderByOrderId($prefillOrderId);
+        if (!empty($r) && !empty($r['success']) && !empty($r['data'])) {
+            $orderRow = $r['data'][0];
+            $deliveryMethod = strtolower((string)($orderRow['delivery_method'] ?? ''));
+            $orderStatus = strtolower((string)($orderRow['order_status'] ?? ''));
+            // hide driver option if delivery_method is pickup OR order_status is not picked_up/delivered
+            if ($deliveryMethod === 'pickup' || !in_array($orderStatus, ['picked_up', 'delivered'], true)) {
+                $showDriverOption = false;
+            }
+        }
+    } catch (Exception $e) {
+        // on error, keep driver option visible by default
+        $showDriverOption = true;
+    }
+}
 ?>
 <html lang="en">
 
@@ -91,7 +112,9 @@ $flashError = $_GET['error'] ?? '';
                                         </label>
                                         <select id="category" name="category" class="form-select" required>
                                             <option value="">Select a category</option>
-                                            <option value="driver_behavior">Driver Behavior</option>
+                                            <?php if ($showDriverOption): ?>
+                                                <option value="driver_behavior">Driver Behavior</option>
+                                            <?php endif; ?>
                                             <option value="payment_issue">Payment Issue</option>
                                             <option value="chef_issue">Chef Issue</option>
                                             <option value="order_incorrect">Incorrect Order Details</option>

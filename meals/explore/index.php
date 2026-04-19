@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HomePlate-browse</title>
+    <title>Explore Meals - HomePlate</title>
     <link rel="stylesheet" href="../../assets/css/vars.css">
     <!--<link rel="stylesheet" href="../assets/css/styles3.css">-->
     <link rel="stylesheet" href="../../assets/css/browse-meals.css">
@@ -76,13 +76,16 @@
         <div class="meal-card-body">
 
             <div class="filters">
-                <div class="delivery-filter">
+                <div class="delivery-filter" style="display: flex; align-items: center; gap: 10px;">
                     <!-- <button type="button" class="delivery">Delivery</button> -->
                     <!-- <button type="button" class="pickup">Pick up</button> -->
                     <button class="pickup filter-trigger" onclick="showFilterPanel(this)">
                         <img src="<?= asset_url('img/icons/filter-icon.png') ?>" alt="">
                         Filter
                     </button>
+                    <?php if(!empty($_GET["minRating"]) || !empty($_GET["maxPrice"]) || !empty($_GET["minPrice"]) || !empty($_GET["sortBy"]) || !empty($_GET["search"])): ?>
+                    <a href="#" id="resetFiltersLink" class="reset-filters-link" onclick="resetFiltersKeepSearch(event)" style="margin-left:8px; font-size:14px; color:black; text-decoration:underline;">Reset Filters</a>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="notice-board">
@@ -109,16 +112,7 @@
 
             <div class="meals-feed">
                 <div class="feed">
-                    <div class="feed-titile">
-                        <?php
-                        $searchQuery = isset($_GET["search"]) ? htmlspecialchars($_GET["search"]) : null;
-                        if($searchQuery) {
-                            echo '<h4 class="feed-title-title">Meals results for "'.$searchQuery.'"</h4>';
-                        } else {
-                            echo '<h4 class="feed-title-title">Our Top Meals</h4>';
-                        }
-                    ?>
-                    </div>
+                 
 
                     <?php
                         require_once '../../includes/Meal.php';
@@ -131,20 +125,40 @@
                         $filters["max_price"] = $_GET["maxPrice"] ?? null;
                         $filters["min_rating"] = $_GET["minRating"] ?? null;
                         $filters["max_prep_time"] = $_GET["maxPrepTime"] ?? null;
-                        $filters["sortBy"] = $_GET["sortBy"] ?? null;
+                        $filters["sortBy"] = $_GET["sortBy"] ?? "newest";
                         $filters["search"] = $_GET["search"] ?? null;
                         $mealObj = new Meal();
                         $chefObj = new Chef();
                         $searchObj = new Search();
                         $query = ["mealsQuery" => $filters, "chefsQuery" => $filters["search"], "categoriesQuery" => $filters["search"]];
                         $results = $searchObj->searchAll($query);
-
                         $meals = $results["meals"] ?: [];
+                        if (empty($meals)) {
+                            $featuredRes = $mealObj->getFeaturedMeals();
+                            if (!empty($featuredRes['success']) && !empty($featuredRes['data'])) {
+                                $meals = $featuredRes['data'];
+                            }
+                        }
+                        if(!empty($featuredRes)) {
+                            echo "<p style='text-align: center; margin: 60px 0;'> No results. Here are some of our featured meals instead.</p>";
+                        } 
+
+                        echo '<div class="feed-titile">';
+                        $searchQuery = isset($_GET["search"]) ? htmlspecialchars($_GET["search"]) : null;
+                        if(!empty($searchQuery) && !empty($featuredRes)) {
+                            echo '<h4 class="feed-title-title">Featured Meals</h4>';
+                        } else if(!empty($searchQuery) && !empty($meals)) {
+                            echo '<h4 class="feed-title-title">Meals results for "'.$searchQuery.'"</h4>';
+                        } else {
+                            echo '<h4 class="feed-title-title">Our Top Meals</h4>';
+                        }
+                        echo '</div>';
+                        
                         echo "<div class='meal-cards'>";
                         if(empty($meals)) {
                             echo "<p style='text-align: center;'> No results.</p>";
-                            } 
-                            foreach($meals as $meal) {
+                        }
+                        foreach($meals as $meal) {
                             $chef = $chefObj->getChefById($meal["cook_id"]);
                             $chef = $chef["rowCount"] ? $chef["data"][0] : null;
                             $meal["image"] = $meal["image"] ?? "default-meal.png";
@@ -242,6 +256,15 @@
 
     <?php include '../../includes/components/footer.php' ?>
     <script src="../../assets/js/customer-cart.js"></script>
+
+    <script>
+    function resetFiltersKeepSearch(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const params = new URLSearchParams(window.location.search);
+        const newUrl = window.location.pathname 
+        window.location.href = newUrl;
+    }
+    </script>
 
     </div>
 </body>

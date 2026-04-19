@@ -5,6 +5,9 @@ const DBNAME = "homeplate";
 const DBUSERNAME = "root";
 const DBPASSWORD = "toor";
 
+// Ensure application uses Asia/Colombo timezone
+date_default_timezone_set('Asia/Colombo');
+
 
 if (!defined('APP_SCHEME')) {
     define('APP_SCHEME', 'http');

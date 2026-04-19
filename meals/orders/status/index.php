@@ -2,7 +2,7 @@
     require_once '../../../includes/Auth.php';
     if(empty($_SESSION)) session_start();
     if(empty($_GET['orderNumber'])) {
-        header("Location: ../history.php");
+        header("Location: ../index.php");
         exit();
     }
     $orderNumber = $_GET['orderNumber'];
@@ -12,6 +12,7 @@
     if(empty($orderDetails["rowCount"])) {
         $error = "Order not found.";
     }
+    $orderDetails = $orderDetails["data"][0];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -20,8 +21,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order Tracking - HomePlate</title>
-    <link rel="stylesheet" href="../../../assets/css/customer/order-status.css">
     <link rel="stylesheet" href="../../../assets/css/customer/rate-driver.css">
+    <link rel="stylesheet" href="../../../assets/css/customer/order-status.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
 </head>
@@ -31,52 +32,136 @@
 
     <div class="container">
         <!-- Order Info Section -->
-        <div class="error">
-            <?php
-            if(isset($error)) {
-                echo '<div class="error-message">'.htmlspecialchars($error).'</div>';
-                exit;
-            }
-            $orderDetails = $orderDetails["data"][0];
-            ?>
-        </div>
-        <div class="order-info">
-            <div class="order-header">
-                <div class="order-id">Order #<?= htmlspecialchars(strtoupper($orderNumber)) ?></div>
-                <!-- <div class="eta"> <?= $orderDetails["estimated_delivery_time"] ?? "30 mins" ?></div> -->
-            </div>
-
-            <div class="progress-tracker">
-
-                <?php 
-                $statusList = ["pending"=> "Order pending", "confirmed"=>"Order confirmed", "preparing"=>"Being prepared", "ready"=>"Order is ready" ,"picked_up"=>"Out for delivery", "delivered"=>"Delivered"];
-                $statusLabels = array_keys($statusList);
-                $progressPercent = (array_search($orderDetails["order_status"], $statusLabels) / (count($statusLabels) - 1)) * 100;
-                $completed = "completed";
-                $icon = "✓";
-                foreach($statusList as $status=> $statusLabel) {
-                    $active = "";
-                    if($orderDetails["order_status"] === $status) {
-                        $active = "active";
-                    }
-                    echo "
-                    <div class='progress-step'>
-                        <div class='step-icon {$completed}'>{$icon}</div>
-                        <div class='step-label {$active}'>{$statusLabel}</div>
-                    </div>
-                        ";
-                    if($orderDetails["order_status"] === $status) {
-                        $completed = "pending";
-                        $icon = "⏳";
-                    }
-                    }
-                
-            ?>
-
-                <div class="progress-line">
-                    <div class="progress-fill" style="width: <?php echo $progressPercent; ?>%"></div>
+        <div class="">
+            <div class="order-info">
+                <?php
+                     if(isset($error)) {
+                         echo '<div class="error-message">'.htmlspecialchars($error).'</div>';
+                         exit;
+                     }
+                 ?>
+                <div class="order-header">
+                    <div class="order-id">Order #<?= htmlspecialchars(strtoupper($orderNumber)) ?></div>
+                    <!-- <div class="eta"> <?= $orderDetails["estimated_delivery_time"] ?? "30 mins" ?></div> -->
                 </div>
 
+                <div class="progress-tracker">
+
+                    <?php 
+                     $statusList = ["pending"=> "Order pending", "preparing"=>"Being prepared", "ready"=>"Order is ready" ,"picked_up"=>"Out for delivery", "delivered"=>"Delivered"];
+                     $statusLabels = array_keys($statusList);
+                     $progressPercent = (array_search($orderDetails["order_status"], $statusLabels) / (count($statusLabels) - 1)) * 100;
+                     $completed = "completed";
+                     $icon = "✓";
+                     foreach($statusList as $status=> $statusLabel) {
+                         $active = "";
+                         if($orderDetails["order_status"] === $status) {
+                             $active = "active";
+                         }
+                         echo "
+                         <div class='progress-step'>
+                             <div class='step-icon {$completed}'>{$icon}</div>
+                             <div class='step-label {$active}'>{$statusLabel}</div>
+                         </div>
+                             ";
+                         if($orderDetails["order_status"] === $status) {
+                             $completed = "pending";
+                             $icon = "⏳";
+                         }
+                         }
+                     
+                 ?>
+
+                    <div class="progress-line">
+                        <div class="progress-fill" style="width: <?php echo $progressPercent; ?>%"></div>
+                    </div>
+
+                </div>
+            </div>
+            <!-- Order Summary -->
+            <div class="order-summary">
+                <div class="summary-header">
+                    <h3>Order Summary</h3>
+                </div>
+
+                <div class="order-items">
+                    <?php
+                    $orderId = $orderObj->getOrderIdByOrderNumber($orderNumber)["data"][0]["id"];
+                    $orderItems = $orderObj->getOrderItemsByOrderId($orderId);
+                    if(count($orderItems["data"]) < 1) $error["message"] = "Invalid order";
+                    else {
+                        require_once '../../../includes/Meal.php';
+                        $mealObj = new Meal();
+                        foreach($orderItems["data"] as $item) {
+                            $mealInfo = $mealObj->getMealById($item["meal_id"]);
+                            if($mealInfo["success"] && count($mealInfo["data"]) > 0) {
+                                $mealInfo = $mealInfo["data"][0];
+                                echo '
+                                <div class="order-item">
+                                    <img src="../../../assets/img/icons/default-meal.png" alt="Meal Image" height="50" width="50">
+                                    <div class="item-info">
+                                        <div class="item-name">'.$mealInfo['name'].'</div>
+                                        <div class="item-quantity">Quantity: '.$item["quantity"].'</div>
+                                    </div>
+                                    <div class="item-price">Rs. '.$item["subtotal"].'</div>
+                                </div>';
+                            }
+                        }
+                    }
+                ?>
+                </div>
+                <?php
+                        require_once '../../../includes/Order.php';
+                        $orderObj = new Order();
+                        $filters = [
+                            "order_number" => $_GET["orderNumber"],
+                            "limit" => 1
+                        ]; 
+                        $orderInfo = $orderObj->getOrdersByFilter($filters);
+                        if(!$orderInfo["success"] && count($orderInfo["data"]) !== 1) {
+                            header("Location: ../index.php");
+                        } else {
+                            $orderData = $orderInfo["data"][0];
+                        }
+                    ?>
+                <div class="summary-totals">
+                    <div class="total-row">
+                        <span>Subtotal</span>
+                        <span> Rs. <?= $orderData["subtotal"] ?></span>
+                    </div>
+                    <div class="total-row">
+                        <span>Delivery Fee</span>
+                        <span>Rs. <?= $orderData["delivery_fee"] ?></span>
+                    </div>
+
+                    <div class="total-row final">
+                        <span>Total</span>
+                        <span>Rs. <?= $orderData["total_amount"] ?></span>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 0.5rem;">
+                    <button onclick="window.location.href='../index.php#completed'" class="btn btn-outline">Back to
+                        Orders</button>
+
+                    <button class="btn btn-primary" onClick="reorder('<?= $_GET["orderNumber"] ?>')">Reorder</button>
+                </div>
+            </div>
+
+            <div class="chef-summary">
+                
+            <div class="chef-summary">
+                 <?php 
+                        require_once '../../../includes/Users/Chef.php';
+                        $chefObj = new Chef();
+                        $chefInfo = $chefObj->getChefById($orderDetails["cook_id"]);
+                        $chefData = $chefInfo["data"][0] ?? null;
+                        if ($chefData) {
+                            $orderNumberForCard = $orderNumber;
+                            include __DIR__ . '/chef-card.php';
+                        }
+                            
+                    ?>
+            </div>
             </div>
         </div>
 
@@ -180,9 +265,9 @@
                                     if($agentInfo["success"] && count($agentInfo["data"]) > 0) {
                                         $agentInfo = $agentInfo["data"][0];
                                         echo '
-                                        <h3>'.htmlspecialchars($agentInfo["first_name"]).' '.htmlspecialchars($agentInfo["last_name"]).'</h3>
-                                        <p>'.htmlspecialchars(strtoupper($agentInfo["vehicle_plate"])).'</p>
+                                        <h3>'.htmlspecialchars($agentInfo["first_name"]).' '.htmlspecialchars($agentInfo["last_name"]).'</h3><div><i class="fa-solid fa-star" style="color: rgb(255, 212, 59);"></i> '.htmlspecialchars($agentInfo["rating_average"]).'</div><p>'.htmlspecialchars(strtoupper($agentInfo["vehicle_plate"])).'</p>
                                         ';
+                                        
                                     } 
                                 }
                             ?>
@@ -200,74 +285,7 @@
             </div>
             <?php endif; ?>
 
-            <!-- Order Summary -->
-            <div class="order-summary">
-                <div class="summary-header">
-                    <h3>Order Summary</h3>
-                </div>
 
-                <div class="order-items">
-                    <?php
-                    $orderId = $orderObj->getOrderIdByOrderNumber($orderNumber)["data"][0]["id"];
-                    $orderItems = $orderObj->getOrderItemsByOrderId($orderId);
-                    if(count($orderItems["data"]) < 1) $error["message"] = "Invalid order";
-                    else {
-                        require_once '../../../includes/Meal.php';
-                        $mealObj = new Meal();
-                        foreach($orderItems["data"] as $item) {
-                            $mealInfo = $mealObj->getMealById($item["meal_id"]);
-                            if($mealInfo["success"] && count($mealInfo["data"]) > 0) {
-                                $mealInfo = $mealInfo["data"][0];
-                                echo '
-                                <div class="order-item">
-                                    <img src="../../../assets/img/icons/default-meal.png" alt="Meal Image" height="50" width="50">
-                                    <div class="item-info">
-                                        <div class="item-name">'.$mealInfo['name'].'</div>
-                                        <div class="item-quantity">Quantity: '.$item["quantity"].'</div>
-                                    </div>
-                                    <div class="item-price">Rs. '.$item["subtotal"].'</div>
-                                </div>';
-                            }
-                        }
-                    }
-                ?>
-                </div>
-                <?php
-                        require_once '../../../includes/Order.php';
-                        $orderObj = new Order();
-                        $filters = [
-                            "order_number" => $_GET["orderNumber"],
-                            "limit" => 1
-                        ]; 
-                        $orderInfo = $orderObj->getOrdersByFilter($filters);
-                        if(!$orderInfo["success"] && count($orderInfo["data"]) !== 1) {
-                            header("Location: ../../explore/");
-                        } else {
-                            $orderData = $orderInfo["data"][0];
-                        }
-                    ?>
-                <div class="summary-totals">
-                    <div class="total-row">
-                        <span>Subtotal</span>
-                        <span> Rs. <?= $orderData["subtotal"] ?></span>
-                    </div>
-                    <div class="total-row">
-                        <span>Delivery Fee</span>
-                        <span>Rs. <?= $orderData["delivery_fee"] ?></span>
-                    </div>
-
-                    <div class="total-row final">
-                        <span>Total</span>
-                        <span>Rs. <?= $orderData["total_amount"] ?></span>
-                    </div>
-                </div>
-                <div style="display: flex; justify-content: center; gap: 0.5rem;">
-                    <a href="../index.php#completed" class="btn btn-secondary">Back to Orders</a>
-
-                    <button class="btn btn-primary" 
-                        onClick="reorder('<?= $_GET["orderNumber"] ?>')">Reorder</button>
-                </div>
-            </div>
 
 
         </div>
@@ -284,7 +302,7 @@
     </div>
 
     <script>
-    // setInterval(() => window.location.reload(), 10000);
+    setInterval(() => window.location.reload(), 10000);
 
 
     // Star rating functionality
@@ -411,7 +429,7 @@
 
                 if (result.success) {
                     alert('Thank you for your rating!');
-                    window.location.href = '../index.php    ';
+                    window.location.href = '../index.php#completed';
                 } else {
                     alert('Error: ' + result.message);
                 }
