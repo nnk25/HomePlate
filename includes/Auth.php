@@ -133,11 +133,10 @@
                         }
                         break;
  
-                    case 'chef':
+                    case 'chef':break;
                     //     include_once __DIR__.'/Users/Chef.php';
                     //     $chef = new Chef();
                     //     $chef->createChef($userId, $additionalData['kitchenName'] ? $additionalData['kitchenName'] : "");
-                    //     break;
 
                     case 'driver':
                         include_once __DIR__.'/Users/Driver.php';
