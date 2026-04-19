@@ -58,8 +58,7 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Profile</th>
+                            <th>ID</th> 
                             <th>First Name</th>
                             <th>Last Name</th>
                             <th>Email</th>
@@ -111,7 +110,6 @@
                                         echo "
                                             <tr>
                                                 <td>{$row['id']}</td>
-                                                <td>$profileImage</td>
                                                 <td>{$row['first_name']}</td>
                                                 <td>{$row['last_name']}</td>
                                                 <td>{$row['email']}</td>
@@ -183,7 +181,7 @@
                                 foreach($result as $row) {
                                     // Profile image handling
                                     $profileImage = $row['profile_image'] ? 
-                                        "<img src='../assets/img/{$row['profile_image']}' alt='Profile' class='profile-img'>" : 
+                                        "<img src='../uploads/chef/profile_images/{$row['profile_image']}' alt='Profile' class='profile-img'>" : 
                                         "<img src='/placeholder.svg?height=40&width=40' alt='Profile' class='profile-img'>";
                                     
                                     // Determine ban button text
@@ -292,7 +290,7 @@
                                 foreach ($result['data'] as $row) {
                                     // Profile image
                                     $profileImage = isset($row['profile_image']) && $row['profile_image'] ? 
-                                        "<img src='../assets/img/{$row['profile_image']}' alt='Profile' class='profile-img'>" : 
+                                        "<img src='../uploads/driver/profile_pics/{$row['profile_image']}' alt='Profile' class='profile-img'>" : 
                                         "<img src='../assets/img/avatar.png' alt='Profile' class='profile-img'>";
                                     
                                     // Status badge
