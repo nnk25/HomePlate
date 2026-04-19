@@ -15,9 +15,8 @@
 
         $userId = (int) $session['user_id'];
         $notif = new Notification();
-        $recent = $notif->getRecentForUser($userId, 50);
+        $recent = $notif->getRecentForUser($userId, 8);
         $unseen = $notif->getUnseenCountForUser($userId);
-
         echo json_encode([
             'success' => true,
             'data' => $recent['success'] ? $recent['data'] : [],

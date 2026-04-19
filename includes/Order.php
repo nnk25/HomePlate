@@ -371,7 +371,6 @@
                 $res = $this->conn->runQuery("UPDATE orders SET order_status = :order_status WHERE id = :order_id", ['order_status' => $status, 'order_id' => $orderId]);
 
                 if (($res['success'] ?? false)) {
-                    // Try to notify relevant parties about the status change
                     try {
                         $orderRes = $this->getOrderById($orderId);
                         if (($orderRes['success'] ?? false) && !empty($orderRes['data'])) {
@@ -382,23 +381,19 @@
                             $title = "Order {$orderNumber} status updated";
                             $message = "Order {$orderNumber} status changed to {$status}.";
 
-                            // Customer
                             if (!empty($order['customer_id'])) {
                                 $notif->create((int)$order['customer_id'], 'customer', 'order_update', $title, $message, (int)$order['id']);
                             }
 
-                            // Chef (cook)
                             if (!empty($order['cook_id'])) {
                                 $notif->create((int)$order['cook_id'], 'chef', 'order_update', $title, $message, (int)$order['id']);
                             }
 
-                            // Driver (delivery agent)
                             if (!empty($order['delivery_agent_id'])) {
                                 $notif->create((int)$order['delivery_agent_id'], 'driver', 'order_update', $title, $message, (int)$order['id']);
                             }
                         }
                     } catch (Exception $e) {
-                        // Suppress notification errors so they don't break order flow
                         error_log('Notification error on updateOrderStatus: ' . $e->getMessage());
                     }
                 }

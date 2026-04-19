@@ -40,7 +40,9 @@
         }
 
         public function getRecentForUser(int $userId, int $limit = 20) {
-            return $this->conn->runQuery("SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT ?", [$userId, $limit]);
+            $limit = max(1, (int)$limit);
+            $sql = "SELECT * FROM notifications WHERE user_id = ? AND is_read=0 ORDER BY created_at DESC LIMIT " . $limit;
+            return $this->conn->runQuery($sql, [$userId]);
         }
 
         public function broadcast(string $role, string $type, string $title, string $message, $orderId = null) {
