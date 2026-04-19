@@ -85,7 +85,7 @@ if ($orders['success'] && count($orders['data']) > 0) {
                     $totalPrice += $item['subtotal'];
                     $chefName = $meal['cook_id']; // Assuming `chef_name` is part of the meal details
                     $mealName = $meal['name'];
-                    $mealImage = "../../uploads/meals/default-meal.png"; // Assuming `image` is part of the meal details
+                    $mealImage = "../../uploads/meal_images/default-meal.png"; // Assuming `image` is part of the meal details
                 }
             }
 

@@ -311,7 +311,6 @@ document.addEventListener('click', function (e) {
         .then(response => response.json())
         .then(data => {
             if (data.status === 'success') {
-                alert('Meal deleted successfully.');
                 closeChefMealModal();
                 location.reload();
             } else {
@@ -427,7 +426,6 @@ document.addEventListener('click', function (e) {
             .then(response => response.json())
             .then(data => {
                 if (data.status === 'success') {
-                    alert('Meal created successfully.');
                     const addMealContainer = document.querySelector('.add-meal-main-container');
                     addMealContainer.classList.remove('show');
                     location.reload();

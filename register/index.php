@@ -108,8 +108,8 @@
                 </div>
                 <div class="form-group">
                     <label for="username">Email Address</label>
-                    <input type="email" id="username" name="username" placeholder="Enter your email" required value=""
-                        autofocus>
+                    <input type="email" id="username" name="username" placeholder="Enter your email" value=""
+                        autofocus required>
                     <span class="error-message" id="usernameError"></span>
                 </div>
 
@@ -183,6 +183,41 @@
         if(togglePasswordBtn && passwordInput) togglePasswordBtn.addEventListener('click', function(e){ e.preventDefault(); passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password'; });
         if(toggleCPasswordBtn && cpasswordInput) toggleCPasswordBtn.addEventListener('click', function(e){ e.preventDefault(); cpasswordInput.type = cpasswordInput.type === 'password' ? 'text' : 'password'; });
     })();
+
+    document.getElementById('registerForm').addEventListener('submit', function(e){
+        var username = document.getElementById('username').value.trim();
+        var password = document.getElementById('password').value;
+        var cpassword = document.getElementById('cpassword').value;
+        var minPasswordLength = <?php echo $minPasswordLength; ?>;
+
+        var hasError = false;
+
+        if(username === '') {
+            document.getElementById('usernameError').style.display = 'block';
+            document.getElementById('usernameError').textContent = 'Email is required.';
+            hasError = true;
+        } else {
+            document.getElementById('usernameError').style.display = 'none';
+        }
+
+        if(password.length < minPasswordLength) {
+            document.getElementById('passwordError').style.display = 'block';
+            document.getElementById('passwordError').textContent = 'Password must be at least ' + minPasswordLength + ' characters.';
+            hasError = true;
+        } else {
+            document.getElementById('passwordError').style.display = 'none';
+        }
+
+        if(password !== cpassword) {
+            document.getElementById('cpasswordError').style.display = 'block';
+            document.getElementById('cpasswordError').textContent = "Passwords don't match.";
+            hasError = true;
+        } else {
+            document.getElementById('cpasswordError').style.display = 'none';
+        }
+
+        if(hasError) e.preventDefault();
+    });
     </script>
 </body>
 

@@ -16,6 +16,7 @@
         exit();
     }
     $chefData = $chefData["data"][0];
+    $chefImage = $chefData["profile_image"] ?? "profile-default.png";
 ?>
 
 <!DOCTYPE html>
@@ -49,7 +50,7 @@
     <div class="chef-header">
         <div class="container">
             <div class="chef-info">
-                <img src="../assets/img/avatar.png" alt="" class="chef-avatar">
+                <img src="../uploads/chef/profile_images/<?= $chefImage ?>" alt="" class="chef-avatar">
                 <div class="chef-details">
                     <h1><?= $chefData["business_name"]; ?></h1>
                     <p class="chef-tagline"><?= $chefData["bio"]; ?></p>
@@ -141,7 +142,7 @@
                             echo '
                                 <div class="meal-cards-card" data-id="'.$meal["id"].'" onclick="showModal(this.getAttribute(\'data-id\'), event.target)">
                                     <div class="meal-cards-card-img">
-                                        <img src="../uploads/meals/'.$meal["image"].'" alt="Meal">
+                                        <img src="../uploads/meal_images/'.$meal["image"].'" alt="Meal">
                                     </div>
                                     <div class="card-description">
                                         <div class="meal-title">

@@ -213,7 +213,6 @@
                         alert((data && data.errors && data.errors.join('\n')) || 'Failed to create meal');
                         return;
                     }
-                    alert('Meal created successfully!');
                     closeAddMealModal();
                     window.location.reload();
                 })
@@ -259,7 +258,6 @@
                         alert((data && data.errors && data.errors.join('\n')) || 'Failed to update meal');
                         return;
                     }
-                    alert('Meal updated successfully!');
                     closeEditMealModal();
                     window.location.reload();
                 })

@@ -74,7 +74,7 @@
                             $mealInfo = $meal["data"][0];
                             $mealImg = $mealInfo["image"] ?? 'default-meal.png';
                             $subTotal += $mealInfo["price"] * $item["count"];
-                            echo '<img src="'.base_path('uploads/meals/'.$mealImg).'" alt="'.$mealInfo["name"].'" style="width:50px; height:50px; object-fit:cover; border-radius:5px; margin-right:10px;">';
+                            echo '<img src="'.base_path('uploads/meal_images/'.$mealImg).'" alt="'.$mealInfo["name"].'" style="width:50px; height:50px; object-fit:cover; border-radius:5px; margin-right:10px;">';
                             echo '<div style="text-align:left; width: 40%;">';
                             echo '<span style="font-weight:bold;">'.$mealInfo["name"].'</span><br>';
                             echo '<div style="text-align:left;">';

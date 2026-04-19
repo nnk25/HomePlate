@@ -132,7 +132,7 @@
                                             $scheduledBadge = (isset($pendingOrder['order_type']) && $pendingOrder['order_type'] === 'scheduled') ? "<span class='order-status-badge status-pending'>Scheduled</span>" : '';
                                             echo "
                                             <div class='order-card' onclick='openModal(this)'>
-                                            <img src='../../uploads/meals/default-meal.png' alt=''>
+                                            <img src='../../uploads/meal_images/default-meal.png' alt=''>
                                             <div class='order-info'>
                                                 <span class='order-date'>{$displayDate}</span>
                                                 <div class='order-header'>
@@ -228,7 +228,7 @@
 
                                             echo "
                                             <div class='order-card' onclick='openModal(this)'>
-                                            <img src='../../uploads/meals/default-meal.png' alt=''>
+                                            <img src='../../uploads/meal_images/default-meal.png' alt=''>
                                             <div class='order-info'>
                                                 <span class='order-date'>{$date->format("M j, Y")}</span>
                                                 <div class='order-header'>
@@ -328,7 +328,7 @@
                                             $scheduledBadge = (isset($deliveredOrder['order_type']) && $deliveredOrder['order_type'] === 'scheduled') ? "<span class='order-status-badge status-completed'>Scheduled</span>" : '';
                                             echo "
                                             <div class='order-card' onclick='openModal(this)'>
-                                                <img src='../../uploads/meals/default-meal.png' alt=''>
+                                                <img src='../../uploads/meal_images/default-meal.png' alt=''>
                                                 <div class='order-info'>
                                                 <span class='order-date'>{$displayDate}</span>
                                                     <div class='order-header'>
@@ -416,7 +416,7 @@
 
                                             echo "
                                             <div class='order-card' onclick='openModal(this)'>
-                                                <img src='../../uploads/meals/default-meal.png' alt=''>
+                                                <img src='../../uploads/meal_images/default-meal.png' alt=''>
                                                 <div class='order-info'>
                                                 <span class='order-date'>{$date->format("M j, Y")}</span>
                                                     <div class='order-header'>

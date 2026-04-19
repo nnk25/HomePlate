@@ -70,7 +70,7 @@ function syncModalDeliveryToActions() {
     const date = getModalDeliverDate();
     const time = getModalDeliverTime();
     console.log('Syncing delivery to actions with date:', date, 'time:', time);
-    const url = new URL('../orders/checkout.php', window.location.href);
+    const url = new URL(appPath('/meals/orders/checkout.php'), window.location.href);
     url.searchParams.set('mealId', mealId);
     url.searchParams.set('quantity', quantity);
     if (date) {
@@ -338,7 +338,7 @@ function showModal(id = null, clickedElem = null) {
                     meal.images.forEach((imgUrl, index) => {
                         const slideImg = slidesImage.cloneNode();
                         const slideIndicator = slidesIndicator.cloneNode();
-                        slideImg.src = `${APP_BASE_PATH}/uploads/meals/${imgUrl}`;
+                        slideImg.src = `${APP_BASE_PATH}/uploads/meal_images/${imgUrl}`;
                         slideIndicator.onclick = () => currentSlide(index);
                         if (index === 0) {
                             slideImg.classList.add('active');

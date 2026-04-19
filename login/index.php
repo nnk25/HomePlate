@@ -19,7 +19,6 @@ ob_start();
 <?php
     require_once '../includes/Auth.php';
     $auth = new Auth();
-
             if($auth->isLoggedIn('chef')) { 
                 require_once '../includes/Database.php';
                 require_once '../includes/Users/Chef.php';
@@ -56,7 +55,7 @@ ob_start();
         if(!empty($_POST["email"]) && !empty($_POST["password"])) {
             try {
                 $result = $auth->validateLogin($_POST["email"], $_POST["password"]);
-                if(isset($result)) {
+                if(isset($result) && $result == 1) {
                     $role = $_SESSION['role'] ?? null;
                     if($role === 'chef'){
 
@@ -77,13 +76,15 @@ ob_start();
                         exit; 
                     } else if($role === 'customer') {
                         header("Location: ../meals/explore/index.php");
+                        exit;
                     } else if($role ==='admin'){
                         header("Location: ../admin/users.php");
+                        exit;
                     }
-                    exit;
                 }  
             } catch(Exception $e) {
                 $result = ["error"=>$e->getMessage()];
+                die($e->getMessage());
             }
         }
     }

@@ -528,12 +528,12 @@
         }
 
         public function getMealImageByMealId($mealId){
-            $result = $this->conn->runQuery("SELECT image_url FROM meal_images WHERE meal_id = ?", [$mealId]);
+            $result = $this->conn->runQuery("SELECT image FROM meals WHERE id = ?", [$mealId]);
 
             $imageUrl = null;
 
-            if (!empty($result['data']) && isset($result['data'][0]['image_url'])) {
-                $imageUrl = $result['data'][0]['image_url'];
+            if (!empty($result['data']) && isset($result['data'][0]['image'])) {
+                $imageUrl = $result['data'][0]['image'];
             }
 
             if ($imageUrl) {
@@ -599,6 +599,10 @@
                 $relativePath =  $newFileName;
 
                 // Persist record
+                $this->conn->runQuery(
+                    "UPDATE meals SET image = ? WHERE id = ?",
+                    [$relativePath, $mealId]
+                );
                 $this->conn->runQuery(
                     "INSERT INTO meal_images (meal_id, image_url, is_primary) VALUES (?, ?, ?)",
                     [$mealId, $relativePath, 0]

@@ -525,7 +525,7 @@ CREATE TABLE `users` (
   `username` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `password_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `user_role` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '''customer''',
+  `user_role` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'customer',
   `is_active` tinyint(1) DEFAULT '1',
   `is_banned` tinyint(1) DEFAULT '0',
   `is_setup` tinyint(1) DEFAULT '0',
@@ -1092,6 +1092,16 @@ COMMIT;
 INSERT INTO `system_settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_by`, `updated_at`) VALUES
 (3, 'default_delivery_fee', '300', 'Default delivery fee', 1, '2026-02-04 17:04:29'),
 (8, 'min_password_length', '8', 'Minimum password length', NULL, '2026-04-18 18:16:14');
+
+INSERT INTO `users` (`id`, `email`, `username`, `password_hash`, `phone`, `user_role`, `is_active`, `is_banned`, `is_setup`, `created_at`, `updated_at`) VALUES (1, 'admin@homeplate.com', 'admin', '$2a$12$5w/WYvXEuN6zQYzavobc.OyxxxeZiqYSRgDLb1t1J8sgpXgf0AeWC', '123', '\'admin\'', '1', '0', '1', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+INSERT INTO `user_roles` (`id`, `user_id`, `role`, `is_active`, `created_at`) VALUES
+(1, 1, 'admin', 1, '2025-12-29 06:01:09');
+
+INSERT INTO `categories` (`id`, `name`, `description`, `image`, `is_active`, `created_at`) VALUES
+(1, 'Rice and Curry', 'Rice and Curry', 'category_1.jpg', 1, '2026-04-19 20:15:12'),
+(2, 'Kottu', 'Kottu', 'category_2.jpg', 1, '2026-04-19 20:15:35'),
+(3, 'Hoppers', 'Hoppers', 'category_3.jpg', 1, '2026-04-19 20:15:54');
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;

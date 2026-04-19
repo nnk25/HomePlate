@@ -83,7 +83,7 @@
                         <img src="<?= asset_url('img/icons/filter-icon.png') ?>" alt="">
                         Filter
                     </button>
-                    <?php if(!empty($_GET["minRating"]) || !empty($_GET["maxPrice"]) || !empty($_GET["minPrice"]) || !empty($_GET["sortBy"]) || !empty($_GET["search"])): ?>
+                    <?php if(!empty($_GET["minRating"]) || !empty($_GET["maxPrice"]) || !empty($_GET["minPrice"]) || !empty($_GET["sortBy"]) || !empty($_GET["search"]) || !empty($_GET["category"])): ?>
                     <a href="#" id="resetFiltersLink" class="reset-filters-link" onclick="resetFiltersKeepSearch(event)" style="margin-left:8px; font-size:14px; color:black; text-decoration:underline;">Reset Filters</a>
                     <?php endif; ?>
                 </div>
@@ -162,11 +162,11 @@
                             $chef = $chefObj->getChefById($meal["cook_id"]);
                             $chef = $chef["rowCount"] ? $chef["data"][0] : null;
                             $meal["image"] = $meal["image"] ?? "default-meal.png";
-                            $meal["profile_image"] = $chef["profile_image"] ?? "default_kitchen_pic.jpg";
+                            $meal["profile_image"] = $chef["profile_image"] ?? "profile-default.png";
                             echo '
                                 <div class="meal-cards-card" data-id="'.$meal["id"].'" onclick="showModal(this.getAttribute(\'data-id\'), event.target)">
                                     <div class="meal-cards-card-img">
-                                        <img src="../../uploads/meals/'.$meal["image"].'" alt="Meal">
+                                        <img src="../../uploads/meal_images/'.$meal["image"].'" alt="Meal">
                                     </div>
                                     <div class="card-description">
                                         <div class="meal-title">
@@ -181,7 +181,7 @@
                                             <div class="chef-profile-addmeal">
                                             <a style="text-decoration: none;" href="../../kitchen/profile.php?chef_id='.$chef["user_id"].'">
                                             <div class="chef-profile">
-                                            <div class="chef-profile-profilepicture"><img src="../../uploads/kitchen_profile/'.$meal['profile_image'].'" alt="chefs profle image"></div>
+                                            <div class="chef-profile-profilepicture"><img src="../../uploads/chef/profile_images/'.$meal['profile_image'].'" alt="chefs profle image"></div>
                                             <div class="chef-profile-proflename"><h6 class="chef-profile-profilename-name">'.$chef["business_name"].'</h6></div>
                                             </div>
                                             </a>
@@ -228,10 +228,10 @@
                          <div class="profiles-feed"><div class="chefs-profiles-profiles">';
 
                             foreach($chefs as $chef) {
-                                $chef["profile_image"] = $chef["profile_image"] ?? "default_kitchen_pic.jpg";
+                                $chef["profile_image"] = $chef["profile_image"] ?? "profile-default.png";
                                 echo '
                                 <div class="chef-profile">
-                                    <div class="chef-profile-image"><img src="../../uploads/kitchen_profile/'.$chef['profile_image'].'" alt="Chef profile image"></div>
+                                    <div class="chef-profile-image"><img src="../../uploads/chef/profile_images/'.$chef['profile_image'].'" alt="Chef profile image"></div>
                                     <div class="chef-profile-name"><h5 class="chef-profile-name-name">'.$chef["business_name"].'</h5></div>
                                     <div class="chef-profile-rating"><img src="../../assets/img/Customer/index page/rating-star.png" alt="Star"><h6 class="chef-profile-rating-rating">'.$chef["rating_average"].' ('.$chef["ratings_count"].')</h6></div>
                                     <div class="check-chef-profile">

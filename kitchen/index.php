@@ -76,7 +76,7 @@
                                 $orders_display = isset($chef["total_orders"]) ? $chef["total_orders"] : '0';
                                 ?>
                                 <div class="chef-profile">
-                                    <div class="chef-profile-image"><img src="../uploads/kitchen_profile/<?php echo htmlspecialchars($chef['profile_image']); ?>" alt="Chef profile image"></div>
+                                    <div class="chef-profile-image"><img src="../uploads/chef/profiles_images/<?php echo htmlspecialchars($chef['profile_image']); ?>" alt="Chef profile image"></div>
                                     <div style="flex:1">
                                         <div style="display:flex;align-items:center;justify-content:space-between">
                                             <div class="chef-profile-name"><h5 class="chef-profile-name-name"><?php echo htmlspecialchars($chef["business_name"]); ?></h5></div>
