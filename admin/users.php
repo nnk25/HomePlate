@@ -407,7 +407,7 @@
                                             <td>
                                                 <div class='action-buttons'>
                                                     <button class='btn-action btn-edit' onclick='openEditAdminModal($rowData)'>Edit</button>
-                                                    <button class='btn-action btn-delete' onclick='deleteAdmin({$row['id']})'>Delete</button>
+
                                                     <button class='btn-action btn-secondary' onclick='openChangePasswordModal({$row['id']})'>Change Password</button>
                                                 </div>
                                             </td>
