@@ -78,7 +78,7 @@ ob_start();
                         header("Location: ../meals/explore/index.php");
                         exit;
                     } else if($role ==='admin'){
-                        header("Location: ../admin/users.php");
+                        header("Location: ../admin/index.php");
                         exit;
                     }
                 }  
