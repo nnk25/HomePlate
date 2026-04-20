@@ -120,7 +120,7 @@
                                                 <div class='action-buttons'>
                                                     <button class='btn btn-outline' onclick='viewComplaint({$row['id']})'>View</button>
                                                     <button class='btn btn-primary' onclick='resolveComplaint({$row['id']})'>Resolve</button>
-                                                    <button class='btn btn-danger' onclick='deleteComplaint({$row['id']})'>Delete</button>
+                                                    <!-- <button class='btn btn-danger' onclick='deleteComplaint({$row['id']})'>Delete</button> -->
                                                 </div>
                                             </td>
                                         </tr>
